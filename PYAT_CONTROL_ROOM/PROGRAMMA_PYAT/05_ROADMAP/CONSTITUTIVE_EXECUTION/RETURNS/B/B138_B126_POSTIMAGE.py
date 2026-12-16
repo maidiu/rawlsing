@@ -265,8 +265,9 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
                  offers=authorized_offers,evaluation_options=evaluation_options)
     retest_context=digest((evaluation_options,authorized_offers))
     preferred=solicitation.preferred_families(history,cut,min(cell_budget,4096),retest_context)
+    blocked=solicitation.blocked_families(history,cut,min(cell_budget,4096),retest_context)
     research=portfolio.planning(history,current,exclude=portfolio.family(old) if old else None,
-                                budget=reopen_budget,summary_cap=portfolio_cap,preferred=preferred)
+                                budget=reopen_budget,summary_cap=portfolio_cap,preferred=preferred,blocked=blocked)
     reopened=[];held_reopenings=[];retested=[]
     if reassessment is not None:
         retested.append(_retested_signal(cut,old,reassessment))
@@ -386,8 +387,10 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
                     and not record["research_portfolio"]["remaining"]
                     and not record["solicitation"]["ready_remaining"]
                     and not record["solicitation"]["scan_deferred"]):
-                stop=("SOLICITATION_WAITING_FOR_CHANGED_GROUNDS" if record["solicitation"]["waiting_remaining"]
-                      else "NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH")
+                if record["solicitation"]["waiting_remaining"]:
+                    stop="SOLICITATION_WAITING_FOR_CHANGED_GROUNDS"
+                elif i+1<rounds:
+                    stop="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
                 break
             if i+1==rounds:
                 break

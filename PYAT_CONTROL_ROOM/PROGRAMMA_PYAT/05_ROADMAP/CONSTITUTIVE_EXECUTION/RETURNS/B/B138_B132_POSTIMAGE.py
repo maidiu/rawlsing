@@ -44,7 +44,7 @@ def connected(focus, panels):
     return reach
 
 
-def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=()):
+def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),blocked=()):
     if (type(budget) is not int or not 0<=budget<=8 or type(summary_cap) is not int
             or not 0<=summary_cap<=32):
         raise ValueError('bounded scientific reopening required')
@@ -53,6 +53,9 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=())
     if len(preferred)>512 or len(set(preferred))!=len(preferred) or not set(preferred)<=set(rows):
         raise ValueError('exact deferred solicitation families required')
     priority={f:i for i,f in enumerate(preferred)}
+    blocked=set(blocked)
+    if not blocked<=set(rows) or blocked.intersection(priority):
+        raise ValueError('disjoint exact held solicitation families required')
     panels=tuple((p['id'],tuple(p['axes'])) for p in current['panels'])
     scopes=tuple(p for _,p in panels)
     offers=tuple(map(tuple,current['offers']))
@@ -72,7 +75,9 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=())
         reason=('NEW_AUTHORIZED_DISCRIMINANT_SCOPE' if new_offer else
                 'NEW_CONNECTED_RETAINED_EVIDENCE' if new_panel else
                 'CHANGED_EXACT_WORK_LIMITS' if changed_options else None)
-        if f in priority and budget:
+        if f in blocked:
+            reason=None
+        elif f in priority and budget:
             reason='DEFERRED_SEMANTIC_SOLICITATION'
             pending.append((-1,priority[f],f,origin,reason))
         elif unresolved and reason:
@@ -82,7 +87,8 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=())
             rivals=[dict(name=r['name'],account=r['account'][:500],status=status)
                     for r,status in zip(origin['active'],statuses)],
             prior_grade=a.get('grade'),last_cut=last['cut'],
-            disposition='REOPEN_ELIGIBLE' if (unresolved and reason) or (f in priority and budget) else
+            disposition='SOLICITATION_WAITING_FOR_CHANGED_GROUNDS' if f in blocked else
+                'REOPEN_ELIGIBLE' if (unresolved and reason) or (f in priority and budget) else
                 'UNRESOLVED_WAITING_FOR_NEW_GROUNDS' if unresolved else
                 'HISTORICAL_DISPOSITION_RETAINED',
             prior_equivalence=any(r.get('novel_discriminant_needed')

@@ -27,7 +27,7 @@ def recover(history):
     R3 holds can be reconstructed from the preceding queue, if present; never
     invent a lost historical signal. Older ambiguous declines remain ambiguous.
     """
-    seen=set();pending=[];turn='DISCOVERY';legacy=0
+    seen=set();pending=[];turn='DISCOVERY';legacy=0;legacy_held={}
     for record in history:
         p=record.get('solicitation')
         if p is None:
@@ -36,17 +36,20 @@ def recover(history):
             pending.extend(item(s,record['cut']) for s in record['origin']['signals'])
             continue
         available={x['key']:x for x in pending}
-        available.update((x['key'],x) for x in (item(s,record['cut']) for s in record['origin']['signals']))
+        if p.get('version')!=2:
+            available.update((x['key'],x) for x in (item(s,record['cut']) for s in record['origin']['signals']))
         seen.update(x['key'] for x in p['presented'])
         seen.update(x['prior_key'] for x in p['presented'])
         pending=list(p['pending']);turn=p['next_kind']
+        if p.get('version')==2:legacy_held.clear()
         for d in p['dispositions']:
             if d['reason'] in TERMINAL:
                 seen.add(d['key'])
             elif p.get('version')!=2:
                 if d['key'] not in available:
                     raise Held('legacy held solicitation requires exact original item')
-                pending.append(available[d['key']])
+                legacy_held[d['key']]=available[d['key']]
+        pending.extend(x for k,x in legacy_held.items() if k not in seen)
     queue=[];queued=set()
     for x in pending:
         if x['key'] not in seen and x['key'] not in queued:
@@ -86,6 +89,13 @@ def preferred_families(history,cut,max_cells,retest_context):
         f=x['signal']['family']
         if f not in out:out.append(f)
     return tuple(out)
+
+
+def blocked_families(history,cut,max_cells,retest_context):
+    g=grounds(cut,max_cells,retest_context)
+    return tuple(dict.fromkeys(x['signal']['family'] for x in recover(history)[1]
+        if kind(x['signal'])=='RETESTED' and x.get('blocked',{}).get('reason')=='HELD_RETESTED_REOPEN_FAILED'
+        and x['blocked']['grounds']==g))
 
 
 def _projection(study,cut,panel,axes):
