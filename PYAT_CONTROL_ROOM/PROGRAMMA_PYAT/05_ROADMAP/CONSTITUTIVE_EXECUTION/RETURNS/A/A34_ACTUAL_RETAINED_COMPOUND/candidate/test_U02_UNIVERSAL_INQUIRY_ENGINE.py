@@ -123,7 +123,8 @@ def test_revision_is_retained_and_contradicted_regularity_is_recorded():
 
 
 def test_no_fixed_instrument_vocabulary_and_bounded_controls():
-    text = Path(__file__).with_name('UNIVERSAL_INQUIRY_ENGINE.py').read_text().lower()
+    import importlib.util
+    text = Path(importlib.util.find_spec('UNIVERSAL_INQUIRY_ENGINE').origin).read_text().lower()
     for token in ('survey', 'respondent', 'questionnaire', 'barometer', 'world values',
                   'arab', 'i03', 's04', 'country', 'wave'):
         assert token not in text
