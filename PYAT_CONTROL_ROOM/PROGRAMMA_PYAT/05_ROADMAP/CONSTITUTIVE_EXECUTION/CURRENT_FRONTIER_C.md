@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C63
+# CURRENT FRONTIER C — CONTINUING R4.1 / C64
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -33,11 +33,14 @@ Live A56 2def4a312a49356c0c4dd33341a49d15bd238865 commits convergence through C5
 ## C63 — unify D24 and C62 historical-course receiving
 [Receipt](https://github.com/maidiu/rawlsing/blob/655705350fbcb366b230f0b15b784390ca58f4e4/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C63_RECEIPT.md) blob 89b85160aedc039f50364ad658a36ebf69801f28. D23 actual retained C59 quotient 8 -> 4 classes pass 23.91s; D24 actual retained two-successor course and after-projection source revocation pass 23.89s at exact D patch/test. Single C63 helper implements both APIs, exact support equality, independent added-answer refinement, preserves C62 full before/after replay and outer world frontier. 51 bounded actual tests pass 15.02s, helper 95825dfcdd9edf3b88d9b0a4cb0c60f95c7379bb test 8a5df09ae44dfdf31fd37e7b5989baa75907c55e; C41 unchanged. D24 native court on C63 exact successor NOT_RUN. No native/official/independent C63 approval.
 
+## C64 — actual replayed predecessor into prospective succession
+[Receipt](https://github.com/maidiu/rawlsing/blob/bc14023976ea96849446640f564cc20dcd87e8aa/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C64_RECEIPT.md) blob a40ab813ff1f92f4647e885adbced9ea99030161. Same owner revise on rebuilt exact predecessor, captured warrant retained, no standalone scope substitution, new prospective regime and inherited account/record conserved. Before/after owner revalidation refuses substituted rule. Actual 53 bounded tests 17.28s; C57 helper 776c0d5d7e322ce431f73c7795710c7c1a951a8e kernel e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4 C58 helper 6dc7e931b5d731b96019114960432a56f4720c84 test be04ce82510898ac1a29519045f05e7def5a7873. Native retained/official/independent C64 NOT_RUN.
+
 ## Next
-Resolve prospective succession after replayed observed itinerary with exact explicit reconstructed predecessor, not captured object or global scope substitution. Actual C56 native M1–M5/D19 and D24 on C63 common execution, A/B receiving; no duplicate solver/census or invented crosswalk.
+Prospective succession after replayed observed itinerary now integrated. Actual C56 native M1–M5/D19 and D24 on current successor common execution, A/B receiving; next substantial scientific/material decision problem using inherited owner machinery, not duplicate solver/census or invented crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–63 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–64 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
