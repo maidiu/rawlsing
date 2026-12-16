@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A104_B124_D82_INTEGRATED_AND_EXECUTED__A101_FULL_BATCHES_1117_PASS__A103_INSTALL_NATIVE_RECEIVING_PENDING",
+  "status": "A105_B124_METHOD_PRODUCT_COURT_4_PASS__A103_INSTALLED_337_PASS__A105_INSTALL_NATIVE_RECEIVING_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A104_B124_D82_INTEGRATED_AND_EXECUTED__A101_FULL_BATCHES_1117_PASS__A103_INSTALL_NATIVE_RECEIVING_PENDING",
+      "state": "A105_B124_METHOD_PRODUCT_COURT_4_PASS__A103_INSTALLED_337_PASS__A105_INSTALL_NATIVE_RECEIVING_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -1082,7 +1082,26 @@
             "actual_retained_B_and_C_focus": "18 passed in 36.43s",
             "actual_retained_C110_under_D82": "1 passed in 231.22s"
           },
-          "remaining": "A103 installed result, full A104 suite/install, native union/consumer, independent nonauthor review, G4/paired receiving pending"
+          "remaining": "A103 installed result, full A104 suite/install, native union/consumer, independent nonauthor review, G4/paired receiving pending",
+          "a103_official_install": {
+            "wheel_sha256": "950afbd4b7b70a750e96f4f0cbb61bbfc31953da4e9641d6db774cde783cfdfc",
+            "wheel_bytes": 1649867,
+            "installed_python_files": 307,
+            "neutral_court": "337 passed in 680.15s",
+            "returncode": 0
+          }
+        },
+        "a105_b124_method_product": {
+          "state": "B124_METHODS_EXECUTED_THROUGH_REAL_STUDY_AND_ENGINES__4_PASS__A103_INSTALLED_337_PASS",
+          "receipt": "RETURNS/A/A105_B124_METHOD_PRODUCT_COURT_AND_A103_INSTALL.md",
+          "candidate_version": "0.0.104",
+          "pinned_files": 542,
+          "test_blob": "237ceb4c6c5fdb57cfb78342813b1d8e70d7c05d",
+          "executed": {
+            "B124_method_product": "4 passed in 18.81s",
+            "A103_installed_neutral": "337 passed in 680.15s rc0"
+          },
+          "remaining": "fresh installed A104/A105 run, full A104/A105 collected suite, native union/consumer, independent nonauthor review, G4/paired receiving pending"
         }
       }
     },
