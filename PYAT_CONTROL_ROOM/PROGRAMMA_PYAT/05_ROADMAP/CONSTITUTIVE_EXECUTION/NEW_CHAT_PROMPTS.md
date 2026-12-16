@@ -2,6 +2,8 @@
 
 Four continuing roles, same common estate. No attachments. Principal has selected the R4 continuation; verify actual writer custody and access. This file is not proof of launched sessions or native authority. GitHub is authoritative candidate; mirror drift is scoped, not a reason to invent currentness.
 
+Latest shared orchestration pointer: [#1527 comment 7777937465](https://github.com/maidiu/rawlsing/pull/1527#issuecomment-7777937465). DeepSeek A is sole common writer; A-Browser is a distinct non-writer independent whole-machine receiver whose dispositions go to authors/owners. Resolve live successors at accession. Native/G4 receiving is the separate request at [#1446 comment 7777916815](https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7777916815); continuing candidate construction need not wait for it.
+
 ## A — Integrative construction and common convergence
 
 Permanent OpenCode succession selected 2026-12-16; same role, principal-directed transfer, full evergreen preserved.

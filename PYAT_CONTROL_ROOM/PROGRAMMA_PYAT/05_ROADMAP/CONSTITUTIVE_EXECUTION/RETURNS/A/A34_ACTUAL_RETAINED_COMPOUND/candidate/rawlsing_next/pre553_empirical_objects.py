@@ -190,11 +190,17 @@ def canonicalize(value: Any) -> Any:
     if value is None or typ in (str, bool, int):
         return value
     if typ is dict or typ is MappingProxyType:
-        if any(not isinstance(k, str) for k in value):
-            raise Pre553IntegrityError("semantic mapping keys must be strings")
-        return {k: canonicalize(value[k]) for k in sorted(value)}
+        # Validate all keys before examining descendants, as before.
+        for k in value:
+            if type(k) is not str and not isinstance(k, str):
+                raise Pre553IntegrityError("semantic mapping keys must be strings")
+        result = {}
+        for k in sorted(value):
+            v = value[k]
+            result[k] = v if v is None or type(v) in (str, bool, int) else canonicalize(v)
+        return result
     if typ is list or typ is tuple or typ is _FrozenSemanticList:
-        return [canonicalize(v) for v in value]
+        return [v if v is None or type(v) in (str, bool, int) else canonicalize(v) for v in value]
     if isinstance(value, (str, bool, int)):
         return value
     if isinstance(value, float):

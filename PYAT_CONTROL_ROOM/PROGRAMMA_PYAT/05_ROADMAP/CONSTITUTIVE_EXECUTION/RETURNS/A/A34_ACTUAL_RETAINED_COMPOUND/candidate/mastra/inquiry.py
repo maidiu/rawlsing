@@ -614,6 +614,11 @@ class Study:
         from B126_SEMANTIC_CONTINUATION import pursue
         return pursue(self, proposer, rounds=rounds, **options)
 
+    def compare_semantic_rivals(self, panel, history, requests, **options):
+        """Reopen semantic rivals across explicit retained correspondences."""
+        from B129_SEMANTIC_TRANSPORT import compare
+        return compare(self, panel, history, requests, **options)
+
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
                        offer_budget=32, cell_budget=65536, timeout_ms=10000,

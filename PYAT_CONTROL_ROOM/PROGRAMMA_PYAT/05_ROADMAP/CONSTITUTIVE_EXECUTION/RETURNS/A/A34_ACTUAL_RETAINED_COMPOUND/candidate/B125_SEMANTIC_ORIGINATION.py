@@ -66,14 +66,15 @@ def _scopes(panel, target_order, context_order):
 
 def originate(study, *, budget=24, max_targets=2, max_context=1,
               max_cells=4096, max_comparisons=4096, cursors=None,
-              bridge_budget=8):
+              bridge_budget=8, higher_budget=0, max_joint_order=4, face_cap=64):
     """Interleave target/context orders and retained panels; count every attempt.
 
     Single-block grouping is an exploratory stress test, not a declaration
     that all response states constitute one sociological concept.
     """
     if (any(type(x) is not int or x < 0 for x in
-            (budget, max_targets, max_context, max_cells, max_comparisons, bridge_budget))
+            (budget, max_targets, max_context, max_cells, max_comparisons, bridge_budget,
+             higher_budget))
             or not 1 <= max_targets <= 3 or max_context > 2
             or max_cells < 1):
         raise ValueError("bounded nominal discovery required")
@@ -157,9 +158,17 @@ def originate(study, *, budget=24, max_targets=2, max_context=1,
     signals.extend(bridge)
     next_cursors={**prior,**{keys[k]:start[k]+visited[k] for k in total},
                   bridge_info["identity"]:bridge_info["offset"]}
+    higher_info=[]
+    if higher_budget:
+        from B131_HIGHER_ORDER_DISCOVERY import scan
+        higher,higher_info,higher_cursors=scan(study,before,prior,
+            budget=higher_budget,max_order=max_joint_order,face_cap=face_cap)
+        signals.extend(higher)
+        next_cursors.update(higher_cursors)
     if read_cut(study)["cut"] != before["cut"]:
         raise Held("discovery grounds changed")
-    signals.sort(key=lambda s: (s.get("kind")=="UNOBSERVED_BRIDGE",
+    signals.sort(key=lambda s: ({"UNOBSERVED_HIGHER_ORDER_JOINT":2,
+                                  "UNOBSERVED_BRIDGE":1}.get(s.get("kind"),0),
         bool(s["examples"]), bool(s["rare"]),
         max((F(e["joint_tv"]) for e in s["examples"]), default=F()),
         s["cases"]), reverse=True)
@@ -167,8 +176,9 @@ def originate(study, *, budget=24, max_targets=2, max_context=1,
                 coverage=[(k,visited[k],n-start[k]-visited[k]) for k,n in total.items()],
                 attempted=sum(visited.values()),cursors=next_cursors,
                 bridge_coverage=bridge_info,
+                higher_coverage=higher_info,
                 remaining=sum(n-start[k]-visited[k] for k,n in total.items())
-                    +bridge_info["remaining"])
+                    +bridge_info["remaining"]+sum(v["remaining"] for v in higher_info))
 
 
 def _bridges(study, cut, prior, budget):
