@@ -64,6 +64,7 @@ def _verify_context_receipt(joint,prompt):
     from hashlib import sha256
     from B125_SEMANTIC_ORIGINATION import encode
     receipt=decode(joint.model_receipt)
+    require(type(receipt) is dict,'invalid historical material model receipt')
     descriptor=receipt.get('descriptor')
     require(type(descriptor) is dict
             and receipt.get('status')=='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'

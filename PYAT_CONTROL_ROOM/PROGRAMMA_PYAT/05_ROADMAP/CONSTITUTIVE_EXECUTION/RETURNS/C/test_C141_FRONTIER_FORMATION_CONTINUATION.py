@@ -32,6 +32,12 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
         issuer=lambda q:issue_followup(e,targets=q)[0],jobs=1,scan_budget=48,bridge_budget=64,
         higher_budget=0,max_signals=32,timeout_ms=10000)
     frozen=out['history'];assert len(frozen)==2 and s.calls==1
+    # Independently acquire one additional exact joint on the same basis
+    # before removing the carrier; the old Study is not changed.
+    extra=issue_followup(e,targets=tuple('XWZQ'))[0]
+    revised=study(e);revised.learn('XWYZ');revised.learn('XWPQ')
+    revised.acquired.extend(s.acquired);revised.learn('XWYP')
+    revised.acquired.append(extra);revised.learn('XWZQ')
     e['path'].unlink()
     layers,ad=branches();history=layers[0][0]
     by_parent={h.stages[-1].parent_id:h.stages[-1] for h in layers[1]}
@@ -72,6 +78,17 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     result=screen(s,plan,j,by_parent[ids[0]],admitted=(*ad,j))
     assert result.candidate_history==layers[1][0]
     assert result.model_receipt==json.loads(rows[ids[0]].model_receipt)
+    from C141_FRONTIER_FORMATION_CONTINUATION import reassess
+    revised_snapshot=capture(revised);ad=(*ad,revised_snapshot)
+    changed=reassess(s,revised,plan,j,by_parent[ids[0]],admitted=(*ad,j),
+                     new_snapshot=revised_snapshot)
+    assert changed['material_context']==j.material_context and len(changed['added'])==16
+    assert changed['before']['material'] is changed['after']['material']
+    assert changed['before']['model_receipt']==changed['after']['model_receipt']==result.model_receipt
+    assert changed['before']['cut']!=changed['after']['cut']
+    assert all(a['material']==b['material'] and a['recipe']==b['recipe'] and a['witnesses']==b['witnesses']
+               for a,b in zip(changed['before']['rivals'],changed['after']['rivals']))
+    assert model.attempts==1 and s.calls==1 and revised.calls==0
     # Explicit new request resumes only the unsearched branch, never a
     # hidden retry or a chosen material history.
     next_plan=replace(plan,requests=(ids[1],))
