@@ -22,6 +22,8 @@ class JointProposal:
     normalized: bool = False
     formations: tuple = ()     # (independent formation name, unadmitted Proposal)
     associations: tuple = ()   # independent proposed Association rows, never admission
+    conceptual: bool = False   # fresh optional B144 grammar
+    conceptual_context: str = ''  # exact current local definition/diagnostic, not material warrant
 
 @dataclass(frozen=True)
 class ScopedAssociation:
@@ -51,7 +53,8 @@ def _relation(joint,empirical,proposals,accepted,admitted):
                             admitted=tuple(x.association for x in accepted if x in live))
 
 
-def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,normalized=False):
+def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,normalized=False,
+            conceptual=False,concept_context=None):
     """One exact model request construction for origination and reception."""
     from B125_SEMANTIC_ORIGINATION import encode
     payload=dict(task='Propose genuinely distinct material formations and measurable rival predictions. '
@@ -76,7 +79,15 @@ def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_conte
         payload['empirical']['current_challenge']={k:v for k,v in assessment.items() if k not in ('proof','pair_proof')}
         payload['empirical']['history_record']=discovery['record_id']
         del payload['contract']['empirical']
-    require(type(normalized) is bool,'explicit compound grammar required')
+    require(type(normalized) is bool and type(conceptual) is bool,'explicit compound grammar required')
+    if conceptual and frozen is None:
+        from B144_CONCEPTUAL_ABSTRACTION import CONTRACT
+        payload['contract']['conceptual_construction']=CONTRACT
+    if concept_context is not None:
+        require(frozen is not None and concept_context['cut']==cut['cut'],
+                'unbound local conceptual context')
+        payload['empirical']['conceptual_context']=concept_context
+        payload['task']+=' Treat named conceptual classes as provisional finite abstractions. Their local descriptive diagnostic may resist the proposed organization. Do not equate conceptual classes with material relations; construct independently challengeable material alternatives.'
     if normalized:
         payload['task']+=' Scientific explanations and material formations vary independently. Several explanations may refer to one formation, and one explanation may refer to several formations. Propose each physically distinct formation once. Offer only defensible conjectural associations; unoffered combinations remain unsearched, not disproved.'
         if frozen is None:
@@ -118,10 +129,10 @@ def _verify_context_receipt(joint,prompt):
 
 
 def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
-              history=None,cell_budget=8192,timeout_ms=2000,normalized=False):
+              history=None,cell_budget=8192,timeout_ms=2000,normalized=False,conceptual=False):
     return _originate(study,parent,field,proposer,scan_budget=scan_budget,max_signals=max_signals,
                       bridge_budget=bridge_budget,history=history,cell_budget=cell_budget,timeout_ms=timeout_ms,
-                      normalized=normalized)
+                      normalized=normalized,conceptual=conceptual)
 
 
 def _formation_rows(joint):
@@ -187,7 +198,8 @@ def _compile_formations(parent,packet,compiled,*,normalized,frozen):
 
 
 def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
-               history=None,cell_budget=8192,timeout_ms=2000,_material_context=None,normalized=False):
+               history=None,cell_budget=8192,timeout_ms=2000,_material_context=None,normalized=False,
+               conceptual=False):
     """One guarded callback receives real retained empirical configurations AND
     the material/relational history. The two channels remain distinct.
     """
@@ -198,7 +210,8 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
     require(integer(max_signals) and 1<=max_signals<=32 and integer(scan_budget) and 1<=scan_budget<=256,'bounded signal context')
     cut=read_cut(study)
     require(integer(bridge_budget) and bridge_budget<=256,'bounded bridge inquiry')
-    frozen=None; assessment=None
+    from C157_CONCEPTUAL_FORMATION_CONTEXT import conceptual_context
+    frozen=None; assessment=None;concept_context=None
     if history is None:
         discovery=scan(study,budget=scan_budget,bridge_budget=bridge_budget)
         signals=discovery['signals'][:max_signals]
@@ -206,15 +219,19 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         discovery,frozen=reopen(study,history,expected_cut=cut['cut'])
         signals=discovery['signals']
         assessment=adjudicate(study,frozen['rivals'],cell_budget=cell_budget,timeout_ms=timeout_ms)
+        concept_context=conceptual_context(study,cut,frozen,history,signals,cell_budget=cell_budget)
     if not signals:
         raise DiscoveryHold('no qualifying retained empirical configuration')
-    prompt,material_context=_prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,normalized)
+    prompt,material_context=_prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,
+                                     normalized,conceptual,concept_context)
     raw=_guarded_callback(study,proposer,prompt)
     model_receipt=receipt_for(proposer,prompt,raw)
     packet=decode(raw)
     if frozen is None:
         exact(packet,'empirical formations'+(' associations' if normalized else ''))
+        require(conceptual or 'concepts' not in packet['empirical'],'named conceptual grammar not requested')
         compiled=compile_rivals(packet['empirical'],cut['domains'],signals)
+        concept_context=conceptual_context(study,cut,compiled,None,signals,cell_budget=cell_budget)
     else:
         exact(packet,'formations'+(' associations' if normalized else ''))
         require(reopen(study,history,expected_cut=cut['cut'])==(discovery,frozen),
@@ -222,8 +239,10 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         compiled=frozen
     rivals,formations,associations=_compile_formations(parent,packet,compiled,normalized=normalized,frozen=frozen is not None)
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
-    joint=JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context,normalized=normalized,formations=formations,associations=associations)
-    if material_context:_verify_context_receipt(joint,prompt)
+    joint=JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context,normalized=normalized,formations=formations,associations=associations,
+                        conceptual=conceptual,conceptual_context=encode(concept_context) if concept_context is not None else '')
+    if material_context or (frozen is not None and concept_context is not None and model_receipt is not None):
+        _verify_context_receipt(joint,prompt)
     return joint
 
 @dataclass(frozen=True)
@@ -320,21 +339,26 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
                 [(r['name'],r['id']) for r in empirical['rivals']]==[(n,i) for n,i,_ in joint.rivals],
                 'stale empirical rivals or unexpected association admission')
         relation=None
-    # Recompile the original claims, not trusting caller-supplied rival hashes.
-    reconstructed={'reason':empirical['reason'],'rivals':[
-        {k:v for k,v in r.items() if k not in ('id','operational_signature')} for r in empirical['rivals']]}
-    require(compile_rivals(reconstructed,cut['domains'],signals)==empirical,
-            'changed compiled scientific proposal')
+    # Reuse B125/B144 for the exact original consequences AND their names.
+    from C157_CONCEPTUAL_FORMATION_CONTEXT import recompile,conceptual_context
+    require(type(joint.conceptual) is bool and (joint.conceptual or 'concepts' not in empirical),
+            'invalid named conceptual grammar')
+    recompile(empirical,cut['domains'],signals)
+    concept_context=conceptual_context(study,cut,empirical,history,signals,cell_budget=cell_budget)
+    require(joint.conceptual_context==(encode(concept_context) if concept_context is not None else ''),
+            'changed local conceptual definition or diagnostic context')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
-    if _material_context is not None:
+    if _material_context is not None or (history is not None and concept_context is not None
+            and joint.model_receipt and decode(joint.model_receipt) is not None):
         # C141 uses frozen science and exactly the original no-offer
         # assessment in its prompt. Later offers do not rewrite it.
         require(origin.get('kind')=='FROZEN_CONTINUING_RESEARCH',
                 'historical material context requires frozen scientific rivals')
         assessment=(a if not authorized_offers else adjudicate(study,empirical['rivals'],
                     cell_budget=cell_budget,timeout_ms=timeout_ms))
-        prompt,context=_prompt(cut,parent,field,origin,signals,empirical,assessment,_material_context,joint.normalized)
+        prompt,context=_prompt(cut,parent,field,origin,signals,empirical,assessment,_material_context,
+                               joint.normalized,joint.conceptual,concept_context)
         require(context==joint.material_context,'changed historical material prompt context')
         _verify_context_receipt(joint,prompt)
     if access_plans is None:
@@ -386,7 +410,8 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
     return dict(cut=cut['cut'],empirical=a,material=material,observations=observations,rivals=tuple(report),
                 model_receipt=decode(joint.model_receipt) if joint.model_receipt else None,
                 scientific_history_record=origin.get('record_id'),
-                selected=None,probability=None,actual_history=None,**normalized_report)
+                selected=None,probability=None,actual_history=None,**normalized_report,
+                **({'conceptual_context':concept_context} if concept_context is not None else {}))
 
 
 def _account_reports(relation,formations,scientific):
@@ -453,6 +478,13 @@ def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
                for r in baseline['rivals'])
     normalized_report=({'accounts':_account_reports(baseline['relation'],baseline['formations'],scientific)}
                        if joint.normalized else {})
+    if baseline.get('conceptual_context') is not None:
+        from C157_CONCEPTUAL_FORMATION_CONTEXT import conceptual_context
+        current=conceptual_context(new_study,new_cut,decode(joint.empirical_packet),history,signals,
+                                   cell_budget=cell_budget)
+        require(current is not None and all(current[k]==baseline['conceptual_context'][k]
+                for k in ('definitions','uses','grade')),'changed conceptual definition during additive read')
+        normalized_report['conceptual_context']=current
     require(capture(old_study)==old_snapshot and capture(new_study)==new_snapshot
             and read_cut(old_study)['cut']==old_cut['cut'] and read_cut(new_study)['cut']==new_cut['cut']
             and (old_study.calls,new_study.calls)==(old_calls,new_calls),
