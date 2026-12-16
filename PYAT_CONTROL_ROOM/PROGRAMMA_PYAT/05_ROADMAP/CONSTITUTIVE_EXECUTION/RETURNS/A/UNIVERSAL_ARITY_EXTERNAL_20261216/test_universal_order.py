@@ -50,6 +50,7 @@ def test_missing_and_observed_and_cell_cap(n):
         for r in coverage:
             assert r['attempted']==sum(r[k] for k in ('observed','missing_face','held_face_cap','nominated'))
 
+
 def test_arbitrary_order_clipped_to_actual_axes_and_zero_budget():
     axes,panels,domains=scenario(8)
     a=plan(axes,panels,domains,{},budget=0,max_order=10**20,face_cap=64)
@@ -62,10 +63,12 @@ def test_bad_order_refused(bad):
     axes,panels,domains=scenario(8)
     with pytest.raises(ValueError): plan(axes,panels,domains,{},budget=1,max_order=bad,face_cap=64)
 
+
 def test_cursor_bounds_remain_strict():
     axes,panels,domains=scenario(8)
     for offsets in ({9:0},{8:2},{8:-1},{8:True}):
         with pytest.raises(ValueError): plan(axes,panels,domains,offsets,budget=1,max_order=8,face_cap=256)
+
 
 def test_exact_old_grammar_differential():
     rng=random.Random(161216)
@@ -81,6 +84,7 @@ def test_exact_old_grammar_differential():
             assert plan(axes,panels,domains,offsets,**kw)==previous(axes,panels,domains,offsets,**kw)
             cases+=1
     assert cases==240
+
 
 def test_unrank_arbitrary_order():
     axes=tuple(f'role_{i}' for i in range(12))
