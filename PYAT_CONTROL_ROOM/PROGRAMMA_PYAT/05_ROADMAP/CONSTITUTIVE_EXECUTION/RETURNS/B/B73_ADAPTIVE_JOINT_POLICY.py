@@ -40,12 +40,14 @@ def policy(frozen,frame,rows,axes,mapping,rivals,*,eligible_n,field_costs,sizes,
             ok=goal=='DECISION' or len(necessary)==1
             return dict(base,status='STOP' if ok else 'SETTLED_NONUNIQUE',guaranteed=ok,exhaustive=True,best_cost=F() if ok else None,worst_cost=F() if ok else None)
         if not budget.remaining: return dict(base,**held('QUERY_CAP'))
+        classification_held=any(s=='HELD' for _,s in labels)
         if not left or cash==0:
+            if classification_held: return dict(base,**held('CLASSIFICATION_UNRESOLVED'))
             return dict(base,status='HORIZON' if not left else 'COST_CAP',guaranteed=False,exhaustive=True)
         g=originate(frozen,frame,counts.items(),axes,mapping,eligible_n=eligible_n,field_costs=field_costs,sizes=sizes,
                     max_order=max_order,offer_budget=offer_budget,cost_cap=cash,signature_cap=signature_cap)
         if g['status']=='HELD': return dict(base,**held(g['reason']))
-        trials=[]; blocked=[]; proven=[]; exhaustive=not any(n for k,n in g['remaining'] if k<=max_order)
+        trials=[]; blocked=[]; proven=[]; exhaustive=not classification_held and not any(n for k,n in g['remaining'] if k<=max_order)
         for o in g['offers']:
             opts=_options(o,axes,counts,mapping,outcome_cap)
             if opts is None:
