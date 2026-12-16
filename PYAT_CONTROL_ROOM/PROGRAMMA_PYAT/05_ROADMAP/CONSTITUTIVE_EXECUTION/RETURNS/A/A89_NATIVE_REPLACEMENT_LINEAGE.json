@@ -1,0 +1,295 @@
+{
+  "source_overlay_blob": "075bab505a333d182a71546ac7a6c1b443dc033d",
+  "native": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "protected": "a75b49ea80fbcd4c50654b982efce18009090687",
+  "mastra": "6fa7bfa24012f7a991f3407c9104c99f61b32bdd",
+  "merge_base": "69f918287537736ee8d825e11102f2ab8c590b8a",
+  "compare_status": "diverged",
+  "mastra_ahead": 497,
+  "mastra_behind": 25,
+  "all_28_native_preimages_equal_common_ancestor": true,
+  "rows": [
+    {
+      "path": "rawlsing_next/_pre553_c11_execution_view.py",
+      "expected_native": "de5613301eb54aefaccb002e3c8dc4c657885479",
+      "mastra_reference": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+      "after": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "de5613301eb54aefaccb002e3c8dc4c657885479",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_common.py",
+      "expected_native": "40b1a9c974332db64d10b95d87682fd04be95063",
+      "mastra_reference": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845",
+      "after": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "40b1a9c974332db64d10b95d87682fd04be95063",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_eval.py",
+      "expected_native": "9808a6b72c716e26ebce5cbd76ef5ef6f3b5c920",
+      "mastra_reference": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+      "after": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "9808a6b72c716e26ebce5cbd76ef5ef6f3b5c920",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/_pre553_query_predicate.py",
+      "expected_native": "1b255db7eb944c8816bd57a12ea319933217aa07",
+      "mastra_reference": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+      "after": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "1b255db7eb944c8816bd57a12ea319933217aa07",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_analytical_composition.py",
+      "expected_native": "8d5d9dddbb5283b58a39b83a1d6f94d691a633f1",
+      "mastra_reference": "2ba19979db9d346135e8c3c209b4f31ae79f1461",
+      "after": "2ba19979db9d346135e8c3c209b4f31ae79f1461",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "8d5d9dddbb5283b58a39b83a1d6f94d691a633f1",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_batch_runner.py",
+      "expected_native": "2d291600b9a10c56d9c6f6de7f7d619f6c52e829",
+      "mastra_reference": "e72d892525112b2e4f040792c3cc474ea1447985",
+      "after": "e72d892525112b2e4f040792c3cc474ea1447985",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "2d291600b9a10c56d9c6f6de7f7d619f6c52e829",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_ingest.py",
+      "expected_native": "37cd35fa2e3420a3eea272a2902e96ab9ba38aba",
+      "mastra_reference": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6",
+      "after": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "37cd35fa2e3420a3eea272a2902e96ab9ba38aba",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_integrity.py",
+      "expected_native": "7c59aa13a2b7c8e3ab0dc90a1400df645b0b4bbd",
+      "mastra_reference": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+      "after": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "7c59aa13a2b7c8e3ab0dc90a1400df645b0b4bbd",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_c11_repository.py",
+      "expected_native": "c0cd4e835ceb8fe6c6025ebeb89e32223427f955",
+      "mastra_reference": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+      "after": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "c0cd4e835ceb8fe6c6025ebeb89e32223427f955",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_carrier_execution.py",
+      "expected_native": "ee9b3af02bfca9238eb72ea45d94073d47769a07",
+      "mastra_reference": "ad1164f21f5f7422a03a19b1b856636edb89cb03",
+      "after": "ad1164f21f5f7422a03a19b1b856636edb89cb03",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "ee9b3af02bfca9238eb72ea45d94073d47769a07",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_discovery_exact.py",
+      "expected_native": "1b82b6df993bf14afa5e78782d988cba6e76b668",
+      "mastra_reference": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+      "after": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "1b82b6df993bf14afa5e78782d988cba6e76b668",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_authority.py",
+      "expected_native": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "mastra_reference": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "after": "ef595ec0713e08cb01edb8b2f90132c8723b42a9",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_objects.py",
+      "expected_native": "a61365b994e5c3c50de0f598fcf40e90abf757b6",
+      "mastra_reference": "87a030bf075d1ebd250d916021df4e1ed0557053",
+      "after": "b43d229d9e631bdbe98e9d5d311a8d84959c0c15",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "a61365b994e5c3c50de0f598fcf40e90abf757b6",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_empirical_query.py",
+      "expected_native": "b72b469e6646b88e4e2ed4dbbf0f3c209557fd69",
+      "mastra_reference": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+      "after": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "b72b469e6646b88e4e2ed4dbbf0f3c209557fd69",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_issued_workload.py",
+      "expected_native": "28174766f61a15f7296f575d615462d6410cfcb6",
+      "mastra_reference": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea",
+      "after": "f592ebe3442d08c530cf67733e85fd819077f4c9",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "28174766f61a15f7296f575d615462d6410cfcb6",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_learned_product_release.py",
+      "expected_native": "1cb7692399aad8fb272c8c9ce956719527829007",
+      "mastra_reference": "6cfb0c9d9de878333f32608ab7ce9d4f8f7266b3",
+      "after": "6cfb0c9d9de878333f32608ab7ce9d4f8f7266b3",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "1cb7692399aad8fb272c8c9ce956719527829007",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_native_workload_binding.py",
+      "expected_native": "dac73e484f8619088f5c6701b2b6991c07540f3b",
+      "mastra_reference": "56919f78327ac4480de186004bb8f3c579db7659",
+      "after": "56919f78327ac4480de186004bb8f3c579db7659",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "dac73e484f8619088f5c6701b2b6991c07540f3b",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_physical_decoder.py",
+      "expected_native": "4b89c4598f324834de064c1200c63698a20e3c5c",
+      "mastra_reference": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+      "after": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "4b89c4598f324834de064c1200c63698a20e3c5c",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_source_backed_c11_facade.py",
+      "expected_native": "7c967b8227a2843971c7cd9f61f3deaa423af866",
+      "mastra_reference": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988",
+      "after": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "7c967b8227a2843971c7cd9f61f3deaa423af866",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_source_native_preimage_adapter.py",
+      "expected_native": "dd0d6960368bbac84f1711c0e496017056c343b7",
+      "mastra_reference": "452c9080e62d7322f7af3f13897b8572d97e47eb",
+      "after": "452c9080e62d7322f7af3f13897b8572d97e47eb",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "dd0d6960368bbac84f1711c0e496017056c343b7",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_source_relations.py",
+      "expected_native": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+      "mastra_reference": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+      "after": "b92314048629d254f1be5b4f6818a5c2363bef68",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_universal_world_binding.py",
+      "expected_native": "fdda8b2f887bd1fb7703bc5fb8ce1fefc52ca09d",
+      "mastra_reference": "fdda8b2f887bd1fb7703bc5fb8ce1fefc52ca09d",
+      "after": "d6f6f2e936437bbca9446b74431e0910f5195511",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "fdda8b2f887bd1fb7703bc5fb8ce1fefc52ca09d",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/pre553_world_conditioned_progressive_service.py",
+      "expected_native": "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+      "mastra_reference": "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+      "after": "fde42a48145a68a9287f134cae556acb06248fe4",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/source_backed_positioned_subject_possibility.py",
+      "expected_native": "62e5eced47b64512f47b004e3e13a6ef3fe21de7",
+      "mastra_reference": "878fd14791c2c1e9553d79455fae0ebcd58edbeb",
+      "after": "878fd14791c2c1e9553d79455fae0ebcd58edbeb",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "62e5eced47b64512f47b004e3e13a6ef3fe21de7",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/sourcefree_world/nonparent.py",
+      "expected_native": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "mastra_reference": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "after": "46f313cc1b4e603d74c8b81539e700e69cb5d135",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "RUNTIME_OR_SUPPORT",
+      "common_ancestor": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_analytical_composition_higher_order.py",
+      "expected_native": "c8a83d3deffa6f0a10309e15143d7dcc953a8abe",
+      "mastra_reference": "7e1cf033baad52fc2d8b103ed8726b23df82fd95",
+      "after": "7e1cf033baad52fc2d8b103ed8726b23df82fd95",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE",
+      "common_ancestor": "c8a83d3deffa6f0a10309e15143d7dcc953a8abe",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/tests/test_pre553_empirical_query.py",
+      "expected_native": "7ec781ae3b0cd0f65087635e891f16855edd4b14",
+      "mastra_reference": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07",
+      "after": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE",
+      "common_ancestor": "7ec781ae3b0cd0f65087635e891f16855edd4b14",
+      "native_unchanged_since_common_ancestor": true
+    },
+    {
+      "path": "rawlsing_next/tests/test_universal_source_projection.py",
+      "expected_native": "ff9aea0fb8137925539c001f238d3a5098e95d24",
+      "mastra_reference": "be48c7d2dfa0cbdccda40e11c94b317d5860ad59",
+      "after": "be48c7d2dfa0cbdccda40e11c94b317d5860ad59",
+      "operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "role": "COURT_OR_FIXTURE",
+      "common_ancestor": "ff9aea0fb8137925539c001f238d3a5098e95d24",
+      "native_unchanged_since_common_ancestor": true
+    }
+  ],
+  "scope": "NO_CONCURRENT_NATIVE_BYTE_CHANGE_IN_28_REPLACEMENT_PATHS__NOT_FUNCTIONAL_PARITY_OR_AUTHORITY",
+  "remaining": "C11 and other native owner gates remain separate; full graft not executed; no semantic proof solely from ancestry. 338 untouched native paths remain preserved."
+}

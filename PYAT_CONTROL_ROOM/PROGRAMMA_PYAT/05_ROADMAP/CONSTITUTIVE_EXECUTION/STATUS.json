@@ -7,11 +7,11 @@
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A88_CURRENT_A85_596_PASS_1_SKIP_1_DEPENDENCY_FAIL",
+      "state": "A89_NATIVE_REPLACEMENT_LINEAGE_28_UNCHANGED_PREIMAGES",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A88_ACTUAL_CURRENT_CUT_REGRESSION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A89_NATIVE_REPLACEMENT_LINEAGE_RECEIPT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -511,6 +511,13 @@
         "skip_detail": "C83 unavailable owner excerpt fixture; separate native retained C83 test passed",
         "timeouts": "combined D group and D5/D6/D17 group timed out; no counts from those runs included; completed disjoint splits replace them",
         "scope": "SOURCE_EXECUTION_NOT_FULL_SUITE_OR_INSTALLED_RUNTIME_OR_NATIVE_RECEIVING"
+      },
+      "a89_receiving": {
+        "receipt": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A89_NATIVE_REPLACEMENT_LINEAGE_RECEIPT.md",
+        "lineage": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A89_NATIVE_REPLACEMENT_LINEAGE.json",
+        "base": "69f918287537736ee8d825e11102f2ab8c590b8a",
+        "all28": true,
+        "scope": "NO_CONCURRENT_NATIVE_BYTE_CHANGE_IN_28_REPLACEMENT_PATHS__NOT_FUNCTIONAL_PARITY_OR_AUTHORITY"
       }
     },
     "B": {
