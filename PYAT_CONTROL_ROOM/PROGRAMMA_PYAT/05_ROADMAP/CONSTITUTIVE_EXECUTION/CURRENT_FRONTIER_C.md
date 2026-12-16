@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C69
+# CURRENT FRONTIER C — CONTINUING R4.1 / C70
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -51,11 +51,14 @@ C68 code 162a568bab81d7c803730ab547d0c593dac710d8/test 303e6eaebbca8d58a4d825322
 ## C69 — discovered collective authorization
 Code 759d88fb7345f4d74bdca7db5a14b0f10f63ebc0/test f35071a1faa7cbfce2f7032f511dd0cadf34dbb9. Exact bounded monotone gate family learned from independently admitted authorization decisions; actual Field composition of AND/OR controller coalitions and C67 gross material recipes, one law shared across acts, no duplicate production. 11 combined actual generated alternate-binding passes 0.90s. Receipt `RETURNS/C/C69_RECEIPT.md`. Native retained/official/independent NOT_RUN.
 
+## C70 — actual shared recipient with learned constitutions
+Exact source 973ef2d0aa57793d08fa7cfb52950bcf6f8cec18/test 50800d6e3d713f52bf65885c19ced1e8893f938c. Four learned material/control alternatives, actual Field + incumbent refine_many, same empirical law, divergent controller-cut consequence, independently admitted derived operand, revocation checks. C67–70 12 actual bounded passes 0.76s; first empirical read controlled. Native retained parent/Nadia court 67c64334b5ce9ff3f6ddfd9201c67851bc321187 syntax compiled NOT_RUN. Receipt `RETURNS/C/C70_RECEIPT.md`. Common A63 a5035c3dffe6b96c3a6c26b26e0c940689135d88: A62 additional native linkage repair and 14 generated passes; D27 I07 economy source convergence; C67 observed not received.
+
 ## Next
-Connect C67–69 discovered material/control alternatives to actual existing retained recipient, close evidence-to-revision loop; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
+Close discovered constitution evidence-to-revision and historical formation loop; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–69 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–70 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
