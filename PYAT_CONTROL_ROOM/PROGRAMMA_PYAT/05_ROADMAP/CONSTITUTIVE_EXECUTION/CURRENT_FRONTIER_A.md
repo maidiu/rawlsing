@@ -4,4 +4,6 @@ A97: B108 local scientific custody guard integrated into incumbent mastra.rivals
 
 [Receipt](RETURNS/A/A97_LOCAL_SCIENTIFIC_CUSTODY_RECEIVING.md) · [Native overlay](RETURNS/A/A97_NATIVE_UNION_OVERLAY_PROPOSAL.json) · [Paired proposal](RETURNS/A/A97_PAIRED_RECEIVING_PROPOSAL.json) · [A95 evidence](RETURNS/A/A95_NATIVE_UNION_RECEIVING.md).
 
-Next: exact successor lock, focused official local execution, owner decision; C/D unreceived capital open. No native or protected write. Mirror parity held.
+Exact successor lock: 596/596 payload Git blobs match the prospective union tree; [lock](RETURNS/A/A97_NATIVE_UNION_SOURCE_LOCK.json). No successor wheel execution.
+
+Next: focused official local execution, owner decision; C/D unreceived capital open. No native or protected write. Mirror parity held.
