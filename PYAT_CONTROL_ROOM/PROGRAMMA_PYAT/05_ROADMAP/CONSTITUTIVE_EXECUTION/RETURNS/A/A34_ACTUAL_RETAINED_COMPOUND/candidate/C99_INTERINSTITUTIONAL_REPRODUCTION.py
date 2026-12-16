@@ -45,16 +45,13 @@ def source_dependencies(s):
             *s.needs,*(x for n in s.needs for x in (*n.stages,*n.continuity)))
 
 
-def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,course_budget=4096):
-    if (type(s) is not Search or s not in admitted or not s.warrant or not s.needs or type(s.root) is not JoinIntent
-            or not all(_nat(n) and n for n in (node_budget,course_budget))
-            or any(x not in admitted for x in source_dependencies(s))):
-        raise DiscoveryHold('unadmitted interinstitutional reproduction search')
+def role_inventory(root,*,admitted,history_limits=None,lineage_limits=None):
+    """Replayed joined activity/role identities, shared by course and cohort discovery."""
     limits={k:v for k,v in (('history_limits',history_limits),('lineage_limits',lineage_limits)) if v is not None}
-    cases,_=_root_fields(s.root,admitted,limits)
+    cases,_=_root_fields(root,admitted,limits)
     if not cases:raise DiscoveryHold('empty interinstitutional field')
     templates={};inventory=[]
-    for component in s.root.components:
+    for component in root.components:
         name=component.identities.component;local=basis(component.terminal)
         am=dict(component.identities.activities);pm=dict(component.identities.parties)
         templates.update({(name,t.key):t for t in local.search.templates})
@@ -63,6 +60,15 @@ def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100
             if any(key not in f.rules or f.rules[key].at!=a.tick or not {v for _,v in roles}<=set(f.rules[key].parties)
                    for f,_,_,_ in cases):raise DiscoveryHold('situated role differs from joined physical identity')
             inventory.append((name,a.template,a.tick,roles,key))
+    return templates,tuple(inventory)
+
+
+def prepare(s,*,admitted,history_limits=None,lineage_limits=None,node_budget=100000,course_budget=4096):
+    if (type(s) is not Search or s not in admitted or not s.warrant or not s.needs or type(s.root) is not JoinIntent
+            or not all(_nat(n) and n for n in (node_budget,course_budget))
+            or any(x not in admitted for x in source_dependencies(s))):
+        raise DiscoveryHold('unadmitted interinstitutional reproduction search')
+    templates,inventory=role_inventory(s.root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     if len({n.key for n in s.needs})!=len(s.needs):raise DiscoveryHold('duplicate interinstitutional need')
     menus=[]
     for n in s.needs:

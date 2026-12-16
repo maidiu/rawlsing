@@ -497,6 +497,21 @@ class Study:
             raise Held("changed frozen comparison evidence")
         return tuple(results)
 
+    def receive_frozen_rivals(self, panel, frame, targets, features, blocks, domains, *,
+                              comparisons, discovery_options, rival_options=None,
+                              target_budget=32, signature_cap=65536):
+        """Direct complete-count rival receipt through the incumbent retained batch.
+
+        Use the B76 unique allocation rather than a second solver search.
+        The separate modeled policy/certificate entrypoint remains available;
+        this route makes no partial-response or independent sampling claim.
+        """
+        from B76_RETAINED_RIVAL_RECEPTION import investigate_retained
+        return investigate_retained(self, panel, frame, targets, features, blocks, domains,
+                                    comparisons=comparisons, discovery_options=discovery_options,
+                                    rival_options=rival_options, target_budget=target_budget,
+                                    signature_cap=signature_cap)
+
     def plan_frozen_scientific_inquiry(self, panel, frame, targets, features, blocks, domains, *,
                                       target_study, target_panel, target_frame, mapping,
                                       discovery_options, inquiry_options, rival_options=None,

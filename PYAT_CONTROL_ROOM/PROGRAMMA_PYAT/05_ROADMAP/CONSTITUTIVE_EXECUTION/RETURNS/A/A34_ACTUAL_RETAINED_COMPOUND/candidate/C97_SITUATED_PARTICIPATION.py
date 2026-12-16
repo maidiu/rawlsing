@@ -20,6 +20,7 @@ class Condition:
     profile: object  # exact source-interpreted Event
     axes: tuple  # exact (axis, reference, reading) correspondence
     warrant: str  # independently warranted hypothetical participation prerequisite
+    component: str | None = None  # exact mapped institutional role for a joined root
 
 
 @dataclass(frozen=True)
@@ -59,12 +60,19 @@ def prepare(study,s,*,admitted,history_limits=None,lineage_limits=None,link_budg
     p=s.courses;root=p.search.root
     verify_courses(p,root,p.claims,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     if p.absent:raise DiscoveryHold('absent bounded courses remain in C73; scientific demands cannot silently omit them')
-    inventory=basis(root);templates={t.key:t for t in inventory.search.templates};axes={a.name:a for a in s.snapshot.axes}
+    from C74_INTERPENETRATION import JoinIntent
+    if type(root) is JoinIntent:
+        from C99_INTERINSTITUTIONAL_REPRODUCTION import role_inventory
+        templates,inventory=role_inventory(root,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
+    else:
+        local=basis(root);templates={(None,t.key):t for t in local.search.templates}
+        inventory=tuple((None,a.template,a.tick,a.roles,o.key) for a,o in local.assignments)
+    axes={a.name:a for a in s.snapshot.axes}
     if len({c.key for c in s.conditions})!=len(s.conditions):raise DiscoveryHold('duplicate situated profile condition')
     matches=[]
     for c in s.conditions:
-        if (type(c) is not Condition or not c.key or not c.warrant or c.template not in templates
-                or c.role not in templates[c.template].roles or type(c.first) is not int or type(c.last) is not int or c.first>c.last
+        if (type(c) is not Condition or not c.key or not c.warrant or (c.component,c.template) not in templates
+                or c.role not in templates[c.component,c.template].roles or type(c.first) is not int or type(c.last) is not int or c.first>c.last
                 or (c.bearers is not None and (not c.bearers or len(set(c.bearers))!=len(c.bearers) or not all(c.bearers)))
                 or type(c.profile) is not Event or not c.profile.axes or len(set(c.profile.axes))!=len(c.profile.axes)
                 or not set(c.profile.axes)<=axes.keys()
@@ -73,8 +81,9 @@ def prepare(study,s,*,admitted,history_limits=None,lineage_limits=None,link_budg
                        for row in c.profile.cells)):
             raise DiscoveryHold('unbound situated role/profile meaning')
         study._roles(c.profile.axes)
-        rows=tuple((o.key,dict(a.roles)[c.role]) for a,o in inventory.assignments if a.template==c.template and c.first<=a.tick<=c.last
-                   and (c.bearers is None or dict(a.roles)[c.role] in c.bearers))
+        rows=tuple((key,dict(roles)[c.role]) for component,template,tick,roles,key in inventory
+                   if (component,template)==(c.component,c.template) and c.first<=tick<=c.last
+                   and (c.bearers is None or dict(roles)[c.role] in c.bearers))
         if not rows or (c.bearers is not None and {b for _,b in rows}!=set(c.bearers)):
             raise DiscoveryHold('profile condition does not bind its complete modeled bearer scope')
         matches.append(rows)
