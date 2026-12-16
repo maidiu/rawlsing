@@ -1,0 +1,7 @@
+# B64 — bounded nested discovery of context roles and graph scopes
+
+Source: B63 099f8a6f2b582a5bb5ab76c1cf37d2c5bbfecc14, B60 table/merge, B62 context fallback, B63 normalized graph kernel. New B64 source blob 35082872b249007c6363557dd03ef241a2a58650; tests 62f51e44f5e2a5a467463d9fd2d1ffc937b629fc. Local exact SHA256 source 219816c9ab298b392cda383cb278c94d04a4cfb4d5651d0a11386e002e457423; tests 0606efe655bf5e235f6f171f18c6eb19f6f087741ff749524bdc46eadac676d4.
+
+Interleaved disjoint context/predictor scopes, empty baseline, explicit visited/unvisited and held cap census. For each outer block, nested inner folds select feature roles and either full, global or contextual graph. Context-specific unseen states use pooled training law and global graph. Exact count scoring, shared graph projection kernel, denominator conservation. Selection ties prefer fewer feature axes and then nominal parameter count. This is a bounded predictive discovery grammar, not causal role or graph authority.
+
+Executed locally: pytest -q test_B64_SCOPE_DISCOVERY.py — 6 passed in 0.61s. Generated 640-count nuisance-role discovery; joint context XOR with no unary signal; frozen discovery under outer reversal; budget census and cap; fallback kernel. Actual retained adapter written, native execution NOT_RUN (no authenticated local checkout, z3/pyarrow unavailable). No original survey claim. Native protected work, C11 allocation, FORGE/FF pause unchanged. Common receiving and canonical mirrors pending; no personal Library duplicate.
