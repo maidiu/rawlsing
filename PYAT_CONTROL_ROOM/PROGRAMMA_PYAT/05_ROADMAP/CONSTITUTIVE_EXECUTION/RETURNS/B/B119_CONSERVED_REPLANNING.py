@@ -16,17 +16,20 @@ from B91_REFINEMENT_POLICY_REPLAY import _material
 from B102_PROOF_WIRE import encode
 
 
-class ReplanChecker(CoverChecker):
-    def __init__(self,prior,history,*args,revised_minimum,**options):
+def install_state(c,prior,history,state,revised_minimum):
+    """Rebase an already verified hybrid checker onto its replayed state."""
+    if not history or state['status']=='SETTLED':raise ValueError('replan requires a nonterminal attempted history')
+    if type(revised_minimum) is not F or not 0<=revised_minimum<=c.minimum:raise ValueError('response premise may only weaken')
+    c.minimum=revised_minimum;c.frames=tuple(dict(f) for f in state['attempt_groups'])
+    c.depth=state['remaining_depth'];c.cash=state['remaining_cash'];c.prior_spent=state['spent_cost']
+    c.prior_status=state['status'];c.nodes=c.answers=0
+    c.digest=sha256(dumps(_material(('B119',c.digest,sha256(encode(prior)).hexdigest(),history,revised_minimum,c.depth,c.cash)),separators=(',',':')).encode()).hexdigest()
+
+
+class HybridContinuationChecker(CoverChecker):
+    def __init__(self,*args,**options):
         if options.get('completion_mode')!='HYBRID':raise ValueError('explicit HYBRID replanning required')
-        state=continue_policy(prior,history,*args,**options)
-        super().__init__(*args,**options)
-        if not history or state['status']=='SETTLED':raise ValueError('replan requires a nonterminal attempted history')
-        if type(revised_minimum) is not F or not 0<=revised_minimum<=self.minimum:raise ValueError('response premise may only weaken')
-        self.minimum=revised_minimum;self.frames=tuple(dict(f) for f in state['attempt_groups'])
-        self.depth=state['remaining_depth'];self.cash=state['remaining_cash'];self.prior_spent=state['spent_cost']
-        self.prior_status=state['status'];self.frozen,self.names=args[:2]
-        self.digest=sha256(dumps(_material(('B119',self.digest,sha256(encode(prior)).hexdigest(),history,revised_minimum,self.depth,self.cash)),separators=(',',':')).encode()).hexdigest()
+        super().__init__(*args,**options);self.frozen,self.names=args[:2]
 
     def assess(self,projected):
         return assess(self.g,self.rivals,projected,self.roles,self.n,self.prep,self.proof_options,self.alloc,self.frozen,self.names)
@@ -38,10 +41,21 @@ class ReplanChecker(CoverChecker):
         return labels,settled,settled,held,'UNSETTLED'
 
 
-def replan(prior,history,*args,revised_minimum,offer_budget=16,**options):
+class ReplanChecker(HybridContinuationChecker):
+    def __init__(self,prior,history,*args,revised_minimum,**options):
+        state=continue_policy(prior,history,*args,**options)
+        super().__init__(*args,**options)
+        install_state(self,prior,history,state,revised_minimum)
+
+
+def search_checker(c,offer_budget):
     if type(offer_budget) is not int or offer_budget<1:raise ValueError('positive offer budget required')
+    return _search(c.frames,c.roles,c.d,c.costs,c.sizes,c.order,c.minimum,c.depth,c.cash,offer_budget,c.node_cap,c.answer_cap,c.outcome_cap,c.assess,c.decide)
+
+
+def replan(prior,history,*args,revised_minimum,offer_budget=16,**options):
     c=ReplanChecker(prior,history,*args,revised_minimum=revised_minimum,**options)
-    q=_search(c.frames,c.roles,c.d,c.costs,c.sizes,c.order,c.minimum,c.depth,c.cash,offer_budget,c.node_cap,c.answer_cap,c.outcome_cap,c.assess,c.decide)
+    q=search_checker(c,offer_budget)
     return dict(q,prior_spent=c.prior_spent,prior_status=c.prior_status,remaining_cash=c.cash,remaining_depth=c.depth,grade='MODELED_REPLAN_NOT_ACTUAL_ACQUISITION')
 
 

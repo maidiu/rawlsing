@@ -17,15 +17,16 @@ from B101_QUANTITATIVE_PROOF_REPLAY import QueryProof,RivalProof,AssessmentRecei
 from B110_PARTIAL_ASSESSMENT_RECEIPTS import PartialAssessmentReceipt
 from B111_DIRECT_ALLOCATION_WITNESSES import AllocationWitnessReceipt
 from B117_HYBRID_ASSESSMENT_RECEIPTS import HybridReceipt
+from B122_INQUIRY_CHAIN_TYPES import Stage,InquiryChain
 
 # Stable format identifiers, not import paths. No arbitrary class resolution.
 _RECORDS=dict((name,t) for name,t in (
     ('offer',Offer),('scoped-offer',ScopedOffer),('policy',Certificate),
     ('sign-query',SignQuery),('sign-rival',SignRival),('sign-assessment',SignReceipt),
     ('quant-claim',Claim),('quant-query',QueryProof),('quant-rival',RivalProof),('quant-assessment',AssessmentReceipt),
-    ('partial-quant-assessment',PartialAssessmentReceipt),('allocation-witness',AllocationWitnessReceipt),('hybrid-assessment',HybridReceipt)))
+    ('partial-quant-assessment',PartialAssessmentReceipt),('allocation-witness',AllocationWitnessReceipt),('hybrid-assessment',HybridReceipt),('inquiry-stage',Stage),('inquiry-chain',InquiryChain)))
 _TAGS={v:k for k,v in _RECORDS.items()}
-_ROOTS=(Certificate,SignReceipt,AssessmentReceipt,PartialAssessmentReceipt,AllocationWitnessReceipt,HybridReceipt)
+_ROOTS=(Certificate,SignReceipt,AssessmentReceipt,PartialAssessmentReceipt,AllocationWitnessReceipt,HybridReceipt,InquiryChain)
 _VERSION='CEI-PROOF-1'
 
 
