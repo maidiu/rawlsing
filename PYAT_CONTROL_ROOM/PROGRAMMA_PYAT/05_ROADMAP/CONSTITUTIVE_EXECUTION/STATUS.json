@@ -7,11 +7,11 @@
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A86_EXACT_A85_OFFLINE_INSTALLED_255_PYTHON",
+      "state": "A87_EXACT_PROSPECTIVE_NATIVE_OVERLAY_TREE__OWNER_HELD",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A86_ACTUAL_A85_INSTALL_AND_OWNER_ROUTING.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A87_NATIVE_SOURCE_OVERLAY_RECEIPT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -395,6 +395,19 @@
         ],
         "solver": "upstream Z3 4.13.3 matching local library; not official wheel",
         "scope": "OFFLINE_NO_DEPS_INSTALL_ACTUAL__PHYSICAL_AND_NATIVE_HELD"
+      },
+      "a87_receiving": {
+        "tree": "f605de2e6db5310fad5f64ba58a17fe30a53e284",
+        "native": "f66d102ff09d76b6a125307e775669222b363b1a",
+        "counts": {
+          "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 356,
+          "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 28,
+          "KEEP_IDENTICAL": 48
+        },
+        "proposal": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A87_NATIVE_SOURCE_OVERLAY_PROPOSAL.json",
+        "nativeOutside": 338,
+        "preservedRoot": 25,
+        "authority": "NO_NATIVE_REF_WRITE"
       }
     },
     "B": {
