@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A101_C111_D79_D81_RECEIVED_AND_EXECUTED__FULL_COLLECTED_SUITE_B123_AND_NATIVE_RECEIVING_PENDING",
+  "status": "A102_B123_41_RUNTIME_41_TESTS_INTEGRATED__162_B_COURTS_PASS__FULL_SUITE_INSTALL_AND_NATIVE_RECEIVING_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A101_C111_D79_D81_RECEIVED_AND_EXECUTED__FULL_COLLECTED_SUITE_B123_AND_NATIVE_RECEIVING_PENDING",
+      "state": "A102_B123_41_RUNTIME_41_TESTS_INTEGRATED__162_B_COURTS_PASS__FULL_SUITE_INSTALL_AND_NATIVE_RECEIVING_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -1027,6 +1027,21 @@
             "D81_harness": "384 reader-to-batch comparisons; 384 oracles; 1152 budget comparisons; 8 malformed refused"
           },
           "remaining": "full collected suite and fresh official install at A101, B123 86-change reconstruction/intake, native consumer/union, independent review, G4 receiving NOT_RUN or pending"
+        },
+        "a102_b123_integration": {
+          "state": "B123_INTEGRATED_INTO_A101__162_B_COURTS_PASS__A102_FULL_SUITE_INSTALL_NATIVE_PENDING",
+          "receipt": "RETURNS/A/A102_B123_INTEGRATION_ON_LIVE_A101.md",
+          "peer_cut": "68155239a7737ae38a0be8c971d49b71620db8cb",
+          "science_cut": "fdd8f5c0204a352b57e4fdd4a9a470710e547d19",
+          "candidate_version": "0.0.101",
+          "pinned_files": 539,
+          "added": "41 runtime modules + 41 test modules (82 exact overlay blobs verified); B70 exact postimage; 42 neutral court registrations",
+          "preserved": "A100/A101 files, C111/D79-D81 changes, all 453 incumbent A98/A100/A101 blobs",
+          "executed": {
+            "compile": "539/539 pinned files verified and compiled",
+            "B_courts": "162 passed in 38.35s (41 new B123 modules + test_B70)"
+          },
+          "remaining": "fresh official installed A102 courts, full combined suite at A102, native union/consumer, independent nonauthor review, G4/paired receiving NOT_RUN or pending"
         }
       }
     },

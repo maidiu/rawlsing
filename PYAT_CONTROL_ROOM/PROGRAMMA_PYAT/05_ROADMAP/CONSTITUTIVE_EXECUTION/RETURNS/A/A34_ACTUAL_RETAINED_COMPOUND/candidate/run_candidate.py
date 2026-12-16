@@ -15,6 +15,48 @@ import venv
 ROOT = Path(__file__).resolve().parent
 J42_COMMIT = "f53cb0d2bce52640268c844c398bbd8007d28edc"
 INSTALLED_COURTS = (
+    "test_B100_QUANTITATIVE_INQUIRY.py",
+    "test_B101_QUANTITATIVE_PROOF_REPLAY.py",
+    "test_B102_PROOF_WIRE.py",
+    "test_B103_RETAINED_QUANTITATIVE_PROOFS.py",
+    "test_B104_CALIBRATION_PROVENANCE.py",
+    "test_B105_PARTIAL_QUANTITATIVE_LAWS.py",
+    "test_B106_PARTIAL_QUANTITATIVE_POLICY.py",
+    "test_B110_PARTIAL_ASSESSMENT_RECEIPTS.py",
+    "test_B111_DIRECT_ALLOCATION_WITNESSES.py",
+    "test_B112_QUANTITATIVE_SCOPE_QUOTIENT.py",
+    "test_B113_SCOPE_QUOTIENT_POLICY.py",
+    "test_B114_CONSERVATIVE_QUANTITATIVE_BOUNDS.py",
+    "test_B115_HYBRID_QUANTITATIVE_COURT.py",
+    "test_B117_HYBRID_ASSESSMENT_RECEIPTS.py",
+    "test_B118_CERTIFIED_POLICY_CONTINUATION.py",
+    "test_B119_CONSERVED_REPLANNING.py",
+    "test_B120_RETAINED_HYBRID_RECEPTION.py",
+    "test_B121_RETROSPECTIVE_INQUIRY.py",
+    "test_B122_CONTINUING_INQUIRY_CHAIN.py",
+    "test_B78_COMPOSITION_TRANSFER.py",
+    "test_B79_RELATIONAL_TRANSFER.py",
+    "test_B80_COMPOSITION_DISCOVERY.py",
+    "test_B81_PARTIAL_CONTEXT_TRANSFER.py",
+    "test_B82_CONTEXT_INQUIRY.py",
+    "test_B83_ATTEMPT_AWARE_POLICY.py",
+    "test_B84_ATTEMPT_POLICY_REPLAY.py",
+    "test_B85_RETAINED_CONTEXT_TRANSFER.py",
+    "test_B86_FROZEN_CONTEXT_LAWS.py",
+    "test_B87_CONTEXT_REFINEMENT.py",
+    "test_B88_JOINT_CONTEXT_CONCLUSIONS.py",
+    "test_B89_REFINEMENT_RIVALS.py",
+    "test_B90_REFINEMENT_INQUIRY.py",
+    "test_B91_REFINEMENT_POLICY_REPLAY.py",
+    "test_B92_FIXED_DENOMINATOR_FEASIBILITY.py",
+    "test_B93_REFINEMENT_ASSESSMENT.py",
+    "test_B94_RETAINED_REFINEMENT_CYCLE.py",
+    "test_B95_PROOF_BEARING_POLICY_REPLAY.py",
+    "test_B96_FIXED_ASSESSMENT_RECEIPTS.py",
+    "test_B97_RETAINED_PROOF_RECEPTION.py",
+    "test_B98_QUANTITATIVE_RIVALS.py",
+    "test_B99_FROZEN_QUANTITATIVE_BANDS.py",
+    "test_B70_EXCLUSION_CERTIFICATES.py",
     "test_C103_CONDITIONAL_COHORT.py",
     "test_C104_JOINT_INQUIRY.py",
     "test_C105_CORRELATED_ACCESS.py",
@@ -212,6 +254,8 @@ def installed_courts(root, python, temp, env):
         "required = ('C102_COHORT_DISTRIBUTION', 'C101R_JOINT_DISTRIBUTION',\n"
         "            'mastra.inquiry', 'mastra.field', 'mastra.participation',\n"
         "            'native_priority_readers', 'run_candidate',\n"
+        "            'B122_CONTINUING_INQUIRY_CHAIN', 'B120_RETAINED_HYBRID_RECEPTION',\n"
+        "            'B121_RETROSPECTIVE_INQUIRY', 'B102_PROOF_WIRE',\n"
         "            'rawlsing_next.pre553_empirical_objects',\n"
         "            'rawlsing_next.sourcefree_world.nonparent')\n"
         "for name in required:\n"
