@@ -56,9 +56,10 @@ def policy(frozen,names,left,right,axes,*,left_n,right_n,field_costs,sizes,max_o
         if pairs is None:return dict(status='HELD',**meta,grade=GRADE)
         return assess_pairs(rs,pairs,meta,lambda fs:_problem(g,*fs,roles,n,prep),proof,grade=GRADE)
     def decide(q):
-        if q['status']!='ASSESSED': return tuple((r.name,'HELD') for r in rs),False,False,True,'UNSETTLED'
-        labels=tuple((r.name,s) for r,s,_,_ in q['classification']); settled=all(s in ('NECESSARY','IMPOSSIBLE') for _,s in labels)
-        return labels,settled,settled,False,'UNSETTLED'
+        if 'classification' not in q: return tuple((r.name,'HELD') for r in rs),False,False,True,'UNSETTLED'
+        labels=tuple((r.name,s) for r,s,_,_ in q['classification']); held=q['status']!='ASSESSED' or any(s=='HELD' for _,s in labels)
+        settled=not held and all(s in ('NECESSARY','IMPOSSIBLE') for _,s in labels)
+        return labels,settled,settled,held,'UNSETTLED'
     result=_search(frames,roles,d,field_costs,sizes,max_order,minimum_fraction,depth,cost_cap,offer_budget,node_cap,answer_cap,outcome_cap,assess,decide)
     return dict(result,frozen=frozen,frames=names,completion_mode=mode,grade='PARTIAL_QUANTITATIVE_MODELED_INQUIRY_NOT_ACTUAL_MEASUREMENT')
 
