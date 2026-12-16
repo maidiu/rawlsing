@@ -26,8 +26,13 @@ def second_stage(history,ad):
     new=replace(history,stages=(*history.stages,stage))
     return new,(*ad,parent,*proposals,stage,new)
 
-def test_temporal_refusal_preserves_material_change_and_local_entrances(tmp_path):
+def test_temporal_refusal_preserves_material_change_and_local_entrances(tmp_path,monkeypatch):
     import A20_TEMPORAL_JOINT_COURT as a
+    import temporal_method_candidate as incumbent
+    # The inherited A20 test dynamically loads a second module identity.
+    # Use exactly the runtime owner's typed classes throughout this court.
+    monkeypatch.setattr(a,'C',incumbent)
+    monkeypatch.setattr(a.t,'CAND',incumbent)
     from B08_ECONOMY_FIXTURE import acquire,issue_followup
     from mastra.test_cycle import study
     from mastra import recipient as r
