@@ -8,6 +8,7 @@ from dataclasses import dataclass,replace
 from C115_BECOMING_FORMATIONS import require,episode_id
 from C141_FRONTIER_FORMATION_CONTINUATION import Plan as OriginPlan,screen as screen_owner
 from C129_FORWARD_PROFILE_STAFFING import Plan as LocalPlan,read as local_owner
+from C124_FORWARD_RECIPIENT import material_histories
 
 @dataclass(frozen=True)
 class Request:
@@ -33,6 +34,7 @@ class EpisodeSupport:
     profile_witnesses: tuple  # (index in exact local profiles, witness indices)
     state: str
     selected: None=None
+    material_history: tuple=()
 
 @dataclass(frozen=True)
 class Reading:
@@ -55,7 +57,8 @@ def _validate(request,admitted):
             and type(request.stage) is Stage and request.stage in admitted
             and request.stage.parent_id==request.joint.parent_id
             and request.joint.parent_id in request.origin.requests
-            and type(request.observations) is tuple and type(request.authorized_offers) is tuple,
+            and type(request.observations) is tuple and request.observations==request.stage.observations
+            and type(request.authorized_offers) is tuple,
             'unadmitted compound-to-recipient request')
     expected=replace(request.origin.history,stages=(*request.origin.history.stages,request.stage))
     require(request.recipient.demand.history==expected and expected in admitted,
@@ -92,6 +95,9 @@ def _associate(request,screened,local):
                     'changed individual material challenge correspondence')
             rivals[eid]=(rival,evaluation)
     require(set(rivals)==set(old),'missing screened material challenge witness')
+    paths=dict(material_histories(local.base.family))
+    require(set(paths)==set(old) and all(paths[eid][-1][6]==v[1] for eid,v in rivals.items()),
+            'screened observation evaluation changed in cumulative history')
     by_scope={}
     def group(scope,rows,available):
         require(scope not in by_scope and all(e.scope==scope and old.get(episode_id(e))==e for e in rows),
@@ -114,7 +120,8 @@ def _associate(request,screened,local):
             e=old.get(w.episode)
             require(e is not None and e.scope==p.scope and w.schedule==e.schedule
                     and w.current_unresolved==e.unresolved and w.earlier_unresolved==e.prior_unresolved
-                    and w.access_contingent==e.access_contingent and w.lifetime_burdens==e.lifetime_burdens,
+                    and w.access_contingent==e.access_contingent and w.lifetime_burdens==e.lifetime_burdens
+                    and w.material_history==paths[w.episode],
                     'profile staffing changed exact screened episode')
             indexes.setdefault(w.episode,{}).setdefault(i,[]).append(j)
     out=[]
@@ -131,7 +138,7 @@ def _associate(request,screened,local):
         out.append(EpisodeSupport(eid,e.scope,rival['material_id'],rival['empirical_id'],
             rival['empirical']['status'],rival['material'],evaluation,rival['joint'],
             recipe.state if recipe is not None else 'NO_INDEPENDENT_GROSS_RECIPE_CHALLENGE',
-            witnesses,state))
+            witnesses,state,material_history=paths[eid]))
     return Reading(request,screened,local,tuple(out),
                    'COMPLETE_BOUNDED_SCREENED_PROFILE_READ'
                    if local.state=='COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING'

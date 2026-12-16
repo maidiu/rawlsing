@@ -17,18 +17,28 @@ class JointProposal:
     max_signals: int = 12
     grade: str = 'MODELED_COMPOUND_CONJECTURES__NOT_RECEIPTS'
     bridge_budget: int = 8
+    model_receipt: str = ''  # canonical callback receipt; never scientific authority
 
-def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8):
+def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
+              history=None,cell_budget=8192,timeout_ms=2000):
     """One guarded callback receives real retained empirical configurations AND
     the material/relational history. The two channels remain distinct.
     """
     from B125_SEMANTIC_ORIGINATION import read_cut, originate as scan, compile_rivals, encode
-    from B126_SEMANTIC_CONTINUATION import _guarded_callback
+    from B126_SEMANTIC_CONTINUATION import _guarded_callback,adjudicate
+    from B135_FROZEN_RESEARCH import reopen
+    from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
     require(integer(max_signals) and 1<=max_signals<=32 and integer(scan_budget) and 1<=scan_budget<=256,'bounded signal context')
     cut=read_cut(study)
     require(integer(bridge_budget) and bridge_budget<=256,'bounded bridge inquiry')
-    discovery=scan(study,budget=scan_budget,bridge_budget=bridge_budget)
-    signals=discovery['signals'][:max_signals]
+    frozen=None; assessment=None
+    if history is None:
+        discovery=scan(study,budget=scan_budget,bridge_budget=bridge_budget)
+        signals=discovery['signals'][:max_signals]
+    else:
+        discovery,frozen=reopen(study,history,expected_cut=cut['cut'])
+        signals=discovery['signals']
+        assessment=adjudicate(study,frozen['rivals'],cell_budget=cell_budget,timeout_ms=timeout_ms)
     if not signals:
         raise DiscoveryHold('no qualifying retained empirical configuration')
     payload=dict(task='Propose genuinely distinct material formations and measurable rival predictions. '
@@ -47,9 +57,25 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge
                           'preserve every prior need and bearer, with empty alternatives for no provision. '
                           'Optional lifecycle rows: kind/identity/triggers/account; kinds entry, departure, collective_formation, need_emergence, need_retirement. '
                           'Explicit lifecycle accounts for every new or retired need; no new entrant veto.'))
-    raw=_guarded_callback(study,proposer,encode(payload))
-    packet=decode(raw);exact(packet,'empirical formations')
-    compiled=compile_rivals(packet['empirical'],cut['domains'],signals)
+    if frozen is not None:
+        payload['task']='Construct materially distinct possible formations associated with the frozen scientific rival identities. Do not rewrite their empirical claims. The empirical assessment and independent material challenge are different evidence channels; neither establishes the other.'
+        payload['empirical']['frozen_rivals']=frozen['rivals']
+        payload['empirical']['current_challenge']={k:v for k,v in assessment.items() if k not in ('proof','pair_proof')}
+        payload['empirical']['history_record']=discovery['record_id']
+        del payload['contract']['empirical']
+    payload['output_contract']=payload['contract']
+    prompt=encode(payload)
+    raw=_guarded_callback(study,proposer,prompt)
+    model_receipt=receipt_for(proposer,prompt,raw)
+    packet=decode(raw)
+    if frozen is None:
+        exact(packet,'empirical formations')
+        compiled=compile_rivals(packet['empirical'],cut['domains'],signals)
+    else:
+        exact(packet,'formations')
+        require(reopen(study,history,expected_cut=cut['cut'])==(discovery,frozen),
+                'changed scientific lineage during material conjecture')
+        compiled=frozen
     rows=packet['formations'];require(type(rows) is list and 2<=len(rows)<=8,'plural formations required')
     edits={}
     for row in rows:
@@ -76,7 +102,7 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge
         signatures.add(sig)
         rivals.append((rival['name'],rival['id'],Proposal(episode_id(parent),canonical(e),'')))
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
-    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget)
+    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt))
 
 @dataclass(frozen=True)
 class MaterialObservation:
@@ -113,9 +139,20 @@ def evaluate_material(episode,field,observations):
     unknown=tuple(i for i,v in enumerate(values) if v is None)
     return ('CONTRADICTED' if bad else 'UNRESOLVED' if unknown else 'COMPATIBLE',values,bad,unknown)
 
+def validate_material_observations(parent_id,observations,admitted):
+    observations=tuple(observations)
+    require(len(observations)<=128 and len(set(observations))==len(observations),'bounded distinct material observations')
+    for o in observations:
+        require(type(o) is MaterialObservation and o in admitted and o.parent_id==parent_id
+                and o.kind in ('closing_stock','lifetime_burden','occurrence','relation_exercised','need_attained')
+                and type(o.key) is str and o.key and integer(o.lo) and integer(o.hi) and o.lo<=o.hi
+                and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised','need_attained') or o.hi<=1),
+                'unadmitted or invalid independent material observation')
+    return observations
+
 def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
            schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000,
-           access_plans=None,role_budget=4096,access_case_budget=4096,recipe_plans=None):
+           access_plans=None,role_budget=4096,access_case_budget=4096,recipe_plans=None,history=None):
     """Read both courts on the same named rival without converting one into the other.
     Returns all material alternatives, including contradicted/held ones.
     """
@@ -130,26 +167,28 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         require(type(accepted) is Proposal and accepted in admitted and accepted.warrant
                 and accepted.parent_id==candidate.parent_id and accepted.packet==candidate.packet,
                 'changed material proposal at admission')
-    observations=tuple(observations)
-    require(len(observations)<=128 and len(set(observations))==len(observations),'bounded distinct material observations')
-    for o in observations:
-        require(type(o) is MaterialObservation and o in admitted and o.parent_id==joint.parent_id
-                and o.kind in ('closing_stock','lifetime_burden','occurrence','relation_exercised','need_attained')
-                and type(o.key) is str and o.key and integer(o.lo) and integer(o.hi) and o.lo<=o.hi
-                and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised','need_attained') or o.hi<=1),
-                'unadmitted or invalid independent material observation')
+    observations=validate_material_observations(joint.parent_id,observations,admitted)
     empirical=decode(joint.empirical_packet)
     origin=decode(joint.discovery)
     require(integer(joint.scan_budget) and 1<=joint.scan_budget<=256 and integer(joint.max_signals)
             and 1<=joint.max_signals<=32 and integer(joint.bridge_budget) and joint.bridge_budget<=256,
             'invalid original scan bounds')
-    require(canonical(scan(study,budget=joint.scan_budget,bridge_budget=joint.bridge_budget))==joint.discovery,'forged or changed discovery evidence')
-    require(origin['cut']==cut['cut'] and {r['id'] for r in empirical['rivals']}=={i for _,i,_ in joint.rivals},
+    if origin.get('kind')=='FROZEN_CONTINUING_RESEARCH':
+        from B135_FROZEN_RESEARCH import reopen
+        current_origin,current_rivals=reopen(study,history,expected_cut=cut['cut'])
+        require(canonical(current_origin)==joint.discovery and current_rivals==empirical,
+                'changed frozen scientific lineage or active rivals')
+        signals=origin['signals']
+    else:
+        require(history is None,'fresh joint cannot be rebound to another scientific history')
+        require(canonical(scan(study,budget=joint.scan_budget,bridge_budget=joint.bridge_budget))==joint.discovery,'forged or changed discovery evidence')
+        signals=origin['signals'][:joint.max_signals]
+    require(origin['cut']==cut['cut'] and [(r['name'],r['id']) for r in empirical['rivals']]==[(n,i) for n,i,_ in joint.rivals],
             'stale empirical rivals or origins')
     # Recompile the original claims, not trusting caller-supplied rival hashes.
     reconstructed={'reason':empirical['reason'],'rivals':[
         {k:v for k,v in r.items() if k not in ('id','operational_signature')} for r in empirical['rivals']]}
-    require(compile_rivals(reconstructed,cut['domains'],origin['signals'][:joint.max_signals])==empirical,
+    require(compile_rivals(reconstructed,cut['domains'],signals)==empirical,
             'changed compiled scientific proposal')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
@@ -187,9 +226,12 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
                            material=status,recipe=recipe,joint=joint_status,witnesses=witnesses))
     require(read_cut(study)['cut']==cut['cut'] and joint in admitted and all(o in admitted for o in observations),
             'source or material receipt revoked')
+    if origin.get('kind')=='FROZEN_CONTINUING_RESEARCH':
+        require(reopen(study,history,expected_cut=cut['cut'])==(origin,empirical),'scientific lineage changed during compound challenge')
     return dict(cut=cut['cut'],empirical=a,material=material,observations=observations,rivals=tuple(report),
+                model_receipt=decode(joint.model_receipt) if joint.model_receipt else None,
+                scientific_history_record=origin.get('record_id'),
                 selected=None,probability=None,actual_history=None)
-
 
 def compound_status(empirical_status,material_status,recipe):
     return ('COMPOUND_ACCOUNT_CONTRADICTED' if empirical_status=='PREDICTION_CONTRADICTED'
@@ -200,7 +242,7 @@ def compound_status(empirical_status,material_status,recipe):
 def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
              observations=(),access_plans=None,recipe_plans=None,
              schedule_budget=4096,role_budget=4096,access_case_budget=4096,
-             authorized_offers=(),cell_budget=8192,timeout_ms=2000):
+             authorized_offers=(),cell_budget=8192,timeout_ms=2000,history=None):
     """Retest the exact compound conjectures after separately acquired evidence.
 
     The old actual Study must remain readable: no forged historical scan, no
@@ -224,9 +266,10 @@ def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
     baseline=screen(old_study,parent,field,joint,proposals,admitted=admitted,
                     observations=observations,access_plans=access_plans,recipe_plans=recipe_plans,
                     schedule_budget=schedule_budget,role_budget=role_budget,access_case_budget=access_case_budget,
-                    authorized_offers=authorized_offers,cell_budget=cell_budget,timeout_ms=timeout_ms)
+                    authorized_offers=authorized_offers,cell_budget=cell_budget,timeout_ms=timeout_ms,history=history)
     active=decode(joint.empirical_packet)['rivals']
-    signals=decode(joint.discovery)['signals'][:joint.max_signals]
+    origin=decode(joint.discovery)
+    signals=origin['signals'] if origin.get('kind')=='FROZEN_CONTINUING_RESEARCH' else origin['signals'][:joint.max_signals]
     previous=dict(basis=digest(old_cut['basis']),meanings=old_cut['meanings'],
                   source_pin_ids=[digest(p) for p in old_cut['pins']],active=active,active_signals=signals)
     reopened,grounds=_reopen(new_study,previous,new_cut)
@@ -243,6 +286,10 @@ def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
             and read_cut(old_study)['cut']==old_cut['cut'] and read_cut(new_study)['cut']==new_cut['cut']
             and (old_study.calls,new_study.calls)==(old_calls,new_calls),
             'changed source or implicit acquisition during compound reassessment')
+    if origin.get('kind')=='FROZEN_CONTINUING_RESEARCH':
+        from B135_FROZEN_RESEARCH import reopen
+        require(reopen(old_study,history,expected_cut=old_cut['cut'])==(origin,decode(joint.empirical_packet)),
+                'changed frozen scientific lineage during additive reassessment')
     return dict(before=baseline,after=dict(baseline,cut=new_cut['cut'],empirical=assessment,rivals=rows),
                 added=added,material_witness_ids=tuple(episode_id(e) for e,f in baseline['material'].episodes),
                 grade='ADDITIVE_EMPIRICAL_REASSESSMENT__MATERIAL_CONSTITUTION_UNCHANGED',

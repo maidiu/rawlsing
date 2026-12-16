@@ -163,7 +163,7 @@ def originate(study,plan,proposer,*,admitted):
         'COMPLETE_BOUNDED_SOLICITATION' if all(x.state=='PROPOSED_NOT_ADMITTED' for x in rows)
         else 'PARTIAL_MATERIAL_FRONTIER')
 
-def screen(study,plan,joint,stage,*,admitted,observations=(),authorized_offers=()):
+def screen(study,plan,joint,stage,*,admitted,observations=None,authorized_offers=()):
     """Independently admitted proposals and exact material challenge.
 
     Outputs a candidate History for C124/C139 to receive independently.
@@ -178,6 +178,10 @@ def screen(study,plan,joint,stage,*,admitted,observations=(),authorized_offers=(
     require(family.state=='COMPLETE_BOUNDED_FORWARD_HISTORY' and stage.parent_id in parents,
             'unsearched material predecessor')
     parent,field=parents[stage.parent_id]
+    require(type(stage.observations) is tuple and
+            (observations is None or observations==stage.observations),
+            'independent observations must be part of exact admitted Stage')
+    observations=stage.observations
     report=owner(study,parent,field,joint,stage.proposals,admitted=admitted,
                  observations=observations,authorized_offers=authorized_offers,
                  schedule_budget=plan.history.schedule_budget,role_budget=plan.history.role_budget,

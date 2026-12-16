@@ -11,6 +11,7 @@ class Stage:
     proposals: tuple
     access_plans: tuple | None = None
     recipe_plans: tuple | None = None
+    observations: tuple = ()  # independently admitted C117 material challenge
 
 @dataclass(frozen=True)
 class History:
@@ -52,6 +53,7 @@ class Family:
     recipe_readings: tuple
     visited: tuple
     selected: None=None
+    material_readings: tuple=()  # stage-local exact (episode_id,evaluation) census
 
 def replay(history,*,admitted):
     """Reconstruct exact root and every stage; never trust a caller's Field."""
@@ -60,7 +62,8 @@ def replay(history,*,admitted):
             and all(integer(n) and n>0 for n in (history.root_budget,history.schedule_budget,
                  history.role_budget,history.case_budget)), 'unadmitted bounded forward history')
     pairs=roots(history.root,admitted=admitted,schedule_budget=history.root_budget)
-    levels=[tuple(e for e,f in pairs)];recipes=[];visited=[]
+    from C117_COMPOUND_FORMATION_INQUIRY import validate_material_observations,evaluate_material
+    levels=[tuple(e for e,f in pairs)];recipes=[];visited=[];materials=[]
     for stage in history.stages:
         require(type(stage) is Stage and stage in admitted and type(stage.proposals) is tuple,
                 'unadmitted historical stage')
@@ -68,6 +71,8 @@ def replay(history,*,admitted):
         require(len(candidates)==1,'unbound or ambiguous conditional historical prefix')
         parent,field=candidates[0]
         require(parent in admitted,'unadmitted conditional parent witness')
+        require(type(stage.observations) is tuple,'exact material observation tuple required')
+        observations=validate_material_observations(stage.parent_id,stage.observations,admitted)
         if stage.recipe_plans is None:
             recipes.append((None,)*len(stage.proposals))
         else:
@@ -85,12 +90,17 @@ def replay(history,*,admitted):
                 role_budget=history.role_budget,case_budget=history.case_budget)
         visited.append((out.visited,out.held))
         if out.state!='COMPLETE_BOUNDED_MODELED_SUCCESSORS':
-            return Family(history,out.state,tuple(levels),tuple(recipes),tuple(visited)),()
+            return Family(history,out.state,tuple(levels),tuple(recipes),tuple(visited),
+                          material_readings=tuple(materials)),()
         pairs=out.episodes
         levels.append(tuple(e for e,f in pairs))
+        materials.append(tuple((episode_id(e),evaluate_material(e,f,observations) if observations else
+                                ('COMPATIBLE',(),(),())) for e,f in pairs))
         if not pairs:
-            return Family(history,'NO_APPLICABLE_OR_FEASIBLE_SUCCESSOR',tuple(levels),tuple(recipes),tuple(visited)),()
-    return Family(history,'COMPLETE_BOUNDED_FORWARD_HISTORY',tuple(levels),tuple(recipes),tuple(visited)),pairs
+            return Family(history,'NO_APPLICABLE_OR_FEASIBLE_SUCCESSOR',tuple(levels),tuple(recipes),tuple(visited),
+                          material_readings=tuple(materials)),()
+    return Family(history,'COMPLETE_BOUNDED_FORWARD_HISTORY',tuple(levels),tuple(recipes),tuple(visited),
+                  material_readings=tuple(materials)),pairs
 
 def recipe_history(family,final_pid):
     """Exact source challenge on each traversed conditional stage, not siblings."""
@@ -118,6 +128,53 @@ def recipe_path_qualified(path):
     return bool(path) and all(x[3]=='MAPPED_RECIPE_COMPATIBLE' for x in path)
 
 
+def material_histories(family):
+    """Full cumulative independently challenged path for each final episode.
+
+    Only the actual traversed predecessor at each earlier cut is carried.
+    Missing challenge is explicit, never an empirical positive. The whole
+    observation provenance stays bound to its exact stage and episode.
+    """
+    stages=family.history.stages
+    require(family.state=='COMPLETE_BOUNDED_FORWARD_HISTORY' and stages
+            and len(family.material_readings)==len(stages)
+            and len(family.levels)==len(stages)+1,'incomplete material challenge history')
+    prefix=[]
+    for i,(stage,readings) in enumerate(zip(stages,family.material_readings)):
+        episodes=family.levels[i+1]
+        by_id={episode_id(e):e for e in episodes};evaluations=dict(readings)
+        require(len(by_id)==len(episodes)==len(evaluations)==len(readings)
+                and set(by_id)==set(evaluations),'changed material challenge episode census')
+        provenance=tuple((o.parent_id,o.kind,o.key,o.lo,o.hi,o.source,o.correspondence)
+                         for o in stage.observations)
+        pids={key(p.packet) for p in stage.proposals}
+        def row(eid):
+            e=by_id[eid];evaluation=evaluations[eid]
+            require(e.assumption_ids and e.assumption_ids[-1] in pids
+                    and type(evaluation) is tuple and len(evaluation)==4
+                    and evaluation[0] in ('COMPATIBLE','CONTRADICTED','UNRESOLVED')
+                    and len(evaluation[1])==len(provenance),
+                    'changed material challenge evaluation')
+            state=evaluation[0] if provenance else 'NO_INDEPENDENT_MATERIAL_CHALLENGE'
+            return (i,stage.parent_id,e.assumption_ids[-1],eid,state,provenance,evaluation)
+        if i+1<len(stages):
+            eid=stages[i+1].parent_id
+            require(eid in by_id,'unbound traversed material challenge')
+            prefix.append(row(eid))
+        else:
+            return tuple((eid,(*prefix,row(eid))) for eid in by_id)
+
+
+def material_path_clear(path):
+    """No adverse independent material observation on this exact path.
+
+    Unchallenged is not independently corroborated. It preserves prior
+    no-observation model behavior; unresolved or contradicted challenges
+    prevent stronger continuing qualification, not raw modeled support.
+    """
+    return bool(path) and all(x[4] in ('COMPATIBLE','NO_INDEPENDENT_MATERIAL_CHALLENGE') for x in path)
+
+
 @dataclass(frozen=True)
 class Case:
     scope: tuple
@@ -133,6 +190,7 @@ class Case:
     recipe_state: str
     grade: str='CONDITIONAL_FORMATION_AND_RETAINED_SOURCE__NOT_WORLD'
     recipe_history: tuple = ()
+    material_histories: tuple = ()  # (episode_id, full exact challenged path)
 
 @dataclass(frozen=True)
 class Reading:
@@ -210,7 +268,7 @@ def _read(study,finding,demand,*,admitted,entrances):
                     and world.step['state']==HELD_WORLD_STATE and not world.step['cells'],
                     'issuing or changed entrance packet')
         provisions.append(vs)
-    rows=[]
+    rows=[];material_paths=dict(material_histories(family))
     for i,((scope,pid,es),a) in enumerate(zip(metadata,answers)):
         # Include uncertainty in negative grant laws, even with no activity.
         uncertain=any(e.prior_unresolved or e.access_contingent or e.unresolved for e in es)
@@ -220,10 +278,12 @@ def _read(study,finding,demand,*,admitted,entrances):
         # source read; they do prevent claiming independently qualified use.
         path=recipe_history(family,pid)
         require(path[-1][3]==state,'changed terminal recipe challenge')
-        qualified=recipe_path_qualified(path)
+        challenged=tuple((episode_id(e),material_paths[episode_id(e)]) for e in es)
+        qualified=recipe_path_qualified(path) and all(material_path_clear(p) for _,p in challenged)
         rows.append(Case(scope,pid,es,a['material'],a['source'],a['empirical_state'],
              a['source_full_case_law'],tuple((x,vs[i]) for x,vs in zip(entrances,provisions)),
-             uncertain,bool(a['usable_in_model'] and not uncertain and qualified),state,recipe_history=path))
+             uncertain,bool(a['usable_in_model'] and not uncertain and qualified),state,
+             recipe_history=path,material_histories=challenged))
     r._resolve(study,finding)
     require(study.calls==calls and demand in admitted and all(x in admitted for x in entrances),
             'source or recipient admission changed')

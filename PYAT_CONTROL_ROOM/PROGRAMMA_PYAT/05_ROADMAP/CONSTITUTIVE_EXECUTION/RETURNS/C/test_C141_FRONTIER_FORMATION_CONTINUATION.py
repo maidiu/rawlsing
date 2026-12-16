@@ -98,6 +98,11 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     all_ad=(*ad,j,row.joint,*entrances)
     def bind(origin,conjecture,stage,candidate,destination):
         nonlocal all_ad
+        obs=MaterialObservation(stage.parent_id,'closing_stock','voucher',1,1,
+             'independent controlled closing-stock challenge','same modeled stock/unit/cut')
+        stage=replace(stage,observations=(obs,))
+        candidate=replace(candidate,stages=(*candidate.stages[:-1],stage))
+        all_ad=(*all_ad,obs,stage,candidate)
         finding,qref,sl=source(destination,'XWYP')
         demand=Demand(candidate,'worker',qref,finding.receipt.ref,sl,('0','0'),('labor','care'),
                       'independent local worker correspondence',warrant='conditional course')
@@ -110,14 +115,12 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
         bindings=tuple(Binding(sc,links,'independent role/profile correspondence')
                        for sc in dict.fromkeys(f.scope for _,f in pairs))
         local=LocalPlan(demand,snap,'work-care','worker',axes,bindings,'controlled local profile hypothesis')
-        obs=MaterialObservation(stage.parent_id,'closing_stock','voucher',1,1,
-             'independent controlled closing-stock challenge','same modeled stock/unit/cut')
         req=Request(origin,conjecture,stage,local,(obs,),(),'independent successor recipient correspondence')
-        all_ad=(*all_ad,demand,snap,*links,*bindings,local,obs,req)
+        all_ad=(*all_ad,demand,snap,*links,*bindings,local,req)
         return finding,req
     first_f,first_req=bind(plan,j,by_parent[ids[0]],result.candidate_history,s)
     second_f,second_req=bind(next_plan,row.joint,by_parent[ids[1]],next_result.candidate_history,later)
-    denied=tuple(v for v in all_ad if v!=result.candidate_history)
+    denied=tuple(v for v in all_ad if v!=first_req.recipient.demand.history)
     with pytest.raises(DiscoveryHold):
         screened_read(s,s,first_f,first_req,admitted=denied,entrances=entrances)
     a=screened_read(s,s,first_f,first_req,admitted=all_ad,entrances=entrances)
