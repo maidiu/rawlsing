@@ -34,6 +34,7 @@ def recover(history):
             pending.extend(item(s,record['cut']) for s in record['origin']['signals'])
         else:
             seen.update(x['key'] for x in p['presented'])
+            seen.update(x['prior_key'] for x in p['presented'])
             seen.update(x['key'] for x in p['dispositions'])
             pending=p['pending'];turn=p['next_kind']
     queue=[];queued=set()

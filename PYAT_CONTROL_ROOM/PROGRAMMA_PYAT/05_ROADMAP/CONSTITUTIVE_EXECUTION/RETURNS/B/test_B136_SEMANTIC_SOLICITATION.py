@@ -7,7 +7,7 @@ from B125_SEMANTIC_ORIGINATION import originate
 from B126_SEMANTIC_CONTINUATION import pursue
 
 def test_late_higher_joint_is_not_lost(tmp_path):
-    rows=tuple((x,w,y,w,x^y,w,x,y)
+    rows=tuple((x,w,y,w,w^y,w,x,y)
                for x,w,y in product(range(2),repeat=3) for _ in range(2))
     e=acquire(tmp_path,edition_suffix="-B136-late",generated_rows=rows)
     s=study(e);s.learn("XWYZ");s.learn("XWPQ")
@@ -15,7 +15,9 @@ def test_late_higher_joint_is_not_lost(tmp_path):
     # Add another proper-face closure: X/Y/P and W/Y/P are both missing.
     nominations=originate(s,budget=0,bridge_budget=0,higher_budget=64,max_joint_order=3)["signals"]
     assert len(nominations)>1
-    target=nominations[-1];offer=tuple(target["scope"]);presented=[];calls=[]
+    target=next(v for v in nominations if set(v["scope"])=={"W","Y","P"})
+    assert nominations.index(target)>0
+    offer=tuple(target["scope"]);presented=[];calls=[]
     def proposer(raw):
         ctx=json.loads(raw);g=ctx["configurations"][0];presented.append(g["id"])
         if g.get("kind")!="UNOBSERVED_HIGHER_ORDER_JOINT" or g["scope"]!=list(offer):
@@ -46,5 +48,6 @@ def test_late_higher_joint_is_not_lost(tmp_path):
     assert all(v["id"] in presented for r in records for v in r["solicitation"]["presented"])
     assert any(r["proposal"]["rivals"] for r in records[1:])
     assert calls==[offer] and s.calls==1 and second["remaining_jobs"]==0
-    assert any(r["assessment"]["grade"]=="OBSERVED_FULL_CASE_DESCRIPTIVE_ONLY" for r in records)
+    assert any(r["assessment"]["grade"]=="OBSERVED_FULL_CASE_DESCRIPTIVE_ONLY"
+               and r["assessment"]["rival_comparisons"][0]["states"]==[[2,1]] for r in records)
     e["path"].unlink()
