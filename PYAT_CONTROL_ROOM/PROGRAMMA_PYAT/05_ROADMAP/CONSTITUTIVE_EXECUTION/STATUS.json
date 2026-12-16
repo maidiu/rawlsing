@@ -1,14 +1,14 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A98_C103_C110_D68_D78_CONVERGED__FULL_RUNTIME_NOT_RUN__NATIVE_HELD",
+  "status": "A99_SUCCESSION_BANKED__PREDECESSOR_RELEASE_ON_SESSION_CESSATION__SUCCESSOR_ACCESSION_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A98_C103_C110_D68_D78_CONVERGED__FULL_RUNTIME_NOT_RUN__NATIVE_HELD",
-      "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
+      "state": "A99_SUCCESSION_BANKED__PREDECESSOR_RELEASE_ON_SESSION_CESSATION__SUCCESSOR_ACCESSION_PENDING",
+      "lease": "PREDECESSOR_RELINQUISH_ON_COMPLETED_HANDOFF_AND_SESSION_CESSATION__PRINCIPAL_SELECTED_OPENCODE_SUCCESSOR_ACCESSION_PENDING__HOST_EXCLUSIVITY_NOT_ATTESTED",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
       "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A98_CONDITIONAL_REGENERATION_CONVERGENCE.md",
@@ -679,10 +679,8 @@
         "B109": "TYPED_ONLY_SHIFT_REPRODUCED_CONTROLLED",
         "B116": "8_MALFORMED_VARIANTS_REFUSED_BY_PEER_DETACHED_PATCH",
         "a_controlled": {
-          "pandas": "2.2.3",
-          "parity": 5,
-          "shift_refusal": 4,
-          "scope": "EXTRACTED_TYPED_DERIVATIVE_BLOCK_NOT_FULL_CANDIDATE"
+          "scope": "RETRACTED_UNESTABLISHED_EXECUTION_A99",
+          "correction": "CORRECTION A99 (2026-12-16): A96 reported five local frame-parity and four shift-refusal tests under pandas 2.2.3. The accessible common bank contains no execution log or independently reproducible receipt for those particular A-side runs; I retract the claim that I executed them. Grade NOT_RUN / execution unestablished for A96 exact implementation. B109's controlled typed-only shift and B116's eight generated malformed cases and repair remain independently authored scoped evidence at their original cuts. A96/A97/A98 exact Git source readbacks stand. This correction supersedes the A-side local-test assertion in A96 STATUS, receipt and comment #7763127219; do not inherit those counts. Run actual successor local tests."
         },
         "verifier": "42450fca7ae031e2b0316055f180eaa2f40cd2a3",
         "native_candidate_tree": "6111d63ea471a004e5773f84ff36b589cb5db759",
@@ -924,6 +922,27 @@
         "native": "OWNER_HELD",
         "union_payload_pins": 604,
         "union_source_lock": "RETURNS/A/A98_NATIVE_UNION_SOURCE_LOCK.json"
+      },
+      "succession": {
+        "state": "A99_SUCCESSION_BANKED__PREDECESSOR_RELEASE_ON_SESSION_CESSATION__SUCCESSOR_ACCESSION_PENDING",
+        "principal_selection": "PERMANENT_CEI_A_OPENCODE_SAME_OFFICE",
+        "predecessor_code": "efda92d51c4c147b8a1292cc2fa9f7edd1c1da68",
+        "predecessor_substantive_control": "8cfffff6451f2a57b765183978be939e31cfa2ab",
+        "peer_cuts": {
+          "B": "fdd8f5c0204a352b57e4fdd4a9a470710e547d19",
+          "C": "749fe7b28a7e39a4a6648b1ade35bba3ca80d751",
+          "D": "0af077f1deb3737daadd68c4443f10ee1f44818a"
+        },
+        "native": "f66d102ff09d76b6a125307e775669222b363b1a",
+        "protected": "a75b49ea80fbcd4c50654b982efce18009090687",
+        "mastra": "6fa7bfa24012f7a991f3407c9104c99f61b32bdd",
+        "source_pins": 455,
+        "native_payload_pins": 604,
+        "handoff": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A99_OPENCODE_PERMANENT_SUCCESSION.md",
+        "common_branch": "agent/pyat-cei-common-20261213-r1",
+        "predecessor_release": "ON_COMPLETED_HANDOFF_AND_SESSION_CESSATION__NO_FURTHER_WRITES_BY_PREDECESSOR",
+        "successor": "NOT_LAUNCHED_OR_HOST_VERIFIED_BY_PREDECESSOR",
+        "pending": "B78–122 substantive intake except received focused repairs; D79; A98 full official execution; native/paired/independent/mirrors"
       }
     },
     "B": {
