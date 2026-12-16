@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A77_SITUATED_REPRODUCTION_ACCESS_REVISION_OFFLINE_BUILD_DEPENDENCY_HELD",
+  "status": "A78_EXACT_CANDIDATE_ACTUAL_UPSTREAM_Z3_141_PASS_PHYSICAL_DEPENDENCY_HELD",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A77_SITUATED_REPRODUCTION_ACCESS_REVISION_OFFLINE_BUILD_DEPENDENCY_HELD",
+      "state": "A78_EXACT_CANDIDATE_ACTUAL_UPSTREAM_Z3_141_PASS_PHYSICAL_DEPENDENCY_HELD",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A77_SITUATED_REPRODUCTION_BUILD_RECEIPT.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A78_ACTUAL_UPSTREAM_SOLVER_RUNTIME_RECEIPT.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -48,7 +48,8 @@
         "A74_PAIRED_RECEIVING_PROPOSAL.json",
         "A75_PAIRED_RECEIVING_PROPOSAL.json",
         "A76_PAIRED_RECEIVING_PROPOSAL.json",
-        "A77_PAIRED_RECEIVING_PROPOSAL.json"
+        "A77_PAIRED_RECEIVING_PROPOSAL.json",
+        "A78_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "3f884699fee2f743271699927abacf36ab2fa4fc",
       "owner_patch": {
@@ -87,9 +88,9 @@
         "pinned_files": 400,
         "tree_files": 402,
         "readback": "ALL_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
-        "execution": "ACTUAL_PIN_COMPILE_400_AND_SELECTED_TESTS_9_PASS_7_Z3_DEPENDENCY_FAIL",
+        "execution": "ACTUAL_141_TARGETED_PASS_USING_UNMODIFIED_UPSTREAM_Z3_4_13_3_AND_SYSTEM_LIBZ3; FULL_COLLECTION_953_PLUS_3_MISSING_PYREADSTAT",
         "package": "3b319a3029ac31ce909a2feb7694ff6884776000",
-        "package_install": "ACTUAL_OFFLINE_NO_DEPS_WHEEL_INSTALLED_242_PYTHON_FILES_VERIFIED",
+        "package_install": "ACTUAL_OFFLINE_NO_DEPS_WHEEL_242_VERIFIED_AND_UPSTREAM_Z3_RUNTIME_IMPORT_SMOKE",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -228,6 +229,23 @@
         "D": "62ea2f1d7342b7ae91788c38aa9500d66c7c0005",
         "official_runtime": "HELD",
         "receipt": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A77_SITUATED_REPRODUCTION_BUILD_RECEIPT.md"
+      },
+      "a78_receiving": {
+        "code": "bc362926bfffecba13b37ca0ccc1008dc3b0779e",
+        "manifest": "1c1afa30b58f91c85171a20d40cf10063132e2d5",
+        "tree": "33e49e7f8d98c34477da5344856b9e1b8c4773f0",
+        "pins": 400,
+        "installed_python": 242,
+        "solver_upstream": "Z3Prover/z3@54d30f26f72ce62f5dcb5a5258f632f84858714f",
+        "solver_library_sha256": "7accc397d4ac387468b09489bdaff9d82bfac4ca6a7e339b8fbb2167edf9c1c0",
+        "tests": {
+          "scientific_package": 116,
+          "joined": 25,
+          "collection": 953,
+          "collection_errors_pyreadstat": 3
+        },
+        "official_runtime": "PARTIAL_UPSTREAM_BINDING_NOT_OFFICIAL_WHEEL_FULL_PHYSICAL_HELD",
+        "receipt": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A78_ACTUAL_UPSTREAM_SOLVER_RUNTIME_RECEIPT.md"
       }
     },
     "B": {
