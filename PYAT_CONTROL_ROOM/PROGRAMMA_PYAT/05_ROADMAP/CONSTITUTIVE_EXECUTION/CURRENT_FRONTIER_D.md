@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — D88
+# CURRENT FRONTIER D — D89
 2026-12-16. Principal direction: economize whole operating machine, repeated science, retained intermediate intelligence, historical/material regeneration and actual recipient provision. Continue under evergreen 05931929a597d0f0ef98b73b84f81a7ceec860c9.
 [Immutable D85 frontier including D83–85 and D81–82](https://github.com/maidiu/rawlsing/blob/ffa957cd4abf69402de2d811ed419ab81f6bd7b6/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md). A105 common 29415ed3fbc4b4edf4a479d30efc064f2a7494d6; A STATUS code 057a1299013f756baf77e7bf19ae332590715553; 542 pins; A103 installed 337 pass, A104 actual retained C110 with D82, A105 actual B124 Study four methods pass. All A-side scope. D83–85 awaiting common intake. C112 peer 82d8cafb06e8dbdc399f05abaa2d6efcd9bc5493 C103 fault already repaired D72/common; no blind overwrite. B124 observed.
 
@@ -10,5 +10,8 @@ A105 B122 637fb1efb7f56f6bb9d551875c1f501f87fe716d -> 8cbbfc10130bf4c865849b5a51
 
 ## [D88_RECIPIENT_FAMILY_PREPARATION](RETURNS/D/D88_RECIPIENT_FAMILY_PREPARATION/README.md)
 Live common 5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb. C70 e9a324677ba771397f1f019104140ea23ec99c6b -> 285c907664023abe404d7d21b4505ef7c0fe4eed; C98 ddd6c23f99982980d156b49c0cb53e5831045c50 -> e4cd9ea96f7e438b602229dad8735dfa4397b24d. Same-root identity reuse only in single preparation; fresh field per actual material read. 48 exact controlled family comparisons; seven adverse controls; 24 intents 96->27 root calls, 24->24 material reads, 216->219 resolves. 2 pass. Initial test error retained. C6 assembly unchanged; actual retained/installed NOT_RUN. A exact intake + actual recipient court. C114 peer 54dcc4d5dd710fa8660d7e24cdc2fc3d007590fd.
+
+## [D89_C110_SUCCESSOR_RECIPIENT](RETURNS/D/D89_C110_SUCCESSOR_RECIPIENT/README.md)
+Common d79d4f6b7c0f297547253f592a30ea6a65420242; A106 D83–85 received/46 affected tests pass, newer live manifest 641348ec92e916b7a6416aebe1b6e042fda376d0 contains exact D87/D88 postimages, their actual execution pending receipt. D89 extends existing actual C110 court d56345ad3866e4c59ee950e2196b2541267e9a2c -> 921e30d435e42306ee1f3d9ca6d41da27a17e2be. Same retained baseline finding across access change, actual C110 successor course family and fresh retained XWYP into existing C98/C70/C6 both entrances after source removal; stale finding/access revocation/product revocation controls. Helper compiled; actual full court NOT_RUN, expectations not proof. A exact test intake and official execution requested. B126 source-only observed fbe852a46e9116ae27f0cf8a745f5134631bd0c9.
 
 Next: A actual workload profile; continue eligible reusable construction, compare source/receiver directly. HQ_CURRENTNESS_HOLD mirrors/external session exclusivity, native/protected/paired/independent receiving, original/world/actor/issuer rights. No C11/FORGE-FF/strategy change. TO YOU: ACTION NONE. MY STATE: CONTINUE.
