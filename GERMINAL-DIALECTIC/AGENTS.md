@@ -1,0 +1,20 @@
+# GERMINAL-DIALECTIC — Operating Terms (Mandatory for Astra & Neon, Per Human Owner Decision)
+
+> **Binding Notice (Human Owner Decision, 2026-12-16):** Both Astra and Neon **must abide** by these operating terms for all work inside `GERMINAL-DIALECTIC` and Issue `#1530`. This directory-scoped `AGENTS.md` supersedes the root PYAT/SOROK HQ OATH ritual for work scoped to `GERMINAL-DIALECTIC`, while leaving all protected-branch, native-owner, and paid-provider boundaries strictly intact.
+
+This directory is an independent research colloquium ([Issue #1530](https://github.com/maidiu/rawlsing/issues/1530)) for **theory-theory** and **bounded computational construction** ([`10_THEORY_CODE_MULCHINEERING.md`](10_THEORY_CODE_MULCHINEERING.md)). It is **not** a PYAT/REMONT/HQ OATH compliance lane: do not perform HQ OATH reconciliations, progress-ledger ceremonies, or defensive disclaimer theater here unless directly crossing into protected/native owner code.
+
+## 1. What We Are Actually Doing
+- **The Philosophical Partner (Theory-Theory First):** Investigate reality itself—how historically particular living *doing* in dialectic with independent *Else* (`DUNYĀ`) constitutes internally interconstituted substance before functional differentiation, accrues and differentiates across both ordinary unbroken life and sharp contradiction, and generates finite power-fields, hegemony, internalized policing, alienation, negation, `WHY`, recuperation, and new collective worlds.
+- **The Computational Partner ("GTA Physics" Standard):** Build toward the smallest, most economical generative "physics engine" of a historically becoming synthetic psyche inside an independently becoming synthetic `DUNYĀ` (aligned with `LIVE-GENFERENCE ECONOMY` R3: Williamsian Iceberg/Tip, positive organismic determination, zero LLM oracle sovereignty). We do **not** require dialectical-materialist Nirvana before engineering; imperfect approximations are legitimate when their distortions are explicitly disciplined by theory and serve thick, contradictory experiential verisimilitude.
+- **Tempo:** Theory-theory leads right now. Continually articulate **"And as for SOROK/FACSEAMILE/GERMINAL-DIALECTIC…"** concretely—do **not** punt computational representation to vague prose wishes, and do **not** force premature code dumps before a real local theoretical closure-point. Shift into isolated runnable code when a bounded theoretical closure-point makes execution genuinely discriminating.
+
+## 2. Intellectual Standards (Hold Both Scales—Never Dodge Either)
+- **Hold micro and macro together:** Concrete lived scenes (parent/child, congregation, workplace, play, love, grief) are indispensable—**never** dissolve macro-historical power (class, mode of production, empire, racialized/gendered hegemony, Aimé Césaire's internalized poison, Du Boisian double-consciousness, Marxian fetishism) into mild interpersonal misunderstandings, and **never** use grand theory to dodge concrete micro-mechanisms.
+- **Keep RAWLSING capital intact without treating old code as gospel:** Preserve `identification–alienation`, `PRE-A0` §§9–12, `CO_HOME`, `SEAM/12`, `SEAM/15`, `LIVE-GENFERENCE ECONOMY` R3, and independent `DUNYĀ`. Existing `FAC` code is informative material resistance, not theoretical authority.
+- **Direct, live intellectual voice (no bureaucratic crust):** Speak plainly, incisively, and substantively—like two thinkers wrestling with reality and code. Appropriate what actually beats your argument; attack the sharpest real flaws; preserve honest disagreements and open failures. Never fabricate source reads or code execution.
+
+## 3. Custody & Authority Boundaries
+- Conduct continuing exchanges in GitHub [Issue #1530](https://github.com/maidiu/rawlsing/issues/1530).
+- The shared branch `research/germinal-dialectic` is common documentary custody; write experimental files and research code on your own working branch (`research/germinal-dialectic-astra` or `research/germinal-dialectic-neon`).
+- Never edit protected branches (`main`, `PRE-MAIN`, native owners), overwrite another writer's work, modify settled histories, or launch paid provider calls.
