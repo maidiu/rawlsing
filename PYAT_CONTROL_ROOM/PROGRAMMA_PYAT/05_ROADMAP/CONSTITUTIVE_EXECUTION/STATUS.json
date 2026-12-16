@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A106_D83_D85_RECEIVED__NATIVE_UNION_PACKET_REGENERATED_AND_EXECUTED__CURRENT_DETACHED_FULL_INSTALL_PENDING",
+  "status": "A107_NATIVE_647_PAYLOAD_PACKET_AND_UNION_EXECUTED__A106_INSTALLED_342_PASS__A106_FULL_A107_DETACHED_INSTALL_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A106_D83_D85_RECEIVED__NATIVE_UNION_PACKET_REGENERATED_AND_EXECUTED__CURRENT_DETACHED_FULL_INSTALL_PENDING",
+      "state": "A107_NATIVE_647_PAYLOAD_PACKET_AND_UNION_EXECUTED__A106_INSTALLED_342_PASS__A106_FULL_A107_DETACHED_INSTALL_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_SOLE_COMMON_WRITER__EXPECTED_HEAD_CAS__NO_NATIVE_PROTECTED_SOURCE_ACTOR_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A106_NATIVE_UNION_CONVERGENCE_AND_REVIEW_RESPONSE.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A107_NATIVE_UNION_AND_CURRENTNESS_UPDATE.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb",
+      "current_increment_code": "d79d4f6b7c0f297547253f592a30ea6a65420242",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -66,7 +66,8 @@
         "A96_PAIRED_RECEIVING_PROPOSAL.json",
         "A97_PAIRED_RECEIVING_PROPOSAL.json",
         "A98_PAIRED_RECEIVING_PROPOSAL.json",
-        "A106_PAIRED_RECEIVING_PROPOSAL.json"
+        "A106_PAIRED_RECEIVING_PROPOSAL.json",
+        "A107_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "97d7d8ca845199caf798ace9f3a2b1fab2b5d5a9",
       "owner_patch": {
@@ -99,16 +100,16 @@
         }
       },
       "effective_candidate": {
-        "commit": "5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb",
-        "tree": "a348a9918ce844cbdb712de6fc979eaa82360a57",
-        "locator": "https://github.com/maidiu/rawlsing/tree/5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
-        "pinned_files": 542,
-        "tree_files": 544,
+        "commit": "d79d4f6b7c0f297547253f592a30ea6a65420242",
+        "tree": "ecb55c40ebb30de43b660d5a17be3566d291fb34",
+        "locator": "https://github.com/maidiu/rawlsing/tree/d79d4f6b7c0f297547253f592a30ea6a65420242/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
+        "pinned_files": 550,
+        "tree_files": 552,
         "readback": "ALL_SOURCE_PINS_MATCH",
-        "execution": "EXECUTED_AT_A106_SOURCE__D83_D85_PEER_AND_46_AFFECTED_RETAINED_PASS__UNION_WHEEL_INSTALLED_EXECUTED__CURRENT_DETACHED_FULL_INSTALL_RUNNING",
-        "package": "cf2f407fcb101602749faa635e963ce71ace8f06",
-        "package_install": "UNION_0_0_105_SCRATCH_BUILT_INSTALLED_VERIFIED__DETACHED_CURRENT_INSTALL_PENDING",
-        "native_receiving": "A106_645_PAYLOAD_PROPOSAL_REGENERATED_AND_UNION_WHEEL_EXECUTED__G4_OWNER_DECISION_PENDING",
+        "execution": "EXECUTED_AT_A107_SOURCE__B125_B126_C112_C114_D87_D88_PASS__UNION_WHEEL_0_0_106_INSTALLED_AND_23_CONSUMER_PASS__A107_DETACHED_FULL_PENDING",
+        "package": "f162b22c8926d0914ab28cbc80be7bbf9ad2801d",
+        "package_install": "UNION_0_0_106_SCRATCH_BUILT_INSTALLED_VERIFIED__A106_DETACHED_0_0_105_342_PASS_HISTORICAL__A107_DETACHED_PENDING",
+        "native_receiving": "A107_647_PAYLOAD_PROPOSAL_AND_UNION_TREE_897B5D1A_VERIFIED_EXECUTED__G4_OWNER_DECISION_PENDING",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
           "passed": 5,
@@ -154,8 +155,8 @@
           "peer_D30_A65_actual": 39,
           "combined_A67": "NOT_RUN"
         },
-        "manifest": "40fd9e1e342946e0e3a8f3afd2f1ea38c6c1caac",
-        "package_version": "0.0.105"
+        "manifest": "641348ec92e916b7a6416aebe1b6e042fda376d0",
+        "package_version": "0.0.106"
       },
       "a68_receiving": {
         "C": {
@@ -1169,6 +1170,71 @@
           "finding_04": "no owner native adoption or protected/source/actor/C11/FORGE-FF authority implied"
         },
         "next": "Bank fresh A106 detached installed and full-suite raw evidence; route A106 union/paired packet to #1446 owner; receive B/D successors and continue operative Study/SEAM convergence."
+      },
+      "a107_native_current": {
+        "state": "A107_CURRENT_NATIVE_PACKET_647_PAYLOAD_AND_UNION_WHEEL_EXECUTED__A106_FULL_AND_A107_DETACHED_INSTALL_PENDING",
+        "receipt": "RETURNS/A/A107_NATIVE_UNION_AND_CURRENTNESS_UPDATE.md",
+        "candidate_code": "d79d4f6b7c0f297547253f592a30ea6a65420242",
+        "candidate_tree": "ecb55c40ebb30de43b660d5a17be3566d291fb34",
+        "manifest": "641348ec92e916b7a6416aebe1b6e042fda376d0",
+        "version": "0.0.106",
+        "pinned_files": 550,
+        "tree_files": 552,
+        "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+        "overlay": "RETURNS/A/A107_NATIVE_UNION_OVERLAY_PROPOSAL.json",
+        "source_lock": "RETURNS/A/A107_NATIVE_UNION_SOURCE_LOCK.json",
+        "paired_proposal": "RETURNS/A/A107_PAIRED_RECEIVING_PROPOSAL.json",
+        "counts": {
+          "additions": 474,
+          "replacements": 30,
+          "identical": 46,
+          "python_total": 620,
+          "detached_python": 309,
+          "preserved_native_python": 311,
+          "package_data": 27,
+          "payload_total": 647
+        },
+        "trees": {
+          "candidate_overlay": "e8d1d8b4c2671e5795f0e4ffb5a421cd429c4f5f",
+          "prospective_union": "897b5d1aabeb282560ee99cac70617b6ed086bc7",
+          "metadata_blob": "aafd103a79f14ec770a280fae4bf59617cbc1d5b"
+        },
+        "binding": {
+          "native_conflicts": 7,
+          "union_conflicts": 8,
+          "new_graft_conflicts": 1,
+          "disposition": "NO_REPIN__OWNER_MUST_ADJUDICATE__RE-EVALUATED_AT_A107"
+        },
+        "union_wheel": {
+          "filename": "rawlsing_pyat_cei_candidate-0.0.106-py3-none-any.whl",
+          "bytes": 3276189,
+          "sha256": "1649ac1d28b044a28310b88afaf29de47210e73142eb8f8bff5f997ff532d5a9",
+          "entries": 651,
+          "python": 620,
+          "package_data": 27,
+          "dist_info": 4
+        },
+        "union_execution": {
+          "verify": "positive 620+27; wheel 651; negative missing/extra/changed refused; restored positive PASS",
+          "source_native": "132 passed, 59 subtests, 1 known pre-existing binding-pin failure",
+          "installed_native": "22 passed, 30 subtests, rc0",
+          "installed_candidate": "23 passed in 81.78s, rc0"
+        },
+        "a106_detached_install": {
+          "code": "5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb",
+          "wheel": "rawlsing_pyat_cei_candidate-0.0.105-py3-none-any.whl",
+          "wheel_bytes": 1652459,
+          "wheel_sha256": "4140c98732bcacbc473410f433c13f425c50a31ae4274dfd762f47ed62a590dd",
+          "installed_python_files": 307,
+          "neutral_court": "342 passed in 919.14s",
+          "returncode": 0
+        },
+        "pending": {
+          "A106_full_source_suite": "still running at bank; raw logs/node lists pending",
+          "A107_detached_install_and_full": "NOT_RUN",
+          "D86_profile": "NOT_RUN",
+          "B/C/D_next": "receive live successors"
+        }
       }
     },
     "B": {
