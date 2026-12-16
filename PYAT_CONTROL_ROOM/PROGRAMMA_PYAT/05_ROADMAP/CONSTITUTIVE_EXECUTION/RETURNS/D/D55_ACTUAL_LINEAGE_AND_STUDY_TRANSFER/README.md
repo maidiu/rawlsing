@@ -1,0 +1,2 @@
+# D55 — actual plural lineage and retained Study comparison
+2 actual passes 6.56s, exact A71 owner. C87 plural lineage terminal family retains two independently supported historical origins for one equivalent operative terminal law; C70 reads actual retained source into both C6 entrance types, no actor issuance, source/lineage revocation refuses. Study.compare_frozen_minority actual three distinct generated retained bases, same four frozen hypotheses replicate/reverse under explicit mappings, no source/semantic equivalence or independent sampling grant.

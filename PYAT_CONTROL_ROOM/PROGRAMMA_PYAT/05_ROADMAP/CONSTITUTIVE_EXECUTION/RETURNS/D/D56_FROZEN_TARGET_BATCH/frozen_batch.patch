@@ -1,0 +1,67 @@
+--- a/mastra/inquiry.py
++++ b/mastra/inquiry.py
+@@ -433,25 +433,48 @@
+ 
+     def compare_frozen_minority(self, panel, frame, targets, features, blocks, domains, *,
+                                 target_study, target_panel, target_frame, mapping, **options):
+-        """Freeze training before reading a separately declared retained target.
+-        Distinct retained bases and explicit mapping do not prove independent sampling
+-        or semantic equivalence. Missing-response ingress is not licensed here.
++        """One exact retained comparison through the same finite batch owner."""
++        return self.compare_frozen_minority_many(panel, frame, targets, features, blocks, domains,
++            comparisons=((target_study,target_panel,target_frame,mapping),),**options)[0]
++
++    def compare_frozen_minority_many(self, panel, frame, targets, features, blocks, domains, *,
++                                     comparisons, target_budget=32, **options):
++        """One training freeze across independently retained comparison targets.
++
++        Every target is still a separately declared frame and exact mapping.
++        Revalidate all source and target pins after the finite batch; no cross-
++        call cache, new source authority, partial response ingress or pooling.
++        Reuse only numerical training within this operation, not permission.
+         """
++        from copy import deepcopy
+         from B66_FROZEN_TRANSFER import freeze, evaluate
+-        if (type(target_study) is not Study or target_study is self
+-                or target_study.basis_ref == self.basis_ref):
+-            raise Held("distinct retained basis required for frozen comparison")
+-        panel, target_panel = tuple(panel), tuple(target_panel)
+-        source_pin, source_rows = self._scientific_panel(panel)
+-        frozen, training = freeze(frame, source_rows, panel, targets, features, blocks, domains, **options)
+-        target_pin, target_rows = target_study._scientific_panel(target_panel)
+-        assessment = evaluate(frozen, target_frame, target_rows, target_panel, mapping)
+-        if (self._scientific_panel(panel) != (source_pin, source_rows)
+-                or target_study._scientific_panel(target_panel) != (target_pin, target_rows)):
++        if (type(target_budget) is not int or target_budget<1 or type(comparisons) is not tuple
++                or not comparisons or len(comparisons)>target_budget):
++            raise ValueError("explicit nonempty finite frozen target batch required")
++        requests=[]
++        for item in comparisons:
++            if type(item) is not tuple or len(item)!=4:
++                raise ValueError("exact frozen comparison request required")
++            target_study,target_panel,target_frame,mapping=item
++            if (type(target_study) is not Study or target_study is self
++                    or target_study.basis_ref==self.basis_ref):
++                raise Held("distinct retained basis required for frozen comparison")
++            requests.append((target_study,tuple(target_panel),target_frame,mapping))
++        panel=tuple(panel)
++        source_pin,source_rows=self._scientific_panel(panel)
++        frozen,training=freeze(frame,source_rows,panel,targets,features,blocks,domains,**options)
++        reads=[];results=[]
++        for target_study,target_panel,target_frame,mapping in requests:
++            target_pin,target_rows=target_study._scientific_panel(target_panel)
++            assessment=evaluate(frozen,target_frame,target_rows,target_panel,mapping)
++            reads.append((target_study,target_panel,target_pin,target_rows))
++            results.append(dict(source_pin=source_pin,target_pin=target_pin,frozen=frozen,
++                training=deepcopy(training),assessment=assessment,
++                grade="RETAINED_BASES_NOT_INDEPENDENT_SAMPLING_OR_SEMANTIC_AUTHORITY"))
++        if (self._scientific_panel(panel)!=(source_pin,source_rows)
++                or any(s._scientific_panel(p)!=(pin,rows) for s,p,pin,rows in reads)):
+             raise Held("changed frozen comparison evidence")
+-        return dict(source_pin=source_pin, target_pin=target_pin, frozen=frozen,
+-                    training=training, assessment=assessment,
+-                    grade="RETAINED_BASES_NOT_INDEPENDENT_SAMPLING_OR_SEMANTIC_AUTHORITY")
++        return tuple(results)
+ 
+     def pursue_context(self, *, budget, max_order, rounds, focus=None,
+                        authorized_offers=(), issuer=None, jobs=0,

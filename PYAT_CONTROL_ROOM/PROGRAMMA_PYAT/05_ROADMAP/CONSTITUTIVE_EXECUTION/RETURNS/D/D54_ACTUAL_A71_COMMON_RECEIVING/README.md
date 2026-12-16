@@ -1,0 +1,2 @@
+# D54 — actual A71 common receiving
+Exact A71 code 9bbed65345788c37c31e3f5b09fb58d18e81daaa, manifest e47bf17c9e5288f1507a5cc8c19ed9956521765f. 299/361 exact manifest files, zero mismatches, all non-test runtime modules present, 62 test files absent. Restored exact prior test helpers D37/D39/D42/D49 outside manifest; not new runtime owners. 61 actual tests passed 15.66s including A69 scientific Study, C85–87, D39/D42/D45/D49/D50. Alternate libz3, original/official/independent/native receiving held.
