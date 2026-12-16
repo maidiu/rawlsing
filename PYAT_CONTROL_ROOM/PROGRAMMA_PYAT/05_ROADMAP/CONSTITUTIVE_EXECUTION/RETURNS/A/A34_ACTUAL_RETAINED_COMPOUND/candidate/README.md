@@ -1,8 +1,10 @@
-# PYAT common effective candidate — A62
+# PYAT common effective candidate — A63
 
 One directly checkoutable detached source tree, not a separate product. Read CEI_EFFECTIVE_SOURCE.json for exact file identities and ../source_pins.json for reproduction. A57 seven postimages matched the incumbent expected Git hashes; A58 reconciled C62+D24 to one itinerary/course reader. A59 restores the existing history-to-recipient and retained-event query route omitted by A58's selected replay union, plus inherited directional contrast and material suffix equivalence.
 
 A61 incorporates exact C64 unified itinerary/prospective succession and C66 existing native reader, plus D25 retained compact test. A60 five scoped contrast/suffix tests passed at identical component bytes using alternate libz3; A61 combined runtime NOT_RUN. A62 repairs exact native CSV linkage and record identity; 14 actual generated reader tests pass at exact A62 reader source, no new source or world authority.
+
+A63 incorporates D27's exact call-local I07 source-scope batch optimization into the existing I01/I07 owners. D27's author ran 8 tests; A63 exact postimages match, combined execution remains NOT_RUN.
 
 ## Candidate installation and generated courts
 
@@ -13,6 +15,7 @@ python -m pip install '.[court,physical,priority]'
 python -m pytest -q test_actual_history_recipient.py test_actual_shared_read.py test_continuing_reentry.py
 python -m pytest -q test_C56_NATIVE_WORLD_MATERIAL.py test_d23_retained_quotient.py test_A58_retained_itinerary_courses.py test_d25_c62_retained_compact.py
 python -m pytest -q test_C63_ITINERARY_CONVERGENCE.py test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py test_C65_NATIVE_PRIORITY_BYTES.py test_C66_NATIVE_IDENTITY.py test_A62_NATIVE_LINKAGE.py
+python -m pytest -q test_D27_I07_SCOPE_ECONOMY.py
 ```
 
 The packaging metadata is provisional and has not been built or installed; dependency resolution, Python version range and complete runtime import closure have not been independently qualified. Existing tests use generated inputs only unless the competent owner expressly authorizes otherwise. The optional physical and priority dependencies do not grant any original-data permission. No alternate z3.py is injected; explicit test-only bridges remain source artifacts, not the default binding. No new source, science, world/actor issuer, product selection, production or protected receiving. Combined runtime NOT_RUN.
