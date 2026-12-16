@@ -1,0 +1,89 @@
+def _context_history(s):
+    return getattr(s, '_reentry_context_history', ())
+
+
+def _context_signature(trail):
+    """Conserve measured grounds, exact decisions and all bounded refusals.
+
+    Arbitrary SMT witness tables are not historical observations. Recompute
+    separation at replay and compare exact decisions, rejected offers,
+    conflict existence and bounds, not a particular satisfying model.
+    """
+    result=[]
+    for row in trail:
+        nominations=[]
+        for n in row['nominations']:
+            if n['state']=='HELD_SCOPE':
+                nominations.append(n)
+            else:
+                nominations.append(dict(focus=n['focus'],state=n['state'],
+                    problem=asdict(n['problem']),
+                    limits=tuple(None if x is None else tuple(v.value for v in x)
+                                 for x in n['limits']),
+                    grounds=n['grounds'],meanings=tuple(asdict(m) for m in n['meanings']),
+                    basis=asdict(n['basis']),proposal=n['proposal']))
+        proofs=[]
+        for focus,p in row['proofs']:
+            proofs.append((focus,dict(focus=p['focus'],offers=p['offers'],
+                unsearched=p['unsearched'],undefined=p['undefined'],grade=p['grade'],
+                decisions=tuple(dict(selected=x.selected,conflict=bool(x.conflict),
+                    rejected=tuple(v[0] for v in x.rejected),cells=x.cells)
+                    for x in p['proof']))))
+        result.append(dict(grounds=tuple((axes,ref,root,semantic_hash(components))
+                        for axes,(ref,root,components) in row['grounds']),
+                    nominations=nominations,coverage=row['coverage'],proofs=proofs,
+                    held=row['held'],requests=row['requests'],request=row['request'],
+                    state=row['state'],observed=row['observed'],
+                    historical_attachments=row['new_issuances']))
+    return _material(result)
+
+
+def _context_step(s, options, *, issuer=None, replay_products=None):
+    before=tuple(_root(p) for p in s.acquired); calls=s.calls
+    trail=s.pursue_context(**options,issuer=issuer,_replay_products=replay_products)
+    after=tuple(_root(p) for p in s.acquired)
+    n=sum(row['new_issuances'] for row in trail)
+    if (after[:len(before)]!=before or len(after)-len(before)!=n
+            or len(set(after))!=len(after)
+            or s.calls-calls!=(n if replay_products is None else 0)):
+        raise Held('changed context acquisition history')
+    step=_material(dict(op='context',options=options,
+                        products=after[len(before):],result=_context_signature(trail)))
+    s._reentry_context_history=(*_context_history(s),canonical_json(step))
+    return trail,step
+
+
+def context_step(s, *, budget, max_order, rounds, focus=None, authorized_offers=(),
+                 issuer=None, jobs=0, offer_budget=32, cell_budget=65536,
+                 timeout_ms=10000):
+    """Record actual continuing inquiry in the same owner itinerary."""
+    if type(rounds) is not int or type(jobs) is not int or not 0<=jobs<=rounds:
+        raise ValueError('finite recorded contextual rounds and jobs required')
+    options=_material(dict(budget=budget,max_order=max_order,rounds=rounds,
+        focus=None if focus is None else tuple(focus),authorized_offers=tuple(map(tuple,authorized_offers)),jobs=jobs,
+        offer_budget=offer_budget,cell_budget=cell_budget,timeout_ms=timeout_ms))
+    return _context_step(s,options,issuer=issuer)
+
+
+def _context_cost(step, *, round_budget, scan_budget, offer_budget, cell_budget, timeout_ms):
+    o=step['options']
+    if (type(o) is not dict or set(o)!={'budget','max_order','rounds','focus',
+            'authorized_offers','jobs','offer_budget','cell_budget','timeout_ms'}
+            or any(type(o[k]) is not int for k in ('budget','max_order','rounds',
+                    'jobs','offer_budget','cell_budget','timeout_ms'))
+            or not 1<=o['rounds']<=round_budget or not 0<=o['budget']<=scan_budget
+            or not 1<=o['max_order']<=o['cell_budget'].bit_length()
+            or not 0<=o['jobs']<=o['rounds'] or not 1<=o['offer_budget']<=offer_budget
+            or not 4<=o['cell_budget']<=cell_budget or not 1<=o['timeout_ms']<=timeout_ms
+            or (o['focus'] is not None and (type(o['focus']) is not list or len(o['focus'])<3
+                or any(type(v) is not str or not v for v in o['focus'])))
+            or type(o['authorized_offers']) is not list
+            or any(type(q) is not list or not q or any(type(v) is not str or not v for v in q)
+                   for q in o['authorized_offers'])
+            or type(step['products']) is not list or len(step['products'])>o['jobs']
+            or any(type(v) is not str or not v for v in step['products'])
+            or type(step['result']) is not list or not 0<len(step['result'])<=o['rounds']):
+        raise Held('context replay budget or operation exceeded')
+    return o['rounds'],o['rounds']*o['budget']
+
+
