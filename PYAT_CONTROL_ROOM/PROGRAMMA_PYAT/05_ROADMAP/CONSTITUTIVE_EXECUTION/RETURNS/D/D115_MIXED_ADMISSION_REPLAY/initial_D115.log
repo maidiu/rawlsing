@@ -1,0 +1,13 @@
+44 complete composed output/budget/revocation comparisons; one fewer family replay on qualified complete paths
+cold mutable/foreign carrier and exact fresh replay controls
+Traceback (most recent call last):
+  File "/tmp/d115/test_D115.py", line 64, in <module>
+    if __name__=='__main__':court();bench(3,4)
+                            ~~~~~^^
+  File "/tmp/d115/test_D115.py", line 31, in court
+    try:d.court()
+        ~~~~~~~^^
+  File "/tmp/d115/test_D114.py", line 31, in court
+    assert len(scans)==(36 if v=='D113' else 0),(v,len(scans))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('D113', 0)
