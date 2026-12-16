@@ -1243,5 +1243,44 @@
     "D56_exact_preimage": "0a97f358135bab02c564f81835b3d876fc5412cc",
     "D56_exact_postimage": "a71c626f483ca18012454926af8c5c869f8ced7d",
     "scope": "A73-preserving rebase: one numerical training, exact per-target frames and separate conclusion claims, final live revalidation; C90–91 exact joint trajectory and archival inquiry; combined NOT_RUN"
+  },
+  "a75_receiving": {
+    "changes": {
+      "run_candidate.py": {
+        "from": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
+        "to": "4e64d8a4e6cac7a14de891a2fa0ce91dba15f03d"
+      },
+      "test_A75_INSTALLED_DISTRIBUTION.py": {
+        "from": null,
+        "to": "8a0267ebc1a357355c28648867006cf7f272926f"
+      },
+      "pyproject.toml": {
+        "from": "d1e33361a590327867b1a38003ab22c0c2f52743",
+        "to": "c156154277c886e254c1b6b0b60277eade442ee5"
+      },
+      "conftest.py": {
+        "from": "4bf0868929b6f4d35827a6ab91a17d9bf92c6f3f",
+        "to": "ff88717df89f480e6dbd7b3347779f81d6474d3c"
+      },
+      "court_baselines/D29_PREIMAGE.py": {
+        "from": null,
+        "to": "87a030bf075d1ebd250d916021df4e1ed0557053"
+      }
+    },
+    "D29_source": {
+      "commit": "7b5d2c0b98d044586042da8d452b64b235961338",
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate/rawlsing_next/pre553_empirical_objects.py",
+      "blob": "87a030bf075d1ebd250d916021df4e1ed0557053"
+    },
+    "actual_controlled": {
+      "command": "python -m pytest -q test_runner.py test_distribution.py",
+      "run_candidate": "4e64d8a4e6cac7a14de891a2fa0ce91dba15f03d",
+      "existing_court": "5c26cb05008c71670cb6e930684693edf6982175",
+      "new_court": "8a0267ebc1a357355c28648867006cf7f272926f",
+      "initial": "11 passed 2 failed; Python importlib.metadata.files omitted absent recorded paths",
+      "repair": "read raw installed RECORD using csv, then exact set and byte check",
+      "final": "13 passed in 0.05s"
+    },
+    "scope": "Controlled real metadata and filesystem; not a built candidate wheel, full suite or official dependency install"
   }
 }

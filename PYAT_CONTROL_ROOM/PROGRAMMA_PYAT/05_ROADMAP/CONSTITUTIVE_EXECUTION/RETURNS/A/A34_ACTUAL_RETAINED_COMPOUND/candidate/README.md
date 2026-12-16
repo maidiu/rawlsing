@@ -1,4 +1,4 @@
-# PYAT common effective candidate — A68
+# PYAT common effective candidate — A75
 
 One directly checkoutable detached source tree, not a separate product. Read CEI_EFFECTIVE_SOURCE.json for exact file identities and ../source_pins.json for reproduction. A57 seven postimages matched the incumbent expected Git hashes; A58 reconciled C62+D24 to one itinerary/course reader. A59 restores the existing history-to-recipient and retained-event query route omitted by A58's selected replay union, plus inherited directional contrast and material suffix equivalence.
 
@@ -60,3 +60,5 @@ C85–87 exact successor historical lineage/recipient/horizon; C73 reconciles D3
 C88–89 joint lineage/state compatibility and derived finite cross-field evidence; no marginal Cartesian inference or full interior synchronization. D53 actual prior-cut transfer court; Study now binds training and target frames to exact retained answer hashes, optional complete-target B69 feasibility. Authored wrapper test and combined runtime NOT_RUN. No source authority or missing-response inference.
 
 A74: C90–91 exact joint interior trajectory and archival inquiry; D56 finite training batch rebased onto A73 exact frame and target-specific joint feasibility. D54 61, D55 2, D56 4 actual passes on their earlier exact cuts; this combined code not executed.
+
+A75: D29 exact historical preimage now included test-only, conftest defaults D29_PREIMAGE to verified pinned path. Official isolated install now compares every declared installed Python file's raw RECORD membership, version and blob identity to source manifest; no historical baseline becomes a runtime owner. 13 actual controlled verifier tests at exact runner and court hashes; initial 11 pass/2 fail repaired by reading raw RECORD rather than filtered Distribution.files. Official candidate wheel build and complete runtime remain NOT_RUN.
