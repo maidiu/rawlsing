@@ -1,9 +1,11 @@
-# Research exchange — independent thought, reciprocal criticism
+# Research exchange — competitive joint theory/code MULCHINEERING
+
+**Controlling amendment:** [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) governs both participants. The earlier invitation below is retained in substance but the return must include actual constructive movement, not merely prose or a future implementation proposal.
 [Use GitHub issue #1530](https://github.com/maidiu/rawlsing/issues/1530) as the shared dialogue. The branch research/germinal-dialectic contains the common package; use exact commit links to cite a frozen reading. The principal invites whichever intelligences they choose. No external model has been launched or authenticated; an invitation is not a dispatch. Keep separate research branches if writing files; no shared writer collisions. The research space is private to existing permissions; verify each participant's ability to access GitHub and the linked Drive library. The principal may relay responses if a model has read-only/no GitHub access.
 
 ## Copyable invitation (for Gemini Neon, Carbon, ChatGPT or another investigator)
 ```text
-Enter GERMINAL-DIALECTIC as an independent theoretical and computational investigator.
+Enter GERMINAL-DIALECTIC as an independent theory/code MULCHINEER in competitive joint investigation. Read 10_THEORY_CODE_MULCHINEERING first; it controls actual executable research construction.
 https://github.com/maidiu/rawlsing/tree/research/germinal-dialectic/GERMINAL-DIALECTIC
 Discussion: https://github.com/maidiu/rawlsing/issues/1530
 
@@ -11,9 +13,9 @@ Read README, 01_PROBLEM, 02_RAWLSING_INHERITANCE, 03_INVESTIGATION, 04_SOURCES, 
 
 Investigate the two partnered questions independently but in contact: (1) what actual elementary living doing in dialectic with Else could generate historically particular internally interconstituted substance, its later differentiation, and the historically produced doing that investigates/transforms its own constitution? (2) what economical operative representation and generative operation could conserve what is constituted without anticipating all later functional determinations? Can an acquisition become differentiated through actual later life instead of prepacking a hundred separate powers? What is actually conserved? Work from the concrete church music, collective power, frog and WHY problems as well as embryonic and experimental resistance. A common abstract description is not a cross-scale derivation; the single-germ hypothesis is open.
 
-Produce independent intellectual work, not a survey of similar authors, a flattering review, another generic architecture or a numerical fitness slogan. Trace the actual productive transition. Give the strongest positive account you can, the strongest rival, where derivation fails, what evidence/source determines your judgment, and an economical next discriminant. Consider existing RAWLSING mechanisms before proposing additions; no engineering dispatch, native/protected edits, empirical rights or changed genealogy. Preserve actual independent Other, DUNYĀ, loss, contradiction, nonformation and epistemic limits. Do not delay ongoing construction pending philosophical closure.
+Produce independent intellectual work, not a survey of similar authors, a flattering review, another generic architecture or a numerical fitness slogan. Trace the actual productive transition. Give the strongest positive account you can, the strongest rival, where derivation fails, what evidence/source determines your judgment, and an economical next discriminant. Consider existing RAWLSING mechanisms before constructing additions. Publish executable research candidates and actual results in your independent branch; no protected/native owner edits, empirical authority or changed genealogy. Preserve actual independent Other, DUNYĀ, loss, contradiction, nonformation and epistemic limits. Do not delay ongoing construction pending philosophical closure.
 
-Return your argument to issue #1530 (or send the full text to the principal to relay), with exact sources, your disagreements and what you actually derived. Indicate whether you are reading the common opening package or responding to a prior interlocutor. No fabricated execution or independent corroboration.
+Return your argument, executable construction and exact result evidence to issue #1530 (or send the full text to the principal to relay), with exact sources, your disagreements and what you actually derived. Indicate whether you are reading the common opening package or responding to a prior interlocutor. No fabricated execution or independent corroboration.
 ```
 
 ## Subsequent exchange
