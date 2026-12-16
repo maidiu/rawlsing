@@ -52,6 +52,40 @@ class Reading:
     grade: str = 'COMPATIBLE_COMMON_COHORT_CONSEQUENCES__NOT_CAUSAL_OR_PERSON_LINK'
 
 
+def _paired_patterns(outcomes, width):
+    """Exact observed outcome-vector projections, not independent marginals."""
+    # Distinct vectors suffice for set-valued contrast patterns. Build one
+    # bitset per label, then derive the four exact joint truth patterns.
+    vectors=tuple(dict.fromkeys(outcomes));full=(1<<len(vectors))-1
+    bits=[0]*width
+    for i,row in enumerate(vectors):
+        flag=1<<i
+        for k,value in enumerate(row):
+            if value:bits[k]|=flag
+    for a,b in combinations(range(width),2):
+        x,y=bits[a],bits[b]
+        flags=(full&~(x|y),y&~x,x&~y,x&y)
+        yield a,b,tuple(v for v,flag in zip(((False,False),(False,True),(True,False),(True,True)),flags) if flag)
+
+
+def _different_outcome_pairs(outcomes):
+    """Lexicographic order of original pairs, skipping equal-vector runs.
+
+    The caller still charges each different-outcome pair against the exact
+    original budget. No witness or unresolved-pair index is discarded.
+    """
+    n=len(outcomes);next_change=[n]*n
+    for i in range(n-2,-1,-1):
+        next_change[i]=next_change[i+1] if outcomes[i]==outcomes[i+1] else i+1
+    for a in range(n):
+        b=a+1
+        while b<n:
+            if outcomes[a]==outcomes[b]:b=next_change[b]
+            else:
+                yield a,b
+                b+=1
+
+
 def read(study,comparison,*,admitted,join_limits=None,table_budget=4096,
          case_budget=4096,cell_budget=65536,pair_budget=65536,package_budget=2048,contrast_budget=65536):
     import z3 as z
@@ -134,17 +168,15 @@ def read(study,comparison,*,admitted,join_limits=None,table_budget=4096,
     except Held:
         return finish('UNSEARCHED_OWNER_HOLD')
     if not witnesses:raise Inconsistent('no compatible common finite cohort')
-    contrasts=[]
-    for a,b in combinations(range(len(labels)),2):
-        patterns=tuple(sorted({(r.outcomes[a],r.outcomes[b]) for r in witnesses}))
+    contrasts=[];outcomes=tuple(r.outcomes for r in witnesses)
+    for a,b,patterns in _paired_patterns(outcomes,len(labels)):
         improving=(False,True) in patterns;worsening=(True,False) in patterns
         grade=('DIRECTION_DEPENDS_ON_COHORT' if improving and worsening else
                'RIGHT_WEAKLY_DOMINATES_WITH_STRICT_WITNESS' if improving else
                'LEFT_WEAKLY_DOMINATES_WITH_STRICT_WITNESS' if worsening else 'SAME_FEASIBILITY_IN_ALL_COHORTS')
         contrasts.append(Contrast(labels[a],labels[b],patterns,grade))
     edges=set();tested=0
-    for a,b in combinations(range(len(witnesses)),2):
-        if witnesses[a].outcomes==witnesses[b].outcomes:continue
+    for a,b in _different_outcome_pairs(outcomes):
         if tested>=pair_budget:return finish('UNSEARCHED_INQUIRY_BUDGET',tuple(contrasts))
         tested+=1
         edge=frozenset(k for k,(x,y) in enumerate(zip(witnesses[a].offer_counts,witnesses[b].offer_counts)) if x!=y)

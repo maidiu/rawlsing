@@ -46,3 +46,6 @@ Run C75–84 and D43 in the isolated candidate; C81 differential requires exact 
 
 ## A69 scientific inquiry
 B56–68 exact numerical modules and courts, with incumbent Study entrypoints for held concept, directional, joint/partition/overlap and minority discovery and retained frozen comparison. Partial response acquisition remains separately qualified, not inferred from complete panels. New combined tree unexecuted.
+
+## A70 exact economy convergence
+D32 tuple envelope, D39 terminal law index and D42 common-cohort contrast tail exact postimages, same owners. D courts included. Prior reported scoped speedups not a whole-machine benchmark. Combined execution and official install NOT_RUN.

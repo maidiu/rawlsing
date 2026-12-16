@@ -946,5 +946,38 @@
       "postimage": "0a97f358135bab02c564f81835b3d876fc5412cc"
     },
     "court": "0682dfa8a55eb9599a5e4acfeb2ec4b1986db824"
+  },
+  "a70_receiving": {
+    "D": "c53129debf9a094bea348f73ea270caa1d357add",
+    "scope": "exact D32/D39/D42 patch application; all three expected postimage blobs matched; courts imported, combined NOT_RUN",
+    "patches": [
+      {
+        "id": "D32",
+        "path": "rawlsing_next/pre553_issued_workload.py",
+        "preimage": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea",
+        "postimage": "f592ebe3442d08c530cf67733e85fd819077f4c9",
+        "patch": "6f1c5586fbcd477f5904eed91d2f50c8e23b247d",
+        "test": "test_D32_TUPLE_ENVELOPE.py",
+        "test_blob": "2fb51ff308cbb5c767f76bfa045fafc84fee978e"
+      },
+      {
+        "id": "D39",
+        "path": "C73_RELATIONAL_POSITIONS.py",
+        "preimage": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+        "postimage": "8c11529422dce575ff93715d5aa34bfb76d244a7",
+        "patch": "9909e335dc676842ed3f24832df4caf42b2a6d39",
+        "test": "test_D39_TERMINAL_INDEX.py",
+        "test_blob": "9a73954d96b50771957ec011edcc1ea98a5d82d8"
+      },
+      {
+        "id": "D42",
+        "path": "C80_COMMON_COHORT_CONTRAST.py",
+        "preimage": "0aa38a60452a0da852ec8df6bc347d084d1fda59",
+        "postimage": "bda1e027abf45ce3393c86d286a9d96b13cea35c",
+        "patch": "dabbf85dfa05c37e805239f5b19e2c5d21d66437",
+        "test": "test_D42_COMMON_COHORT_ECONOMY.py",
+        "test_blob": "bc5e6399e3a8d840653eb89bb48b375256943547"
+      }
+    ]
   }
 }
