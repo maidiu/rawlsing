@@ -1097,5 +1097,23 @@
     },
     "D49_preimage": "6fc99f9049926bbcf3ea32fa975feda31dc26aba",
     "scope": "C85–87+B69+D45/D49/D50 source; no test transfer"
+  },
+  "a72_receiving": {
+    "D46": "cbd6107c4fe029b475da002ea1c7ce36d63207c8",
+    "fixtures": {
+      "court_baselines/D37_BASELINE_C67.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "court_baselines/D37_BASELINE_C69.py": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+      "court_baselines/D39_BASELINE_C73.py": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+      "court_baselines/D42_BASELINE_C80.py": "0aa38a60452a0da852ec8df6bc347d084d1fda59",
+      "court_baselines/D49_BASELINE_C83.py": "6fc99f9049926bbcf3ea32fa975feda31dc26aba",
+      "court_baselines/c81/C67_MATERIAL_DISCOVERY.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "court_baselines/c81/C69_CONTROL_CONSTITUTION.py": "5e95e592912826d272d58762dc25f2eafbab30e1",
+      "court_baselines/c81/C72_HISTORICAL_FORMATION.py": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+      "court_baselines/c81/C74_INTERPENETRATION.py": "37a87da42389f682493a866c62605d8edccbc227",
+      "test_D37_PROVENANCE_ECONOMY.py": "2b38f80d5a19dac15a3350c759e4151e75e00c75"
+    },
+    "conftest": "4bf0868929b6f4d35827a6ab91a17d9bf92c6f3f",
+    "runner": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
+    "scope": "test-only baseline closure; official runner uses actual candidate and official bindings; no alternate z3 in production; NOT_RUN"
   }
 }

@@ -52,3 +52,6 @@ D32 tuple envelope, D39 terminal law index and D42 common-cohort contrast tail e
 
 ## A71 evolving institutional identities
 C85–87 exact successor historical lineage/recipient/horizon; C73 reconciles D39 exact law index per lineage with C87 support conservation, authored unexecuted. D45 incumbent consequence-directed acquisition and D49 historical discriminant economy postimages, D50 test, B69 bounded conclusion feasibility. No new issuer or selection. Combined suite and official install remain unexecuted; differential baseline fixtures require closure.
+
+## A72 install and court replay closure
+`python run_candidate.py` verifies all pinned bytes and compiles Python. `python run_candidate.py --official-install --court` creates isolated official environment, installs exact source, smoke imports from installed distribution, executes source courts. No alternate z3 bridge in official path. Nine exact baseline files under court_baselines (test only), D37 fixture and conftest; no extra runtime owner. This entrypoint and whole install have not yet been executed.

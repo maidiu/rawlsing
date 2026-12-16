@@ -1,0 +1,156 @@
+"""Paired consequences of material constitutions on one common finite cohort.
+Reuse the actual MASTRA law, field, bearer-assignment and transversal owners.
+Projected compatible laws are hypotheses, never respondent rows or weights.
+"""
+from dataclasses import dataclass
+from itertools import combinations
+from C67_MATERIAL_DISCOVERY import DiscoveryHold, _nat
+from C75_PARTICIPATION_BRIDGE import Prepared, _prepare
+
+
+@dataclass(frozen=True)
+class Query:
+    key: str
+    claims: tuple[str, ...]
+    minimum: int
+    withdrawn: tuple[str, ...]
+    warrant: str
+
+
+@dataclass(frozen=True)
+class Comparison:
+    prepared: Prepared
+    queries: tuple[Query, ...]
+    warrant: str  # one common finite cohort law, not respondent identity across alternatives
+
+
+@dataclass(frozen=True)
+class LawWitness:
+    focus_counts: tuple
+    offer_counts: tuple
+    outcomes: tuple[bool, ...]
+
+
+@dataclass(frozen=True)
+class Contrast:
+    left: tuple
+    right: tuple
+    patterns: tuple[tuple[bool,bool], ...]
+    grade: str
+
+
+@dataclass(frozen=True)
+class Reading:
+    comparison: Comparison
+    labels: tuple
+    witnesses: tuple[LawWitness, ...]
+    contrasts: tuple[Contrast, ...]
+    packages: tuple | None
+    unresolved_pair: tuple | None
+    state: str
+    material_checks: int
+    grade: str = 'COMPATIBLE_COMMON_COHORT_CONSEQUENCES__NOT_CAUSAL_OR_PERSON_LINK'
+
+
+def read(study,comparison,*,admitted,join_limits=None,table_budget=4096,
+         case_budget=4096,cell_budget=65536,pair_budget=65536,package_budget=2048,contrast_budget=65536):
+    import z3 as z
+    from mastra.families import Event, _system, Inconsistent, Held
+    from mastra.participation import _bind, _slots, _assignment, _check
+    from mastra.field import minimal_hits
+    if (type(comparison) is not Comparison or comparison not in admitted or not comparison.warrant
+            or type(comparison.prepared) is not Prepared or comparison.prepared not in admitted
+            or not comparison.queries or len({q.key for q in comparison.queries})!=len(comparison.queries)
+            or not all(_nat(n) and n for n in (table_budget,case_budget,cell_budget,pair_budget,package_budget,contrast_budget))):
+        raise DiscoveryHold('unadmitted common-cohort comparison or invalid budget')
+    p=comparison.prepared;i=p.intent;claims={c.key:c for c in i.claims}
+    for q in comparison.queries:
+        if (type(q) is not Query or q not in admitted or not q.key or not q.warrant
+                or not q.claims or len(set(q.claims))!=len(q.claims) or not set(q.claims)<=claims.keys()
+                or not _nat(q.minimum) or not 1<=q.minimum<=len(q.claims) or q.withdrawn not in i.withdrawals):
+            raise DiscoveryHold('unadmitted or unbound comparative question')
+    def live():
+        actual,rows=_prepare(study,i,admitted,join_limits or {})
+        if (actual!=p or p not in admitted or comparison not in admitted
+                or any(m not in admitted for _,m in rows) or any(q not in admitted for q in comparison.queries)):
+            raise DiscoveryHold('changed common-cohort source or constitution')
+        return rows
+    pairs=live();labels=tuple((c.field.scope,q.key) for c,_ in pairs for q in comparison.queries)
+    witnesses=[];checks=0
+    def finish(status,contrasts=(),packages=None,pair=None):
+        live()
+        return Reading(comparison,labels,tuple(witnesses),contrasts,packages,pair,status,checks)
+    if len(labels)>case_budget:return finish('UNSEARCHED_CASE_BUDGET')
+    if len(labels)*(len(labels)-1)//2>contrast_budget:return finish('UNSEARCHED_CONTRAST_BUDGET')
+    s=i.snapshot;basis=s.basis;domains={a.name:a.states for a in s.axes};bounds=s.bounds
+    if not basis.frame:raise DiscoveryHold('common finite frame required')
+    focus=tuple(a for a,_,_ in pairs[0][1].axes)
+    projections=(focus,*i.offers)
+    try:
+        conditions,marginal,_,_,_=_system(domains,basis,bounds,
+            tuple(Event(a,frozenset()) for a in projections),cell_budget)
+        table=marginal(focus);offers=tuple(marginal(a) for a in i.offers)
+        law=z.Solver();law.set(timeout=10000);law.add(*conditions)
+        # One independent actual material/assignment constraint system per
+        # case and withdrawal, not one cohort draw per activity or question.
+        solvers=[]
+        for case,model in pairs:
+            f=case.field
+            if _bind(study,f,model,basis,domains)!=focus:
+                raise DiscoveryHold('changed common focus')
+            slots=_slots(f,model,focus,table)
+            if len(slots)*len(table)>cell_budget:return finish('UNSEARCHED_ASSIGNMENT_BUDGET')
+            cached={}
+            for q in comparison.queries:
+                if q.withdrawn not in cached:
+                    material=list(f.solver.assertions())
+                    material.extend(z.Not(f.choices[k]) for k,a in f.rules.items()
+                                    if k not in f.committed and set(q.withdrawn)&set(a.veto))
+                    solver=z.Solver();solver.set(timeout=10000);solver.add(*material)
+                    if _check(solver)==z.unsat:raise Held("inconsistent material withdrawal")
+                    guarded={r:[(k,cells,True) for k,cells in links] for r,links in slots.items()}
+                    _,usage=_assignment(material,f.choices,guarded,table)
+                    solver.add(*material,*(usage[c]<=table[c] for c in table))
+                    cached[q.withdrawn]=solver
+                roles=tuple(z.Or(*(z.And(*(f.choices[k] for k in path)) for path in claims[c].alternatives)) for c in q.claims)
+                solvers.append((cached[q.withdrawn],z.AtLeast(*roles,q.minimum)))
+        cache={}
+        # Distinct focus AND offered margin projections, not arbitrary full
+        # table completions. Same law can never independently switch arms.
+        while _check(law)==z.sat:
+            if len(witnesses)>=table_budget:return finish('UNSEARCHED_TABLE_BUDGET')
+            m=law.model()
+            def counts(t):return tuple((c,m.eval(v).as_long()) for c,v in t.items())
+            focus_row=counts(table);offer_rows=tuple(counts(t) for t in offers)
+            if focus_row not in cache:
+                fixed=tuple(table[c]==n for c,n in focus_row)
+                answers=[]
+                for solver,goal in solvers:
+                    answers.append(_check(solver,*fixed,goal)==z.sat);checks+=1
+                cache[focus_row]=tuple(answers)
+            witnesses.append(LawWitness(focus_row,offer_rows,cache[focus_row]))
+            terms=tuple(v!=n for t,row in zip((table,*offers),(focus_row,*offer_rows)) for c,n in row for v in (t[c],))
+            law.add(z.Or(*terms))
+    except Held:
+        return finish('UNSEARCHED_OWNER_HOLD')
+    if not witnesses:raise Inconsistent('no compatible common finite cohort')
+    contrasts=[]
+    for a,b in combinations(range(len(labels)),2):
+        patterns=tuple(sorted({(r.outcomes[a],r.outcomes[b]) for r in witnesses}))
+        improving=(False,True) in patterns;worsening=(True,False) in patterns
+        grade=('DIRECTION_DEPENDS_ON_COHORT' if improving and worsening else
+               'RIGHT_WEAKLY_DOMINATES_WITH_STRICT_WITNESS' if improving else
+               'LEFT_WEAKLY_DOMINATES_WITH_STRICT_WITNESS' if worsening else 'SAME_FEASIBILITY_IN_ALL_COHORTS')
+        contrasts.append(Contrast(labels[a],labels[b],patterns,grade))
+    edges=set();tested=0
+    for a,b in combinations(range(len(witnesses)),2):
+        if witnesses[a].outcomes==witnesses[b].outcomes:continue
+        if tested>=pair_budget:return finish('UNSEARCHED_INQUIRY_BUDGET',tuple(contrasts))
+        tested+=1
+        edge=frozenset(k for k,(x,y) in enumerate(zip(witnesses[a].offer_counts,witnesses[b].offer_counts)) if x!=y)
+        if not edge:return finish('COMPLETE_NO_SUFFICIENT_OFFER',tuple(contrasts),(),(a,b))
+        edges.add(edge)
+    packages=minimal_hits(edges,package_budget)
+    if packages is None:return finish('UNSEARCHED_INQUIRY_BUDGET',tuple(contrasts))
+    return finish('COMPLETE_BOUNDED_COMMON_COHORT_SUPPORT',tuple(contrasts),
+                  tuple(tuple(i.offers[k] for k in sorted(s)) for s in packages))

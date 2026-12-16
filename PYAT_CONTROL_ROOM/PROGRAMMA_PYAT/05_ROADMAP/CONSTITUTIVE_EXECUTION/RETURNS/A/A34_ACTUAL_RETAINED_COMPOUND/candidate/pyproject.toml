@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rawlsing-pyat-cei-candidate"
-version = "0.0.71"
+version = "0.0.72"
 description = "Detached generated-evidence PYAT common source candidate; not native adoption"
 requires-python = ">=3.11"
 dependencies = ["z3-solver", "numpy", "pandas", "cryptography"]
