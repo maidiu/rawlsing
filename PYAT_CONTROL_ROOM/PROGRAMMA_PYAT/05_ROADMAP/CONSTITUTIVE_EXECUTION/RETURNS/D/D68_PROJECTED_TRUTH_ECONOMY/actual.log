@@ -1,0 +1,8 @@
+$ python -m pytest -q test_B67_PARTIAL_TRANSFER.py
+....                                                                     [100%]
+4 passed in 0.14s
+$ python test_D68.py
+201 generated parity courts; 3 large-workload parity trials: 40000 rows, 32 hypotheses, 6 projected patterns
+assess medians 1.254596 -> 0.041900s
+actual B69.prepare complete and signature-cap-held parity
+malformed, unmapped and bool positive rows refused
