@@ -1,0 +1,124 @@
+Exact pinned files verified and Python syntax compiled: 437
++ /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/bin/python -m pip install /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/source[court,physical,priority]
+Processing /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/source
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Getting requirements to build wheel: started
+  Getting requirements to build wheel: finished with status 'done'
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Collecting z3-solver
+  Using cached z3_solver-5.5.0.0-py3-none-macosx_13_0_x86_64.whl (50.8 MB)
+Collecting numpy
+  Using cached numpy-2.4.6-cp311-cp311-macosx_10_9_x86_64.whl (17.0 MB)
+Collecting pandas
+  Using cached pandas-3.1.2-cp311-cp311-macosx_10_9_x86_64.whl (11.6 MB)
+Collecting cryptography
+  Using cached cryptography-51.0.1-cp311-abi3-macosx_10_12_x86_64.whl
+Collecting pytest
+  Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting pyarrow
+  Using cached pyarrow-26.0.1-cp311-cp311-macosx_12_0_x86_64.whl (39.8 MB)
+Collecting pyreadstat
+  Using cached pyreadstat-1.3.8-cp311-cp311-macosx_10_9_x86_64.whl (858 kB)
+Collecting openpyxl
+  Using cached openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+Collecting pyreadr
+  Using cached pyreadr-0.5.9-cp311-cp311-macosx_10_9_x86_64.whl (512 kB)
+Collecting cffi>=2.0.0
+  Using cached cffi-2.1.1-cp311-cp311-macosx_10_15_x86_64.whl (183 kB)
+Collecting et-xmlfile
+  Using cached et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+Collecting python-dateutil>=2.9.0
+  Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Collecting narwhals>=2.26.0
+  Using cached narwhals-2.31.0-py3-none-any.whl (510 kB)
+Collecting iniconfig>=2
+  Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting packaging>=24
+  Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pluggy<2,>=1.6
+  Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting pygments>=2.15
+  Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Collecting pycparser
+  Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Collecting tzdata
+  Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Building wheels for collected packages: rawlsing-pyat-cei-candidate
+  Building wheel for rawlsing-pyat-cei-candidate (pyproject.toml): started
+  Building wheel for rawlsing-pyat-cei-candidate (pyproject.toml): finished with status 'done'
+  Created wheel for rawlsing-pyat-cei-candidate: filename=rawlsing_pyat_cei_candidate-0.0.92-py3-none-any.whl size=1515400 sha256=dff9d817226f7276e0edbd0c60691754c254b8bf971f74b035e9ec5597cc2ebd
+  Stored in directory: /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pip-ephem-wheel-cache-dx4piv5o/wheels/19/5e/00/e057de535b670af69f6ba7069fd115bccf8032a2cededba982
+Successfully built rawlsing-pyat-cei-candidate
+Installing collected packages: z3-solver, tzdata, pygments, pycparser, pyarrow, pluggy, packaging, numpy, narwhals, iniconfig, et-xmlfile, python-dateutil, pytest, pyreadstat, pyreadr, openpyxl, cffi, pandas, cryptography, rawlsing-pyat-cei-candidate
+Successfully installed cffi-2.1.1 cryptography-51.0.1 et-xmlfile-2.0.0 iniconfig-2.3.1 narwhals-2.31.0 numpy-2.4.6 openpyxl-3.1.5 packaging-26.4 pandas-3.1.2 pluggy-1.7.0 pyarrow-26.0.1 pycparser-3.12 pygments-2.21.0 pyreadr-0.5.9 pyreadstat-1.3.8 pytest-9.2.0 python-dateutil-4.0.0 rawlsing-pyat-cei-candidate-0.0.92 tzdata-2026.6 z3-solver-5.5.0.0
+
+[notice] A new release of pip available: 22.3.1 -> 26.3.1
+[notice] To update, run: /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/bin/python -m pip install --upgrade pip
++ /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/bin/python -I -c import runpy,sys,importlib.metadata as m; from pathlib import Path; p=Path(sys.argv[1]); ns=runpy.run_path(str(p/'run_candidate.py')); print('Exact installed Python files:', ns['verify_distribution'](p, m.distribution('rawlsing-pyat-cei-candidate'))) /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/source
+Exact installed Python files: 257
++ /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/bin/python -I -c import mastra.inquiry, mastra.field, native_priority_readers, C70_CONSTITUTIVE_RECIPIENT, C80_COMMON_COHORT_CONTRAST, C86_LINEAGE_DISCOVERY, C101R_JOINT_DISTRIBUTION, C102_COHORT_DISTRIBUTION, B69_CONCLUSION_FEASIBILITY, run_candidate, z3, numpy, pandas, cryptography, pyarrow, pyreadstat, openpyxl, pyreadr, pytest; print(z3.get_version_string(), pyarrow.__version__)
+5.5.0 26.0.1
+Neutral installed court staged test/fixture files: 207
++ /var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/bin/python -c import importlib.metadata as md, pathlib, sys, pytest
+root = pathlib.Path.cwd().resolve()
+rc = pytest.main(['-q', '-rs', '-p', 'no:cacheprovider', *sys.argv[1:]])
+dist = md.distribution('rawlsing-pyat-cei-candidate')
+install_root = pathlib.Path(dist.locate_file('')).resolve()
+required = ('C102_COHORT_DISTRIBUTION', 'C101R_JOINT_DISTRIBUTION',
+            'mastra.inquiry', 'mastra.field', 'mastra.participation',
+            'native_priority_readers', 'run_candidate',
+            'rawlsing_next.pre553_empirical_objects',
+            'rawlsing_next.sourcefree_world.nonparent')
+for name in required:
+    mod = sys.modules.get(name)
+    assert mod is not None, 'required installed module not loaded: ' + name
+    path = pathlib.Path(mod.__file__).resolve()
+    assert install_root in path.parents, (name, str(path), str(install_root))
+    print('INSTALLED', name, path)
+for name, mod in list(sys.modules.items()):
+    value = getattr(mod, '__file__', None)
+    if not value:
+        continue
+    path = pathlib.Path(value).resolve()
+    if root in path.parents:
+        rel = path.relative_to(root).as_posix()
+        assert (rel == 'conftest.py' or rel.startswith('court_baselines/')
+                or rel.startswith('rawlsing_next/tests/')
+                or (rel.startswith('test_') and '/' not in rel)), (
+                    'candidate source import from neutral: ' + name + ' -> ' + rel)
+print('NEUTRAL_INSTALLED_COURT_RC', rc)
+raise SystemExit(rc)
+ test_C102_COHORT_DISTRIBUTION.py test_C102_RETAINED_ACQUISITION.py test_C101R_JOINT_DISTRIBUTION.py test_C100_INTERINSTITUTIONAL_PARTICIPATION.py test_C99_INTERINSTITUTIONAL_REPRODUCTION.py test_C94_SITUATED_REPRODUCTION.py test_C65_NATIVE_PRIORITY_BYTES.py test_C66_NATIVE_IDENTITY.py test_A62_NATIVE_LINKAGE.py test_D27_I07_SCOPE_ECONOMY.py test_A93_PHYSICAL_RDS_PARQUET.py test_actual_retained_compound.py test_actual_history_recipient.py test_actual_shared_read.py test_continuing_reentry.py test_A81_RETAINED_POLICY.py test_A85_COMPLETE_RIVAL_OWNER.py test_B76_RETAINED_RIVAL_RECEPTION.py test_B77_ADAPTIVE_EXHAUSTION.py test_D43_ACTUAL_COHORT_CONTINUATION.py test_D45_CONSEQUENCE_ACQUISITION.py test_C82_NATIVE_HISTORICAL_RECIPIENT.py test_C83_NATIVE_RETAINED_CONTINUATION.py test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py test_D61_ACTUAL_SITUATED_RECIPIENT.py test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py test_A72_CANDIDATE_INSTALL_ENTRY.py test_A75_INSTALLED_DISTRIBUTION.py rawlsing_next/tests/test_world_conditioned_progressive_service.py rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py rawlsing_next/tests/test_universal_source_projection.py
+........................................................................ [ 59%]
+.................................................                        [100%]
+121 passed in 223.14s (0:03:43)
+INSTALLED C102_COHORT_DISTRIBUTION /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/C102_COHORT_DISTRIBUTION.py
+INSTALLED C101R_JOINT_DISTRIBUTION /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/C101R_JOINT_DISTRIBUTION.py
+INSTALLED mastra.inquiry /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/mastra/inquiry.py
+INSTALLED mastra.field /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/mastra/field.py
+INSTALLED mastra.participation /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/mastra/participation.py
+INSTALLED native_priority_readers /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/native_priority_readers.py
+INSTALLED run_candidate /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/run_candidate.py
+INSTALLED rawlsing_next.pre553_empirical_objects /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/rawlsing_next/pre553_empirical_objects.py
+INSTALLED rawlsing_next.sourcefree_world.nonparent /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pyat-cei-aybny5iq/venv/lib/python3.11/site-packages/rawlsing_next/sourcefree_world/nonparent.py
+NEUTRAL_INSTALLED_COURT_RC 0
+      342.49 real       261.15 user        19.01 sys
+           308359168  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              873210  page reclaims
+                3510  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                 245  messages sent
+                 522  messages received
+                   0  signals received
+               15011  voluntary context switches
+              230332  involuntary context switches
+         25480080085  instructions retired
+         17636987431  cycles elapsed
+            41934848  peak memory footprint

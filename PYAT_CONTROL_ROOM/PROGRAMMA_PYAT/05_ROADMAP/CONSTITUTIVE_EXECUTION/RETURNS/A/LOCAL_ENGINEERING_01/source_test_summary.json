@@ -1,0 +1,429 @@
+{
+  "all_return_codes_zero": true,
+  "batch_count": 17,
+  "batch_receipts": [
+    {
+      "counts": {
+        "passed": 34
+      },
+      "elapsed_seconds": 59.158,
+      "files": [
+        "test_A38_native_target_family.py",
+        "test_A44_actual_reciprocal.py",
+        "test_A58_retained_itinerary_courses.py",
+        "test_A62_NATIVE_LINKAGE.py",
+        "test_A64_CONTEXT_INQUIRY.py",
+        "test_A66_CONTEXT_REENTRY.py",
+        "test_A69_SCIENTIFIC_STUDY.py",
+        "test_A72_CANDIDATE_INSTALL_ENTRY.py",
+        "test_A73_RETAINED_FROZEN_STUDY.py",
+        "test_A74_BATCH_FRAME_FEASIBILITY.py",
+        "test_A75_INSTALLED_DISTRIBUTION.py",
+        "test_A77_C95_COLLISION_ECONOMY.py",
+        "test_A81_RETAINED_POLICY.py",
+        "test_A85_COMPLETE_RIVAL_OWNER.py"
+      ],
+      "maxrss_bytes": 199217152,
+      "name": "top_0",
+      "node_count": 34,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 55
+      },
+      "elapsed_seconds": 22.922,
+      "files": [
+        "test_A93_PHYSICAL_RDS_PARQUET.py",
+        "test_B31_actual_retained_transfer.py",
+        "test_B40_linear_comparison.py",
+        "test_B41_actual_learned_candidates.py",
+        "test_B42_retained_owner_pin.py",
+        "test_B45_refinement_frontier.py",
+        "test_B46_live_world_prefix.py",
+        "test_B47_progressive_boundary.py",
+        "test_B48_signed_frontier.py",
+        "test_B52_RELATION_DISCOVERY.py",
+        "test_B53_MARGIN_INQUIRY.py",
+        "test_B54_BLOCK_PREDICTION.py",
+        "test_B55_CONCEPT_FRACTURES.py",
+        "test_B56_CONCEPT_VALIDATION.py"
+      ],
+      "maxrss_bytes": 219529216,
+      "name": "top_1",
+      "node_count": 55,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 76
+      },
+      "elapsed_seconds": 9.479,
+      "files": [
+        "test_B57_PARTIAL_RESPONSE.py",
+        "test_B58_ROBUST_INQUIRY.py",
+        "test_B59_ADAPTIVE_INQUIRY.py",
+        "test_B60_JOINT_PREDICTION.py",
+        "test_B61_PARTITION_RIVALS.py",
+        "test_B62_CONTEXTUAL_PARTITIONS.py",
+        "test_B63_OVERLAPPING_RIVALS.py",
+        "test_B64_SCOPE_DISCOVERY.py",
+        "test_B65_MINORITY_HYPOTHESES.py",
+        "test_B66_FROZEN_TRANSFER.py",
+        "test_B67_PARTIAL_TRANSFER.py",
+        "test_B68_JOINT_FALSIFICATION.py",
+        "test_B69_CONCLUSION_FEASIBILITY.py",
+        "test_B70_EXCLUSION_CERTIFICATES.py"
+      ],
+      "maxrss_bytes": 142901248,
+      "name": "top_2",
+      "node_count": 76,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 42
+      },
+      "elapsed_seconds": 53.278,
+      "files": [
+        "test_B71_JOINT_INQUIRY.py",
+        "test_B72_MEASUREMENT_ORIGINATION.py",
+        "test_B73_ADAPTIVE_JOINT_POLICY.py",
+        "test_B74_DISCOVERY_TO_INQUIRY.py",
+        "test_B75_POLICY_CERTIFICATES.py",
+        "test_B76_RETAINED_RIVAL_RECEPTION.py",
+        "test_B77_ADAPTIVE_EXHAUSTION.py",
+        "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+        "test_C101R_JOINT_DISTRIBUTION.py",
+        "test_C102_COHORT_DISTRIBUTION.py",
+        "test_C102_RETAINED_ACQUISITION.py",
+        "test_C30_JOINED_READER.py",
+        "test_C31_HORIZON_PARTICIPATION.py",
+        "test_C32_PARTITIONED_PARTICIPATION.py"
+      ],
+      "maxrss_bytes": 214581248,
+      "name": "top_3",
+      "node_count": 42,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 37
+      },
+      "elapsed_seconds": 36.496,
+      "files": [
+        "test_C33_HORIZON_BLOCKS.py",
+        "test_C35_TARGET_FAMILY.py",
+        "test_C36_PROFILE_CONDITIONS.py",
+        "test_C37_ROBUST_POLICY.py",
+        "test_C38_POLICY_INFORMATION.py",
+        "test_C40_NATIVE_TARGET_GUARD.py",
+        "test_C41_PRACTICE_CHANGE.py",
+        "test_C42_RIVAL_CHANGE.py",
+        "test_C43_LEARNED_REENTRY.py",
+        "test_C44_RECIPROCAL_TRANSFER.py",
+        "test_C45_NATIVE_RECIPROCAL.py",
+        "test_C46_INDEPENDENT_RECORD_OFFERS.py",
+        "test_C47_INDEPENDENT_REVISION.py",
+        "test_C48_NATIVE_REVISION.py"
+      ],
+      "maxrss_bytes": 213458944,
+      "name": "top_4",
+      "node_count": 37,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 31
+      },
+      "elapsed_seconds": 31.321,
+      "files": [
+        "test_C49_COURSE_CONTINUATION.py",
+        "test_C50_REFINEMENT_CONVERGENCE.py",
+        "test_C51_HISTORICAL_COVERAGE.py",
+        "test_C52_CONTEXT_PROJECTION.py",
+        "test_C52_NATIVE_CONTEXT.py",
+        "test_C53_CHOICE_COVERAGE.py",
+        "test_C54_CHOICE_INFORMATION.py",
+        "test_C55_MATERIAL_OVERLAY.py",
+        "test_C56_NATIVE_WORLD_MATERIAL.py",
+        "test_C56_WORLD_MATERIAL.py",
+        "test_C57_SUCCESSOR_COURSE.py",
+        "test_C58_OBSERVED_SUCCESSION.py",
+        "test_C59_COVERAGE_ECONOMY.py",
+        "test_C60_LEARNED_SUCCESSOR.py"
+      ],
+      "maxrss_bytes": 208257024,
+      "name": "top_5",
+      "node_count": 31,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 32
+      },
+      "elapsed_seconds": 29.562,
+      "files": [
+        "test_C60_NATIVE_OBSERVED_SUCCESSION.py",
+        "test_C61_HISTORICAL_ITINERARY.py",
+        "test_C62_ITINERARY_COURSE.py",
+        "test_C63_ITINERARY_CONVERGENCE.py",
+        "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py",
+        "test_C65_NATIVE_PRIORITY_BYTES.py",
+        "test_C66_NATIVE_IDENTITY.py",
+        "test_C67_MATERIAL_DISCOVERY.py",
+        "test_C68_CONSTITUTIVE_INQUIRY.py",
+        "test_C69_CONTROL_CONSTITUTION.py",
+        "test_C70_CONSTITUTIVE_RECIPIENT.py",
+        "test_C70_NATIVE_RETAINED_CONSTITUTION.py",
+        "test_C71_CONSTITUTIVE_REVISION.py",
+        "test_C72_HISTORICAL_FORMATION.py"
+      ],
+      "maxrss_bytes": 220721152,
+      "name": "top_6",
+      "node_count": 32,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 18,
+        "skipped": 1
+      },
+      "elapsed_seconds": 15.056,
+      "files": [
+        "test_C73_RELATIONAL_POSITIONS.py",
+        "test_C74_INTERPENETRATION.py",
+        "test_C75_PARTICIPATION_BRIDGE.py",
+        "test_C76_SHARED_AUTHORITY.py",
+        "test_C77_STABLE_FILINGS.py",
+        "test_C78_CONSTITUTIVE_HORIZON.py",
+        "test_C79_COMMUNICATION_INQUIRY.py",
+        "test_C80_COMMON_COHORT_CONTRAST.py",
+        "test_C81_RECIPROCAL_ECONOMY.py",
+        "test_C82_HISTORICAL_RECIPIENT.py",
+        "test_C82_NATIVE_HISTORICAL_RECIPIENT.py",
+        "test_C83_HISTORICAL_INQUIRY.py",
+        "test_C83_NATIVE_RETAINED_CONTINUATION.py",
+        "test_C83_RETAINED_CONTINUATION.py"
+      ],
+      "maxrss_bytes": 245026816,
+      "name": "top_7",
+      "node_count": 19,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 33
+      },
+      "elapsed_seconds": 7.185,
+      "files": [
+        "test_C84_HISTORICAL_REVISION.py",
+        "test_C85_EVOLVING_IDENTITIES.py",
+        "test_C86_LINEAGE_DISCOVERY.py",
+        "test_C87_LINEAGE_RECIPIENT.py",
+        "test_C88_JOINT_LINEAGE.py",
+        "test_C89_JOINT_HISTORY_DISCOVERY.py",
+        "test_C90_JOINT_TRAJECTORIES.py",
+        "test_C91_JOINT_HISTORY_INQUIRY.py",
+        "test_C92_JOINT_HISTORY_REVISION.py",
+        "test_C93_SITUATED_OPPORTUNITIES.py",
+        "test_C94_SITUATED_REPRODUCTION.py",
+        "test_C95_SITUATED_ACCESS_REVISION.py",
+        "test_C96R_COLLECTIVE_FORMATION.py",
+        "test_C96_CONDITIONAL_REFORM.py"
+      ],
+      "maxrss_bytes": 110571520,
+      "name": "top_8",
+      "node_count": 33,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 107
+      },
+      "elapsed_seconds": 42.685,
+      "files": [
+        "test_C97_SITUATED_PARTICIPATION.py",
+        "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py",
+        "test_C98_SITUATED_RETAINED_FAMILY.py",
+        "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+        "test_D17_native_target_family.py",
+        "test_D27_I07_SCOPE_ECONOMY.py",
+        "test_D29_FROZEN_SEMANTIC_ECONOMY.py",
+        "test_D32_TUPLE_ENVELOPE.py",
+        "test_D37_PROVENANCE_ECONOMY.py",
+        "test_D39_TERMINAL_INDEX.py",
+        "test_D42_COMMON_COHORT_ECONOMY.py",
+        "test_D43_ACTUAL_COHORT_CONTINUATION.py",
+        "test_D45_CONSEQUENCE_ACQUISITION.py",
+        "test_D49_HISTORICAL_DISCRIMINANT_ECONOMY.py"
+      ],
+      "maxrss_bytes": 351825920,
+      "name": "top_9",
+      "node_count": 107,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 24
+      },
+      "elapsed_seconds": 118.528,
+      "files": [
+        "test_D50_HISTORICAL_ANSWER_RECIPIENT.py",
+        "test_D53_ACTUAL_FROZEN_TRANSFER.py",
+        "test_D55_ACTUAL_LINEAGE_RECIPIENT.py",
+        "test_D55_ACTUAL_STUDY_TRANSFER.py",
+        "test_D56_FROZEN_BATCH.py",
+        "test_D61_ACTUAL_SITUATED_RECIPIENT.py",
+        "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py",
+        "test_actual_history_recipient.py",
+        "test_actual_learned_comparison.py",
+        "test_actual_profile_policy.py",
+        "test_actual_retained_compound.py",
+        "test_actual_shared_read.py",
+        "test_compound_profile_recipient.py",
+        "test_continuing_reentry.py"
+      ],
+      "maxrss_bytes": 232853504,
+      "name": "top_10",
+      "node_count": 24,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 44
+      },
+      "elapsed_seconds": 126.306,
+      "files": [
+        "test_d21_retained_future.py",
+        "test_d22_retained_successor.py",
+        "test_d23_retained_quotient.py",
+        "test_d25_c62_retained_compact.py",
+        "test_guarded_target_information.py",
+        "test_independent_world_context.py",
+        "test_joined_entrance.py",
+        "test_refine_many.py",
+        "test_retained_batch_economy.py",
+        "test_semantic_reentry.py",
+        "test_study_reentry.py",
+        "test_temporal_method_candidate.py"
+      ],
+      "maxrss_bytes": 194875392,
+      "name": "top_11",
+      "node_count": 44,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 47
+      },
+      "elapsed_seconds": 124.63,
+      "files": [
+        "mastra/test_adjudication.py",
+        "mastra/test_charters.py",
+        "mastra/test_continuation.py",
+        "mastra/test_cycle.py",
+        "mastra/test_direct.py",
+        "mastra/test_extension.py",
+        "mastra/test_families.py",
+        "mastra/test_field.py",
+        "mastra/test_formation.py",
+        "mastra/test_history.py"
+      ],
+      "maxrss_bytes": 259756032,
+      "name": "mastra_0",
+      "node_count": 47,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 71
+      },
+      "elapsed_seconds": 135.439,
+      "files": [
+        "mastra/test_horizon.py",
+        "mastra/test_motifs.py",
+        "mastra/test_participation.py",
+        "mastra/test_patterns.py",
+        "mastra/test_plans.py",
+        "mastra/test_predict.py",
+        "mastra/test_referrals.py",
+        "mastra/test_rivals.py",
+        "mastra/test_succession.py"
+      ],
+      "maxrss_bytes": 255041536,
+      "name": "mastra_1",
+      "node_count": 71,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 18
+      },
+      "elapsed_seconds": 284.655,
+      "files": [
+        "rawlsing_next/tests/test_universal_world_binding.py"
+      ],
+      "maxrss_bytes": 363810816,
+      "name": "raw_world",
+      "node_count": 18,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 229
+      },
+      "elapsed_seconds": 41.385,
+      "files": [
+        "rawlsing_next/tests/test_l01_evidence_world_consumer.py",
+        "rawlsing_next/tests/test_l01_reviewed_progressive_world.py",
+        "rawlsing_next/tests/test_pre553_analytical_composition_higher_order.py",
+        "rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py",
+        "rawlsing_next/tests/test_pre553_discovery_adaptive.py",
+        "rawlsing_next/tests/test_pre553_discovery_exact.py",
+        "rawlsing_next/tests/test_pre553_empirical_query.py",
+        "rawlsing_next/tests/test_pre553_learned_empirical_adjudication.py",
+        "rawlsing_next/tests/test_pre553_learned_world_composition.py",
+        "rawlsing_next/tests/test_pre553_route_b_production.py",
+        "rawlsing_next/tests/test_pre553_s04_general_joint_algebra.py",
+        "rawlsing_next/tests/test_pre553_s04_observed_research.py"
+      ],
+      "maxrss_bytes": 174682112,
+      "name": "raw_rest_0",
+      "node_count": 229,
+      "returncode": 0
+    },
+    {
+      "counts": {
+        "passed": 163
+      },
+      "elapsed_seconds": 128.779,
+      "files": [
+        "rawlsing_next/tests/test_pre553_source_backed_c11_facade.py",
+        "rawlsing_next/tests/test_pre553_source_relations.py",
+        "rawlsing_next/tests/test_preff_c5_continuing_contextual_prev3.py",
+        "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py",
+        "rawlsing_next/tests/test_pyat1009_ff01_i05_role_ingress.py",
+        "rawlsing_next/tests/test_universal_grammar.py",
+        "rawlsing_next/tests/test_universal_learned_consumer.py",
+        "rawlsing_next/tests/test_universal_source_projection.py",
+        "rawlsing_next/tests/test_universal_workload.py",
+        "rawlsing_next/tests/test_universal_workload_custody.py",
+        "rawlsing_next/tests/test_world_conditioned_progressive_service.py"
+      ],
+      "maxrss_bytes": 276090880,
+      "name": "raw_rest_1",
+      "node_count": 163,
+      "returncode": 0
+    }
+  ],
+  "collected_unique_nodes": 1062,
+  "failed": 0,
+  "max_batch_elapsed_seconds": 284.655,
+  "max_batch_rss_bytes": 363810816,
+  "passed": 1061,
+  "skipped": 1,
+  "skipped_node_note": "test_C83_RETAINED_CONTINUATION.py::test_actual_course_solver_learned_laws_and_independent_notice requires uncommitted _owner fixture excerpts (recipient_calibration.py, predict_cells.py, canonical_excerpt.py, refine.py); not in Git object store; no fabricated fixture.",
+  "sum_batch_elapsed_seconds": 1266.864,
+  "unique_node_ids": 1062
+}

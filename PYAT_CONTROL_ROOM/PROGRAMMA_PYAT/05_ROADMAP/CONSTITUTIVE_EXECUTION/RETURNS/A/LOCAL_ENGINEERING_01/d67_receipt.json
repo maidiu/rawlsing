@@ -1,0 +1,30 @@
+{
+  "exact_command": "cd <scratch containing preimage.py, C101R_JOINT_DISTRIBUTION.py, test_D67.py> && python test_D67.py",
+  "note": "D67 harness uses system libz3 4.15.4 via ctypes; official Python z3-solver 5.5.0.0 used in candidate courts.",
+  "result": {
+    "checks": "1191 -> 769",
+    "dependency_revocation_refused": true,
+    "differential_budget_order_courts": 234,
+    "enumeration_solver_instances": "7 -> 1",
+    "logical_visited": 1184,
+    "owner_capacity_calls": "7 -> 7",
+    "parity_trials": 3,
+    "returncode": 0,
+    "wall_medians_seconds": "0.387898 -> 0.273252",
+    "withdrawn_owner_contradiction_refused": true
+  },
+  "test_files_verified": {
+    "C101R_JOINT_DISTRIBUTION.py": {
+      "blob": "cb53c16399a6dc0b37533cc61e59c4b6cebfe21d",
+      "bytes": 6002
+    },
+    "preimage.py": {
+      "blob": "d4ddd61fc5af7fec35410937835aec0f5535bdbb",
+      "bytes": 5080
+    },
+    "test_D67.py": {
+      "blob": "97bd0e7334f0222a0cbb5c20c5c01699ecbe023b",
+      "bytes": 7106
+    }
+  }
+}

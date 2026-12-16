@@ -1,0 +1,63 @@
+{
+  "j42_no_git_copy": {
+    "command": "PYAT_R42_GIT_REPO=<checkout> python -m pytest -q rawlsing_next/tests/test_universal_world_binding.py -k j42",
+    "maxrss_bytes": 363532288,
+    "real_seconds": 315.1,
+    "result": "3 passed, 15 deselected in 314.54s",
+    "source_copy_has_no_git": true
+  },
+  "official_entrypoint": {
+    "command": "python run_candidate.py --official-install --installed-court",
+    "imported_installed_modules": [
+      "C102_COHORT_DISTRIBUTION",
+      "C101R_JOINT_DISTRIBUTION",
+      "mastra.inquiry",
+      "mastra.field",
+      "mastra.participation",
+      "native_priority_readers",
+      "run_candidate",
+      "rawlsing_next.pre553_empirical_objects",
+      "rawlsing_next.sourcefree_world.nonparent"
+    ],
+    "maxrss_bytes": 308359168,
+    "neutral_result": "121 passed in 223.14s",
+    "neutral_staged_test_fixture_files": 207,
+    "no_candidate_source_import_check": "passed",
+    "returncode": 0,
+    "total_process_real_seconds": 342.49,
+    "verified_installed_python_files": 257,
+    "wheel_sha256": "dff9d817226f7276e0edbd0c60691754c254b8bf971f74b035e9ec5597cc2ebd"
+  },
+  "persistent_clean_env": {
+    "cold": {
+      "maxrss_bytes": 235696128,
+      "real_seconds": 73.76,
+      "result": "47 passed in 73.27s"
+    },
+    "cold_warm_subset": [
+      "test_C102_COHORT_DISTRIBUTION.py",
+      "test_C102_RETAINED_ACQUISITION.py",
+      "test_C101R_JOINT_DISTRIBUTION.py",
+      "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+      "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+      "test_C94_SITUATED_REPRODUCTION.py",
+      "test_C65_NATIVE_PRIORITY_BYTES.py",
+      "test_C66_NATIVE_IDENTITY.py",
+      "test_A62_NATIVE_LINKAGE.py",
+      "test_D27_I07_SCOPE_ECONOMY.py",
+      "test_A93_PHYSICAL_RDS_PARQUET.py",
+      "test_actual_retained_compound.py",
+      "test_actual_history_recipient.py",
+      "test_actual_shared_read.py",
+      "test_continuing_reentry.py"
+    ],
+    "pip_check": "No broken requirements found.",
+    "verify_distribution": 257,
+    "warm": {
+      "maxrss_bytes": 225140736,
+      "real_seconds": 73.46,
+      "result": "47 passed in 72.91s"
+    },
+    "wheel_sha256": "5478e1abd0f1562c3725f8fb9480c4f33242e94bf1a81c0eec26c6ca8d44b659"
+  }
+}
