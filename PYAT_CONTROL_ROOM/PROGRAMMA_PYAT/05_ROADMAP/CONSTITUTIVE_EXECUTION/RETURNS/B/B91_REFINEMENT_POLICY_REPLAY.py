@@ -12,7 +12,7 @@ from json import dumps
 from B84_ATTEMPT_POLICY_REPLAY import Checker,Certificate,Hold,_extract
 from B86_FROZEN_CONTEXT_LAWS import _frames
 from B89_REFINEMENT_RIVALS import Grammar,compile
-from B88_JOINT_CONTEXT_CONCLUSIONS import joint
+from B93_REFINEMENT_ASSESSMENT import assess as assess_rivals,limits as assessment_limits
 
 
 def _material(v):
@@ -25,20 +25,20 @@ def _material(v):
 
 
 class JointChecker(Checker):
-    def __init__(self,grammar,frames,left,right,axes,*,goal='DECISION',assessment_options=None,**options):
+    def __init__(self,grammar,frames,left,right,axes,*,goal='DECISION',assessment_options=None,method='EXHAUSTIVE',proof_options=None,**options):
         if type(grammar) is not Grammar or compile(grammar.parent,grammar.refinements,scope_cap=grammar.scope_cap,rival_budget=grammar.rival_budget).get('grammar')!=grammar:
             raise ValueError('exact frozen rival grammar required')
         frames=_frames(frames); used=set(grammar.parent.frames)
         for r in grammar.refinements: used.update(r.revision_frames)
         if set(frames)&used: raise ValueError('separate validation pair required')
         if goal not in ('DECISION','UNIQUE'): raise ValueError('invalid joint goal')
-        self.joint_options=dict(assessment_options or {})
-        if set(self.joint_options)-{'signature_cap','allocation_cap','state_cap','pair_cap'} or any(type(v) is not int or v<1 for v in self.joint_options.values()):
-            raise ValueError('invalid joint assessment caps')
+        self.joint_options,self.proof_options=assessment_limits(method,assessment_options,proof_options)
+        self.method=method
         p=grammar.parent
         super().__init__(left,right,axes,grammar.contexts,p.exposure,p.outcome,dict(grammar.domains),p.exposed,p.positive,**options)
         self.grammar=grammar; self.joint_goal=goal
         material=('B91',self.digest,frames,goal,_material(grammar),tuple(sorted(self.joint_options.items())))
+        if method!='EXHAUSTIVE': material+=('B93',method,tuple(sorted(self.proof_options.items())))
         self.digest=sha256(dumps(material,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 
     def leaf(self,frames):
@@ -48,8 +48,8 @@ class JointChecker(Checker):
             for (r,_),n in f.items(): d[r]=d.get(r,0)+n
             ds.append(d)
         g=self.grammar
-        q=joint(ds[0].items(),ds[1].items(),self.roles,g.contexts,self.exposure,self.outcome,self.d,self.exposed,self.positive,g.scopes,g.rivals,
-                left_n=self.n[0],right_n=self.n[1],scope_cap=g.scope_cap,rival_cap=g.rival_budget,**self.joint_options)
+        q=assess_rivals(g,ds,self.roles,self.d,self.exposed,self.positive,self.n,method=self.method,
+            assessment_options=self.joint_options,proof_options=self.proof_options)
         if q['status']!='ASSESSED': raise Hold(q.get('reason','JOINT_ASSESSMENT_HELD'))
         labels=tuple((r.name,s) for r,s,_,_ in q['classification'])
         if not all(s in ('NECESSARY','IMPOSSIBLE') for _,s in labels): raise ValueError('joint leaf not settled')
