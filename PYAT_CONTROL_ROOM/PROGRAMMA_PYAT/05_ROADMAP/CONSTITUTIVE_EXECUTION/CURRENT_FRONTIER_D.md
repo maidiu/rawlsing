@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — D111
+# CURRENT FRONTIER D — D112
 2026-12-16. Evergreen 05931929a597d0f0ef98b73b84f81a7ceec860c9. [Prior D110 frontier](https://github.com/maidiu/rawlsing/blob/97d3f5b7326a18e28c7da5ae1ea95dfec933f68c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md). A111 ee40875e code 370a8832, 606 pins; source 1375/2 skip, selected installed 42 pass. D104/D105 received/executed; D106–110 pending, no blind replacement. C153 218e5832, B142 93c7bcfe live. Protected a75b49ea unchanged last verified cut. D97 not offered; D98 superseded by D100; D103 superseded by D105.
 ## D106–110 sequential offers
 - [D106](RETURNS/D/D106_SITUATED_DIGEST_REUSE/README.md) exact C93 digest reuse, 288 comparisons, 1024 assignments/523776 charges .085838->.035018s.
@@ -8,4 +8,6 @@
 - [D110](RETURNS/D/D110_EXACT_ADMISSION_ROUTING/README.md) exact C67/C93/C73/C86 membership routing, 8100+44 comparisons; 576/96 full parity 9.981343->6.228794s single matched pair.
 ## [D111_HISTORICAL_ADMISSION_ROUTING](RETURNS/D/D111_HISTORICAL_ADMISSION_ROUTING/README.md)
 Recovered executed local return. C72 D107 58489f8b->fc1e38fc0199c37ef961f8379b5e49f620bb5504; requires D110 C67. One class-routing callable per qualified family, all historical membership checks and source law validations retained. 44 composed +105 historical comparisons; 36/96 .165852->.130169s four balanced trials, 576/96 7.000783->6.082991s two balanced trials. Controlled Field; actual retained/installed NOT_RUN. A/C exact receiving after D107/D110 and official joint_revision profile. D104 independent. 
+## [D112_LAW_VALIDATION_ROUTING_COURT](RETURNS/D/D112_LAW_VALIDATION_ROUTING_COURT/README.md)
+INCONCLUSIVE / NOT OFFERED. 149 inherited comparisons +4 changed-admission refusals. 36/96 .121396->.115257s; initial large timeout, separate 576/96 full parity D111 5.384741s vs D112 5.461466s. No robust net economy; retain D111. Actual retained/installed NOT_RUN. Next repeated family replay and official profile.
 HQ_CURRENTNESS_HOLD mirror parity/external writer exclusivity, native/protected/paired/independent receiving, original/world/actor/issuer rights. No C11/FORGE-FF/strategy change. TO YOU: ACTION NONE. MY STATE: CONTINUE.
