@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–72 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–73 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -18,5 +18,8 @@ C103/C104 peer cut d32c10113f8af0c6a078de32b07869f39045389d; shared incumbent co
 
 ## [D72_SHARED_STAFFING_AND_C103_REPAIR](RETURNS/D/D72_SHARED_STAFFING_AND_C103_REPAIR/README.md)
 Actual inherited C103.read AttributeError (set claims used with .keys()) reproduced and minimally repaired; original failure and subsequent fixture-seam failure preserved. Sequential D70/D71 C102/C103 shared assignment family per exact field, no owner holds cached; exact bounded count/schedule reuse across withdrawals, C103 view validation reused only for exact verified schedule; logical budget conserved. 416 logical checks per trial, 7->1 solvers, 423->199 physical checks, median .182300->.066254s, 3 trials; 896 exhaustive schedule/assignment oracle comparisons, 6 actual-reader controlled-boundary budget/result comparisons; C103 view checks 24->12 and logical 48 unchanged. C103 known-field read, generated producer seams, incumbent excerpts/native C adapter; actual unknown-field construction and full installed composite NOT_RUN. Minimal repair separable from economy; A/C receiving required.
+
+## [D73_DATED_FIELD_COMPOSITION](RETURNS/D/D73_DATED_FIELD_COMPOSITION/README.md)
+A91 Field constructor date/resource grouping, exact ordered constraints and balance expressions; 640 schedule comparisons across 20 generated fields. 3000 distinct dates/denied activities median .328338->.055623s (3 trials). Actual generated unknown-access Field->C101R->C103->C104 joined execution on both constructor versions, actual finite-law and staffing excerpts; 2 laws/6 outcome groups/12 logical checks, 3 receipt contractions/3 budget holds/2 admission refusals per version, exhaustive oracle parity. Full field proposal not executed as full module; retained Study, official solver and independent receiving remain held.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
