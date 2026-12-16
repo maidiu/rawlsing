@@ -15,7 +15,7 @@ from B91_REFINEMENT_POLICY_REPLAY import _material
 from B99_FROZEN_QUANTITATIVE_BANDS import _problem
 from B100_QUANTITATIVE_INQUIRY import _premises,QuantitativeChecker
 from B101_QUANTITATIVE_PROOF_REPLAY import receipt,verify_receipt,AssessmentReceipt
-from B105_PARTIAL_QUANTITATIVE_LAWS import assess_projected,completions
+from B105_PARTIAL_QUANTITATIVE_LAWS import assess_projected,completions,assess_pairs
 
 
 def _limits(options):
@@ -24,27 +24,47 @@ def _limits(options):
     return a
 
 
+def _mode(value):
+    if type(value) is not str or value not in ('RAW','QUOTIENT'):raise ValueError('exact conditioning completion mode required')
+    return value
+
+
+def _completion_cover(g,data,roles,n,alloc,mode):
+    if mode=='QUOTIENT':
+        # Lazy import: B112 uses B110's general receipt checker, which uses
+        # this module's allocation limits. No second policy engine.
+        from B112_QUANTITATIVE_SCOPE_QUOTIENT import quotient
+        return quotient(g,data,roles,n,**alloc)
+    return completions(g,data,roles,n,**alloc)
+
+
 def policy(frozen,names,left,right,axes,*,left_n,right_n,field_costs,sizes,max_order,
            minimum_fraction=F(1),depth=2,cost_cap=None,offer_budget=16,node_cap=256,answer_cap=2000,outcome_cap=256,
-           prepare_options=None,proof_options=None,allocation_options=None):
-    g,names,prep,proof,rs=_premises(frozen,names,prepare_options,proof_options); alloc=_limits(allocation_options)
+           prepare_options=None,proof_options=None,allocation_options=None,completion_mode='RAW'):
+    g,names,prep,proof,rs=_premises(frozen,names,prepare_options,proof_options); alloc=_limits(allocation_options); mode=_mode(completion_mode)
     if (type(depth) is not int or not 0<=depth<=4 or any(type(v) is not int or v<1 for v in (offer_budget,node_cap,answer_cap,outcome_cap))
         or cost_cap is not None and (type(cost_cap) is not F or cost_cap<0)): raise ValueError('explicit bounded inquiry limits required')
     p=g.parent; axes=tuple(axes); roles,d,sizes,exposed,positive=_grammar(axes,g.contexts,p.exposure,p.outcome,dict(g.domains),p.exposed,p.positive,field_costs,sizes,max_order,minimum_fraction)
     n=(left_n,right_n); data=(_counts(left,axes,roles,d,left_n),_counts(right,axes,roles,d,right_n)); frames=tuple({(r,()):c for r,c in f.items()} for f in data)
-    def assess(projected): return assess_projected(g,rs,projected,roles,n,prep,proof,**alloc)
+    def assess(projected):
+        if mode=='RAW':return assess_projected(g,rs,projected,roles,n,prep,proof,**alloc)
+        from B112_QUANTITATIVE_SCOPE_QUOTIENT import GRADE
+        pairs,meta=_completion_cover(g,projected,roles,n,alloc,mode)
+        if pairs is None:return dict(status='HELD',**meta,grade=GRADE)
+        return assess_pairs(rs,pairs,meta,lambda fs:_problem(g,*fs,roles,n,prep),proof,grade=GRADE)
     def decide(q):
         if q['status']!='ASSESSED': return tuple((r.name,'HELD') for r in rs),False,False,True,'UNSETTLED'
         labels=tuple((r.name,s) for r,s,_,_ in q['classification']); settled=all(s in ('NECESSARY','IMPOSSIBLE') for _,s in labels)
         return labels,settled,settled,False,'UNSETTLED'
     result=_search(frames,roles,d,field_costs,sizes,max_order,minimum_fraction,depth,cost_cap,offer_budget,node_cap,answer_cap,outcome_cap,assess,decide)
-    return dict(result,frozen=frozen,frames=names,grade='PARTIAL_QUANTITATIVE_MODELED_INQUIRY_NOT_ACTUAL_MEASUREMENT')
+    return dict(result,frozen=frozen,frames=names,completion_mode=mode,grade='PARTIAL_QUANTITATIVE_MODELED_INQUIRY_NOT_ACTUAL_MEASUREMENT')
 
 
 class CoverChecker(QuantitativeChecker):
-    def __init__(self,*args,allocation_options=None,**opts):
-        super().__init__(*args,**opts); self.alloc=_limits(allocation_options)
+    def __init__(self,*args,allocation_options=None,completion_mode='RAW',**opts):
+        super().__init__(*args,**opts); self.alloc=_limits(allocation_options);self.mode=_mode(completion_mode)
         self.digest=sha256(dumps(_material(('B106',self.digest,tuple(sorted(self.alloc.items())))),separators=(',',':')).encode()).hexdigest()
+        if self.mode!='RAW':self.digest=sha256(('B113:'+self.mode+':'+self.digest).encode()).hexdigest()
 
     def walk(self,frames,proof,left,cash):
         if type(proof) is tuple and proof and proof[0]=='PARTIAL_QUANT_LEAF':
@@ -56,7 +76,7 @@ class CoverChecker(QuantitativeChecker):
                 d={}
                 for (r,_),n in f.items(): d[r]=d.get(r,0)+n
                 ds.append(d)
-            pairs,meta=completions(self.g,ds,self.roles,self.n,**self.alloc)
+            pairs,meta=_completion_cover(self.g,ds,self.roles,self.n,self.alloc,self.mode)
             if pairs is None: raise Hold(meta['reason'])
             if len(cover)!=meta['pairs']: raise ValueError('incomplete conditioning completion cover')
             budget=self.proof_options.get('query_cap',4096)
