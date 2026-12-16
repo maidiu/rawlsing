@@ -571,6 +571,44 @@ class Study:
                     certificate=certificate,
                     grade="RETAINED_COMPLETE_CASE_MODELED_INQUIRY_NOT_ISSUANCE")
 
+    def receive_refinement_cycle(self, panel, source_pin, frame_names, requests,
+                                 features, extras, block, exposure, outcome,
+                                 domains, exposed, positive, **options):
+        """Six retained frames; training, revision and validation stay distinct."""
+        from B94_RETAINED_REFINEMENT_CYCLE import receive
+        return receive(self, panel, source_pin, frame_names, requests, features,
+                       extras, block, exposure, outcome, domains, exposed,
+                       positive, **options)
+
+    def receive_quantitative_calibration(self, panel, source_pin, target,
+                                         validation_source, validation_panel,
+                                         validation_pin, validation_target,
+                                         grammar, block, block_domain, grid, *,
+                                         receipt=None, **options):
+        """Reconstruct calibration and replay validation on four retained bases."""
+        from B104_CALIBRATION_PROVENANCE import receive
+        return receive(self, panel, source_pin, target, validation_source,
+                       validation_panel, validation_pin, validation_target,
+                       grammar, block, block_domain, grid, receipt=receipt,
+                       **options)
+
+    def receive_retained_hybrid(self, panel, source_pin, request, frozen, *,
+                                receipt=None, prepare_options=None,
+                                proof_options=None, allocation_options=None,
+                                wire_options=None):
+        """Complete-case retained receipt; no new issuance or eligibility claim."""
+        from B120_RETAINED_HYBRID_RECEPTION import receive
+        return receive(self, panel, source_pin, request, frozen, receipt=receipt,
+                       prepare_options=prepare_options, proof_options=proof_options,
+                       allocation_options=allocation_options, wire_options=wire_options)
+
+    def retrospective_quantitative_inquiry(self, panel, source_pin, request,
+                                           frozen, *, withholding, **options):
+        """Explicit withholding simulation, not empirical missingness or issuance."""
+        from B121_RETROSPECTIVE_INQUIRY import receive
+        return receive(self, panel, source_pin, request, frozen,
+                       withholding=withholding, **options)
+
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
                        offer_budget=32, cell_budget=65536, timeout_ms=10000,

@@ -1,13 +1,13 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A103_ACTUAL_RETAINED_C110_COURT_PASS__A102_INSTALLED_336_PASS__A103_INSTALL_NATIVE_J42_RERUN_PENDING",
+  "status": "A104_B124_D82_INTEGRATED_AND_EXECUTED__A101_FULL_BATCHES_1117_PASS__A103_INSTALL_NATIVE_RECEIVING_PENDING",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A103_ACTUAL_RETAINED_C110_COURT_PASS__A102_INSTALLED_336_PASS__A103_INSTALL_NATIVE_J42_RERUN_PENDING",
+      "state": "A104_B124_D82_INTEGRATED_AND_EXECUTED__A101_FULL_BATCHES_1117_PASS__A103_INSTALL_NATIVE_RECEIVING_PENDING",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_COMMON_WRITER__EXPECTED_HEAD_CAS_033E85053__NO_NATIVE_PROTECTED_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
@@ -1061,7 +1061,28 @@
             "A102_installed_neutral": "336 passed in 453.67s rc0"
           },
           "levels": "C103 9 laws; C104 complete 9-law joint inquiry; C107 36 cubes package (emp2,acc1,acc2); C108 audit (73,45,9,649,397); actual retained XWYP follow-up delta 16 bounds; C110 audit ((73,45,9,649,397),(36,36,36),(45,9,1,397,45),(36,4,4)); conflicting receipt refused and answer revocation refused",
-          "remaining": "A103 fresh install/source combined run, raw_world J42 env rerun at A101, native union/consumer, independent nonauthor review, G4/paired receiving pending"
+          "remaining": "A103 fresh install/source combined run, raw_world J42 env rerun at A101, native union/consumer, independent nonauthor review, G4/paired receiving pending",
+          "a101_full_suite_after_j42_env": "1117 passed, 1 skipped, 0 failed across 17 batches; raw_world 18 passed 259.80s with explicit PYAT_R42_GIT_REPO; C83 owner-excerpt skip retained"
+        },
+        "a104_b124_d82": {
+          "state": "B124_D82_EXACT_POSTIMAGES_INTEGRATED__PEER_AND_ACTUAL_RETAINED_COURTS_PASS__A103_INSTALL_PENDING",
+          "receipt": "RETURNS/A/A104_B124_D82_STREAMING_AND_STUDY_ENTRYPOINTS.md",
+          "candidate_version": "0.0.103",
+          "pinned_files": 541,
+          "source_changes": {
+            "mastra/inquiry.py": "38a28ac2374390e8976399489382d7c01b75e847 -> 3376f31649fe5c9314b5c3f6bb95c2f0b4067d68 (B124 four Study methods)",
+            "C105_CORRELATED_ACCESS.py": "40818dfe62c002de52a07200d65a8e3f2520fc81 -> 191564d861f6a51d1392aca4c73306fdbdd7b5a9 (D82 streaming bounds)",
+            "test_B124_ACTUAL_STUDY_ENTRYPOINTS.py": "8a3ad2e3c3f54bcfb97cc10dd72d852fc077838d"
+          },
+          "executed": {
+            "D82_harness": "600 exact differential/exhaustive comparisons; median 0.240427 -> 0.024154s",
+            "D81_on_D82": "384 reader-batch comparisons; 384 oracles; 1152 budgets; 8 refusals",
+            "B124_controlled_seam": "2 passed in 0.31s",
+            "B124_actual_forwarding": "1 passed in 0.38s",
+            "actual_retained_B_and_C_focus": "18 passed in 36.43s",
+            "actual_retained_C110_under_D82": "1 passed in 231.22s"
+          },
+          "remaining": "A103 installed result, full A104 suite/install, native union/consumer, independent nonauthor review, G4/paired receiving pending"
         }
       }
     },
