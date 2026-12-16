@@ -170,9 +170,12 @@ def test_actual_frozen_science_constructs_two_independent_material_continuations
     assert not json.loads(new_joint.material_context)['material_path_clear']
     assert json.loads(new_joint.material_context)['material_history'][-1][4]=='CONTRADICTED'
     assert json.loads(j.material_context)['material_history'][-1][4]=='NO_INDEPENDENT_MATERIAL_CHALLENGE'
-    assert json.loads(new_joint.model_receipt)['packet_sha256']!=json.loads(j.model_receipt)['packet_sha256']
+    assert json.loads(new_joint.model_receipt)['descriptor']['packet_sha256']!=json.loads(j.model_receipt)['descriptor']['packet_sha256']
     with pytest.raises(DiscoveryHold,match='historical material challenge context'):
         screen(s,challenged_plan,j,by_parent[ids[0]],admitted=challenged_ad)
+    relabelled=replace(j,material_context=new_joint.material_context)
+    with pytest.raises(DiscoveryHold,match='model receipt does not bind exact historical material prompt'):
+        screen(s,challenged_plan,relabelled,by_parent[ids[0]],admitted=(*challenged_ad,relabelled))
     with pytest.raises(DiscoveryHold,match='changed material proposal'):
         screen(s,challenged_plan,new_joint,by_parent[ids[0]],admitted=(*challenged_ad,new_joint))
     assert all(not p.warrant for _,_,p in new_joint.rivals) and s.calls==1

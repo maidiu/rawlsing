@@ -165,14 +165,14 @@ def originate(study,plan,proposer,*,admitted):
         'COMPLETE_BOUNDED_SOLICITATION' if all(x.state=='PROPOSED_NOT_ADMITTED' for x in rows)
         else 'PARTIAL_MATERIAL_FRONTIER')
 
-def screen(study,plan,joint,stage,*,admitted,observations=None,authorized_offers=()):
+def _screen_context(study,plan,joint,stage,admitted,observations):
     """Independently admitted proposals and exact material challenge.
 
     Outputs a candidate History for C124/C139 to receive independently.
     Contradicted scientific accounts are retained; a survey contrast never
     deletes a materially feasible conditional institution.
     """
-    from C117_COMPOUND_FORMATION_INQUIRY import JointProposal,screen as owner
+    from C117_COMPOUND_FORMATION_INQUIRY import JointProposal
     require(type(joint) is JointProposal and joint in admitted and joint.parent_id in plan.requests
             and type(stage) is Stage and stage in admitted and stage.parent_id==joint.parent_id,
             'independent material stage and conjecture admission required')
@@ -184,21 +184,60 @@ def screen(study,plan,joint,stage,*,admitted,observations=None,authorized_offers
             (observations is None or observations==stage.observations),
             'independent observations must be part of exact admitted Stage')
     observations=stage.observations
+    context=dict(formation_contexts(family))[stage.parent_id]
+    def live():
+        _live(study,plan,admitted,history,frozen,calls,cut)
+        require(joint in admitted and stage in admitted and parent in admitted
+                and all(o in admitted for o in observations),'changed independent continuation admission')
+    live()
+    return parent,field,history,frozen,context,live
+
+
+def screen(study,plan,joint,stage,*,admitted,observations=None,authorized_offers=()):
+    """Read the independently admitted successor under its actual prior path."""
+    from C117_COMPOUND_FORMATION_INQUIRY import screen as owner
+    parent,field,history,frozen,context,live=_screen_context(study,plan,joint,stage,admitted,observations)
+    observations=stage.observations
     report=owner(study,parent,field,joint,stage.proposals,admitted=admitted,
                  observations=observations,authorized_offers=authorized_offers,
                  schedule_budget=plan.history.schedule_budget,role_budget=plan.history.role_budget,
                  access_case_budget=plan.history.case_budget,access_plans=stage.access_plans,
                  recipe_plans=stage.recipe_plans,history=history,cell_budget=plan.cell_budget,
                  timeout_ms=plan.timeout_ms,
-                 _material_context=dict(formation_contexts(family))[stage.parent_id])
+                 _material_context=context)
     material=report['material'];episodes=tuple(e for e,f in material.episodes)
     require(report['scientific_history_record']==frozen[0]['record_id']
             and report['selected'] is report['actual_history'] is None,
             'changed compound scientific/material lineage')
     candidate=(replace(plan.history,stages=(*plan.history.stages,stage))
                if material.state=='COMPLETE_BOUNDED_MODELED_SUCCESSORS' and episodes else None)
-    _live(study,plan,admitted,history,frozen,calls,cut)
-    require(joint in admitted and stage in admitted and parent in admitted,
-            'changed independent continuation admission')
+    live()
     return Screened(plan,joint,stage,candidate,material.state,episodes,material.held,material.visited,
                    report['rivals'],report['empirical'],report['model_receipt'],report['scientific_history_record'])
+
+
+def reassess(old_study,new_study,plan,joint,stage,*,admitted,new_snapshot,authorized_offers=()):
+    """Retest the exact contextual compound proposal on additive science.
+
+    C117/C109 owns the additive finite-source law; material constitution and
+    the cumulative prior observation path remain unchanged. Neither model
+    origination nor new acquisition occurs inside this operation.
+    """
+    from C35_TARGET_FAMILY import Snapshot,capture
+    from C117_COMPOUND_FORMATION_INQUIRY import reassess as owner
+    require(old_study is not new_study and type(new_snapshot) is Snapshot
+            and new_snapshot in admitted and capture(new_study)==new_snapshot,
+            'unadmitted additive destination source')
+    parent,field,history,frozen,context,live=_screen_context(old_study,plan,joint,stage,admitted,None)
+    calls=new_study.calls
+    result=owner(old_study,new_study,parent,field,joint,stage.proposals,admitted=admitted,
+                observations=stage.observations,access_plans=stage.access_plans,recipe_plans=stage.recipe_plans,
+                schedule_budget=plan.history.schedule_budget,role_budget=plan.history.role_budget,
+                access_case_budget=plan.history.case_budget,authorized_offers=authorized_offers,
+                cell_budget=plan.cell_budget,timeout_ms=plan.timeout_ms,history=history,
+                _material_context=context)
+    live()
+    require(capture(new_study)==new_snapshot and new_snapshot in admitted
+            and new_study.calls==calls and result['before']['material'] is result['after']['material'],
+            'changed additive source or material replay')
+    return dict(result,material_context=joint.material_context)

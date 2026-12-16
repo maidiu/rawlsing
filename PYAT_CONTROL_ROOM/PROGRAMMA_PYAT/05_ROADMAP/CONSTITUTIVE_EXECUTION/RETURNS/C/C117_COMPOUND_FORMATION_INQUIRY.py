@@ -20,34 +20,9 @@ class JointProposal:
     model_receipt: str = ''  # canonical callback receipt; never scientific authority
     material_context: str = ''  # exact same-operation replay context, not occurrence
 
-def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
-              history=None,cell_budget=8192,timeout_ms=2000):
-    return _originate(study,parent,field,proposer,scan_budget=scan_budget,max_signals=max_signals,
-                      bridge_budget=bridge_budget,history=history,cell_budget=cell_budget,timeout_ms=timeout_ms)
-
-
-def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
-               history=None,cell_budget=8192,timeout_ms=2000,_material_context=None):
-    """One guarded callback receives real retained empirical configurations AND
-    the material/relational history. The two channels remain distinct.
-    """
-    from B125_SEMANTIC_ORIGINATION import read_cut, originate as scan, compile_rivals, encode
-    from B126_SEMANTIC_CONTINUATION import _guarded_callback,adjudicate
-    from B135_FROZEN_RESEARCH import reopen
-    from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
-    require(integer(max_signals) and 1<=max_signals<=32 and integer(scan_budget) and 1<=scan_budget<=256,'bounded signal context')
-    cut=read_cut(study)
-    require(integer(bridge_budget) and bridge_budget<=256,'bounded bridge inquiry')
-    frozen=None; assessment=None
-    if history is None:
-        discovery=scan(study,budget=scan_budget,bridge_budget=bridge_budget)
-        signals=discovery['signals'][:max_signals]
-    else:
-        discovery,frozen=reopen(study,history,expected_cut=cut['cut'])
-        signals=discovery['signals']
-        assessment=adjudicate(study,frozen['rivals'],cell_budget=cell_budget,timeout_ms=timeout_ms)
-    if not signals:
-        raise DiscoveryHold('no qualifying retained empirical configuration')
+def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context):
+    """One exact model request construction for origination and reception."""
+    from B125_SEMANTIC_ORIGINATION import encode
     payload=dict(task='Propose genuinely distinct material formations and measurable rival predictions. '
                  'No empirical prediction establishes a material relation or grants access. '
                  'Each material alternative must explain a different possible reproduction, rupture, '
@@ -81,7 +56,53 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         payload['material']['historical_challenges']=_material_context
         payload['task']+=' Retain earlier independent material challenge provenance. A contradiction or unresolved correspondence challenges the modeled path, not observed occurrence. Propose distinct future organizations responsive to those limits; do not rewrite or erase earlier challenges.'
     payload['output_contract']=payload['contract']
-    prompt=encode(payload)
+    return encode(payload),material_context
+
+
+def _verify_context_receipt(joint,prompt):
+    """Check the prompt identity, not an assertion of authenticated model use."""
+    from hashlib import sha256
+    from B125_SEMANTIC_ORIGINATION import encode
+    receipt=decode(joint.model_receipt)
+    descriptor=receipt.get('descriptor')
+    require(type(descriptor) is dict
+            and receipt.get('status')=='CANDIDATE_TEXT_RETURNED_NOT_EMPIRICAL_WARRANT'
+            and receipt.get('empirical_authority') is False and receipt.get('world_write') is False
+            and descriptor.get('purpose')=='SCIENTIFIC_CONJECTURE_ONLY'
+            and descriptor.get('packet_sha256')==sha256(prompt.encode('utf-8')).hexdigest()
+            and receipt.get('request_sha256')==sha256(encode(descriptor).encode('utf-8')).hexdigest(),
+            'model receipt does not bind exact historical material prompt')
+
+
+def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
+              history=None,cell_budget=8192,timeout_ms=2000):
+    return _originate(study,parent,field,proposer,scan_budget=scan_budget,max_signals=max_signals,
+                      bridge_budget=bridge_budget,history=history,cell_budget=cell_budget,timeout_ms=timeout_ms)
+
+
+def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8,
+               history=None,cell_budget=8192,timeout_ms=2000,_material_context=None):
+    """One guarded callback receives real retained empirical configurations AND
+    the material/relational history. The two channels remain distinct.
+    """
+    from B125_SEMANTIC_ORIGINATION import read_cut, originate as scan, compile_rivals, encode
+    from B126_SEMANTIC_CONTINUATION import _guarded_callback,adjudicate
+    from B135_FROZEN_RESEARCH import reopen
+    from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
+    require(integer(max_signals) and 1<=max_signals<=32 and integer(scan_budget) and 1<=scan_budget<=256,'bounded signal context')
+    cut=read_cut(study)
+    require(integer(bridge_budget) and bridge_budget<=256,'bounded bridge inquiry')
+    frozen=None; assessment=None
+    if history is None:
+        discovery=scan(study,budget=scan_budget,bridge_budget=bridge_budget)
+        signals=discovery['signals'][:max_signals]
+    else:
+        discovery,frozen=reopen(study,history,expected_cut=cut['cut'])
+        signals=discovery['signals']
+        assessment=adjudicate(study,frozen['rivals'],cell_budget=cell_budget,timeout_ms=timeout_ms)
+    if not signals:
+        raise DiscoveryHold('no qualifying retained empirical configuration')
+    prompt,material_context=_prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context)
     raw=_guarded_callback(study,proposer,prompt)
     model_receipt=receipt_for(proposer,prompt,raw)
     packet=decode(raw)
@@ -119,7 +140,9 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         signatures.add(sig)
         rivals.append((rival['name'],rival['id'],Proposal(episode_id(parent),canonical(e),'')))
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
-    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context)
+    joint=JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context)
+    if material_context:_verify_context_receipt(joint,prompt)
+    return joint
 
 @dataclass(frozen=True)
 class MaterialObservation:
@@ -212,6 +235,16 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
             'changed compiled scientific proposal')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
+    if _material_context is not None:
+        # C141 uses frozen science and exactly the original no-offer
+        # assessment in its prompt. Later offers do not rewrite it.
+        require(origin.get('kind')=='FROZEN_CONTINUING_RESEARCH',
+                'historical material context requires frozen scientific rivals')
+        assessment=(a if not authorized_offers else adjudicate(study,empirical['rivals'],
+                    cell_budget=cell_budget,timeout_ms=timeout_ms))
+        prompt,context=_prompt(cut,parent,field,origin,signals,empirical,assessment,_material_context)
+        require(context==joint.material_context,'changed historical material prompt context')
+        _verify_context_receipt(joint,prompt)
     if access_plans is None:
         material=advance(parent,field,proposals,admitted=admitted,schedule_budget=schedule_budget)
     else:
@@ -262,7 +295,7 @@ def compound_status(empirical_status,material_status,recipe):
 def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
              observations=(),access_plans=None,recipe_plans=None,
              schedule_budget=4096,role_budget=4096,access_case_budget=4096,
-             authorized_offers=(),cell_budget=8192,timeout_ms=2000,history=None):
+             authorized_offers=(),cell_budget=8192,timeout_ms=2000,history=None,_material_context=None):
     """Retest the exact compound conjectures after separately acquired evidence.
 
     The old actual Study must remain readable: no forged historical scan, no
@@ -286,7 +319,8 @@ def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
     baseline=screen(old_study,parent,field,joint,proposals,admitted=admitted,
                     observations=observations,access_plans=access_plans,recipe_plans=recipe_plans,
                     schedule_budget=schedule_budget,role_budget=role_budget,access_case_budget=access_case_budget,
-                    authorized_offers=authorized_offers,cell_budget=cell_budget,timeout_ms=timeout_ms,history=history)
+                    authorized_offers=authorized_offers,cell_budget=cell_budget,timeout_ms=timeout_ms,
+                    history=history,_material_context=_material_context)
     active=decode(joint.empirical_packet)['rivals']
     origin=decode(joint.discovery)
     signals=origin['signals'] if origin.get('kind')=='FROZEN_CONTINUING_RESEARCH' else origin['signals'][:joint.max_signals]
