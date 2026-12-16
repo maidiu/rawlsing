@@ -24,6 +24,13 @@ class Component:
 
 
 @dataclass(frozen=True)
+class SharedAuthority:
+    activity: str
+    components: tuple[str, ...]
+    warrant: str  # independent conjunction of obligations, not shared law identity
+
+
+@dataclass(frozen=True)
 class JoinIntent:
     site: str
     edition: str
@@ -31,6 +38,7 @@ class JoinIntent:
     components: tuple[Component, ...]
     compatibility: tuple[tuple[tuple, ...], ...] | None
     warrant: str  # explicit exhaustive compatibility or bounded product premise
+    conjunctions: tuple[SharedAuthority, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -87,6 +95,33 @@ def _normalized(f, component):
     return counts(f.initial,rm),units,tuple(rows),tuple(am[k] for k in f.obligations)
 
 
+def _conjoin(rows, as_of):
+    """One physical act, conjunctive institutional restrictions. Preserve all
+    distinct internal standing requirements, vetoes and exclusions. A changed
+    physical recipe or unresolved direct permission needs a different premise.
+    """
+    from dataclasses import replace
+    first=rows[0]
+    def physical(a):
+        return (a.key,a.at,a.parties,a.uses,a.yields,a.burdens,
+                {k:v for k,v in a.requires.items() if not k.startswith('@C74:')})
+    if any(physical(a)!=physical(first) for a in rows):
+        raise DiscoveryHold('conjunctive authorities disagree on shared physical act')
+    if any(a.admitted is None or a.admission_known_at>as_of for a in rows):
+        raise DiscoveryHold('unresolved direct admission in shared authority conjunction')
+    requires={}
+    for a in rows:
+        for k,n in a.requires.items():
+            if k in requires and requires[k]!=n:
+                raise DiscoveryHold('conflicting requirement on shared account')
+            requires[k]=n
+    return replace(first,source='',requires=requires,
+                   veto=tuple(sorted({v for a in rows for v in a.veto})),
+                   excludes=tuple(sorted({v for a in rows for v in a.excludes})),
+                   admitted=all(a.admitted for a in rows),
+                   admission_known_at=max(a.admission_known_at for a in rows))
+
+
 def compose(intent, *, admitted, history_limits=None, constitution_limits=None, budget=4096):
     from dataclasses import replace
     from mastra.field import Field
@@ -105,6 +140,19 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
         if any(x.field.scope[2]!=intent.as_of or x.field.prefix is not None for x,_ in rows):
             raise DiscoveryHold('incompatible field clocks or actual past prefix')
         choices.append({x.field.scope:(x,h) for x,h in rows})
+    conjunctions={q.activity:q for q in intent.conjunctions}
+    if (len(conjunctions)!=len(intent.conjunctions) or any(type(q) is not SharedAuthority
+            or q not in admitted or not q.warrant or not q.activity or q.activity.startswith('@C74:')
+            or len(q.components)<2 or len(set(q.components))!=len(q.components)
+            or not set(q.components)<=names for q in intent.conjunctions)):
+        raise DiscoveryHold('unadmitted or ambiguous shared authority conjunction')
+    # The independent identity maps establish exactly which local scopes
+    # contribute the shared physical act, before examining any alternative.
+    for q in intent.conjunctions:
+        actual={c.identities.component for c in intent.components
+                if q.activity in dict(c.identities.activities).values()}
+        if actual!=set(q.components):
+            raise DiscoveryHold('incomplete shared authority conjunction')
     if intent.compatibility is None:
         n=1
         for m in choices:n*=len(m)
@@ -118,7 +166,7 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
         combinations=iter(intent.compatibility)
     out=[]
     for combination in combinations:
-        stock={};units={};acts={};origins=[];sources={};committed=set()
+        stock={};units={};acts={};origins=[];sources={};committed=set();shared={}
         for k,m,c in zip(combination,choices,intent.components):
             case,hist=m[k];f=case.field;origins.append((k,hist))
             st,us,rows,required=_normalized(f,c)
@@ -131,10 +179,19 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
                 # admitted identity and exact operational agreement. Otherwise
                 # an explicit constitutive reconciliation is necessary.
                 key=a.key; bare=replace(a,source='')
-                if key in acts and acts[key]!=bare:
-                    raise DiscoveryHold('conflicting shared activity definition')
-                acts[key]=bare;sources.setdefault(key,[]).append(a.source)
+                if key in conjunctions:
+                    shared.setdefault(key,[]).append(bare)
+                else:
+                    if key in acts and acts[key]!=bare:
+                        raise DiscoveryHold('conflicting shared activity definition')
+                    acts[key]=bare
+                sources.setdefault(key,[]).append(a.source)
             committed.update(required)
+        for k,q in conjunctions.items():
+            if len(shared.get(k,()))!=len(q.components):
+                raise DiscoveryHold('lost shared authorization contributor')
+            acts[k]=_conjoin(shared[k],intent.as_of)
+            sources[k].append('explicit conjunctive authority: '+q.warrant)
         joined=Field(intent.site,intent.edition,intent.as_of,stock,
             tuple(replace(a,source='|'.join(sorted(set(sources[k])))) for k,a in sorted(acts.items())),
             committed=tuple(sorted(committed)))
