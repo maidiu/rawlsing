@@ -1,6 +1,6 @@
 --- a/pyproject.toml
 +++ b/pyproject.toml
-@@ -13,6 +13,7 @@
+@@ -12,5 +12,6 @@
  [project.optional-dependencies]
  court = ["pytest"]
  physical = ["pyarrow", "pyreadstat"]
