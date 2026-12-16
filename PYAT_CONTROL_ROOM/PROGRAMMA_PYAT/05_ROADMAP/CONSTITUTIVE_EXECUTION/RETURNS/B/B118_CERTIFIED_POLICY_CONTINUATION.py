@@ -15,6 +15,11 @@ from B83_ATTEMPT_AWARE_POLICY import project
 def continue_policy(certificate,history,*args,**options):
     if not verify(certificate,*args,**options):raise ValueError('original policy not verified')
     c=CoverChecker(*args,**options)
+    return follow_verified(certificate,history,c)
+
+
+def follow_verified(certificate,history,c):
+    """Internal continuation over an independently verified certificate."""
     if type(history) is not tuple or len(history)>c.depth:raise ValueError('bounded answer history required')
     fs=c.frames;node=certificate.proof;left=c.depth;cash=c.cash;spent=F();breach=False
     for item in history:
