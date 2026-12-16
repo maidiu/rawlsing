@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–69 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–70 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -9,5 +9,8 @@ A85 B67 preimage 3792fb122b02542ec3b7d78200912e607bd8869e -> f993bec783ea2aceb4c
 
 ## [D69_SPARSE_JOINT_FEASIBILITY](RETURNS/D/D69_SPARSE_JOINT_FEASIBILITY/README.md)
 A85 B69 preimage f5309c23e953dba7c5bec2562e0780696db7d98a -> c4ae01740a8b481af6f3c857e9a266f06ed2cd4a. Sparse query propagation; dense _compile certificate ABI and exact logical work unchanged. Five inherited tests, 1000 generated exact differential courts including cap holds, five parity workload trials; 180 groups/360 variables/12 hypotheses, 260640 logical work, median .023121->.006729s. B70 full tests NOT_RUN; B58/B66 excerpts. No new science/source authority.
+
+## [D70_COHORT_THRESHOLD_ECONOMY](RETURNS/D/D70_COHORT_THRESHOLD_ECONOMY/README.md)
+A91 C102 exact preimage 62ec26984792f1d95dd38c33039ca35c484515a2 -> 37d276ce9d4a8a9ab54ce919cf45445f974d08cf. C80 exact different-vector traversal reused, indexed material threshold agreement masks; every staffing and live-validation call preserved. 800 inquiry, 500 threshold, 18 full-reader controlled-boundary differential comparisons; adverse admission and threshold contradiction refused. Three trials per generated workload: equal 1400 laws x 64 outcomes 4.349012->.003485s; 100 laws x 1024 outcomes/128 thresholds .681125->.010408s including mask build. Actual installed composite NOT_RUN, A92 separate. No rights or strategy change.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
