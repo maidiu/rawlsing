@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A97_B108_INCUMBENT_SCIENTIFIC_CUSTODY_COMMITTED__FULL_RUNTIME_NOT_RUN__NATIVE_HELD",
+  "status": "A98_C103_C110_D68_D78_CONVERGED__FULL_RUNTIME_NOT_RUN__NATIVE_HELD",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A97_B108_INCUMBENT_SCIENTIFIC_CUSTODY_COMMITTED__FULL_RUNTIME_NOT_RUN__NATIVE_HELD",
+      "state": "A98_C103_C110_D68_D78_CONVERGED__FULL_RUNTIME_NOT_RUN__NATIVE_HELD",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A97_LOCAL_SCIENTIFIC_CUSTODY_RECEIVING.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A98_CONDITIONAL_REGENERATION_CONVERGENCE.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "14ef703f6916883ec87d207bedd1de62d4d14d31",
+      "current_increment_code": "efda92d51c4c147b8a1292cc2fa9f7edd1c1da68",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -64,7 +64,8 @@
         "A93_PAIRED_RECEIVING_PROPOSAL.json",
         "A95_PAIRED_RECEIVING_PROPOSAL.json",
         "A96_PAIRED_RECEIVING_PROPOSAL.json",
-        "A97_PAIRED_RECEIVING_PROPOSAL.json"
+        "A97_PAIRED_RECEIVING_PROPOSAL.json",
+        "A98_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "97d7d8ca845199caf798ace9f3a2b1fab2b5d5a9",
       "owner_patch": {
@@ -97,15 +98,15 @@
         }
       },
       "effective_candidate": {
-        "commit": "14ef703f6916883ec87d207bedd1de62d4d14d31",
-        "tree": "038b3bc7d5e91793e7b87b5e7aff7adff7d4e5f6",
-        "locator": "https://github.com/maidiu/rawlsing/tree/14ef703f6916883ec87d207bedd1de62d4d14d31/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
-        "pinned_files": 439,
-        "tree_files": 441,
+        "commit": "efda92d51c4c147b8a1292cc2fa9f7edd1c1da68",
+        "tree": "d0742555414ba780d859380b2b9badbafc36a6b9",
+        "locator": "https://github.com/maidiu/rawlsing/tree/efda92d51c4c147b8a1292cc2fa9f7edd1c1da68/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
+        "pinned_files": 455,
+        "tree_files": 457,
         "readback": "ALL_SOURCE_PINS_MATCH",
-        "execution": "NOT_RUN_A97_FULL__B108_CONTROLLED_PRIOR_FRAGMENT_EVIDENCE",
-        "package": "f2680e6bf2030e20c7b1fe0544a1be195539840a",
-        "package_install": "NOT_RUN_0_0_97",
+        "execution": "NOT_RUN_A98_FULL__PEER_CONTROLLED_PRIOR_CUTS_ONLY",
+        "package": "073eeeadb5d346d23ade41ae210ea505c692aa87",
+        "package_install": "NOT_RUN_0_0_98",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -709,6 +710,218 @@
         "union_payload_pins": 596,
         "union_source_lock": "RETURNS/A/A97_NATIVE_UNION_SOURCE_LOCK.json",
         "union_lock_verified_at": "24b999eea6b2ce0c09ae63e813f33004a58a0b91"
+      },
+      "a98_receiving": {
+        "code": "efda92d51c4c147b8a1292cc2fa9f7edd1c1da68",
+        "tree": "d0742555414ba780d859380b2b9badbafc36a6b9",
+        "manifest": "402a5a21140247be27c7ba2e1a426559a93ac3a7",
+        "pins": 455,
+        "version": "0.0.98",
+        "C": "749fe7b28a7e39a4a6648b1ade35bba3ca80d751",
+        "D": "a6b9f28fdc105c9315b7bb163ae51f0906059f47",
+        "C_scope": "C103-C110 authored sources and courts, C74 conjunction and C99 fixture",
+        "D_scope": "D68-D78 exact owner postimages; C102 prefix and Field constructor block rebased, incumbent custody/order conserved",
+        "changes": [
+          {
+            "path": "B67_PARTIAL_TRANSFER.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "f993bec783ea2aceb4c2d5a2d6eea7f1c25ef967",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "RUNTIME_OR_SUPPORT"
+          },
+          {
+            "path": "B69_CONCLUSION_FEASIBILITY.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "c4ae01740a8b481af6f3c857e9a266f06ed2cd4a",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "RUNTIME_OR_SUPPORT"
+          },
+          {
+            "path": "C102_COHORT_DISTRIBUTION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "d1624b6018d9733bb3716bb4bc8b793fd71f404f",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "RUNTIME_OR_SUPPORT"
+          },
+          {
+            "path": "C74_INTERPENETRATION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "eb9ac444e1b054c443c0b83f284173a13f8df6ad",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "RUNTIME_OR_SUPPORT"
+          },
+          {
+            "path": "mastra/field.py",
+            "expected_native": null,
+            "mastra_reference": "1a213a8e7d26eb60669dfeab2e152aea051a1ac8",
+            "after": "b0e6685092e96a0ac1f5f029ef7f30f8d051a9d2",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "RUNTIME_OR_SUPPORT"
+          },
+          {
+            "path": "pyproject.toml",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "073eeeadb5d346d23ade41ae210ea505c692aa87",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "PACKAGING"
+          },
+          {
+            "path": "run_candidate.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "0314dd6aab661aa0b68de7a67c9d4561b4b82a3d",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "RUNTIME_OR_SUPPORT"
+          },
+          {
+            "path": "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "1953dd3cecdb9b2c1211dd99b34df093e9ac75e2",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+            "role": "COURT_OR_FIXTURE"
+          },
+          {
+            "path": "C103_CONDITIONAL_COHORT.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "396219073f4168f952dac6d4db27fae8c2bec531",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C104_JOINT_INQUIRY.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "eadd105ae0e148bf94ca508bb46784c373d83dfa",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C105_CORRELATED_ACCESS.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "4d27ad28c65bdfb5526e36d5aa42508f96a1718b",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C106_ROLE_ACCESS_RELATIONS.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "f029dcb7b65f24978d4a5eee2b82eb7a8e044433",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C107_JOINED_ACCESS.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "1c694f3cfa0909df413f8bc6986d435e49c4a492",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C108_RECONSTRUCTION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "bbc0f32158f4acee7cf5872f2255154e3fab86dc",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C109_EMPIRICAL_REGENERATION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "a9a52eedb4344cbdb0b7cd957cb3c594795239e0",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "C110_JOINT_REGENERATION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "bd00f22dafd6d2ce8e0bfa15b739bb33cdad6449",
+            "role": "RUNTIME_OR_SUPPORT",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C103_CONDITIONAL_COHORT.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "2406b4ffaef4683f8cd4c6db120816beea0eabb4",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C104_JOINT_INQUIRY.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "25fb2e8b6250ea7f932d9d461a4be261e1e9fb8f",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C105_CORRELATED_ACCESS.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "657220f912ea7320b22fecb796494e49dfc15b72",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C106_ROLE_ACCESS_RELATIONS.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "93714fd84d5e65d998e4d3f9b61ab91ce6fb5e20",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C107_JOINED_ACCESS.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "7df01dc503ba34786c88e394b4d1758db593627d",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C108_RECONSTRUCTION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "1b55c044f03d3ed078c8d9ae109d3524389fc82a",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C109_EMPIRICAL_REGENERATION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "4a0d30f9ca42737591ff3c9af84b60c8fa5b38e4",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          },
+          {
+            "path": "test_C110_JOINT_REGENERATION.py",
+            "expected_native": null,
+            "mastra_reference": null,
+            "after": "bb47550c1f898f93ffee86945fb7345307c06c8d",
+            "role": "TEST_OR_TEST_CONFIGURATION",
+            "operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW"
+          }
+        ],
+        "source_readback": "455/455",
+        "native_candidate_tree": "6a7d3df94403b390b55d68f8727ad62bda54329d",
+        "native_union_tree": "1de6b1349194933b8344f39de1c2237d1aa9e5fa",
+        "metadata_blob": "056b179bb5052da0c703a222492b5559ab6eb329",
+        "prior_tested_union": "40bff6aca4725fc51280820763e8509e76ee4f7c",
+        "grade": "COMMITTED_UNTESTED_FULL_CANDIDATE__PEER_CONTROLLED_EVIDENCE_ONLY",
+        "native": "OWNER_HELD"
       }
     },
     "B": {
