@@ -1,0 +1,128 @@
+[
+  {
+    "resources": 4,
+    "practices": 2,
+    "ledgers": 80,
+    "budget": 800,
+    "results": [
+      {
+        "implementation": "D34_BASELINE_C67",
+        "seconds": [
+          0.030553474000043934,
+          0.043776715000149125,
+          0.04411318000029496
+        ],
+        "median": 0.043776715000149125,
+        "ledger_checks": [
+          45600,
+          45600,
+          45600
+        ],
+        "visited": 570,
+        "alternatives": 500,
+        "state": "UNSEARCHED"
+      },
+      {
+        "implementation": "C67_MATERIAL_DISCOVERY",
+        "seconds": [
+          0.008116233999771794,
+          0.008583402000112983,
+          0.009399054999903456
+        ],
+        "median": 0.008583402000112983,
+        "ledger_checks": [
+          6836,
+          6836,
+          6836
+        ],
+        "visited": 570,
+        "alternatives": 500,
+        "state": "UNSEARCHED"
+      }
+    ]
+  },
+  {
+    "resources": 16,
+    "practices": 2,
+    "ledgers": 320,
+    "budget": 800,
+    "results": [
+      {
+        "implementation": "D34_BASELINE_C67",
+        "seconds": [
+          0.18533482300017567,
+          0.18317603200011945,
+          0.1985028180001791
+        ],
+        "median": 0.18533482300017567,
+        "ledger_checks": [
+          190080,
+          190080,
+          190080
+        ],
+        "visited": 594,
+        "alternatives": 500,
+        "state": "UNSEARCHED"
+      },
+      {
+        "implementation": "C67_MATERIAL_DISCOVERY",
+        "seconds": [
+          0.031022148999909405,
+          0.02445055099997262,
+          0.044380147000083525
+        ],
+        "median": 0.031022148999909405,
+        "ledger_checks": [
+          5832,
+          5832,
+          5832
+        ],
+        "visited": 594,
+        "alternatives": 500,
+        "state": "UNSEARCHED"
+      }
+    ]
+  },
+  {
+    "resources": 40,
+    "practices": 2,
+    "ledgers": 800,
+    "budget": 800,
+    "results": [
+      {
+        "implementation": "D34_BASELINE_C67",
+        "seconds": [
+          0.4964434430003166,
+          0.9024646789998769,
+          0.46306766400039123
+        ],
+        "median": 0.4964434430003166,
+        "ledger_checks": [
+          513600,
+          513600,
+          513600
+        ],
+        "visited": 642,
+        "alternatives": 500,
+        "state": "UNSEARCHED"
+      },
+      {
+        "implementation": "C67_MATERIAL_DISCOVERY",
+        "seconds": [
+          0.11002648900011991,
+          0.11945463299980474,
+          0.11299772700022004
+        ],
+        "median": 0.11299772700022004,
+        "ledger_checks": [
+          5370,
+          5370,
+          5370
+        ],
+        "visited": 642,
+        "alternatives": 500,
+        "state": "UNSEARCHED"
+      }
+    ]
+  }
+]

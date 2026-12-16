@@ -1,0 +1,57 @@
+--- a/rawlsing_next/pre553_issued_workload.py
++++ b/rawlsing_next/pre553_issued_workload.py
+@@ -632,6 +632,13 @@
+         # large routing arrays are hashed in a stream, never held as JSON.
+         if 256+24*len(routing)>max_bytes:
+             return None
++        # Capture before hashing, then check the same structural preimage
++        # after hashing. Reserve at least half the budget for routing pins.
++        # If the fast routing representation cannot be retained, discard the
++        # structural witness and use the incumbent streaming path.
++        nonrouting = None
++        if 128*len(routing)+256<=max_bytes//2 and max_bytes//2>=1536:
++            nonrouting = _NonRoutingEnvelopePin.capture(workload,min(max_bytes//2-512,8*1024*1024))
+         digest=hashlib.sha256()
+         pieces=_routing_envelope_parts(workload)
+         for part in pieces:
+@@ -680,6 +687,7 @@
+                     fast=None
+                     ref_pins=None
+                     fast_bytes=0
++                    nonrouting=None
+         digest.update(b"]")
+         after=digest.copy()
+         for part in pieces:
+@@ -689,10 +697,21 @@
+         if digest.hexdigest()!=expected_hash:
+             return None
+         held=tuple(mappings)
++        retained=sys.getsizeof(held)+sys.getsizeof(after)+128+fast_bytes
++        # The nonrouting structural witness already serves packed routing.
++        # Reuse it for ordinary canonical tuples only if the exact fast
++        # routing witness and the remaining capture budget both permit it.
++        # Never trade either live authority resolution or full preimage
++        # validation for object identity alone.
++        if fast is None or (nonrouting is not None and retained+nonrouting.retained_bytes>max_bytes):
++            nonrouting=None
++        if nonrouting is not None and not nonrouting.matches():
++            return None
+         return cls(workload,routing,held,pins.digest(),prefix,after,encoded_bytes,
+-                   sys.getsizeof(held)+sys.getsizeof(after)+128+fast_bytes,
++                   retained+(nonrouting.retained_bytes if nonrouting else 0),
+                    tuple(fast) if fast is not None else None,
+-                   tuple(ref_pins.values()) if ref_pins is not None else None)
++                   tuple(ref_pins.values()) if ref_pins is not None else None,
++                   nonrouting_pin=nonrouting,complete_digest=expected_hash if nonrouting else None)
+ 
+     def digest(self):
+         workload=self.workload
+@@ -716,6 +735,8 @@
+             for row in self.fast_ref_pins:
+                 if not _fast_ref_matches(row):
+                     return None
++            if self.nonrouting_pin is not None:
++                return self.complete_digest if self.nonrouting_pin.matches() else None
+         else:
+             pins=hashlib.sha256()
+             for obj,mapping in zip(self.routing,self.mappings):

@@ -1,0 +1,98 @@
+F.F............                                                          [100%]
+=================================== FAILURES ===================================
+____________________ test_exact_owner_and_work_elimination _____________________
+
+actual = {'acquisition_seconds': 0.4540436759998556, 'cold': <rawlsing_next.pre553_saved_durable_delivery.ColdSavedProduct obje...n': 'property fixture propositions', ...}}, 'path': PosixPath('/tmp/pytest-of-root/pytest-7/d320/country.sqlite'), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc6843f8640>
+
+    def test_exact_owner_and_work_elimination(actual,monkeypatch):
+        s=scope(actual);p=s._prepared
+        assert type(p.routing) is tuple and len(p.routing)==256
+        assert p.digest()==semantic_hash(actual['workload'].envelope())==actual['record'].envelope_sha256
+        # External currentness must still be checked every time; only repeated
+        # deterministic material serialization and catalog joins may disappear.
+        counts={'digest_parts':0,'resolver':0}
+        parts=w._routing_envelope_parts; resolve=s.resolver.resolve_current
+        def counted_parts(*a,**k):
+            counts['digest_parts']+=1;return parts(*a,**k)
+        def counted_resolve(*a,**k):
+            counts['resolver']+=1;return resolve(*a,**k)
+        monkeypatch.setattr(w,'_routing_envelope_parts',counted_parts)
+        monkeypatch.setattr(s.resolver,'resolve_current',counted_resolve)
+        for _ in range(10):assert s.check()==actual['record']
+>       assert counts=={'digest_parts':0,'resolver':10}
+E       AssertionError: assert {'digest_part...resolver': 10} == {'digest_part...resolver': 10}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'digest_parts': 10} != {'digest_parts': 0}
+E         
+E         Full diff:
+E           {
+E         -     'digest_parts': 0,
+E         +     'digest_parts': 10,
+E         ?                     +
+E               'resolver': 10,
+E           }
+
+test_D32_TUPLE_ENVELOPE.py:37: AssertionError
+____________ test_mutated_preimage_refuses[workload-descriptor-{}] _____________
+
+actual = {'acquisition_seconds': 0.4540436759998556, 'cold': <rawlsing_next.pre553_saved_durable_delivery.ColdSavedProduct obje...n': 'property fixture propositions', ...}}, 'path': PosixPath('/tmp/pytest-of-root/pytest-7/d320/country.sqlite'), ...}
+target = 'workload', field = 'descriptor', value = b'{}'
+
+    @pytest.mark.parametrize('target,field,value',[
+        ('workload','original_u_root','changed-root'),
+        ('workload','descriptor',b'{}'),
+        ('projection','instrument_release_id','changed-instrument'),
+        ('routing','typed_state','UNKNOWN'),
+        ('query','typed_state','UNKNOWN'),
+        ('requestref','content_hash','b'*64),
+        ('routeauth','authority_content_hash','c'*64),
+    ])
+    def test_mutated_preimage_refuses(actual,target,field,value):
+        s=scope(actual);p=s._prepared;workload=s.workload
+        targets={'workload':workload,'projection':workload.projection,'routing':workload.projection.routing[0],
+                 'query':workload.catalog.queries[0],'requestref':workload.requests[0].query_ref,
+                 'routeauth':workload.projection.routing[0].authority_snapshot_refs[0]}
+        obj=targets[target];old=getattr(obj,field)
+        object.__setattr__(obj,field,value)
+        try:
+>           assert p.digest() is None or p.digest()!=actual['record'].envelope_sha256
+                   ^^^^^^^^^^
+
+test_D32_TUPLE_ENVELOPE.py:56: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/pre553_issued_workload.py:730: in digest
+    pieces=_routing_envelope_parts(workload)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rawlsing_next/pre553_issued_workload.py:296: in _routing_envelope_parts
+    envelope=workload._envelope(omit_routing=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = NativeWorkload(decision_ref=ExactRef(kind='TEST_ONLY_DECISION', object_id='urn:test:i03:test_only_decision:B08-ECONOMY...expected_frontier_root='eba5f5441b4333ef5b4bd334d9bf04b6698cead94e5a1fd1283d22912c66d73c', original_wave_identity=None)
+
+    def _envelope(self, *, omit_routing=False):
+        descriptor = json.loads(self.descriptor)
+        if set(descriptor) != DESCRIPTOR_FIELDS or canonical(descriptor) != self.descriptor:
+>           raise WorkloadAdmissionError("CLOSED_CANONICAL_COMPLETE_DESCRIPTOR_REQUIRED")
+E           rawlsing_next.pre553_issued_workload.WorkloadAdmissionError: CLOSED_CANONICAL_COMPLETE_DESCRIPTOR_REQUIRED
+
+rawlsing_next/pre553_issued_workload.py:242: WorkloadAdmissionError
+=========================== short test summary info ============================
+FAILED test_D32_TUPLE_ENVELOPE.py::test_exact_owner_and_work_elimination - AssertionError: assert {'digest_part...resolver': 10} == {'digest_part...resolver': 10}
+  
+  Omitting 1 identical items, use -vv to show
+  Differing items:
+  {'digest_parts': 10} != {'digest_parts': 0}
+  
+  Full diff:
+    {
+  -     'digest_parts': 0,
+  +     'digest_parts': 10,
+  ?                     +
+        'resolver': 10,
+    }
+FAILED test_D32_TUPLE_ENVELOPE.py::test_mutated_preimage_refuses[workload-descriptor-{}] - rawlsing_next.pre553_issued_workload.WorkloadAdmissionError: CLOSED_CANONICAL_COMPLETE_DESCRIPTOR_REQUIRED
+2 failed, 13 passed in 1.88s

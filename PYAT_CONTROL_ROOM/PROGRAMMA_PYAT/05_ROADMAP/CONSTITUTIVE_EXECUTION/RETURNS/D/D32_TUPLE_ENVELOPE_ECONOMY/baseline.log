@@ -1,0 +1,53 @@
+F..............                                                          [100%]
+=================================== FAILURES ===================================
+____________________ test_exact_owner_and_work_elimination _____________________
+
+actual = {'acquisition_seconds': 0.4132570249998935, 'cold': <rawlsing_next.pre553_saved_durable_delivery.ColdSavedProduct obje...': 'property fixture propositions', ...}}, 'path': PosixPath('/tmp/pytest-of-root/pytest-10/d320/country.sqlite'), ...}
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3378c28640>
+
+    def test_exact_owner_and_work_elimination(actual,monkeypatch):
+        s=scope(actual);p=s._prepared
+        assert type(p.routing) is tuple and len(p.routing)==256
+        assert p.digest()==semantic_hash(actual['workload'].envelope())==actual['record'].envelope_sha256
+        # External currentness must still be checked every time; only repeated
+        # deterministic material serialization and catalog joins may disappear.
+        counts={'digest_parts':0,'resolver':0}
+        parts=w._routing_envelope_parts; resolve=s.resolver.resolve_current
+        def counted_parts(*a,**k):
+            counts['digest_parts']+=1;return parts(*a,**k)
+        def counted_resolve(*a,**k):
+            counts['resolver']+=1;return resolve(*a,**k)
+        monkeypatch.setattr(w,'_routing_envelope_parts',counted_parts)
+        monkeypatch.setattr(s.resolver,'resolve_current',counted_resolve)
+        for _ in range(10):assert s.check()==actual['record']
+>       assert counts=={'digest_parts':0,'resolver':10}
+E       AssertionError: assert {'digest_part...resolver': 10} == {'digest_part...resolver': 10}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'digest_parts': 10} != {'digest_parts': 0}
+E         
+E         Full diff:
+E           {
+E         -     'digest_parts': 0,
+E         +     'digest_parts': 10,
+E         ?                     +
+E               'resolver': 10,
+E           }
+
+test_D32_TUPLE_ENVELOPE.py:37: AssertionError
+=========================== short test summary info ============================
+FAILED test_D32_TUPLE_ENVELOPE.py::test_exact_owner_and_work_elimination - AssertionError: assert {'digest_part...resolver': 10} == {'digest_part...resolver': 10}
+  
+  Omitting 1 identical items, use -vv to show
+  Differing items:
+  {'digest_parts': 10} != {'digest_parts': 0}
+  
+  Full diff:
+    {
+  -     'digest_parts': 0,
+  +     'digest_parts': 10,
+  ?                     +
+        'resolver': 10,
+    }
+1 failed, 14 passed in 1.65s
