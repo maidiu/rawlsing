@@ -264,6 +264,8 @@ def compose(intent, *, admitted, history_limits=None, constitution_limits=None, 
             tuple(replace(a,source='|'.join(sorted(set(sources[k])))) for k,a in sorted(acts.items())),
             committed=tuple(sorted(committed)))
         out.append(JoinedCase(joined,tuple(joint_support[combination]) if relation is not None else tuple(origins),tuple(combination)))
-    if relation is not None and relation not in admitted:
-        raise DiscoveryHold('joint historical compatibility admission changed during composition')
+    if relation is not None:
+        from C89_JOINT_HISTORY_DISCOVERY import relation_dependencies
+        if any(x not in admitted for x in relation_dependencies(relation)):
+            raise DiscoveryHold('joint historical compatibility admission changed during composition')
     return Joined(intent,tuple(out),'COMPLETE_BOUNDED_INTERPENETRATION' if out else 'NO_COMPATIBLE_JOINT_CONSTITUTION')

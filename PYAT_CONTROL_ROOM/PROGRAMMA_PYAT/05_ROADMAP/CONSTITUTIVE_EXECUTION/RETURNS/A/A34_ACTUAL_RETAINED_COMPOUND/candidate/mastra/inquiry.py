@@ -437,40 +437,65 @@ class Study:
     def compare_frozen_minority(self, panel, frame, targets, features, blocks, domains, *,
                                 target_study, target_panel, target_frame, mapping,
                                 conclusions=None, feasibility_limits=None, **options):
-        """Freeze training before reading a separately declared retained target.
-        Frame identities are exact retained answer hashes. Optional joint
-        feasibility concerns complete observed target cases only, never an
-        invented missing-response population. Neither distinct receipt nor
-        explicit mapping proves independent sampling or semantic equivalence.
+        """One receipt-bound comparison through the finite batch owner."""
+        return self.compare_frozen_minority_many(
+            panel, frame, targets, features, blocks, domains,
+            comparisons=((target_study, target_panel, target_frame, mapping,
+                          conclusions, feasibility_limits),), **options)[0]
+
+    def compare_frozen_minority_many(self, panel, frame, targets, features, blocks, domains, *,
+                                     comparisons, target_budget=32, **options):
+        """One numerical training freeze, separately revalidated retained targets.
+
+        Requests are exact 4-tuples (study, panel, frame, mapping), or 6-tuples
+        adding target-specific conclusions and feasibility limits. No pooling,
+        authority cache, semantic-equivalence or independent-sampling grant.
+        Joint feasibility uses only complete observed eligible target cases.
         """
+        from copy import deepcopy
         from B66_FROZEN_TRANSFER import freeze, evaluate
-        if (type(target_study) is not Study or target_study is self
-                or target_study.basis_ref == self.basis_ref):
-            raise Held("distinct retained basis required for frozen comparison")
-        panel, target_panel = tuple(panel), tuple(target_panel)
+        if (type(target_budget) is not int or target_budget < 1
+                or type(comparisons) is not tuple or not comparisons
+                or len(comparisons) > target_budget):
+            raise ValueError("explicit nonempty finite frozen target batch required")
+        requests = []
+        for item in comparisons:
+            if type(item) is not tuple or len(item) not in (4, 6):
+                raise ValueError("exact frozen comparison request required")
+            target_study, target_panel, target_frame, mapping = item[:4]
+            conclusions, limits = item[4:] if len(item) == 6 else (None, None)
+            if (type(target_study) is not Study or target_study is self
+                    or target_study.basis_ref == self.basis_ref):
+                raise Held("distinct retained basis required for frozen comparison")
+            if conclusions is None and limits is not None:
+                raise ValueError("feasibility limits require conclusion claims")
+            requests.append((target_study, tuple(target_panel), target_frame, mapping,
+                             None if conclusions is None else tuple(conclusions), limits))
+        panel = tuple(panel)
         source_pin, source_rows = self._scientific_panel(panel)
         if frame != source_pin[0].content_hash:
             raise Held("source frame does not identify retained answer")
         frozen, training = freeze(frame, source_rows, panel, targets, features, blocks, domains, **options)
-        target_pin, target_rows = target_study._scientific_panel(target_panel)
-        if target_frame != target_pin[0].content_hash:
-            raise Held("target frame does not identify retained answer")
-        assessment = evaluate(frozen, target_frame, target_rows, target_panel, mapping)
-        feasibility = None
-        if conclusions is not None:
-            from B69_CONCLUSION_FEASIBILITY import prepare, query
-            # _scientific_panel already checked full source-eligible support.
-            problem, _ = prepare(frozen, target_frame, target_rows, target_panel, mapping,
-                                 eligible_n=sum(n for _, n in target_rows))
-            feasibility = query(problem, tuple(conclusions), **(feasibility_limits or {}))
-        elif feasibility_limits is not None:
-            raise ValueError("feasibility limits require conclusion claims")
+        reads, results = [], []
+        for target_study, target_panel, target_frame, mapping, conclusions, limits in requests:
+            target_pin, target_rows = target_study._scientific_panel(target_panel)
+            if target_frame != target_pin[0].content_hash:
+                raise Held("target frame does not identify retained answer")
+            assessment = evaluate(frozen, target_frame, target_rows, target_panel, mapping)
+            feasibility = None
+            if conclusions is not None:
+                from B69_CONCLUSION_FEASIBILITY import prepare, query
+                problem, _ = prepare(frozen, target_frame, target_rows, target_panel, mapping,
+                                     eligible_n=sum(n for _, n in target_rows))
+                feasibility = query(problem, conclusions, **(limits or {}))
+            reads.append((target_study, target_panel, target_pin, target_rows))
+            results.append(dict(source_pin=source_pin, target_pin=target_pin, frozen=frozen,
+                                training=deepcopy(training), assessment=assessment, feasibility=feasibility,
+                                grade="RETAINED_BASES_NOT_INDEPENDENT_SAMPLING_OR_SEMANTIC_AUTHORITY"))
         if (self._scientific_panel(panel) != (source_pin, source_rows)
-                or target_study._scientific_panel(target_panel) != (target_pin, target_rows)):
+                or any(s._scientific_panel(p) != (pin, rows) for s,p,pin,rows in reads)):
             raise Held("changed frozen comparison evidence")
-        return dict(source_pin=source_pin, target_pin=target_pin, frozen=frozen,
-                    training=training, assessment=assessment, feasibility=feasibility,
-                    grade="RETAINED_BASES_NOT_INDEPENDENT_SAMPLING_OR_SEMANTIC_AUTHORITY")
+        return tuple(results)
 
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,

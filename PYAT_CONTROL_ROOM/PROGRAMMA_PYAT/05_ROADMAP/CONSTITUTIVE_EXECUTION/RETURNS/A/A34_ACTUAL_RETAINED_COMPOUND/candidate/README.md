@@ -58,3 +58,5 @@ C85–87 exact successor historical lineage/recipient/horizon; C73 reconciles D3
 
 ## A73 joint history and exact retained scientific transfer
 C88–89 joint lineage/state compatibility and derived finite cross-field evidence; no marginal Cartesian inference or full interior synchronization. D53 actual prior-cut transfer court; Study now binds training and target frames to exact retained answer hashes, optional complete-target B69 feasibility. Authored wrapper test and combined runtime NOT_RUN. No source authority or missing-response inference.
+
+A74: C90–91 exact joint interior trajectory and archival inquiry; D56 finite training batch rebased onto A73 exact frame and target-specific joint feasibility. D54 61, D55 2, D56 4 actual passes on their earlier exact cuts; this combined code not executed.
