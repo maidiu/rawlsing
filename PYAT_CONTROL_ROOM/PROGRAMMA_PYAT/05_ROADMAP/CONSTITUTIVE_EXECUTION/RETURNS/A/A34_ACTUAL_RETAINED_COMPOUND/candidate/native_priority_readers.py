@@ -100,10 +100,25 @@ def _read_native_csv(path):
                         for row in lexical_frame.itertuples(index=False, name=None))
     if parsed_rows != tuple(lexical_rows):
         raise ValueError("native CSV record identity differs from parser")
-    frame = pd.read_csv(path, converters={k: str for k in keys}, index_col=False,
-                        encoding="utf-8-sig")
-    if list(frame.columns) != header or len(frame) != count or not frame.index.equals(pd.RangeIndex(count)):
+    # Bind the typed parser's entire row to a checked ordinal, preserving
+    # pandas column inference. Derivative only from validated captured bytes.
+    ordinal = "__pyat_checked_row__"
+    while ordinal in header:
+        ordinal += "_"
+    with TemporaryDirectory(prefix="pyat-csv-typed-") as scratch:
+        typed_path = Path(scratch) / "checked.csv"
+        with typed_path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow([*header, ordinal])
+            for i, row in enumerate(lexical_rows):
+                writer.writerow([*row, str(i)])
+        frame = pd.read_csv(typed_path, converters={k: str for k in keys},
+                            index_col=False, encoding="utf-8-sig")
+    if (list(frame.columns) != [*header, ordinal] or len(frame) != count
+            or not frame.index.equals(pd.RangeIndex(count))
+            or tuple(frame[ordinal]) != tuple(range(count))):
         raise ValueError("native CSV record identity differs from parser")
+    frame = frame.drop(columns=[ordinal])
     if keys:
         # Parse linkage tokens directly from the validated lexical rows.
         # Pandas 3 applies default NA inference inside converters, turning

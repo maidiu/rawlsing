@@ -67,14 +67,24 @@ def test_bom_and_quoted_crlf_are_conserved_without_row_shift(tmp_path):
     assert rows[1]['values']['note'] == 'x,y'
 
 
-def test_misaligned_parser_rows_are_refused_not_overwritten(tmp_path, monkeypatch):
+@pytest.mark.parametrize("phase", ["both", "lexical", "typed"])
+def test_misaligned_parser_rows_are_refused_not_overwritten(tmp_path, monkeypatch, phase):
     pack_ = pack(tmp_path, 'gwid,gwgroupid,tekid,note\n1,10,5,first\n1,10,6,second\n')
     original = pd.read_csv
 
     def shifted(*args, **kwargs):
         frame = original(*args, **kwargs)
-        return frame.iloc[::-1].reset_index(drop=True)
+        stage = "lexical" if kwargs.get("na_filter") is False else "typed"
+        return frame.iloc[::-1].reset_index(drop=True) if phase in ("both", stage) else frame
 
     monkeypatch.setattr(readers.pd, 'read_csv', shifted)
     with pytest.raises(ValueError, match='native CSV (record identity|linkage) differs from parser'):
         pack_.select('TEK', {'gwid': 1})
+
+
+def test_ordinal_name_collision_and_empty_input(tmp_path):
+    p = pack(tmp_path, 'gwid,tekid,__pyat_checked_row__\n1,NA,x\n2,005,y\n')
+    result = p.select('TEK', {'gwid': 1})['rows'][0]['values']
+    assert result['__pyat_checked_row__'] == 'x' and result['tekid'] == 'NA'
+    empty = pack(tmp_path / 'empty', 'gwid,tekid\n')
+    assert empty.select('TEK', {'gwid': 1})['status'] == 'NO_MATCH'

@@ -28,14 +28,18 @@ def test_exact_manifest_bytes_are_parsed_despite_path_replacement(tmp_path,monke
     path=tmp_path/FILES['EPR']; rows=write_pack(tmp_path,{'EPR':pd.DataFrame({'gwid':[1],'gwgroupid':[10],'from':[2000],'to':[2005],'status':['before']})})
     original=pd.read_csv; calls=[]
     def substitute(operand,*args,**kw):
-        calls.append(Path(operand))
+        calls.append((Path(operand), Path(operand).read_bytes()))
         path.write_text('gwid,gwgroupid,from,to,status\n1,10,2000,2005,substituted\n')
         return original(operand,*args,**kw)
     monkeypatch.setattr(pd,'read_csv',substitute)
     pack=NativePack(tmp_path);first=pack.select('EPR',{'gwid':1},year=2002)
     assert first['rows'][0]['values']['status']=='before'
-    assert first['sha256']==rows[0]['sha256'] and calls and set(calls)=={calls[0]}
-    assert calls[0]!=path and not calls[0].exists()
+    assert first['sha256']==rows[0]['sha256'] and len(calls)==2
+    assert all(p != path and not p.exists() for p, _ in calls)
+    assert hashlib.sha256(calls[0][1]).hexdigest()==rows[0]['sha256']
+    derivative=list(csv.reader(calls[1][1].decode().splitlines()))
+    assert derivative[0][-1]=='__pyat_checked_row__'
+    assert derivative[1]==['1','10','2000','2005','before','0']
     count=len(calls)
     # Existing verified snapshot is reusable at the earlier pinned release.
     assert pack.select('EPR',{'gwid':1},year=2002)==first and len(calls)==count

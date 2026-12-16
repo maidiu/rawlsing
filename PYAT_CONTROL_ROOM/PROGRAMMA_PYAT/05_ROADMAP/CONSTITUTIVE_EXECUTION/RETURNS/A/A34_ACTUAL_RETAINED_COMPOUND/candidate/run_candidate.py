@@ -26,6 +26,7 @@ INSTALLED_COURTS = (
     "test_A62_NATIVE_LINKAGE.py",
     "test_D27_I07_SCOPE_ECONOMY.py",
     "test_A93_PHYSICAL_RDS_PARQUET.py",
+    "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py",
     "test_actual_retained_compound.py",
     "test_actual_history_recipient.py",
     "test_actual_shared_read.py",
