@@ -43,3 +43,6 @@ The packaging metadata is provisional and has not been built or installed; depen
 C75–84/C83R exact successor source and courts from 92644b5383eb19a8c1a218a055e92908d0978de0. C81 incorporates D34–37 in the incumbent C67/C69/C72/C74 owners; no parallel implementations. D31 actual @3 reentry 4 passes; D33 7 + 20 separately; D38 actual 196 at A67 plus its five patches; D44 actual C82 historical recipient and C81 differential 30/30 at its own exact pins. D43 actual acquired common-cohort consequences 2/2 on its exact cut; its test is now present, D32/D39/D42 separately pending exact patch convergence. All peer results are historical scoped execution, not A68 execution.
 
 Run C75–84 and D43 in the isolated candidate; C81 differential requires exact C80 preimages in C81_BASELINE_DIR, not another installed owner. C83 native retained continuation was NOT_RUN by C. Official dependency install, entire candidate and native selection NOT_RUN. C83 test-only rational bridge is not an alternate installed solver.
+
+## A69 scientific inquiry
+B56–68 exact numerical modules and courts, with incumbent Study entrypoints for held concept, directional, joint/partition/overlap and minority discovery and retained frozen comparison. Partial response acquisition remains separately qualified, not inferred from complete panels. New combined tree unexecuted.

@@ -376,6 +376,83 @@ class Study:
         from B55_CONCEPT_FRACTURES import fracture_study
         return fracture_study(self, panel, concept, targets, contexts, domains, groups, **options)
 
+
+    def assess_concept_refinement(self, panel, concept, targets, contexts, blocks, domains, groups, **options):
+        """Held-block evaluation of a descriptive concept split."""
+        from B56_CONCEPT_VALIDATION import crossfit_study
+        return crossfit_study(self, panel, concept, targets, contexts, blocks, domains, groups, **options)
+
+    def assess_complete_direction(self, panel, pair, context, **options):
+        """Complete retained cases only: never invent missing-response patterns."""
+        from B57_PARTIAL_RESPONSE import complete_study
+        return complete_study(self, panel, pair, context, **options)
+
+    def assess_joint_prediction(self, panel, targets, predictors, blocks, domains, **options):
+        from B60_JOINT_PREDICTION import assess_study
+        return assess_study(self, panel, targets, predictors, blocks, domains, **options)
+
+    def assess_partition_rivals(self, panel, targets, predictors, blocks, domains, **options):
+        from B61_PARTITION_RIVALS import compare_study
+        return compare_study(self, panel, targets, predictors, blocks, domains, **options)
+
+    def assess_contextual_partitions(self, panel, targets, contexts, predictors, blocks, domains, **options):
+        from B62_CONTEXTUAL_PARTITIONS import compare_study
+        return compare_study(self, panel, targets, contexts, predictors, blocks, domains, **options)
+
+    def assess_overlapping_rivals(self, panel, targets, predictors, blocks, domains, **options):
+        from B63_OVERLAPPING_RIVALS import compare_study
+        return compare_study(self, panel, targets, predictors, blocks, domains, **options)
+
+    def discover_scientific_scopes(self, panel, targets, features, blocks, domains, **options):
+        from B64_SCOPE_DISCOVERY import discover_study
+        return discover_study(self, panel, targets, features, blocks, domains, **options)
+
+    def _scientific_panel(self, panel):
+        """Read the incumbent exact panel; do not create an alternate evidence owner."""
+        panel = tuple(panel)
+        self._roles(panel)
+        p = self.panels.get(panel)
+        if p is None:
+            raise Held("learned scientific panel required")
+        read = self._read(panel)
+        answer = read["answer"]
+        pin = (answer.ref, read["selected_product_root"], read["components"],
+               tuple(self.meanings[a] for a in panel), self.basis_ref)
+        if pin[:3] != (p.receipt.ref, p.product_root, p.components):
+            raise Held("changed retained scientific panel")
+        return pin, tuple(cells(answer))
+
+    def discover_minority_hypotheses(self, panel, targets, features, blocks, domains, **options):
+        from B65_MINORITY_HYPOTHESES import search
+        panel = tuple(panel)
+        pin, rows = self._scientific_panel(panel)
+        assessment = search(rows, panel, targets, features, blocks, domains, **options)
+        if self._scientific_panel(panel) != (pin, rows):
+            raise Held("changed minority hypothesis evidence")
+        return dict(source_pin=pin, assessment=assessment)
+
+    def compare_frozen_minority(self, panel, frame, targets, features, blocks, domains, *,
+                                target_study, target_panel, target_frame, mapping, **options):
+        """Freeze training before reading a separately declared retained target.
+        Distinct retained bases and explicit mapping do not prove independent sampling
+        or semantic equivalence. Missing-response ingress is not licensed here.
+        """
+        from B66_FROZEN_TRANSFER import freeze, evaluate
+        if (type(target_study) is not Study or target_study is self
+                or target_study.basis_ref == self.basis_ref):
+            raise Held("distinct retained basis required for frozen comparison")
+        panel, target_panel = tuple(panel), tuple(target_panel)
+        source_pin, source_rows = self._scientific_panel(panel)
+        frozen, training = freeze(frame, source_rows, panel, targets, features, blocks, domains, **options)
+        target_pin, target_rows = target_study._scientific_panel(target_panel)
+        assessment = evaluate(frozen, target_frame, target_rows, target_panel, mapping)
+        if (self._scientific_panel(panel) != (source_pin, source_rows)
+                or target_study._scientific_panel(target_panel) != (target_pin, target_rows)):
+            raise Held("changed frozen comparison evidence")
+        return dict(source_pin=source_pin, target_pin=target_pin, frozen=frozen,
+                    training=training, assessment=assessment,
+                    grade="RETAINED_BASES_NOT_INDEPENDENT_SAMPLING_OR_SEMANTIC_AUTHORITY")
+
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
                        offer_budget=32, cell_budget=65536, timeout_ms=10000,
