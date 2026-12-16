@@ -371,7 +371,7 @@ def compare_rivals(studies,fields,menu,*,admitted,offers=(),answers=(),history_b
 
 
 def _compare(studies,fields,premise,*,admitted,offers,history_budget,
-             pattern_budget,budget,cell_budget,menu,answers,course):
+             pattern_budget,budget,cell_budget,menu,answers,course,_replayed_predecessor=None):
     import sys
     import z3 as z
     from mastra.families import _system, separating_sets
@@ -500,7 +500,7 @@ def _compare(studies,fields,premise,*,admitted,offers,history_budget,
             for key,member in _course_members(future):
                 if type(member.material) is PreparedSuccession:
                     if not restricted:
-                        route_field=resolve_successor(f,a.record,member.material,admitted)
+                        route_field=resolve_successor(f,a.record,member.material,admitted,replayed=_replayed_predecessor)
                         restricted={w.scope:successor_prefix(f,w,route_field) for w in worlds}
                 elif member.material is not None:
                     if type(member.material) is WorldMaterialInput:
@@ -1019,7 +1019,7 @@ def _courses(read,courses,*,world=None):
 
 
 def project_courses(studies,fields,menu,courses,*,admitted,answers=(),history_budget=128,
-                    pattern_budget=128,budget=128,cell_budget=65536):
+                    pattern_budget=128,budget=128,cell_budget=65536,_replayed_predecessor=None):
     """Existential support by historical signature, NOT guarantee for every law."""
     if type(menu) is not Menu: raise Held('exact comparative rival menu required')
     studies,fields,admitted,answers=tuple(studies),tuple(fields),tuple(admitted),tuple(answers)
@@ -1027,7 +1027,8 @@ def project_courses(studies,fields,menu,courses,*,admitted,answers=(),history_bu
         raise Held('unadmitted dated comparative premise')
     return _courses(lambda course:_compare(studies,fields,menu.premise,admitted=admitted,offers=(),
         history_budget=history_budget,pattern_budget=pattern_budget,budget=budget,cell_budget=cell_budget,
-        menu=menu,answers=answers,course=course),courses,world=(fields[1],menu.premise.arms[1].record,admitted))
+        menu=menu,answers=answers,course=course,_replayed_predecessor=_replayed_predecessor),courses,
+        world=(fields[1],menu.premise.arms[1].record,admitted))
 
 
 def project_learned_courses(sources,studies,fields,prepared,menu,courses,*,admitted,answers=(),**limits):
