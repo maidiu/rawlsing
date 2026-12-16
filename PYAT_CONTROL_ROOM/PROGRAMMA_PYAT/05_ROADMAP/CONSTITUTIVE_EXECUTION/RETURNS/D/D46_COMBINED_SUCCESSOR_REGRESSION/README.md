@@ -1,0 +1,2 @@
+# D46 — combined actual C82 successor + D32/D39/D42/D45
+86 actual tests passed in one invocation 29.78s; source pins include exact C82/C81 owner code, D32 envelope, D39 terminal index, D42 cohort economy and D45 consequence acquisition. Initial collection failure due missing D37 test fixture conserved, fixed by restoring exact test helper. C81 independent differential uses exact C80 preimages. Actual retained generated C82/C70, contextual replay, D43/D45 cohort tests, official z3py not run. No protected, native, original-source or paired accreditation.

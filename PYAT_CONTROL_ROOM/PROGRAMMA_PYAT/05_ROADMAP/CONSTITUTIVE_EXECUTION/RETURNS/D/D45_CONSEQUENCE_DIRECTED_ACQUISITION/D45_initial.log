@@ -1,0 +1,136 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___________ test_explicit_consequence_acquisition[ALIGNED-expected0] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-20/test_explicit_consequence_acqu0')
+mode = 'ALIGNED', expected = (True, False, False, True)
+
+    @pytest.mark.parametrize('mode,expected',[('ALIGNED',(True,False,False,True)),('OPPOSED',(False,True,False,True))])
+    def test_explicit_consequence_acquisition(tmp_path,mode,expected):
+        e=acquire(tmp_path,mode);s=study(e);s.learn('XWYZ');s.learn('XWPQ')
+        comparison,ad=native_problem(s);r=read(s,comparison,admitted=ad)
+        offer=AcquisitionOffer(('Y','P'),tuple('XWYP'),'separately admitted generated source offer')
+        calls=[]
+        def issuer(axes):
+            calls.append(axes);return issue_followup(e,targets=axes)[0]
+        with pytest.raises(DiscoveryHold):receive_offer(s,comparison,r,offer,admitted=(*ad,r),issuer=issuer,jobs=1)
+        bad=replace(offer,focus=('Y',));bad2=replace(offer,request=tuple('XWYQ'))
+        for invalid in (bad,bad2):
+            with pytest.raises(DiscoveryHold):receive_offer(s,comparison,r,invalid,admitted=(*ad,r,invalid),issuer=issuer,jobs=1)
+        admitted=(*ad,r,offer)
+>       withheld=receive_offer(s,comparison,r,offer,admitted=admitted,issuer=issuer,jobs=0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_D45_CONSEQUENCE_ACQUISITION.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+study = <mastra.inquiry.Study object at 0x7fb65eda4440>
+comparison = Comparison(prepared=Prepared(intent=ParticipationIntent(joined=JoinIntent(site='joint', edition='shared', as_of=4, com...mum=1, withdrawn=(), warrant='at least one')), warrant='one finite source frame; hypothetical comparative possibility')
+expected = Reading(comparison=Comparison(prepared=Prepared(intent=ParticipationIntent(joined=JoinIntent(site='joint', edition='sh...D_COMMON_COHORT_SUPPORT', material_checks=36, grade='COMPATIBLE_COMMON_COHORT_CONSEQUENCES__NOT_CAUSAL_OR_PERSON_LINK')
+offer = AcquisitionOffer(focus=('Y', 'P'), request=('X', 'W', 'Y', 'P'), warrant='separately admitted generated source offer')
+admitted = (Resource(key='care-hours', unit='hour', account='household'), RecipeDomain(practice='care', resource='care-hours', us..., regime='edition-1', gate='access', as_of=4, actors=('firm', 'union'), warrant='bounded monotone authorization'), ...)
+issuer = <function test_explicit_consequence_acquisition.<locals>.issuer at 0x7fb65ee69c60>
+jobs = 0, limits = {}, Study = <class 'mastra.inquiry.Study'>
+_receive = <function _receive at 0x7fb65ee6ad40>
+capture = <function capture at 0x7fb65f1ce5c0>
+
+    def receive_offer(study, comparison, expected, offer, *, admitted, issuer=None,
+                      jobs=0, **limits):
+        """One consequence-directed acquisition through the incumbent Study.
+    
+        Recompute the complete prior inquiry before dispatch. Retained evidence
+        is preferred. Neither a discriminant nor this adapter grants source
+        issuance or automatically admits a revised material/scientific model.
+        """
+        from mastra.inquiry import Study
+        from mastra.rivals import _receive
+        from C35_TARGET_FAMILY import capture
+        if (type(study) is not Study or type(expected) is not Reading
+                or type(comparison) is not Comparison or expected.comparison!=comparison
+                or expected not in admitted or type(offer) is not AcquisitionOffer
+                or offer not in admitted or not offer.warrant
+                or type(jobs) is not int or jobs not in (0,1)
+                or (issuer is not None and not callable(issuer))
+                or expected.state!='COMPLETE_BOUNDED_COMMON_COHORT_SUPPORT'
+                or not expected.packages or not offer.focus
+                or not any(offer.focus in p for p in expected.packages)
+                or type(offer.request) is not tuple or type(offer.focus) is not tuple
+                or not set(offer.focus)<=set(offer.request)):
+            raise DiscoveryHold('unadmitted or invalid consequence acquisition offer')
+        study._roles(offer.request)
+        if offer.request in study.panels:
+            raise DiscoveryHold('consequence acquisition already retained')
+        if read(study,comparison,admitted=admitted,**limits)!=expected:
+>           raise DiscoveryHold('changed consequence inquiry')
+E           C67_MATERIAL_DISCOVERY.DiscoveryHold: changed consequence inquiry
+
+C80_COMMON_COHORT_CONTRAST.py:242: DiscoveryHold
+___________ test_explicit_consequence_acquisition[OPPOSED-expected1] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-20/test_explicit_consequence_acqu1')
+mode = 'OPPOSED', expected = (False, True, False, True)
+
+    @pytest.mark.parametrize('mode,expected',[('ALIGNED',(True,False,False,True)),('OPPOSED',(False,True,False,True))])
+    def test_explicit_consequence_acquisition(tmp_path,mode,expected):
+        e=acquire(tmp_path,mode);s=study(e);s.learn('XWYZ');s.learn('XWPQ')
+        comparison,ad=native_problem(s);r=read(s,comparison,admitted=ad)
+        offer=AcquisitionOffer(('Y','P'),tuple('XWYP'),'separately admitted generated source offer')
+        calls=[]
+        def issuer(axes):
+            calls.append(axes);return issue_followup(e,targets=axes)[0]
+        with pytest.raises(DiscoveryHold):receive_offer(s,comparison,r,offer,admitted=(*ad,r),issuer=issuer,jobs=1)
+        bad=replace(offer,focus=('Y',));bad2=replace(offer,request=tuple('XWYQ'))
+        for invalid in (bad,bad2):
+            with pytest.raises(DiscoveryHold):receive_offer(s,comparison,r,invalid,admitted=(*ad,r,invalid),issuer=issuer,jobs=1)
+        admitted=(*ad,r,offer)
+>       withheld=receive_offer(s,comparison,r,offer,admitted=admitted,issuer=issuer,jobs=0)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_D45_CONSEQUENCE_ACQUISITION.py:27: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+study = <mastra.inquiry.Study object at 0x7fb65ec9a710>
+comparison = Comparison(prepared=Prepared(intent=ParticipationIntent(joined=JoinIntent(site='joint', edition='shared', as_of=4, com...mum=1, withdrawn=(), warrant='at least one')), warrant='one finite source frame; hypothetical comparative possibility')
+expected = Reading(comparison=Comparison(prepared=Prepared(intent=ParticipationIntent(joined=JoinIntent(site='joint', edition='sh...D_COMMON_COHORT_SUPPORT', material_checks=36, grade='COMPATIBLE_COMMON_COHORT_CONSEQUENCES__NOT_CAUSAL_OR_PERSON_LINK')
+offer = AcquisitionOffer(focus=('Y', 'P'), request=('X', 'W', 'Y', 'P'), warrant='separately admitted generated source offer')
+admitted = (Resource(key='care-hours', unit='hour', account='household'), RecipeDomain(practice='care', resource='care-hours', us..., regime='edition-1', gate='access', as_of=4, actors=('firm', 'union'), warrant='bounded monotone authorization'), ...)
+issuer = <function test_explicit_consequence_acquisition.<locals>.issuer at 0x7fb65eca13a0>
+jobs = 0, limits = {}, Study = <class 'mastra.inquiry.Study'>
+_receive = <function _receive at 0x7fb65ee6ad40>
+capture = <function capture at 0x7fb65f1ce5c0>
+
+    def receive_offer(study, comparison, expected, offer, *, admitted, issuer=None,
+                      jobs=0, **limits):
+        """One consequence-directed acquisition through the incumbent Study.
+    
+        Recompute the complete prior inquiry before dispatch. Retained evidence
+        is preferred. Neither a discriminant nor this adapter grants source
+        issuance or automatically admits a revised material/scientific model.
+        """
+        from mastra.inquiry import Study
+        from mastra.rivals import _receive
+        from C35_TARGET_FAMILY import capture
+        if (type(study) is not Study or type(expected) is not Reading
+                or type(comparison) is not Comparison or expected.comparison!=comparison
+                or expected not in admitted or type(offer) is not AcquisitionOffer
+                or offer not in admitted or not offer.warrant
+                or type(jobs) is not int or jobs not in (0,1)
+                or (issuer is not None and not callable(issuer))
+                or expected.state!='COMPLETE_BOUNDED_COMMON_COHORT_SUPPORT'
+                or not expected.packages or not offer.focus
+                or not any(offer.focus in p for p in expected.packages)
+                or type(offer.request) is not tuple or type(offer.focus) is not tuple
+                or not set(offer.focus)<=set(offer.request)):
+            raise DiscoveryHold('unadmitted or invalid consequence acquisition offer')
+        study._roles(offer.request)
+        if offer.request in study.panels:
+            raise DiscoveryHold('consequence acquisition already retained')
+        if read(study,comparison,admitted=admitted,**limits)!=expected:
+>           raise DiscoveryHold('changed consequence inquiry')
+E           C67_MATERIAL_DISCOVERY.DiscoveryHold: changed consequence inquiry
+
+C80_COMMON_COHORT_CONTRAST.py:242: DiscoveryHold
+=========================== short test summary info ============================
+FAILED test_D45_CONSEQUENCE_ACQUISITION.py::test_explicit_consequence_acquisition[ALIGNED-expected0] - C67_MATERIAL_DISCOVERY.DiscoveryHold: changed consequence inquiry
+FAILED test_D45_CONSEQUENCE_ACQUISITION.py::test_explicit_consequence_acquisition[OPPOSED-expected1] - C67_MATERIAL_DISCOVERY.DiscoveryHold: changed consequence inquiry
+2 failed in 2.41s

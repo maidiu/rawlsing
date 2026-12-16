@@ -1,0 +1,50 @@
+Fs...                                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_native_retained_matched_historical_continuation _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-24/test_native_retained_matched_h0')
+
+    def test_native_retained_matched_historical_continuation(tmp_path):
+        pytest.importorskip('mastra.recipient')
+        from test_actual_retained_compound import fixture
+        from mastra import recipient as r
+        from mastra.plans import Conflict,Limits
+        from mastra.families import Held
+        from rawlsing_next.pre553_issued_workload import WorkloadAdmissionError
+        e=fixture(tmp_path,'ALIGNED');s,f=e.s,e.finding
+        owner,q=r._resolve(s,f);targets=tuple(map(r.exact_ref,q.target_refs))
+        sl=owner.joint_workspace(q.ref).query_by_refs(targets[2:],dict(zip(targets[:2],('0','0'))))
+        config=next(tuple(c['output_states']) for c in sl.material()['complete_output_cells'] if c['raw_count'])
+        recipient,h,n,ad=problem(s,f,q.ref,f.receipt.ref,sl.ref);calls=s.calls
+>       p=prepare(s,f,recipient,h,warrant='same retained population',admitted=ad)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_C83_NATIVE_RETAINED_CONTINUATION.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+C83_RETAINED_CONTINUATION.py:56: in prepare
+    return _prepare(study,finding,recipient,inquiry,warrant,admitted,root_limits,prefix_budget)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C83_RETAINED_CONTINUATION.py:47: in _prepare
+    h=Horizon.resume(fs,offices,news,correspondence=inquiry.warrant,records=records,
+mastra/horizon.py:174: in resume
+    return cls._expand(fields,offices,notices,correspondence,records,admitted,budget,None)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/horizon.py:210: in _expand
+    return cls(expanded,offices,news,correspondence=correspondence),tuple(origins)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/horizon.py:246: in __init__
+    self.solver.add(*(z.substitute(t,*rename) for t in f.solver.assertions()))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x7f9fdabf2b30>
+
+>   self.solver.add(*(z.substitute(t,*rename) for t in f.solver.assertions()))
+                      ^^^^^^^^^^^^
+E   AttributeError: module 'z3' has no attribute 'substitute'
+
+mastra/horizon.py:246: AttributeError
+----------------------------- Captured stdout call -----------------------------
+SOURCE ALIGNED country acquisition 0.766 inquiry 0.795 retained bytes 72303
+=========================== short test summary info ============================
+FAILED test_C83_NATIVE_RETAINED_CONTINUATION.py::test_native_retained_matched_historical_continuation - AttributeError: module 'z3' has no attribute 'substitute'
+1 failed, 3 passed, 1 skipped in 3.58s
