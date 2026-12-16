@@ -197,7 +197,8 @@ def read(studies,findings,plan,*,admitted,entrances,registries,
                     'same-cut branch has a different empirical temporal hypothesis')
     def live():
         require(plan in admitted and tuple(s.calls for s in studies)==calls
-                and all(q in admitted and capture(s)==q.snapshot for s,layer in zip(studies,plan.layers) for q in layer)
+                and all(capture(s)==layer[0].snapshot and all(q in admitted and q.snapshot==layer[0].snapshot for q in layer)
+                        for s,layer in zip(studies,plan.layers))
                 and all(e.rule in admitted for layer in plan.edges for e in layer),
                 'changed branching source or model admission')
         for s,f in zip(studies,findings):r._resolve(s,f)
