@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–76 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–77 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -30,5 +30,8 @@ C106 peer preimage d9a9fc7d414f179841f374df1ea515d5bd41551e -> f029dcb7b65f24978
 
 ## [D76_RECEIPT_BATCH](RETURNS/D/D76_RECEIPT_BATCH/README.md)
 D74 C105 exact preimage 212ff814e6a95b27d6839d93a21f5faa3fba60fd -> 4d27ad28c65bdfb5526e36d5aa42508f96a1718b. New bounded single-snapshot read_batch reuses one fresh conditional family, existing single read unchanged, per-scenario live replay and final admission/origin guards. Eight scenarios x three trials, semantic parity and exhaustive oracle, six budget-result comparisons, seven adverse cases and structured origin regression. Actual full C105 on D73 generated joined path and D75 projection excerpt, builds 8->1, prepare calls 24->10, median .092671->.012179s. Full retained/installed C106/C107 and independent receiving NOT_RUN; A93 common and C107 peer observed.
+
+## [D77_RECONSTRUCTION_AUDIT_ECONOMY](RETURNS/D/D77_RECONSTRUCTION_AUDIT_ECONOMY/README.md)
+C108 exact preimage 8034f16b01818e6bf4c2b10151b2769e3052e48b -> bbc0f32158f4acee7cf5872f2255154e3fab86dc. Exact outcome-local schedule indexing in _audit; original contraction, support and physical consequence checks retained. 240 differential/oracle cases, seven malformed cases rejected, empty group parity. 1800 schedules/12 laws/43200 memberships, 3 trials median 1.501508->.018227s. Actual excerpt execution; full staged historical reconstruction/installed consumer NOT_RUN. A/C receiving pending.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
