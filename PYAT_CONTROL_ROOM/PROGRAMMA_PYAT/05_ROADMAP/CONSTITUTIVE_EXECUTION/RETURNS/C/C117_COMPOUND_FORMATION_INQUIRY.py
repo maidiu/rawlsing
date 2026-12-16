@@ -16,8 +16,9 @@ class JointProposal:
     scan_budget: int = 24
     max_signals: int = 12
     grade: str = 'MODELED_COMPOUND_CONJECTURES__NOT_RECEIPTS'
+    bridge_budget: int = 8
 
-def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
+def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridge_budget=8):
     """One guarded callback receives real retained empirical configurations AND
     the material/relational history. The two channels remain distinct.
     """
@@ -25,7 +26,8 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
     from B126_SEMANTIC_CONTINUATION import _guarded_callback
     require(integer(max_signals) and 1<=max_signals<=32 and integer(scan_budget) and 1<=scan_budget<=256,'bounded signal context')
     cut=read_cut(study)
-    discovery=scan(study,budget=scan_budget)
+    require(integer(bridge_budget) and bridge_budget<=256,'bounded bridge inquiry')
+    discovery=scan(study,budget=scan_budget,bridge_budget=bridge_budget)
     signals=discovery['signals'][:max_signals]
     if not signals:
         raise DiscoveryHold('no qualifying retained empirical configuration')
@@ -74,7 +76,7 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
         signatures.add(sig)
         rivals.append((rival['name'],rival['id'],Proposal(episode_id(parent),canonical(e),'')))
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
-    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals)
+    return JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget)
 
 @dataclass(frozen=True)
 class MaterialObservation:
@@ -139,8 +141,9 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
     empirical=decode(joint.empirical_packet)
     origin=decode(joint.discovery)
     require(integer(joint.scan_budget) and 1<=joint.scan_budget<=256 and integer(joint.max_signals)
-            and 1<=joint.max_signals<=32,'invalid original scan bounds')
-    require(canonical(scan(study,budget=joint.scan_budget))==joint.discovery,'forged or changed discovery evidence')
+            and 1<=joint.max_signals<=32 and integer(joint.bridge_budget) and joint.bridge_budget<=256,
+            'invalid original scan bounds')
+    require(canonical(scan(study,budget=joint.scan_budget,bridge_budget=joint.bridge_budget))==joint.discovery,'forged or changed discovery evidence')
     require(origin['cut']==cut['cut'] and {r['id'] for r in empirical['rivals']}=={i for _,i,_ in joint.rivals},
             'stale empirical rivals or origins')
     # Recompile the original claims, not trusting caller-supplied rival hashes.
@@ -179,13 +182,68 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         empirical_status=scientific[rid]['status']
         # This is a judgment about the conjunction, NOT elimination of a
         # possible institution or a scientific causal determination.
-        joint_status=('COMPOUND_ACCOUNT_CONTRADICTED' if empirical_status=='PREDICTION_CONTRADICTED'
-                      or status in ('MATERIAL_PREDICTION_CONTRADICTED','NO_FEASIBLE_SUCCESSOR_IN_BOUNDED_MODEL')
-                      or (recipe is not None and recipe.state=='MAPPED_RECIPE_CONTRADICTED')
-                      else 'COMPOUND_ACCOUNT_NOT_ESTABLISHED')
+        joint_status=compound_status(empirical_status,status,recipe)
         report.append(dict(name=name,empirical_id=rid,material_id=pid,empirical=scientific[rid],
                            material=status,recipe=recipe,joint=joint_status,witnesses=witnesses))
     require(read_cut(study)['cut']==cut['cut'] and joint in admitted and all(o in admitted for o in observations),
             'source or material receipt revoked')
     return dict(cut=cut['cut'],empirical=a,material=material,observations=observations,rivals=tuple(report),
+                selected=None,probability=None,actual_history=None)
+
+
+def compound_status(empirical_status,material_status,recipe):
+    return ('COMPOUND_ACCOUNT_CONTRADICTED' if empirical_status=='PREDICTION_CONTRADICTED'
+            or material_status in ('MATERIAL_PREDICTION_CONTRADICTED','NO_FEASIBLE_SUCCESSOR_IN_BOUNDED_MODEL')
+            or (recipe is not None and recipe.state=='MAPPED_RECIPE_CONTRADICTED')
+            else 'COMPOUND_ACCOUNT_NOT_ESTABLISHED')
+
+def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
+             observations=(),access_plans=None,recipe_plans=None,
+             schedule_budget=4096,role_budget=4096,access_case_budget=4096,
+             authorized_offers=(),cell_budget=8192,timeout_ms=2000):
+    """Retest the exact compound conjectures after separately acquired evidence.
+
+    The old actual Study must remain readable: no forged historical scan, no
+    auto-transfer to a changed frame. C109 verifies additive evidence; B126
+    reopens the original semantic rivals under the same meanings and pins.
+    The material and recipe worlds are carried from the live old replay, not
+    regenerated from survey frequencies. No acquisition or authority implied.
+    """
+    from C35_TARGET_FAMILY import capture
+    from C109_EMPIRICAL_REGENERATION import _addition
+    from B125_SEMANTIC_ORIGINATION import read_cut,digest
+    from B126_SEMANTIC_CONTINUATION import _reopen,adjudicate
+    require(type(admitted) is tuple and old_study is not new_study,
+            'separate retained historical and successor study required')
+    old_snapshot,new_snapshot=capture(old_study),capture(new_study)
+    added=_addition(old_snapshot,new_snapshot)
+    old_cut,new_cut=read_cut(old_study),read_cut(new_study)
+    require(old_cut['cut']==joint.empirical_cut and new_cut['cut']!=old_cut['cut'],
+            'unbound additive compound evidence')
+    old_calls,new_calls=old_study.calls,new_study.calls
+    baseline=screen(old_study,parent,field,joint,proposals,admitted=admitted,
+                    observations=observations,access_plans=access_plans,recipe_plans=recipe_plans,
+                    schedule_budget=schedule_budget,role_budget=role_budget,access_case_budget=access_case_budget,
+                    authorized_offers=authorized_offers,cell_budget=cell_budget,timeout_ms=timeout_ms)
+    active=decode(joint.empirical_packet)['rivals']
+    signals=decode(joint.discovery)['signals'][:joint.max_signals]
+    previous=dict(basis=digest(old_cut['basis']),meanings=old_cut['meanings'],
+                  source_pin_ids=[digest(p) for p in old_cut['pins']],active=active,active_signals=signals)
+    reopened,grounds=_reopen(new_study,previous,new_cut)
+    require(reopened==active and grounds==signals,'changed material rival scientific binding')
+    assessment=adjudicate(new_study,reopened,authorized_offers=authorized_offers,
+                          cell_budget=cell_budget,timeout_ms=timeout_ms)
+    scientific={r['id']:r for r in assessment['rivals']}
+    require(set(scientific)=={r['empirical_id'] for r in baseline['rivals']},
+            'changed scientific rival identity')
+    rows=tuple(dict(r,empirical=scientific[r['empirical_id']],
+                    joint=compound_status(scientific[r['empirical_id']]['status'],r['material'],r['recipe']))
+               for r in baseline['rivals'])
+    require(capture(old_study)==old_snapshot and capture(new_study)==new_snapshot
+            and read_cut(old_study)['cut']==old_cut['cut'] and read_cut(new_study)['cut']==new_cut['cut']
+            and (old_study.calls,new_study.calls)==(old_calls,new_calls),
+            'changed source or implicit acquisition during compound reassessment')
+    return dict(before=baseline,after=dict(baseline,cut=new_cut['cut'],empirical=assessment,rivals=rows),
+                added=added,material_witness_ids=tuple(episode_id(e) for e,f in baseline['material'].episodes),
+                grade='ADDITIVE_EMPIRICAL_REASSESSMENT__MATERIAL_CONSTITUTION_UNCHANGED',
                 selected=None,probability=None,actual_history=None)
