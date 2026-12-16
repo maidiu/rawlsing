@@ -1,0 +1,90 @@
+pre 36 lineages, 96 assignments, controlled prospective Field constructor {'material_search': 432, 'material_validation': 432, 'gate_search': 432, 'gate_validation': 432, 'family': 5, 'opportunity': 3, 'terminal': 36, 'compose': 1}
+         3762441 function calls (3261964 primitive calls) in 1.036 seconds
+
+   Ordered by: internal time
+   List reduced from 203 to 14 due to restriction <14>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+212668/1648    0.152    0.000    0.479    0.000 <string>:1(_digest_value)
+212668/1648    0.104    0.000    0.210    0.000 dataclasses.py:1362(_asdict_inner)
+      633    0.079    0.000    0.141    0.000 <string>:79(<genexpr>)
+    21471    0.075    0.000    0.091    0.000 dataclasses.py:1308(fields)
+   212668    0.055    0.000    0.084    0.000 dataclasses.py:1331(is_dataclass)
+   593160    0.046    0.000    0.046    0.000 {built-in method builtins.isinstance}
+     1080    0.033    0.000    0.056    0.000 <string>:17(_lineages)
+32832/432    0.030    0.000    0.069    0.000 <string>:89(visit)
+      735    0.030    0.000    0.055    0.000 <string>:128(<genexpr>)
+   291552    0.028    0.000    0.030    0.000 <string>:11(__eq__)
+     1648    0.027    0.000    0.027    0.000 encoder.py:205(iterencode)
+   295377    0.026    0.000    0.026    0.000 <string>:13(__eq__)
+    33696    0.025    0.000    0.038    0.000 <string>:34(_possible)
+   278064    0.024    0.000    0.024    0.000 <string>:16(__eq__)
+
+
+         3762441 function calls (3261964 primitive calls) in 1.036 seconds
+
+   Ordered by: cumulative time
+   List reduced from 203 to 14 due to restriction <14>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.455    1.455 test_D109.py:62(run)
+    44/41    0.000    0.000    0.993    0.024 test_D109.py:32(call)
+        3    0.005    0.002    0.804    0.268 <string>:1(prepare)
+        2    0.000    0.000    0.777    0.388 <string>:1(receive)
+        1    0.001    0.001    0.682    0.682 <string>:7(fields)
+10313/9422    0.008    0.000    0.603    0.000 {built-in method builtins.any}
+     1648    0.004    0.000    0.519    0.000 <string>:11(digest)
+212668/1648    0.152    0.000    0.479    0.000 <string>:1(_digest_value)
+        1    0.000    0.000    0.388    0.388 <string>:11(verify)
+      216    0.017    0.000    0.302    0.001 <string>:1(discover_history)
+      185    0.001    0.000    0.253    0.001 <string>:6(<genexpr>)
+     1648    0.001    0.000    0.211    0.000 dataclasses.py:1338(asdict)
+212668/1648    0.104    0.000    0.210    0.000 dataclasses.py:1362(_asdict_inner)
+        3    0.000    0.000    0.201    0.067 <string>:38(_terminal)
+
+
+post 36 lineages, 96 assignments, controlled prospective Field constructor {'material_search': 10, 'material_validation': 360, 'gate_search': 10, 'gate_validation': 360, 'family': 5, 'opportunity': 3, 'terminal': 0, 'compose': 1}
+         1744341 function calls (1643970 primitive calls) in 0.521 seconds
+
+   Ordered by: internal time
+   List reduced from 222 to 14 due to restriction <14>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      633    0.084    0.000    0.150    0.000 <string>:115(<genexpr>)
+34752/366    0.036    0.000    0.061    0.000 <string>:43(visit)
+      735    0.030    0.000    0.057    0.000 <string>:130(<genexpr>)
+   291552    0.030    0.000    0.032    0.000 <string>:11(__eq__)
+      735    0.030    0.000    0.056    0.000 <string>:4(<genexpr>)
+      900    0.028    0.000    0.047    0.000 <string>:17(_lineages)
+   295305    0.026    0.000    0.026    0.000 <string>:13(__eq__)
+   278064    0.025    0.000    0.025    0.000 <string>:16(__eq__)
+   277680    0.024    0.000    0.028    0.000 <string>:9(__eq__)
+      320    0.018    0.000    0.018    0.000 encoder.py:205(iterencode)
+      180    0.015    0.000    0.185    0.001 <string>:53(_discover_history)
+      360    0.014    0.000    0.024    0.000 <string>:1(_gate_inputs)
+      360    0.012    0.000    0.037    0.000 <string>:5(_validate)
+56664/15408    0.012    0.000    0.019    0.000 {built-in method builtins.hash}
+
+
+         1744341 function calls (1643970 primitive calls) in 0.521 seconds
+
+   Ordered by: cumulative time
+   List reduced from 222 to 14 due to restriction <14>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.921    0.921 test_D109.py:62(run)
+12086/11339    0.009    0.000    0.626    0.000 {built-in method builtins.any}
+        1    0.001    0.001    0.515    0.515 <string>:35(fields)
+      8/5    0.000    0.000    0.410    0.082 test_D109.py:32(call)
+        3    0.004    0.001    0.323    0.108 <string>:1(prepare)
+        1    0.000    0.000    0.257    0.257 <string>:11(verify)
+        5    0.000    0.000    0.224    0.045 <string>:1(receive)
+        5    0.000    0.000    0.186    0.037 <string>:26(_history_family)
+      185    0.001    0.000    0.186    0.001 <string>:42(<genexpr>)
+      180    0.015    0.000    0.185    0.001 <string>:53(_discover_history)
+      633    0.084    0.000    0.150    0.000 <string>:115(<genexpr>)
+        3    0.000    0.000    0.138    0.046 <string>:38(_terminal)
+  740/720    0.001    0.000    0.064    0.000 test_D107.py:30(call)
+      366    0.001    0.000    0.061    0.000 <string>:33(_immutable_digest_value)
+
+
