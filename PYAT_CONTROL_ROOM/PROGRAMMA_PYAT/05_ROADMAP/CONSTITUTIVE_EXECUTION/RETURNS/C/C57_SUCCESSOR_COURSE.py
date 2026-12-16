@@ -19,16 +19,29 @@ class PreparedSuccession:
     excluded: tuple
 
 
-def _revision(field, record, before, after, change, admitted, *, observed=False):
+def _revision(field, record, before, after, change, admitted, *, observed=False, replayed=None):
     from mastra.horizon import DatedInquiry
-    from mastra.succession import revise
+    from mastra.succession import identity, revise
     if (type(before) is not DatedInquiry or type(after) is not DatedInquiry
             or before not in admitted or after not in admitted
-            or before.fields!=(field,) or before.records!=(record,)
+            or before.records!=(record,)
             or len(after.fields)!=1 or len(after.records)!=1
             or bool(after.records[0].decisions)!=observed):
         raise Held('unadmitted prospective institutional succession or intervening observation')
-    return revise(before,after,change,admitted=admitted)
+    if replayed is None:
+        if before.fields!=(field,):
+            raise Held('unadmitted prospective institutional succession or intervening observation')
+        actual=before
+    else:
+        # Only the enclosing itinerary reader supplies the live owner-rebuilt
+        # predecessor. Keep the captured admitted inquiry as the exact warrant,
+        # never as the solver substrate and never as a free scope alias.
+        if (type(replayed) is not DatedInquiry or replayed.fields!=(field,)
+                or replayed.records!=(record,) or identity(replayed)!=identity(before)
+                or replayed.budget!=before.budget):
+            raise Held('changed replayed succession predecessor')
+        actual=replayed
+    return revise(actual,after,change,admitted=admitted)
 
 
 def _prepared(before, after, change, revision):
@@ -42,10 +55,10 @@ def prepare_successor(field, record, before, after, change, *, admitted):
     return _prepared(before,after,change,revision)
 
 
-def resolve_successor(field, record, prepared, admitted):
+def resolve_successor(field, record, prepared, admitted, *, replayed=None):
     if type(prepared) is not PreparedSuccession or prepared not in admitted:
         raise Held('independent prepared succession admission required')
-    revision=_revision(field,record,prepared.before,prepared.after,prepared.change,admitted)
+    revision=_revision(field,record,prepared.before,prepared.after,prepared.change,admitted,replayed=replayed)
     if _prepared(prepared.before,prepared.after,prepared.change,revision)!=prepared:
         raise Held('changed prepared institutional succession')
     return revision.inquiry.fields[0]
