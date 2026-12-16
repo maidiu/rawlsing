@@ -1,0 +1,22 @@
+# D86 — whole productive workload profiling instrument
+2026-12-16. Principal whole-machine economy direction. D85 parent ffa957cd4abf69402de2d811ed419ab81f6bd7b6. Common A105 control 29415ed3fbc4b4edf4a479d30efc064f2a7494d6, candidate code 057a1299013f756baf77e7bf19ae332590715553 (A STATUS), effective manifest blob 030d6bb4628f8bef43f119b43ceebb822ef73b03, 542 pins. C112 observed 82d8cafb06e8dbdc399f05abaa2d6efcd9bc5493; C103 set/keys first fault already repaired by D72 in common A105 (396219073f4168f952dac6d4db27fae8c2bec531). B124 actual Study methods received at A105. Protected observed a75b49ea80fbcd4c50654b982efce18009090687.
+
+## Actual instrument and intended reader
+Standard library subprocess/cProfile/pstats plus incumbent pytest, outside the pinned candidate. Five named existing court bundles: science (B124's four actual retained Study methods), joint_revision (actual retained C110), continuation (cold reentry and B122 chain), recipient (actual history and D66 revision recipient), compound (retained compound and shared read). All names are existing A105 runner registered tests. No replacement runtime, altered test, owner monkeypatch, or new source/paid/actor right. Parent requires an explicit expected manifest blob and checks every pinned file and unpinned Python/package metadata before each run and again after it. Fresh subprocess per run, inherited Python/pytest path overrides removed, pytest plugin autoload disabled and cache disabled. Retain ordinary wall times separately from profiled wall times, test phases/outcomes, return code and timeout, raw pstats, and top self/cumulative/call-count functions and caller edges. Write receipt after each subprocess. Profile data may reveal local paths, retain raw in competent private custody, publish only eligible source-qualified summaries. This is source execution, not verified installed imports or native product evidence. The ref field is a caller-supplied label, not independently verified Git provenance; A records actual checkout and clean/pinned state. Timeout is subprocess timeout, not an OS sandbox or descendant-process guarantee. No peak-memory or native per-instruction timing claim; profile overhead is not a speed benchmark.
+
+## Execute on A's authenticated official-dependency environment
+From the existing A checkout, place D86 script outside candidate (read exact file from D branch). Resolve candidate and effective manifest at the live selected code cut, verify source with incumbent run_candidate.py first. For example:
+```sh
+PYTHON=/path/to/official-venv/bin/python
+CANDIDATE=/absolute/path/to/existing/candidate
+MANIFEST=$(git hash-object "$CANDIDATE/CEI_EFFECTIVE_SOURCE.json")
+"$PYTHON" /outside/candidate/profile_workloads.py --candidate "$CANDIDATE" --manifest-blob "$MANIFEST" --source-ref "$(git rev-parse HEAD)" --out /private/unique-d86-profile-dir --workload joint_revision --workload science --repeat 1 --mode both --timeout 3600
+```
+Check manifest against the live A pinned receipt, not merely self-hash. No simultaneous baseline/profile run on the same host. Start with joint_revision and science; then continuation and recipient/compound. Bank actual wall, phase pass/skip/fail, top 20 candidate self/cumulative/calls, repeated parent-child call edges and native solver time; compare D83–85 exact intake only after baseline if feasible. Report workload failure as failure, keep raw logs. Return receipt through #1527, not principal relay. A controls schedule/custody; do not infer automatic execution. D will select substantive shared-computation work from actual measured bottlenecks.
+
+## Executed here
+Python 3.13.5 local /tmp/d86, python test_profile_workloads.py: five tests PASS in 5.179s. Actual fresh process, plain/profile, retained candidate hotspot and pytest phase observations, failure rc, timeout, changed pin/unpinned source and output-path refusal. Fixture only; official A105 workloads NOT_RUN here, no z3py or authenticated complete local repository in this environment. Exact local source/test/log Git hashes match banked blobs. D83–85 remain pending A intake at observed cut; no protected/native/paired/strategy/C11 rights changed. Mirror parity and external session exclusivity held. GitHub bank only.
+
+- profile_workloads.py 4f29f18362999f4889cc669473264e0a43edbb77
+- test_profile_workloads.py da76eef9fc5631ead8751f6a2a5b6985e10d46b7
+- actual.log 9cb5fafa8dfb89027e8e8516ac9845f57ccde096
