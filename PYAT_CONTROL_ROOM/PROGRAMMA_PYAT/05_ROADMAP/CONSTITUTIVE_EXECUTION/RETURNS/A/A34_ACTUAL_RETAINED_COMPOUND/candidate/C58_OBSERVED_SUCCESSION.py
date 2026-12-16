@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from mastra.families import Held
 from C57_SUCCESSOR_COURSE import _revision
 from C41_PRACTICE_CHANGE import (Menu, ParticipantOffer, IndependentAnswer,
-    compare_rivals, read_learned)
+    compare_rivals, read_learned, project_courses)
 
 
 @dataclass(frozen=True)
@@ -35,21 +35,8 @@ def prepare_observed(field,record,before,after,change,*,admitted):
 def _resolve_revision(field,record,material,admitted,predecessor=None):
     if type(material) is not ObservedSuccession or material not in admitted:
         raise Held('independent observed succession admission required')
-    if predecessor is None:
-        r=_revision(field,record,material.before,material.after,material.change,admitted,observed=True)
-    else:
-        # Later itinerary steps must use the actual owner-rebuilt preceding
-        # inquiry, never the captured Field object from preparation. Its
-        # semantic identity and exact admitted record must match the warrant.
-        from mastra.succession import identity, revise
-        if (material.before not in admitted or material.after not in admitted
-                or predecessor.fields!=(field,) or predecessor.records!=(record,)
-                or identity(predecessor)!=identity(material.before)
-                or predecessor.budget!=material.before.budget
-                or len(material.after.fields)!=1 or len(material.after.records)!=1
-                or not material.after.records[0].decisions):
-            raise Held('changed observed succession predecessor')
-        r=revise(predecessor,material.after,material.change,admitted=admitted)
+    r=_revision(field,record,material.before,material.after,material.change,admitted,
+                observed=True,replayed=predecessor)
     if _material(material.before,material.after,material.change,r)!=material:
         raise Held('changed independently observed succession')
     return r
@@ -218,14 +205,28 @@ class ItineraryCourseReading:
     courses: object
     grade: str = 'HYPOTHETICAL_CONTINUATION_OF_REPLAYED_HISTORY__NO_WORLD_OR_ACTOR_ISSUANCE'
 
+    @property
+    def projection(self):
+        """D24 compatibility: one result, not a second reader."""
+        return self.courses
 
-def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answers,
+
+def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answers=None,
                               sources=(),learned=None,**limits):
-    """Project through the actual rederived current field, not a saved witness."""
+    """One exact itinerary/course reader, including the retained D24 entry.
+
+    Conserve the whole historical signature set under unchanged evidence.
+    Extra independently admitted answers are a separate historical refinement,
+    never a side effect of asking about a future course.
+    """
     from mastra.succession import identity
-    from C41_PRACTICE_CHANGE import project_courses
-    studies,fields,admitted,courses,answers,sources=(tuple(studies),tuple(fields),frozenset(admitted),
-                                                   tuple(courses),tuple(answers),tuple(sources))
+    from C41_PRACTICE_CHANGE import Continuation, ContinuationChoice, _course_members
+    from C56_WORLD_MATERIAL import WorldMaterialInput, resolve_world_material, check_world_material
+    from C57_SUCCESSOR_COURSE import PreparedSuccession, resolve_successor
+    studies,fields,admitted,courses,sources=(tuple(studies),tuple(fields),frozenset(admitted),
+                                           tuple(courses),tuple(sources))
+    if not courses or any(type(c) not in (Continuation,ContinuationChoice) for c in courses):
+        raise Held('post-itinerary courses required')
     if learned is None:
         if sources: raise Held('learned itinerary sources require exact prepared origin')
         read=lambda:read_historical_itinerary(studies,fields,itinerary,admitted=admitted,**limits)
@@ -233,26 +234,51 @@ def project_itinerary_courses(studies,fields,itinerary,courses,*,admitted,answer
         read=lambda:read_learned_historical_itinerary(sources,studies,fields,learned,itinerary,
                                                       admitted=admitted,**limits)
     before=read(); last=before.steps[-1].prepared
+    answers=last.answers if answers is None else tuple(answers)
     if answers[:len(last.answers)]!=last.answers:
         raise Held('itinerary course omitted or changed predecessor evidence')
     if any(c.premise!=last.menu.premise for c in courses):
-        raise Held('itinerary course does not bind current historical premise')
-    result=project_courses(studies,(fields[0],before.current.fields[0]),last.menu,courses,
-                           admitted=admitted,answers=answers,**limits)
+        raise Held('unadmitted prospective continuation: itinerary course does not bind current historical premise')
     def keys(r): return {(w.pair,w.identity,w.comparison.pattern) for w in r.alternatives}
-    prior_keys=keys(before.steps[-1].after)
-    actual_keys=keys(result.historical)
-    if result.historical.menu!=last.menu or result.historical.answers!=answers:
-        raise Held('itinerary continuation changed admitted historical inquiry')
-    if not actual_keys<=prior_keys:
-        raise Held('itinerary continuation expanded historical support')
-    # D24 exact-prefix course inquiry cannot discard historical support merely
-    # because prospective alternatives have changed. C62 separately admitted
-    # additional answers may contract support, but never expand it.
-    if answers==last.answers and actual_keys!=prior_keys:
+    field=before.current.fields[0]; record=last.menu.premise.arms[1].record
+    baseline=before.steps[-1].after
+    def expected(current,baseline):
+        if answers==last.answers: return baseline
+        refined=compare_rivals(studies,(fields[0],current),last.menu,admitted=admitted,
+                               answers=answers,**limits)
+        if not keys(refined)<=keys(baseline): raise Held('final answer expanded historical support')
+        return refined
+    exact=expected(field,baseline)
+    # Material authority must survive the outer itinerary replay, not just
+    # the nested prospective compiler. Retain the same configured frontier.
+    checks=[]
+    for material in dict.fromkeys(member.material for c in courses for _,member in _course_members(c)
+                                   if type(member.material) is WorldMaterialInput):
+        _,frontier=resolve_world_material(field,record,material,admitted)
+        checks.append((material,frontier))
+    successions=tuple(dict.fromkeys(member.material for c in courses for _,member in _course_members(c)
+                                    if type(member.material) is PreparedSuccession))
+    for material in successions:
+        resolve_successor(field,record,material,admitted,replayed=before.current)
+    result=project_courses(studies,(fields[0],field),last.menu,courses,
+                           admitted=admitted,answers=answers,_replayed_predecessor=before.current,**limits)
+    if (result.historical.menu!=last.menu or result.historical.answers!=answers
+            or keys(result.historical)!=keys(exact)):
         raise Held('post-itinerary continuation changed historical support')
     after=read()
     if (identity(before.current)!=identity(after.current) or
             any(keys(a.after)!=keys(b.after) for a,b in zip(before.steps,after.steps))):
         raise Held('changed institutional itinerary during course inquiry')
+    if keys(expected(after.current.fields[0],after.steps[-1].after))!=keys(exact):
+        raise Held('changed final answer support during course inquiry')
+    for material in successions:
+        resolve_successor(after.current.fields[0],record,material,admitted,replayed=after.current)
+    for material,frontier in checks:
+        check_world_material(after.current.fields[0],record,material,admitted,frontier)
     return ItineraryCourseReading(before,result)
+
+
+def read_learned_itinerary_courses(sources,studies,fields,learned,itinerary,courses,*,admitted,**limits):
+    """D24 entry, implemented by the same C62 reader and exact carried answers."""
+    return project_itinerary_courses(studies,fields,itinerary,courses,admitted=admitted,
+                                     sources=sources,learned=learned,**limits)

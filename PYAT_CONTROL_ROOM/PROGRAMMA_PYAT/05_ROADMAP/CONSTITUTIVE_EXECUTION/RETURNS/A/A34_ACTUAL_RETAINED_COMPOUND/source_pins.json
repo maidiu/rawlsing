@@ -21,7 +21,7 @@
     "mastra/predict.py": "f7489407f9b752f86db6671df0eec46d91e221bc",
     "mastra/recipient.py": "12c2750498640c2b5dada43977c4594f64d716b1",
     "mastra/test_cycle.py": "f9eb7b19142771cc97b2e2bfb9d8adc7aa02f12a",
-    "native_priority_readers.py": "97168f879adaea2cffa35ca89ff6eed92ec70a37",
+    "native_priority_readers.py": "9468d3ba72468db7d4b6d401e1a51ed0855f25e3",
     "rawlsing_next/_pre553_c11_execution_view.py": "b6f41cb76cc70af21e196115d95796b401cdafc4",
     "rawlsing_next/_pre553_country_preparation.py": "99650d83322696b9d6f2fb4212d4ce5b175485de",
     "rawlsing_next/_pre553_direct_i02_sourcefree.py": "451727511af7f727b082c518aae2f4a3dbe2ba3a",
@@ -99,7 +99,9 @@
     "test_actual_history_recipient.py": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
     "test_actual_shared_read.py": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
     "test_refine_many.py": "e4f6bd2828719d9524efdc054d14622f58708ddc",
-    "pyproject.toml": "de1927637d4a9bba1fcb1547255d49d7701d56e9"
+    "pyproject.toml": "b7d3b81b67ed7094483d2ae1e342a1ffe2c46335",
+    "test_C65_NATIVE_PRIORITY_BYTES.py": "56059627d16a24c9a9bbb8896e1e1323395c4e01",
+    "test_C66_NATIVE_IDENTITY.py": "29a82998ba83067219ec74023f6f3159e0e029ed"
   },
   "common_head": "0d1c43cd4709e509eb212b4c7bece8f3167a879d",
   "b_head": "ef4fb098e11d08a3b8932769374a39154fa0461c",
@@ -273,7 +275,7 @@
   },
   "peer_blobs": {
     "comparative": {
-      "C41_PRACTICE_CHANGE.py": "8640ec171397aa7e99054c42f1f0388db566ac1d",
+      "C41_PRACTICE_CHANGE.py": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4",
       "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
       "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
       "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
@@ -298,8 +300,8 @@
       "test_C54_CHOICE_INFORMATION.py": "b883bf9f35d2402990bcd060478499b49175528e",
       "C55_MATERIAL_OVERLAY.py": "dcd1b6a7afa60ef540d8f0a1faec76709552fb6c",
       "C56_WORLD_MATERIAL.py": "0409e0475586bbbf4d77cff12578c5f35ca96312",
-      "C57_SUCCESSOR_COURSE.py": "ac10c839cbc681927fb3e95643414a90e4f490e2",
-      "C58_OBSERVED_SUCCESSION.py": "4a9ae5d53e7abac5ae9828bf280e422834468647",
+      "C57_SUCCESSOR_COURSE.py": "776c0d5d7e322ce431f73c7795710c7c1a951a8e",
+      "C58_OBSERVED_SUCCESSION.py": "6dc7e931b5d731b96019114960432a56f4720c84",
       "test_C55_MATERIAL_OVERLAY.py": "4cae9690bf3b80751d0f9586414f5691b4744ee6",
       "test_C56_WORLD_MATERIAL.py": "8d7c58c4b27290eb793ab2d586b0e9a99c5bc629",
       "test_C57_SUCCESSOR_COURSE.py": "d7711693be78de8daa8c4d71cda6b056846f8ec8",
@@ -317,7 +319,10 @@
       "test_C62_ITINERARY_COURSE.py": "addcee768e99e1cce666fef5c276697e85cbcf37",
       "test_d22_retained_successor.py": "b351a61ce3f3cac5c10a4956ee0880b7805ee206",
       "test_d23_retained_quotient.py": "f768876cbc4282c8d87337bb4d3068a2056d1371",
-      "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b"
+      "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+      "test_C63_ITINERARY_CONVERGENCE.py": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e",
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py": "be04ce82510898ac1a29519045f05e7def5a7873",
+      "test_d25_c62_retained_compact.py": "481fa90610a1d9a283a58df45457dcc6048baa6b"
     },
     "world": {
       "independent_world_context.py": "5213d1df0862917e07860e09387615bfcdcba360",
@@ -329,7 +334,7 @@
       "rawlsing_next/m3_v556_higher_order_structural.py": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
       "rawlsing_next/m4_v557_v558_publication_repository.py": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
       "rawlsing_next/m5_runtime_rsc_peer_prior.py": "18735bdb31a220aed032aa722574d685e2bdddf5",
-      "C41_PRACTICE_CHANGE.py": "8640ec171397aa7e99054c42f1f0388db566ac1d",
+      "C41_PRACTICE_CHANGE.py": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4",
       "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b",
       "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
       "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
@@ -433,8 +438,8 @@
       "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py": "58f46d68ee61c8a4ee19f126e433eb62f497cb62",
       "C55_MATERIAL_OVERLAY.py": "dcd1b6a7afa60ef540d8f0a1faec76709552fb6c",
       "C56_WORLD_MATERIAL.py": "0409e0475586bbbf4d77cff12578c5f35ca96312",
-      "C57_SUCCESSOR_COURSE.py": "ac10c839cbc681927fb3e95643414a90e4f490e2",
-      "C58_OBSERVED_SUCCESSION.py": "4a9ae5d53e7abac5ae9828bf280e422834468647",
+      "C57_SUCCESSOR_COURSE.py": "776c0d5d7e322ce431f73c7795710c7c1a951a8e",
+      "C58_OBSERVED_SUCCESSION.py": "6dc7e931b5d731b96019114960432a56f4720c84",
       "test_C55_MATERIAL_OVERLAY.py": "4cae9690bf3b80751d0f9586414f5691b4744ee6",
       "test_C56_WORLD_MATERIAL.py": "8d7c58c4b27290eb793ab2d586b0e9a99c5bc629",
       "test_C57_SUCCESSOR_COURSE.py": "d7711693be78de8daa8c4d71cda6b056846f8ec8",
@@ -472,7 +477,10 @@
       "test_C62_ITINERARY_COURSE.py": "addcee768e99e1cce666fef5c276697e85cbcf37",
       "test_d22_retained_successor.py": "b351a61ce3f3cac5c10a4956ee0880b7805ee206",
       "test_d23_retained_quotient.py": "f768876cbc4282c8d87337bb4d3068a2056d1371",
-      "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b"
+      "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+      "test_C63_ITINERARY_CONVERGENCE.py": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e",
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py": "be04ce82510898ac1a29519045f05e7def5a7873",
+      "test_d25_c62_retained_compact.py": "481fa90610a1d9a283a58df45457dcc6048baa6b"
     },
     "reentry": {
       "study_reentry.py": "4ed6f7f5109b446abfd00380651c591427abf60c",
@@ -521,7 +529,12 @@
       "test_actual_shared_read.py",
       "test_refine_many.py",
       "contrast_profile.py",
-      "prospective_quotient.py"
+      "prospective_quotient.py",
+      "test_C63_ITINERARY_CONVERGENCE.py",
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py",
+      "test_C65_NATIVE_PRIORITY_BYTES.py",
+      "test_C66_NATIVE_IDENTITY.py",
+      "test_d25_c62_retained_compact.py"
     ],
     "world": [
       "test_independent_world_context.py",
@@ -557,7 +570,10 @@
     "C62": "16aee6ec762e6597506905677f113270e02eaafd",
     "D24": "e6c31d8714e1fc61ac648adfddc4cc7db86faae7",
     "A57": "5d40bc63b02828252edd46cdc4209101a2f02bf4",
-    "A58": "411750bce682e3915409aea37a9bec5fa425ca22"
+    "A58": "411750bce682e3915409aea37a9bec5fa425ca22",
+    "C66": "01a49aae05042113b853de929cc0c49820377621",
+    "D26": "abceed12eb970d04f28daf04f7470e8553264e6d",
+    "A60": "0e4a7275e50285dce86d106a398bfc1f1af12949"
   },
   "unified_peer_supersessions": {
     "B08_ECONOMY_FIXTURE.py": [
@@ -595,5 +611,50 @@
     },
     "packaging": "de1927637d4a9bba1fcb1547255d49d7701d56e9",
     "scope": "Restores existing omitted historical reader, retained event query, common-support contrast and material suffix quotient; old source-static mocked test not reintroduced as executable evidence; packaging unbuilt"
+  },
+  "a61_receiving": {
+    "replaces": {
+      "C41_PRACTICE_CHANGE.py": {
+        "before": "8640ec171397aa7e99054c42f1f0388db566ac1d",
+        "after": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4"
+      },
+      "C57_SUCCESSOR_COURSE.py": {
+        "before": "ac10c839cbc681927fb3e95643414a90e4f490e2",
+        "after": "776c0d5d7e322ce431f73c7795710c7c1a951a8e"
+      },
+      "C58_OBSERVED_SUCCESSION.py": {
+        "before": "4a9ae5d53e7abac5ae9828bf280e422834468647",
+        "after": "6dc7e931b5d731b96019114960432a56f4720c84"
+      },
+      "native_priority_readers.py": {
+        "before": "97168f879adaea2cffa35ca89ff6eed92ec70a37",
+        "after": "9468d3ba72468db7d4b6d401e1a51ed0855f25e3"
+      },
+      "test_C63_ITINERARY_CONVERGENCE.py": {
+        "before": null,
+        "after": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e"
+      },
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py": {
+        "before": null,
+        "after": "be04ce82510898ac1a29519045f05e7def5a7873"
+      },
+      "test_C65_NATIVE_PRIORITY_BYTES.py": {
+        "before": null,
+        "after": "56059627d16a24c9a9bbb8896e1e1323395c4e01"
+      },
+      "test_C66_NATIVE_IDENTITY.py": {
+        "before": null,
+        "after": "29a82998ba83067219ec74023f6f3159e0e029ed"
+      },
+      "test_d25_c62_retained_compact.py": {
+        "before": null,
+        "after": "481fa90610a1d9a283a58df45457dcc6048baa6b"
+      },
+      "pyproject.toml": {
+        "before": "de1927637d4a9bba1fcb1547255d49d7701d56e9",
+        "after": "b7d3b81b67ed7094483d2ae1e342a1ffe2c46335"
+      }
+    },
+    "scope": "Exact C63–64 unified successor supersedes A58 local helper; C65–66 one existing native-priority reader; D25 exact test with D26 actual prior C62 receipt; no transferred runtime grade at changed source."
   }
 }

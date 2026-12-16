@@ -6,7 +6,11 @@ import csv
 import hashlib
 import json
 import math
+import os
+import re
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import MappingProxyType
 
 import pandas as pd
 
@@ -37,16 +41,73 @@ def native_scalar(v):
     return v
 
 
+# These are the existing R6 CSV linkage operands, not new source semantics.
+_CSV_LINK_KEYS = ("gwid", "gwgroupid", "tekid")
+_CANONICAL_INTEGER = re.compile(r"(?:0|-?[1-9][0-9]*)\Z")
+
+
+def _read_native_csv(path):
+    """Keep the lexical identity of R6 linkage keys before pandas inference.
+
+    Canonical integer tokens retain the existing integer-key interface. Other
+    nonempty tokens remain literal strings; an empty token is unresolved, not
+    a shared identity. No normalization or numeric equivalence of text codes
+    is inferred. Non-key columns retain the incumbent parser behavior.
+    """
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        header = next(csv.reader(handle), None)
+    if not header or len(set(header)) != len(header):
+        raise ValueError("ambiguous native CSV header")
+    keys = tuple(k for k in _CSV_LINK_KEYS if k in header)
+    frame = pd.read_csv(path, converters={k: str for k in keys})
+    for key in keys:
+        def identity(token):
+            if token == "":
+                return None
+            if _CANONICAL_INTEGER.fullmatch(token):
+                return int(token)
+            return token
+        # Explicit object storage prevents nullable integers being coerced
+        # to binary64 even after exact conversion from their source tokens.
+        frame[key] = pd.Series((identity(v) for v in frame[key]),
+                               index=frame.index, dtype=object)
+    return frame
+
+
 class NativePack:
+    """One manifest-pinned retrospective snapshot, never a live world fact.
+
+    Each native file is captured and verified on its first use. Retain the
+    parsed snapshot privately; later reads of this instance reuse that exact
+    release even if the original path changes. Create a new pack to re-read
+    the filesystem against its manifest. No currentness or permission grant.
+    """
     def __init__(self, root):
-        self.root = Path(root)
+        self.root = Path(root).resolve()
+        manifest = {}
         with (self.root / "PACK_MANIFEST.tsv").open(newline="", encoding="utf-8") as f:
-            self.manifest = {r["relative_path"]: r for r in csv.DictReader(f, delimiter="\t")}
-        self.cache = {}
+            for row in csv.DictReader(f, delimiter="\t"):
+                rel = row["relative_path"]
+                if rel in manifest:
+                    raise ValueError(f"duplicate native manifest path: {rel}")
+                manifest[rel] = MappingProxyType(row)
+        self.manifest = MappingProxyType(manifest)
+        self._cache = {}
+
+    @property
+    def cache(self):
+        # Preserve inspection without allowing an external frame to rewrite
+        # the retained source. Normal selections use the private frame directly.
+        return MappingProxyType({k: (d.copy(deep=True), rel, digest)
+                                 for k, (d, rel, digest) in self._cache.items()})
 
     def load(self, source):
-        if source in self.cache:
-            return self.cache[source]
+        d, rel, digest = self._load(source)
+        return d.copy(deep=True), rel, digest
+
+    def _load(self, source):
+        if source in self._cache:
+            return self._cache[source]
         if source.startswith("ILO:"):
             indicator = source[4:]
             if not indicator or not all(c.isalnum() or c == "_" for c in indicator):
@@ -55,40 +116,64 @@ class NativePack:
         else:
             rel = FILES[source]
         record = self.manifest[rel]
-        path = self.root / rel
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if digest != record["sha256"] or path.stat().st_size != int(record["bytes"]):
-            raise ValueError(f"source file differs from manifest: {rel}")
-        if path.suffix == ".csv":
-            d = pd.read_csv(path)
-        elif path.suffix == ".dta":
-            d = pd.read_stata(path, convert_categoricals=False)
-        elif path.suffix == ".xlsx":
-            d = pd.read_excel(path, sheet_name="Sheet1", header=3)
-            d = d.loc[:, ~d.columns.str.startswith("Unnamed:")]
-        else:
-            import pyreadr
-            objects = pyreadr.read_r(str(path))
-            if len(objects) != 1:
-                raise ValueError("RDS object selection ambiguous")
-            d = next(iter(objects.values()))
-        self.cache[source] = (d, rel, digest)
-        return self.cache[source]
+        suffix = Path(rel).suffix
+        path = (self.root / rel).resolve()
+        if not path.is_relative_to(self.root):
+            raise ValueError(f"native source outside declared pack: {rel}")
+        # Hash precisely the bytes passed to the parser, not an earlier
+        # version of a path. Use bounded-memory capture; parsers share this
+        # exact private operand (including the path-only RDS decoder).
+        with TemporaryDirectory(prefix="pyat-native-") as folder:
+            captured = Path(folder) / ("source" + suffix)
+            sha = hashlib.sha256(); size = 0
+            with path.open("rb") as src, os.fdopen(os.open(captured,
+                    os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as dst:
+                while chunk := src.read(1024 * 1024):
+                    sha.update(chunk); size += len(chunk); dst.write(chunk)
+            digest = sha.hexdigest()
+            if digest != record["sha256"] or size != int(record["bytes"]):
+                raise ValueError(f"source file differs from manifest: {rel}")
+            if suffix == ".csv":
+                d = _read_native_csv(captured)
+            elif suffix == ".dta":
+                d = pd.read_stata(captured, convert_categoricals=False)
+            elif suffix == ".xlsx":
+                d = pd.read_excel(captured, sheet_name="Sheet1", header=3, engine="openpyxl")
+                d = d.loc[:, ~d.columns.str.startswith("Unnamed:")]
+            elif suffix == ".rds":
+                import pyreadr
+                objects = pyreadr.read_r(str(captured))
+                if len(objects) != 1:
+                    raise ValueError("RDS object selection ambiguous")
+                d = next(iter(objects.values()))
+            else:
+                raise ValueError("unsupported native file format")
+        if not d.columns.is_unique:
+            raise ValueError("ambiguous native columns")
+        self._cache[source] = (d, rel, digest)
+        return self._cache[source]
 
     def select(self, source, keys, fields=None, year=None):
-        d, rel, digest = self.load(source)
+        d, rel, digest = self._load(source)
+        keys = dict(keys)
         mask = pd.Series(True, index=d.index)
         for k, v in keys.items():
-            if v is None:
-                raise ValueError("explicit nonnull key required")
+            if not pd.api.types.is_scalar(v) or pd.isna(v):
+                raise ValueError("explicit nonnull scalar key required")
             mask &= d[k].eq(v).fillna(False)
         if year is not None:
             if source != "EPR" or type(year) is not int:
                 raise ValueError("interval query only for EPR integer reference year")
             mask &= (d["from"] <= year) & (d["to"] >= year)
-        selected = d.loc[mask, list(fields) if fields is not None else list(d.columns)]
-        rows = [{"data_row_index": int(i), "values": {k: native_scalar(v) for k, v in row.items()}}
-                for i, row in selected.iterrows()]
+        columns = list(fields) if fields is not None else list(d.columns)
+        if len(set(columns)) != len(columns):
+            raise ValueError("duplicate native projection")
+        selected = d.loc[mask, columns]
+        # iterrows coerces mixed integer/float rows, including exact IDs above
+        # 2**53. itertuples preserves source-column scalar representations.
+        rows = [{"data_row_index": int(row[0]),
+                 "values": {k: native_scalar(v) for k, v in zip(columns, row[1:])}}
+                for row in selected.itertuples(index=True, name=None)]
         return {"source": source, "file": rel, "sha256": digest, "keys": keys,
                 "epr_reference_year": year, "grade": "NATIVE_FILE_READ_NOT_ADMITTED",
                 "time_use": "RETROSPECTIVE_ONLY", "status": "ROWS" if rows else "NO_MATCH",
