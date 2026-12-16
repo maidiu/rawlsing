@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 import pytest
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
-from C115_BECOMING_FORMATIONS import roots,view,propose,advance,compile_field,compile_lineage,exposure,need_positions
+from C115_BECOMING_FORMATIONS import roots,view,propose,advance,compile_field,compile_lineage,exposure,need_positions,contradictions
 
 def test_retained_joint_distribution_generates_materially_distinct_successors():
     from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
@@ -16,7 +16,7 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
     old=list(field.rules); actor=next(iter(field.rules.values())).parties[0]
     def packet(kind):
         a=dict(account=kind,carry=[],retire=old,new_resources=['shared-learning'],
-               trigger=dict(occurred=[],missing=[],stock_min={},lifetime_burden_min={},repetitions={}),
+               trigger=dict(occurred=[],missing=[],stock_min={},lifetime_burden_min={},repetitions={},needs_met=[],needs_unmet=[],relations_exercised=[]),
                lineage=[dict(before=[],after=['association'],account='emergence hypothesis')],
                additions=[dict(key='meeting',offset=0,parties=[actor],veto=[],uses={},
                                yields={'shared-learning':1},requires={},burdens={actor:1},excludes=[]),
@@ -60,7 +60,7 @@ def test_retained_joint_distribution_generates_materially_distinct_successors():
     def successor(dissolve):
         return dict(account='dissolution' if dissolve else 'reproduction',carry=['meeting','practice'],
                     retire=[],new_resources=[],additions=[],claims={**{k:dict(bearer=b,alternatives=[]) for k,b,_ in parent.claims},'learning':dict(bearer=actor,alternatives=[['practice']])},
-                    trigger=dict(occurred=['practice'],missing=[],stock_min={},lifetime_burden_min={actor:2},repetitions={'practice':1}),
+                    trigger=dict(occurred=['practice'],missing=[],stock_min={},lifetime_burden_min={actor:2},repetitions={'practice':1},needs_met=['learning'],needs_unmet=['absent'],relations_exercised=['association']),
                     relations=[] if dissolve else [dict(key='association',kind='symbolic',bearers=[actor],
                         controllers=[],activities=['meeting','practice'],resources=['shared-learning'])],
                     lineage=[dict(before=['association'],after=[] if dissolve else ['association'],account='modeled lineage')])
@@ -91,3 +91,8 @@ def test_competing_work_and_household_care_are_not_independent_capacity():
     assert need_positions(e,f,withdrawn=('company',))['joint_capacity']==(0,0)
     assert sum(x[1][1] for x in n['by_bearer'])>n['joint_capacity'][1]
     assert next(x for x in n['needs'] if x['need']=='absent')['unprovided']
+    d=contradictions(e,f,budget=128)
+    assert ('child','elder') in d['minimum_conflicts']
+    assert d['unprovided']==('absent',) and d['baseline']==(2,2)
+    assert next(x for x in d['controller_withdrawals'] if x['withdrawn']==('company',))['capacity']==(0,0)
+    assert contradictions(e,f,budget=1)['exhaustive'] is False

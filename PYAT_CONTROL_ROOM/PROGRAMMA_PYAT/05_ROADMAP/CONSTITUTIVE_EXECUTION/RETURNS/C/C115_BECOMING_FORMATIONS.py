@@ -3,7 +3,7 @@ All successors are modeled alternatives. No model proposal is a receipt or grant
 """
 from dataclasses import dataclass, replace
 from collections import Counter
-from itertools import product
+from itertools import product, combinations
 from hashlib import sha256
 import json
 
@@ -113,7 +113,7 @@ def roots(intent, *, admitted, **limits):
                 out.append((e,f))
     return tuple(out)
 
-def view(parent, field):
+def view(parent, field, *, contradiction_budget=64):
     """Plain model input; activity/resource identities and material consequences."""
     require(parent.scope == field.scope, 'changed parent field')
     return dict(parent=episode_id(parent), scope=field.scope, stock=dict(parent.stock),
@@ -121,6 +121,7 @@ def view(parent, field):
                 burdens=dict(parent.burdens), controllers=parent.controllers,
                 prior_schedules=parent.history, relations=parent.relations,
                 prior_unresolved=parent.prior_unresolved,lifetime_burdens=dict(parent.lifetime_burdens),
+                contradictions=contradictions(parent,field,budget=contradiction_budget),
                 activities=[dict(key=a.key, at=a.at, parties=a.parties, veto=a.veto,
                                  uses=dict(a.uses), yields=dict(a.yields), requires=dict(a.requires),
                                  burdens=dict(a.burdens), admitted=a.admitted,
@@ -166,10 +167,18 @@ def compile_field(parent, field, proposal, *, admitted):
     carry,retire=p['carry'],p['retire']
     require(strings(carry) and strings(retire) and not set(carry)&set(retire)
             and set(carry)|set(retire)==old, 'incomplete activity continuity or retirement')
-    t=p['trigger'];exact(t,'occurred missing stock_min lifetime_burden_min repetitions')
+    t=p['trigger'];exact(t,'occurred missing stock_min lifetime_burden_min repetitions needs_met needs_unmet relations_exercised')
     require(strings(t['occurred']) and strings(t['missing']) and
             not set(t['occurred'])&set(t['missing']) and set(t['occurred']+t['missing'])<=old,
             'unbound trigger')
+    need_ids={k for k,b,paths in parent.claims}
+    rel_ids={r[0] for r in parent.relations}
+    require(strings(t['needs_met']) and strings(t['needs_unmet'])
+            and not set(t['needs_met'])&set(t['needs_unmet'])
+            and set(t['needs_met']+t['needs_unmet'])<=need_ids
+            and strings(t['relations_exercised']) and set(t['relations_exercised'])<=rel_ids,
+            'unbound or contradictory reproductive trigger')
+    exercised={r[0] for r in parent.relations if set(r[4])<=set(parent.schedule)}
     stock=dict(parent.stock)
     floors=amounts(t['stock_min'],stock)
     burdens=dict(parent.lifetime_burdens)
@@ -180,7 +189,10 @@ def compile_field(parent, field, proposal, *, admitted):
     if (not set(t['occurred'])<=set(parent.schedule) or set(t['missing'])&set(parent.schedule)
             or any(stock[k]<v for k,v in floors.items())
             or any(burdens.get(k,0)<v for k,v in burden_floor.items())
-            or any(counts[k]<v for k,v in repetitions.items())):
+            or any(counts[k]<v for k,v in repetitions.items())
+            or not set(t['needs_met'])<=set(parent.attained)
+            or set(t['needs_unmet'])&set(parent.attained)
+            or not set(t['relations_exercised'])<=exercised):
         return None, {}, (), ()
     require(strings(p['new_resources']) and not set(p['new_resources'])&set(stock), 'new resource identity collision')
     stock.update({r:0 for r in p['new_resources']})
@@ -314,6 +326,72 @@ def need_positions(episode,field,*,withdrawn=(),route_budget=128):
     return dict(needs=tuple(rows),by_bearer=tuple((b,capacity(d),len(d)) for b,d in sorted(groups.items())),
                 joint_capacity=capacity(all_needs),total_needs=len(all_needs),
                 selected=None,probability=None,grade='MODELED_RELATIONAL_PROVISION')
+
+def contradictions(episode,field,*,budget=64):
+    """Bounded owner-derived material contradiction and leverage inquiry.
+    No survey proxy, class assignment, causal history, or inferred collective action.
+    Optimistic loss means even contingent routes fail after the modeled withdrawal.
+    Conservative and optimistic capacities remain separate throughout.
+    """
+    from mastra.families import Held
+    require(type(episode) is Episode and episode.scope==field.scope and integer(budget)
+            and 1<=budget<=512,'unbound contradiction inquiry')
+    claims={k:p for k,b,p in episode.claims if p}
+    controls=sorted({v for k,a in field.rules.items() if k not in field.committed for v in a.veto})
+    visited=0;held=[];conflicts=[];cuts=[];already=set();cache={}
+    def cap(keys,withdrawn=()):
+        nonlocal visited
+        ident=tuple(sorted(keys)),tuple(sorted(withdrawn))
+        if ident in cache:return cache[ident]
+        if visited>=budget:return None
+        visited+=1
+        try:
+            c=field.capacity({k:claims[k] for k in ident[0]},withdrawn=withdrawn) if keys else (0,0)
+        except Held:
+            held.append((ident,'OWNER_HOLD'));return None
+        cache[ident]=c
+        return c
+    baseline=cap(tuple(claims))
+    # Only the optimistic upper bound may exclude simultaneous provision.
+    # Every singleton is considered first; a held strict subset prevents a
+    # stronger minimal-conflict assertion.
+    singles={}
+    for k in sorted(claims):
+        singles[k]=cap((k,))
+        if singles[k] is not None and singles[k][1]==0:
+            conflicts.append((k,));already.add(frozenset((k,)))
+    for n in range(2,min(3,len(claims))+1):
+        for ks in combinations(sorted(claims),n):
+            if visited>=budget:break
+            if any(x<=set(ks) for x in already):continue
+            subsets=tuple(combinations(ks,n-1))
+            if not all((v:=cap(sub)) is not None and v[1]==len(sub) for sub in subsets):
+                continue
+            c=cap(ks)
+            if c is not None and c[1] is not None and c[1]<n:
+                conflicts.append(ks);already.add(frozenset(ks))
+        if visited>=budget:break
+    # Withdraw exact controllers jointly, not individual opportunity counts.
+    # No assertion of actual collective organization follows.
+    for n in range(1,min(2,len(controls))+1):
+        for w in combinations(controls,n):
+            if visited>=budget:break
+            c=cap(tuple(claims),w)
+            losses=[]
+            for k in sorted(claims):
+                if visited>=budget:break
+                x=cap((k,),w)
+                if x is not None and singles[k] is not None and singles[k][1]==1 and x[1]==0:
+                    losses.append(k)
+            cuts.append(dict(withdrawn=w,capacity=c,lost_possible_needs=tuple(losses),
+                             assessed_needs=tuple(k for k in sorted(claims) if ((k,),w) in cache)))
+        if visited>=budget:break
+    return dict(grade='MODELED_BOUNDED_CONTRADICTIONS_NOT_HISTORICAL_FACT',
+                baseline=baseline,unmet=tuple(k for k,b,p in episode.claims if k not in episode.attained),
+                unprovided=tuple(k for k,b,p in episode.claims if not p),
+                minimum_conflicts=tuple(conflicts),controller_withdrawals=tuple(cuts),
+                visited=visited,budget=budget,owner_holds=tuple(held),
+                max_conflict_size=3,max_withdrawal_size=2,exhaustive=False)
 
 @dataclass(frozen=True)
 class Advance:

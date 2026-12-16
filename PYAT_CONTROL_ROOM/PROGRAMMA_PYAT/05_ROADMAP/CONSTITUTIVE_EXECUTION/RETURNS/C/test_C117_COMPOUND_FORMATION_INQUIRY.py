@@ -24,7 +24,7 @@ def test_joint_abduction_actual_retained_science_and_material(tmp_path):
                 additions=[dict(key='provide',offset=0,parties=[actor],veto=[],uses={},
                                 yields={'new-stock':n},requires={},burdens={actor:1},excludes=[])],
                 new_resources=['new-stock'],claims={**{k:dict(bearer=b,alternatives=[]) for k,b,_ in parent.claims},'provision':dict(bearer=actor,alternatives=[['provide']])},
-                trigger=dict(occurred=[],missing=[],stock_min={},lifetime_burden_min={},repetitions={}),
+                trigger=dict(occurred=[],missing=[],stock_min={},lifetime_burden_min={},repetitions={},needs_met=[],needs_unmet=[],relations_exercised=[]),
                 relations=[dict(key='provision',kind='provision',bearers=[actor],controllers=[],
                                 activities=['provide'],resources=['new-stock'])],
                 lineage=[dict(before=[],after=['provision'],account='modeled emergence')])

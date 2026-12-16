@@ -40,7 +40,7 @@ def originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12):
                  contract=dict(empirical='B125 reason/rivals packet; one material edit per rival name',
                      formations='[{name,edit}] where edit is C116 account/carry/retire/additions/new_resources/claims/trigger/relations/lineage',
                      note='New resource starts at zero; all future access remains unresolved. '
-                          'Triggers: occurred/missing/stock_min/lifetime_burden_min/repetitions. '
+                          'Triggers: occurred/missing/stock_min/lifetime_burden_min/repetitions/needs_met/needs_unmet/relations_exercised. '
                           'Lineage rows: before/after/account. Claims map need identity to bearer/alternatives; '
                           'preserve every prior need and bearer, with empty alternatives for no provision.'))
     raw=_guarded_callback(study,proposer,encode(payload))
