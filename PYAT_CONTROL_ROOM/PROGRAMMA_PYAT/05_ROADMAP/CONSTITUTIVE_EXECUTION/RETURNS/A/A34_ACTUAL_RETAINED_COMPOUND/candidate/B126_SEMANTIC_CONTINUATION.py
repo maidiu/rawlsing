@@ -10,6 +10,7 @@ import z3
 from mastra.families import Held, separate_each
 from mastra.custody import LocalState
 from B134_SEMANTIC_ACQUISITION import acquire_one
+import B136_SEMANTIC_SOLICITATION as solicitation
 import B130_RIVAL_GEOMETRY as geometry
 import B132_RESEARCH_PORTFOLIO as portfolio
 from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
@@ -281,17 +282,17 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
                              reason=selected["reason"],assessment=exact))
         retested.append(_retested_signal(cut,prior,exact))
     cursors=previous["origin"]["cursors"] if previous else None
-    origins=originate(study,budget=scan_budget,max_cells=min(cell_budget,4096),
-                      cursors=cursors,bridge_budget=bridge_budget,
-                      higher_budget=higher_budget,max_joint_order=max_joint_order,
-                      face_cap=face_cap)
-    # Fresh scans retain priority; reserve space for a re-tested family if
-    # the scan would otherwise starve all ongoing inquiry.
-    fresh=origins["signals"]
-    if retested and len(fresh)>=max_signals and max_signals>1:
-        signals=fresh[:max_signals-1]+retested[:1]
-    else:
-        signals=(fresh+retested)[:max_signals]
+    # Drain already discovered opportunities before expanding the cursor frontier.
+    # A zero-budget scan retains exact cursor identity and does not lose unvisited work.
+    _,pending,_,_=solicitation.recover(history)
+    deferred=any(solicitation.kind(x['signal'])=='DISCOVERY' for x in pending)
+    origins=originate(study,budget=0 if deferred else scan_budget,
+                      max_cells=min(cell_budget,4096),cursors=cursors,
+                      bridge_budget=0 if deferred else bridge_budget,
+                      higher_budget=0 if deferred else higher_budget,
+                      max_joint_order=max_joint_order,face_cap=face_cap)
+    signals,solicitation_record=solicitation.choose(study,cut,history,origins["signals"],
+        retested,limit=max_signals,max_cells=min(cell_budget,4096),scan_deferred=deferred)
     payload=dict(task="Originate or revise genuinely different relational accounts. "
         "These are measured descriptions, not causal or population warrants. "
         "UNOBSERVED_BRIDGE margins are separately observed, never a joint or a correlation. "
@@ -347,7 +348,7 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         inquiry_selection=chosen,
         meanings=cut["meanings"],source_pins=freeze(cut["pins"]),
         source_pin_ids=[digest(p) for p in cut["pins"]],
-        origin=origins,proposal=compiled,model_receipt=model_receipt,
+        origin=origins,solicitation=solicitation_record,proposal=compiled,model_receipt=model_receipt,
         active=active,active_signals=active_signals,
         retrospective=reassessment,assessment=assessment,
         operational_revision=sorted(r["operational_signature"] for r in old)
@@ -382,7 +383,9 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
             break
         if request is None:
             if (not record["operational_revision"] and not record["origin"]["remaining"]
-                    and not record["research_portfolio"]["remaining"]):
+                    and not record["research_portfolio"]["remaining"]
+                    and not record["solicitation"]["remaining"]
+                    and not record["solicitation"]["scan_deferred"]):
                 stop="NO_NEW_DISCRIMINANT_OR_REVISION_IN_BOUNDED_SEARCH"
                 break
             continue  # permit semantic revision without new evidence

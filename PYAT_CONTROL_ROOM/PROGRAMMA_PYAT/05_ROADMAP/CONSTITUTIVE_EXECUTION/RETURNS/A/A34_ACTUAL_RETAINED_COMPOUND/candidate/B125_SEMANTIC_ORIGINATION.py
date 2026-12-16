@@ -64,6 +64,42 @@ def _scopes(panel, target_order, context_order):
                 yield concept, targets, ctx
 
 
+def _nominal_signal(result,panel,scope,cut):
+    """Exact descriptive signal from the incumbent fracture operation."""
+    concept,targets,ctx=scope
+    roles=(concept,*targets,*ctx)
+    rev = result["revision"]
+    # Prefer joint-only fractures, then effect magnitude with support.
+    ordered = sorted(rev.fractures, key=lambda f: (
+        all(v == 0 for _, v in f.marginal_tv),
+        f.joint_tv, min(f.n_left, f.n_right)), reverse=True)
+    examples = [dict(left=f.left, right=f.right, context=list(f.context),
+                     n_left=f.n_left, n_right=f.n_right,
+                     joint_tv=str(f.joint_tv),
+                     marginal_tv=[[a,str(v)] for a,v in f.marginal_tv])
+                for f in ordered[:4]]
+    rare = []
+    for state, context, profile in rev.profiles:
+        den = sum(n for _,n in profile)
+        if den:
+            rare.extend((F(n,den),state,context,out,n,den)
+                        for out,n in profile if n and 4*n <= den)
+    rare.sort(key=lambda x: (x[0], -x[-1]))
+    evidence = dict(panel=list(panel), scope=list(roles),
+        concept=concept, targets=list(targets), contexts=list(ctx),
+        cases=rev.cases, fracture_count=len(ordered),
+        unresolved_count=len(rev.unresolved_pairs),
+        complete_states=list(rev.complete_states),
+        examples=examples, excess_brier=str(rev.excess_brier),
+        rare=[dict(state=s,context=list(c),outcome=list(o),n=n,den=d)
+              for _,s,c,o,n,d in rare[:4]],
+        receipt=digest((result["receipt"],result["product_root"],
+                        result["components"],result["meanings"])),
+        grade="OBSERVED_DESCRIPTIVE_SEARCH_NOT_CAUSAL")
+    evidence["id"] = digest((cut["cut"], evidence))
+    return evidence
+
+
 def originate(study, *, budget=24, max_targets=2, max_context=1,
               max_cells=4096, max_comparisons=4096, cursors=None,
               bridge_budget=8, higher_budget=0, max_joint_order=4, face_cap=64):
@@ -120,36 +156,7 @@ def originate(study, *, budget=24, max_targets=2, max_context=1,
             except (Held, ValueError) as e:
                 held.append((panel, scope, str(e)))
             else:
-                rev = result["revision"]
-                # Prefer joint-only fractures, then effect magnitude with support.
-                ordered = sorted(rev.fractures, key=lambda f: (
-                    all(v == 0 for _, v in f.marginal_tv),
-                    f.joint_tv, min(f.n_left, f.n_right)), reverse=True)
-                examples = [dict(left=f.left, right=f.right, context=list(f.context),
-                                 n_left=f.n_left, n_right=f.n_right,
-                                 joint_tv=str(f.joint_tv),
-                                 marginal_tv=[[a,str(v)] for a,v in f.marginal_tv])
-                            for f in ordered[:4]]
-                rare = []
-                for state, context, profile in rev.profiles:
-                    den = sum(n for _,n in profile)
-                    if den:
-                        rare.extend((F(n,den),state,context,out,n,den)
-                                    for out,n in profile if n and 4*n <= den)
-                rare.sort(key=lambda x: (x[0], -x[-1]))
-                evidence = dict(panel=list(panel), scope=list(roles),
-                    concept=concept, targets=list(targets), contexts=list(ctx),
-                    cases=rev.cases, fracture_count=len(ordered),
-                    unresolved_count=len(rev.unresolved_pairs),
-                    complete_states=list(rev.complete_states),
-                    examples=examples, excess_brier=str(rev.excess_brier),
-                    rare=[dict(state=s,context=list(c),outcome=list(o),n=n,den=d)
-                          for _,s,c,o,n,d in rare[:4]],
-                    receipt=digest((result["receipt"],result["product_root"],
-                                    result["components"],result["meanings"])),
-                    grade="OBSERVED_DESCRIPTIVE_SEARCH_NOT_CAUSAL")
-                evidence["id"] = digest((before["cut"], evidence))
-                signals.append(evidence)
+                signals.append(_nominal_signal(result,panel,scope,before))
             if sum(visited.values()) == budget:
                 break
     # Originate unobserved bridges without pretending the marginals are joints.
