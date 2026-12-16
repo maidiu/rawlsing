@@ -1,0 +1,38 @@
+{
+  "cut": "54e4965c53292e8212855c716d4dc8fcdf51706f",
+  "source": "a9b739c448f100f460ccd57142fcab0525842210",
+  "fragment": "99ef71d7ccdf4e159fd8a97739c2d3f62c0f9ba9",
+  "pandas": "2.2.3",
+  "grade": "CONTROLLED_TYPED_PARSER_SEAM_NOT_REAL_PANDAS_DIVERGENCE",
+  "results": {
+    "both": {
+      "status": "REFUSED",
+      "error": "native CSV record identity differs from parser",
+      "calls": [
+        "lexical"
+      ]
+    },
+    "lexical": {
+      "status": "REFUSED",
+      "error": "native CSV record identity differs from parser",
+      "calls": [
+        "lexical"
+      ]
+    },
+    "typed": {
+      "status": "ACCEPTED",
+      "keys": [
+        9007199254740993,
+        2
+      ],
+      "payload": [
+        "second",
+        "first"
+      ],
+      "calls": [
+        "lexical",
+        "typed"
+      ]
+    }
+  }
+}
