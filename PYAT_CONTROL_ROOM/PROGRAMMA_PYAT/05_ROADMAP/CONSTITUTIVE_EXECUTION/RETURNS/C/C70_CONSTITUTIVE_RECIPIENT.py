@@ -91,7 +91,7 @@ def _dependencies(intent):
     if type(root) is Constitution:return (intent,*_constitution_dependencies(root))
     if type(root) in (TerminalIntent,LineageTerminalIntent):return (intent,*_terminal_dependencies(root))
     if type(root) is JoinIntent:
-        return (intent,root,*root.conjunctions,*(x for c in root.components
+        return (intent,root,*root.conjunctions,*((root.historical_compatibility,) if root.historical_compatibility is not None else ()),*(x for c in root.components
                 for x in (c,c.identities,*_terminal_dependencies(c.terminal))))
     raise DiscoveryHold('unknown recipient constitutive root')
 
