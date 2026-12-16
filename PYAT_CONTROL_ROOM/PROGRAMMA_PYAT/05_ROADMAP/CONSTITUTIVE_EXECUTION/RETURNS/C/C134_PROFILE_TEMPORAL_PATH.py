@@ -32,6 +32,7 @@ class Witness:
     historical_qualification: str
     grade: str='PAIRED_LOCAL_EXISTENTIAL_SUPPORT__HYPOTHETICAL_SAME_BEARER'
     individual_transition_probability: None=None
+    chronology: str='UNRESOLVED_TIME_GEOMETRY'
 
 @dataclass(frozen=True)
 class Reading:
@@ -46,6 +47,62 @@ class Reading:
     trajectory_probability: None=None
     actor_state_transition: None=None
 
+    @property
+    def chronology(self):
+        return getattr(self.base,'chronology','UNRESOLVED_TIME_GEOMETRY')
+
+
+def _ordinary_cell(value):
+    return type(value) is tuple and all(type(v) is str for v in value)
+
+
+def _allowed_targets(allow):
+    if allow is None:return None
+    out={}
+    for pair in allow:
+        if (type(pair) is not tuple or len(pair)!=2
+                or not all(_ordinary_cell(v) for v in pair)):return False
+        out.setdefault(pair[0],set()).add(pair[1])
+    return out
+
+
+class _PairIndex:
+    """Exact right-hand entrance/profile postings, with cold fallback."""
+    def __init__(self,rows,slots,allow,targets,index_budget):
+        self.rows=rows;self.slots=slots;self.allow=allow;self.targets=targets
+        self.ordered=None;self.by_slot=None
+        if targets is False or len(rows)>index_budget[0]:return
+        index_budget[0]-=len(rows)
+        ordered=tuple(rows.items());groups={}
+        for j,((scope,packet,profile),_) in enumerate(ordered):
+            slot=slots[scope,packet]
+            if not _ordinary_cell(slot) or not _ordinary_cell(profile):return
+            group=groups.setdefault(slot,{})
+            group.setdefault(profile,[]).append(j)
+        self.ordered=ordered;self.by_slot=groups
+
+    def matches(self,slot,profile,room):
+        if self.by_slot is not None and _ordinary_cell(slot) and _ordinary_cell(profile):
+            group=self.by_slot.get(slot,{})
+            targets=None if self.targets is None else self.targets.get(profile,())
+            # Iterate the smaller domain when explicit admissible targets
+            # are much broader than this source-local profile family.
+            if targets is None:
+                positions=[j for js in group.values() for j in js]
+            elif len(targets)<len(group):
+                positions=[j for p in targets for j in group.get(p,())]
+            else:
+                positions=[j for p,js in group.items() if p in targets for j in js]
+            for j in sorted(positions):
+                if j>=room:break
+                yield j,self.ordered[j]
+            return
+        for j,((scope,packet,p),rows) in enumerate(self.rows.items()):
+            if j>=room:break
+            if slot!=self.slots[scope,packet] or (self.allow is not None and (profile,p) not in self.allow):continue
+            yield j,((scope,packet,p),rows)
+
+
 def _join(base,rule,*,budget):
     """Existential pairing only, never a common law or universal availability.
 
@@ -56,6 +113,10 @@ def _join(base,rule,*,budget):
     require(type(budget) is int and budget>0 and len(base.profile_readings)==2,
             'bounded paired historical staffing required')
     left,right=base.profile_readings
+    date_grade=getattr(base,'chronology','UNRESOLVED_TIME_GEOMETRY')
+    if date_grade=='CONTRADICTED_DATED_FORWARD_SUCCESSION':
+        return Reading(base,rule,(),tuple((t.predecessor,t.successor,date_grade) for t in base.transitions),
+                       0,date_grade)
     if base.state!='COMPLETE_CONDITIONAL_TEMPORAL_MATERIAL_READ' or any(
         x.state!='COMPLETE_BOUNDED_FORWARD_PROFILE_STAFFING' for x in (left,right)):
         return Reading(base,rule,(),(),0,'HELD_INCOMPLETE_LOCAL_STAFFING')
@@ -82,24 +143,35 @@ def _join(base,rule,*,budget):
                 index.setdefault(w.episode,{}).setdefault((p.scope,p.entrance_ref,p.profile),[]).append(w)
     out=[];missing=[];visited=0
     allow=None if rule.allowed is None else frozenset(rule.allowed)
+    targets=_allowed_targets(allow);right_indexes={};index_budget=[262144]
     for t in base.transitions:
         a=by_left.get(t.predecessor,{})
         b=by_right.get(t.successor,{})
         require(all(k[0]==t.left_scope for k in a) and all(k[0]==t.right_scope for k in b),
                 'staffed history differs from exact material transition')
         joined=False
-        for (ls,lr,lp),lw in a.items():
-            for (rs,rr,rp),rw in b.items():
-                # Charge all candidate pairs before filtering, including
-                # rejected semantic and entrance pairs.
+        if a and b:
+            if visited>=budget:return Reading(base,rule,(),(),visited,'HELD_PAIRED_PROFILE_BUDGET')
+            if t.successor in right_indexes:matcher=right_indexes[t.successor]
+            elif len(right_indexes)<4096 and index_budget[0]:
+                matcher=right_indexes[t.successor]=_PairIndex(b,slots[1],allow,targets,index_budget)
+            else:matcher=_PairIndex(b,slots[1],allow,targets,[0])
+            for (ls,lr,lp),lw in a.items():
                 if visited>=budget:return Reading(base,rule,(),(),visited,'HELD_PAIRED_PROFILE_BUDGET')
-                visited+=1
-                if slots[0][ls,lr]!=slots[1][rs,rr] or (allow is not None and (lp,rp) not in allow):continue
-                qualified=(any(w.qualified_without_unresolved_history for w in lw)
-                           and any(w.qualified_without_unresolved_history for w in rw))
-                out.append(Witness(lr,rr,lp,rp,t,tuple(lw),tuple(rw),
-                    'BOTH_LOCAL_PATHS_QUALIFIED' if qualified else 'CONDITIONAL_HISTORY_UNRESOLVED'))
-                joined=True
+                consumed=0
+                for j,((rs,rr,rp),rw) in matcher.matches(slots[0][ls,lr],lp,budget-visited):
+                    charge=j+1-consumed
+                    if charge>budget-visited:return Reading(base,rule,(),(),budget,'HELD_PAIRED_PROFILE_BUDGET')
+                    visited+=charge;consumed=j+1
+                    qualified=(any(w.qualified_without_unresolved_history for w in lw)
+                               and any(w.qualified_without_unresolved_history for w in rw))
+                    out.append(Witness(lr,rr,lp,rp,t,tuple(lw),tuple(rw),
+                        'BOTH_LOCAL_PATHS_QUALIFIED' if qualified else 'CONDITIONAL_HISTORY_UNRESOLVED',
+                        chronology=date_grade))
+                    joined=True
+                charge=len(b)-consumed
+                if charge>budget-visited:return Reading(base,rule,(),(),budget,'HELD_PAIRED_PROFILE_BUDGET')
+                visited+=charge
         if not joined:
             reason=('NO_EARLIER_PROFILE_STAFFING' if not a else 'NO_LATER_PROFILE_STAFFING' if not b
                     else 'NO_ADMITTED_PROFILE_PAIR')

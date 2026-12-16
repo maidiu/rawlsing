@@ -66,6 +66,27 @@ class Reading:
     route_probability: None=None
     actor_state_transition: None=None
     profile_readings: tuple=()
+    chronology: str='UNRESOLVED_TIME_GEOMETRY'
+
+
+def chronology(temporal):
+    """Date order from F7's independently authorized geometry, not its
+    instrument/construct comparability verdict or a raw release label.
+    """
+    g=temporal['comparability']['geometry']
+    if g=='REFUSED':
+        return 'UNRESOLVED_TIME_GEOMETRY'
+    require(type(g) is dict,'invalid incumbent time geometry')
+    state=g.get('state');order=g.get('strict_order')
+    require(state in ('LEFT_BEFORE_RIGHT','RIGHT_BEFORE_LEFT','IDENTICAL','OVERLAP')
+            and order==(state if state in ('LEFT_BEFORE_RIGHT','RIGHT_BEFORE_LEFT') else None),
+            'inconsistent incumbent time geometry')
+    if order=='RIGHT_BEFORE_LEFT':
+        return 'CONTRADICTED_DATED_FORWARD_SUCCESSION'
+    if order=='LEFT_BEFORE_RIGHT':
+        return 'QUALIFIED_FORWARD_DATE_ORDER'
+    return 'UNRESOLVED_STRICT_DATE_ORDER'
+
 
 def _difference(before,after):
     x,y=dict(before),dict(after)
@@ -210,7 +231,11 @@ def _read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entr
         require(temporal['state'] in ('OBSERVED_RAW_JOINT_NO_CHANGE','OBSERVED_RAW_JOINT_REDISTRIBUTION')
                 and all(movement[k] is None for k in ('individual_transition','intermediate_history','causal_attribution')),
                 'unqualified individual temporal movement')
-    return Reading(plan,temporal,left,right,transitions,other,state,movement,profile_readings=profiles)
+    date_grade=chronology(temporal)
+    if state=='COMPLETE_CONDITIONAL_TEMPORAL_MATERIAL_READ' and date_grade=='CONTRADICTED_DATED_FORWARD_SUCCESSION':
+        state=date_grade
+    return Reading(plan,temporal,left,right,transitions,other,state,movement,
+                   profile_readings=profiles,chronology=date_grade)
 
 
 def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entrances,registry,
