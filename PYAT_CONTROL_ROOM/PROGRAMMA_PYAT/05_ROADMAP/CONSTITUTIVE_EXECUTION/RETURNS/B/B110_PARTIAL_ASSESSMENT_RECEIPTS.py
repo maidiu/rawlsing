@@ -40,7 +40,11 @@ def _extract(q,prepared):
     g,rs,data,roles,n,prep,proof,alloc,digest=prepared
     pairs,meta=completions(g,data,roles,n,**alloc)
     if pairs is None:raise ValueError('no conditioning cover')
-    frames=tuple(product(*pairs)); indices={f:i for i,f in enumerate(frames)}
+    return extract_cover(q,rs,tuple(product(*pairs)),lambda fs:_problem(g,*fs,roles,n,prep),digest)
+
+
+def extract_cover(q,rs,frames,make_problem,digest):
+    indices={f:i for i,f in enumerate(frames)}
     labels=tuple((r.name,s) for r,s,_,_ in q['classification'])
     definite=tuple(r for r,s,_,_ in q['classification'] if s in ('NECESSARY','IMPOSSIBLE'))
     cover=[]
@@ -48,7 +52,7 @@ def _extract(q,prepared):
         if len(q['local'])!=len(frames):raise ValueError('universal claim without complete conditioning cover')
         for fs,row in zip(frames,q['local']):
             if row['frames']!=fs:raise ValueError('conditioning order changed')
-            p,m=_problem(g,*fs,roles,n,prep)
+            p,m=make_problem(fs)
             if p is None:raise ValueError(m['reason'])
             selected=tuple(z for z in row['assessment']['classification'] if z[0] in definite)
             cover.append(fixed_receipt(p,definite,dict(status='ASSESSED',classification=selected)))
@@ -67,14 +71,18 @@ def valid_witness(p,r,w,positive,*,work_cap=1000000):
 
 def _verify(c,prepared):
     g,rs,data,roles,n,prep,proof,alloc,digest=prepared
-    if type(c) is not PartialAssessmentReceipt or c.digest!=digest or type(c.labels) is not tuple or type(c.cover) is not tuple or type(c.witnesses) is not tuple:return None
-    if len(c.labels)!=len(rs) or any(type(z) is not tuple or len(z)!=2 or z[0]!=r.name or z[1] not in ('NECESSARY','IMPOSSIBLE','CONTINGENT','HELD') for r,z in zip(rs,c.labels)):return None
     pairs,meta=completions(g,data,roles,n,**alloc)
     if pairs is None:return None
-    frames=tuple(product(*pairs)); cache={}
+    return verify_cover(c,rs,tuple(product(*pairs)),lambda fs:_problem(g,*fs,roles,n,prep),proof,digest)
+
+
+def verify_cover(c,rs,frames,make_problem,proof,digest):
+    if type(c) is not PartialAssessmentReceipt or c.digest!=digest or type(c.labels) is not tuple or type(c.cover) is not tuple or type(c.witnesses) is not tuple:return None
+    if len(c.labels)!=len(rs) or any(type(z) is not tuple or len(z)!=2 or z[0]!=r.name or z[1] not in ('NECESSARY','IMPOSSIBLE','CONTINGENT','HELD') for r,z in zip(rs,c.labels)):return None
+    cache={}
     def problem(i):
         if type(i) is not int or not 0<=i<len(frames):raise ValueError('invalid conditioning completion index')
-        if i not in cache:cache[i]=_problem(g,*frames[i],roles,n,prep)[0]
+        if i not in cache:cache[i]=make_problem(frames[i])[0]
         if cache[i] is None:raise ValueError('conditioning preparation held')
         return cache[i]
     definite=tuple(r for r,(_,s) in zip(rs,c.labels) if s in ('NECESSARY','IMPOSSIBLE')); expected=tuple(z for z in c.labels if z[1] in ('NECESSARY','IMPOSSIBLE'))

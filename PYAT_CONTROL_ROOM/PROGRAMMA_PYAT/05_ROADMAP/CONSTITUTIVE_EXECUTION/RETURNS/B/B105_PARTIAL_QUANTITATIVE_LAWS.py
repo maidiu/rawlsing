@@ -42,10 +42,15 @@ def _witness(p,r,w,frames,positive):
 def assess_projected(g,rs,projected,roles,n,prep,proof,*,signature_cap=4096,allocation_cap=1000,pair_cap=256):
     pairs,meta=completions(g,projected,roles,n,signature_cap=signature_cap,allocation_cap=allocation_cap,pair_cap=pair_cap)
     if pairs is None: return dict(status='HELD',**meta)
+    return assess_pairs(rs,pairs,meta,lambda fs:_problem(g,*fs,roles,n,prep),proof)
+
+
+def assess_pairs(rs,pairs,meta,make_problem,proof,*,grade='EXACT_PARTIAL_CONTEXT_QUANTITATIVE_COMPLETIONS_NOT_SOURCE_AUTHORITY'):
+    """Aggregate exact local courts over an independently justified completion cover."""
     budget=proof.get('query_cap',4096); queries=0; local=[]; positives={}; negatives={}; seen={r.name:[] for r in rs}
     for frames in product(*pairs):
         if queries>=budget: break
-        p,m=_problem(g,*frames,roles,n,prep)
+        p,m=make_problem(frames)
         if p is None:
             local.append(dict(frames=frames,status='HELD',reason=m['reason']))
             for r in rs: seen[r.name].append('HELD')
@@ -73,7 +78,7 @@ def assess_projected(g,rs,projected,roles,n,prep,proof,*,signature_cap=4096,allo
         else: label='HELD'
         out.append((r,label,y,z))
     return dict(status='HELD' if any(s=='HELD' for _,s,_,_ in out) else 'ASSESSED',classification=tuple(out),local=tuple(local),queries=queries,
-                visited=visited,unvisited=total-visited,**meta,grade='EXACT_PARTIAL_CONTEXT_QUANTITATIVE_COMPLETIONS_NOT_SOURCE_AUTHORITY')
+                visited=visited,unvisited=total-visited,**meta,grade=grade)
 
 
 def assess(frozen,names,left,right,axes,*,left_n,right_n,prepare_options=None,proof_options=None,signature_cap=4096,allocation_cap=1000,pair_cap=256):
