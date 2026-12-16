@@ -1,0 +1,5 @@
+    def pursue_semantic_science(self, proposer, *, rounds, **options):
+        """Originate, test and revise nominal semantic rivals in this Study."""
+        from B126_SEMANTIC_CONTINUATION import pursue
+        return pursue(self, proposer, rounds=rounds, **options)
+
