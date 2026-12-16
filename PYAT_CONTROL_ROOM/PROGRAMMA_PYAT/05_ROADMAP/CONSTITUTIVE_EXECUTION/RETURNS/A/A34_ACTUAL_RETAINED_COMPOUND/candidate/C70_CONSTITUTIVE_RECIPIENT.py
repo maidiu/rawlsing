@@ -127,7 +127,7 @@ def _root_fields(root,admitted,limits):
     raise DiscoveryHold('unknown recipient constitutive root')
 
 
-def _prepare(study, finding, intent, admitted, limits):
+def _prepare(study, finding, intent, admitted, limits, *, root_reader=None):
     from mastra import recipient as r
     if (type(intent) is not RecipientIntent or intent not in admitted
             or not intent.role or not intent.crosswalk or not intent.warrant
@@ -145,7 +145,7 @@ def _prepare(study, finding, intent, admitted, limits):
             or len(intent.prefix)>len(axes)-len(study.positions)):
         raise DiscoveryHold('changed retained source or position scope')
     meanings=tuple((k,study.refs[k],study.meanings[k]) for k in axes)
-    family,controls=_root_fields(intent.constitution,admitted,limits)
+    family,controls=(root_reader or _root_fields)(intent.constitution,admitted,limits)
     if not family or len({field.scope for field,_,_,_ in family})!=len(family):
         raise DiscoveryHold('empty or aliased recipient constitution')
     if not set(intent.withdrawn)<=controls:
@@ -168,6 +168,33 @@ def _prepare(study, finding, intent, admitted, limits):
 def prepare(study,finding,intent,*,admitted,**limits):
     """Derived operand only; caller must independently admit exact prepared object."""
     return _prepare(study,finding,intent,admitted,limits)[0]
+
+
+def prepare_many(study,finding,intents,*,admitted,**limits):
+    """Prepare a bounded family without rebuilding identical live roots.
+
+    Only this invocation shares preparation fields, by root object identity.
+    Each intent retains its own authorization, source and meaning checks.
+    No fields or solver state escape, and read still reconstructs independently.
+    """
+    from mastra import recipient as r
+    intents=tuple(intents)
+    if not intents:return ()
+    calls=study.calls
+    roots={}
+    def root_reader(root,admission,bounds):
+        key=id(root)
+        if key not in roots:
+            roots[key]=(root,_root_fields(root,admission,bounds))
+        return roots[key][1]
+    results=tuple(_prepare(study,finding,i,admitted,limits,root_reader=root_reader)[0]
+                  for i in intents)
+    r._resolve(study,finding)
+    if (study.calls!=calls or any(p.positions!=tuple(study.positions)
+            or p.meanings!=tuple((k,study.refs[k],study.meanings[k]) for k in p.axes)
+            or any(x not in admitted for x in _dependencies(p.intent)) for p in results)):
+        raise DiscoveryHold('source or admission changed during recipient family preparation')
+    return results
 
 
 def read(study,finding,prepared,*,admitted,c6=None,**limits):

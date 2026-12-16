@@ -609,6 +609,11 @@ class Study:
         return receive(self, panel, source_pin, request, frozen,
                        withholding=withholding, **options)
 
+    def pursue_semantic_science(self, proposer, *, rounds, **options):
+        """Originate, test and revise nominal semantic rivals in this Study."""
+        from B126_SEMANTIC_CONTINUATION import pursue
+        return pursue(self, proposer, rounds=rounds, **options)
+
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
                        offer_budget=32, cell_budget=65536, timeout_ms=10000,

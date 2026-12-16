@@ -4,7 +4,7 @@ No course/person selection, route probability or empirical acquisition.
 from dataclasses import dataclass
 from C67_MATERIAL_DISCOVERY import DiscoveryHold,_nat
 from C94_SITUATED_REPRODUCTION import Prepared as Courses,dependencies as course_dependencies,verify as verify_courses
-from C70_CONSTITUTIVE_RECIPIENT import RecipientIntent,C6Intent,prepare as owner_prepare,read as owner_read
+from C70_CONSTITUTIVE_RECIPIENT import RecipientIntent,C6Intent,prepare_many as owner_prepare_many,read as owner_read
 
 
 @dataclass(frozen=True)
@@ -91,7 +91,7 @@ def bind(study,finding,p,*,admitted,**limits):
                 history_limits=limits.get('history_limits'),lineage_limits=limits.get('lineage_limits'),request_budget=p.request_budget)!=p):
         raise DiscoveryHold('unadmitted or changed retained course derivation')
     calls=study.calls
-    recipients=tuple(owner_prepare(study,finding,i,admitted=admitted,**limits) for i in p.intents)
+    recipients=owner_prepare_many(study,finding,p.intents,admitted=admitted,**limits)
     if study.calls!=calls or any(x not in admitted for x in dependencies(p)):
         raise DiscoveryHold('retained course source acquisition or admission changed')
     return Bound(p,recipients)
