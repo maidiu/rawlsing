@@ -1,77 +1,40 @@
-"""C157: preserve B144 named concepts when C117 consumes scientific rivals.
+"""C160: formation-facing projection of B147's exact named science.
 
-B125/B144 remains the compiler; B145 finds definitions in retained lineage.
-No new measured role, source claim or empirical->material causal inference.
+B147/B135 own canonical reconstruction and frozen diagnostic replay. C uses
+that exact same-operation result or invokes B144 on a fresh/additive cut.
+No second concept compiler, new measured role, or material causal warrant.
 """
 from C115_BECOMING_FORMATIONS import require
+from B147_FROZEN_CONCEPTS import recompile  # shared owner, no local reconstruction
 
 GRADE='PROPOSED_FINITE_ABSTRACTIONS_NOT_NEW_MEASURED_ROLES'
 
-def recompile(empirical,domains,signals):
-    """Reverse only the stored claim-use references; delegate actual grammar.
+def conceptual_context(study,cut,empirical,*,origin=None):
+    """Project the already validated scientific packet into formation context.
 
-    The compiler sorts expanded claims. Restore referenced claims in the
-    original concept-use order before the other claims so exact metadata
-    parity also holds for multiple concept references in one rival.
+    origin, if supplied, is the actual same-operation B135 reopening, not a
+    historical diagnostic or caller-granted observation. Fresh and additive
+    reads use the same independent B144 diagnostic cap as B135 (4096).
     """
-    from B125_SEMANTIC_ORIGINATION import compile_rivals,digest
-    require(type(empirical) is dict and set(empirical) in (
-            {'rivals','reason'},{'rivals','reason','concepts','concept_uses','concept_grade'}),
-            'unexpected compiled scientific packet')
-    raw={'reason':empirical['reason'],'rivals':[
-        {k:v for k,v in r.items() if k not in ('id','operational_signature')}
-        for r in empirical['rivals']]}
+    from B125_SEMANTIC_ORIGINATION import digest
+    require(type(empirical) is dict and (origin is None or
+            (type(origin) is dict and origin.get('kind')=='FROZEN_CONTINUING_RESEARCH'
+             and origin.get('cut')==cut['cut'])),
+            'unbound scientific formation context')
     if 'concepts' not in empirical:
-        require(compile_rivals(raw,domains,signals)==empirical,'changed compiled scientific proposal')
-        return empirical
-    require(empirical['concept_grade']==GRADE and type(empirical['concept_uses']) is list,
-            'invalid named conceptual claim metadata')
-    refs={}
-    for use in empirical['concept_uses']:
-        require(type(use) is dict and set(use)=={'rival_id','claims'}
-                and type(use['rival_id']) is str and use['rival_id'] not in refs
-                and type(use['claims']) is list and use['claims'],
-                'invalid conceptual rival use')
-        refs[use['rival_id']]=use['claims']
-    require(set(refs)<={r['id'] for r in empirical['rivals']},'unbound conceptual rival use')
-    for rival,row in zip(empirical['rivals'],raw['rivals']):
-        claims={digest(c):c for c in rival['claims']}
-        require(len(claims)==len(rival['claims']),'duplicate expanded scientific claim')
-        ordered=[];seen=set()
-        for ref in refs.get(rival['id'],()):
-            require(type(ref) is dict and set(ref)=={'claim','event','given'}
-                    and type(ref['claim']) is str and ref['claim'] in claims and ref['claim'] not in seen
-                    and (ref['event'] is not None or ref['given'] is not None),
-                    'unbound conceptual claim use')
-            key=ref['claim'];seen.add(key);claim=dict(claims[key])
-            for k in ('event','given'):
-                if ref[k] is not None:claim[k]=ref[k]
-            ordered.append(claim)
-        row['claims']=ordered+[c for k,c in claims.items() if k not in seen]
-    raw['concepts']=empirical['concepts']
-    require(compile_rivals(raw,domains,signals)==empirical,
-            'changed conceptual definition, use or expanded scientific proposal')
-    return empirical
-
-
-def conceptual_context(study,cut,empirical,history,signals,*,cell_budget):
-    """Current local B144 diagnostic, not historical or material proof.
-
-    For a frozen family, B145 selects the source proposal whose exact
-    active rival identities match. Prior diagnostic results are never
-    reused as current local observations.
-    """
-    packet=empirical
-    if history is not None:
-        if not any((r.get('proposal') or {}).get('concepts') for r in history):
-            return None  # legacy: no optional dependency or metadata
-        from B145_CONCEPTUAL_TRANSPORT import source_packet
-        packet=source_packet(history,empirical['rivals'],empirical['reason'])
-        if 'concepts' not in packet:return None
-        packet=dict(packet,concept_grade=GRADE)
-    if 'concepts' not in packet:return None
-    from B144_CONCEPTUAL_ABSTRACTION import diagnose
-    recompile(packet,cut['domains'],signals)
-    diagnostics=diagnose(study,cut,packet['concepts'],max_cells=min(cell_budget,4096))
-    return dict(cut=cut['cut'],definitions=packet['concepts'],uses=packet['concept_uses'],
-                diagnostics=diagnostics,grade=GRADE)
+        require(origin is None or 'conceptual_diagnostics' not in origin,
+                'conceptual diagnostic without named definition')
+        return None
+    require(empirical.get('concept_grade')==GRADE and empirical['concepts']
+            and empirical.get('concept_uses'),'changed conceptual packet')
+    if origin is None:
+        from B144_CONCEPTUAL_ABSTRACTION import diagnose
+        diagnostics=diagnose(study,cut,empirical['concepts'],max_cells=4096)
+    else:
+        diagnostics=origin.get('conceptual_diagnostics')
+    require(type(diagnostics) is list and len(diagnostics)==len(empirical['concepts'])
+            and all(type(v) is dict and v.get('definition_digest')==digest(c)
+                    for c,v in zip(empirical['concepts'],diagnostics)),
+            'changed current conceptual diagnostic identity')
+    return dict(cut=cut['cut'],reason=empirical['reason'],definitions=empirical['concepts'],
+                uses=empirical['concept_uses'],diagnostics=diagnostics,grade=GRADE)

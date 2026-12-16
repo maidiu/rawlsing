@@ -219,7 +219,7 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         discovery,frozen=reopen(study,history,expected_cut=cut['cut'])
         signals=discovery['signals']
         assessment=adjudicate(study,frozen['rivals'],cell_budget=cell_budget,timeout_ms=timeout_ms)
-        concept_context=conceptual_context(study,cut,frozen,history,signals,cell_budget=cell_budget)
+        concept_context=conceptual_context(study,cut,frozen,origin=discovery)
     if not signals:
         raise DiscoveryHold('no qualifying retained empirical configuration')
     prompt,material_context=_prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,
@@ -231,7 +231,7 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         exact(packet,'empirical formations'+(' associations' if normalized else ''))
         require(conceptual or 'concepts' not in packet['empirical'],'named conceptual grammar not requested')
         compiled=compile_rivals(packet['empirical'],cut['domains'],signals)
-        concept_context=conceptual_context(study,cut,compiled,None,signals,cell_budget=cell_budget)
+        concept_context=conceptual_context(study,cut,compiled)
     else:
         exact(packet,'formations'+(' associations' if normalized else ''))
         require(reopen(study,history,expected_cut=cut['cut'])==(discovery,frozen),
@@ -341,10 +341,13 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         relation=None
     # Reuse B125/B144 for the exact original consequences AND their names.
     from C157_CONCEPTUAL_FORMATION_CONTEXT import recompile,conceptual_context
-    require(type(joint.conceptual) is bool and (joint.conceptual or 'concepts' not in empirical),
+    frozen_origin=origin.get('kind')=='FROZEN_CONTINUING_RESEARCH'
+    require(type(joint.conceptual) is bool and (frozen_origin or joint.conceptual or 'concepts' not in empirical),
             'invalid named conceptual grammar')
-    recompile(empirical,cut['domains'],signals)
-    concept_context=conceptual_context(study,cut,empirical,history,signals,cell_budget=cell_budget)
+    # B135 already performed B147 exact reconstruction on the live frozen
+    # packet; fresh packets use the same shared compiler directly.
+    if not frozen_origin:recompile(empirical,cut['domains'],signals)
+    concept_context=conceptual_context(study,cut,empirical,origin=origin if frozen_origin else None)
     require(joint.conceptual_context==(encode(concept_context) if concept_context is not None else ''),
             'changed local conceptual definition or diagnostic context')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
@@ -479,11 +482,11 @@ def reassess(old_study,new_study,parent,field,joint,proposals,*,admitted,
     normalized_report=({'accounts':_account_reports(baseline['relation'],baseline['formations'],scientific)}
                        if joint.normalized else {})
     if baseline.get('conceptual_context') is not None:
-        from C157_CONCEPTUAL_FORMATION_CONTEXT import conceptual_context
-        current=conceptual_context(new_study,new_cut,decode(joint.empirical_packet),history,signals,
-                                   cell_budget=cell_budget)
+        from C157_CONCEPTUAL_FORMATION_CONTEXT import recompile,conceptual_context
+        packet=recompile(decode(joint.empirical_packet),new_cut['domains'],signals)
+        current=conceptual_context(new_study,new_cut,packet)
         require(current is not None and all(current[k]==baseline['conceptual_context'][k]
-                for k in ('definitions','uses','grade')),'changed conceptual definition during additive read')
+                for k in ('reason','definitions','uses','grade')),'changed conceptual definition during additive read')
         normalized_report['conceptual_context']=current
     require(capture(old_study)==old_snapshot and capture(new_study)==new_snapshot
             and read_cut(old_study)['cut']==old_cut['cut'] and read_cut(new_study)['cut']==new_cut['cut']
