@@ -1,4 +1,4 @@
-# CURRENT FRONTIER D — R4.1 D67–79 material and scientific economy
+# CURRENT FRONTIER D — R4.1 D67–80 material and scientific economy
 2026-12-15 | isolated D lane. [Immutable D63–66 frontier](https://github.com/maidiu/rawlsing/blob/b9077b1d715d0f33beee4d4dd31b70a476a2cd9a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_D.md) conserves D01–66 and all adverse results.
 
 ## [D67_JOINT_WITHDRAWAL_ECONOMY](RETURNS/D/D67_JOINT_WITHDRAWAL_ECONOMY/README.md)
@@ -39,5 +39,8 @@ C109 preimage 42633dedb6b8d52ddf63e769e146044bf826c4b6 -> a9a52eedb4344cbdb0b7cd
 
 ## [D79_JOINT_WORLD_PROJECTION](RETURNS/D/D79_JOINT_WORLD_PROJECTION/README.md)
 C110 preimage bd00f22dafd6d2ce8e0bfa15b739bb33cdad6449 -> 449271c8d7c642c0a0676f9d9dd14a28167c7f45. Exact interned law and scoped-grant bit coordinates, original full-world validation including eliminated laws, unchanged receipt transport. Local exact excerpts: 378 exhaustive law-subset/resolution comparisons, 16 malformed/contradictory cases refused, duplicate/empty parity. 32->16 laws, 512 cells/law, 8192->4096 worlds, 3 trials median .308948->.064788s. Full staged/installed C110 NOT_RUN. A97 separate, C110 observed; receiving pending.
+
+## [D80_CORRELATED_DISCRIMINATION](RETURNS/D/D80_CORRELATED_DISCRIMINATION/README.md)
+A98 C105 exact preimage 4d27ad28c65bdfb5526e36d5aa42508f96a1718b -> 40818dfe62c002de52a07200d65a8e3f2520fc81. Exact partial-grant dual masks, bounded pair/edge memoization, ordered witness and logical budget retained. Actual Python 3.13.5 exact excerpts: 6480 differential result/witness/budget comparisons, 360 exhaustive completion oracles. 128 cubes/12 outcomes/9 questions, three trials .682372->.083378s, exact completion cap 311296/one-below held. Full installed module NOT_RUN. A98 receives D68–78 at source scope; D79 and D80 pending. A98 official successor execution and native/paired/independent receiving held.
 
 Next: A exact-preimage common receiving, installed/adverse integration and B/C distinct review; continue from latest A cut. HQ_CURRENTNESS_HOLD official/native/original/world/actor rights, protected/paired/independent receiving, full mirror parity and external session exclusivity not independently attested. No C11/native/strategy change, FORGE/FF pause. TO YOU: ACTION NONE. MY STATE: CONTINUE.
