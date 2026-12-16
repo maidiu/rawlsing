@@ -18,7 +18,7 @@ from C41_PRACTICE_CHANGE import (Arm, AxisMap, Premise, Pattern, DiscoverySpec,
     IndependentAnswer, revise_learned, Continuation, project_learned_courses)
 
 
-def native_context(tmp_path,*,with_courses=False):
+def native_context(tmp_path,*,with_courses=False,earlier_target_count=32):
     left,l,le=source(tmp_path/'l','ALIGNED')
     right,r,re=source(tmp_path/'r','OPPOSED')
     sources=(left,right); local={'left':left,'right':right}; refs=(l,r)
@@ -31,7 +31,7 @@ def native_context(tmp_path,*,with_courses=False):
     for tick in (1,2):
         # Distinct hypothetical target frames, identical actual calibration.
         # Keep canonical source codes for owner's exact discovery alignment.
-        b=replace(base.basis,time=f'modeled date {tick}',frame=(f'C48-target-{tick}',32))
+        b=replace(base.basis,time=f'modeled date {tick}',frame=(f'C48-target-{tick}',earlier_target_count if tick==1 else 32))
         axes=tuple(replace(a,states=states) if a.name in ('A','B') else a for a in base.axes)
         ss=tuple(replace(s,maps=tuple(replace(m,values=tuple((x,x) for x in states))
                                         for m in s.maps),clock=replace(s.clock,target_time=b.time))
