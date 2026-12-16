@@ -1,0 +1,9 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -13,6 +13,7 @@
+ [project.optional-dependencies]
+ court = ["pytest"]
+ physical = ["pyarrow", "pyreadstat"]
++priority = ["openpyxl", "pyreadr"]
+ 
+ [tool.setuptools]
