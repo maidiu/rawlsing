@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C83
+# CURRENT FRONTIER C — CONTINUING R4.1 / C84
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -93,11 +93,14 @@ Existing C70 postimage be887e56a2cc5a3709d7aa7873c6962ec167c46b, controlled cour
 ## C83 — historical measurement localization
 Exact e359a063b8ab9ad40a4280172ad3e2ba0d8cf058 / bdbf6bd7bf84060c7e36d7cd2662b58ff29fa1ac. Paired C72 live-path antichain and C68 joint ledger phase/authorization access distinguish selected historical shift vectors. 36-path exhaustive oracle, 4-offer joint package, 2-path change bound, actual counterhistory, budget/revocation. 30 combined bounded passes 5.92s; native retained/official/independent NOT_RUN. Receipt `RETURNS/C/C83_RECEIPT.md`.
 
+## C84 — historical answer reception
+Exact 8cbb413afe343b5aaf01f5161a6500ccd63028f6 / 5186610ecaa767dc181db76ef52908e032219137. C83 dated phase/filing answers constrain C72 through separately admitted joint ledger and actual authorization ruling; full graph embedding verifies contraction, original evidence immutable. 36→12→4→1, contradiction/missingness/prior omission/authority. 31 bounded passes 7.25s, native retained/official/independent NOT_RUN. Receipt `RETURNS/C/C84_RECEIPT.md`.
+
 ## Next
-Receive independently admitted C83 historical answers through C72 and C82; connect historical recipient to joint scientific/local-information consequences without conflating empirical support and operative knowledge; actual retained owner receiving; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
+Extend C72 beyond fixed institutional identities; bind revised historical support to C82; connect historical recipient to joint scientific/local-information consequences without conflating empirical support and operative knowledge; actual retained owner receiving; actual native retained C70 court through A/B; A61 incorporates C63–66 at source grade; continue actual common owner receiving; C56 native M1–M5/D19, latest retained itinerary, original-qualified source/material linkage only with incumbent authority. C65–66 native-file parser and linkage identity route repaired on generated inputs; actual RDS and package install held. Do not duplicate replay or invent crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–83 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–84 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
