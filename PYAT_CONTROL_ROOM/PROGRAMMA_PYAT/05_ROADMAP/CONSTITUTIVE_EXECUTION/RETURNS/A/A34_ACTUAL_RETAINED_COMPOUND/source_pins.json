@@ -717,5 +717,28 @@
       "postimage_pass": 6,
       "scope": "actual exact method and existing _receive under controlled ports, not actual native Study/solver"
     }
+  },
+  "a65_receiving": {
+    "c_head": "242efa8b48c644bd307f944bdaef711fa8d4bdc6",
+    "b_head": "f96229b2930039a5faf854946c74b623a72a24b0",
+    "peer_files": {
+      "C67_MATERIAL_DISCOVERY.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "test_C67_MATERIAL_DISCOVERY.py": "d1741d0c129c8adb14ecf0e8590fd43bf6e35ea4",
+      "C68_CONSTITUTIVE_INQUIRY.py": "162a568bab81d7c803730ab547d0c593dac710d8",
+      "test_C68_CONSTITUTIVE_INQUIRY.py": "303e6eaebbca8d58a4d825322ec1ef1069f0f940",
+      "C69_CONTROL_CONSTITUTION.py": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+      "test_C69_CONTROL_CONSTITUTION.py": "f35071a1faa7cbfce2f7032f511dd0cadf34dbb9",
+      "C70_CONSTITUTIVE_RECIPIENT.py": "973ef2d0aa57793d08fa7cfb52950bcf6f8cec18",
+      "test_C70_CONSTITUTIVE_RECIPIENT.py": "50800d6e3d713f52bf65885c19ced1e8893f938c",
+      "test_C70_NATIVE_RETAINED_CONSTITUTION.py": "67c64334b5ce9ff3f6ddfd9201c67851bc321187",
+      "B55_CONCEPT_FRACTURES.py": "f81cf15ea9877d2b7abdccd7061f25c7894c060b",
+      "test_B55_CONCEPT_FRACTURES.py": "626ca37f4e7af6c506c1a1930282c244694ae4a4"
+    },
+    "study_preimage": "da32998efce6011c6eb865d6e8cda59a470d7d63",
+    "study_postimage": "f1e1629db1ff79d6e6b9427d04659a16e3adac1f",
+    "c70_reported_bounded_passes": 12,
+    "b55_reported_numerical_passes": 5,
+    "actual_common_runtime": "NOT_RUN",
+    "disposition": "Exact C67–70 unified learned material/control-to-incumbent recipient and B55 descriptive refinement; no competing implementation or authority."
   }
 }

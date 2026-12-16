@@ -371,6 +371,11 @@ class Study:
         from B54_BLOCK_PREDICTION import assess_study
         return assess_study(self, panel, target, predictors, blocks, **options)
 
+    def discover_concept_fractures(self, panel, concept, targets, contexts, domains, groups, **options):
+        """Observed descriptive refinement of supplied coarsening, not semantic authority."""
+        from B55_CONCEPT_FRACTURES import fracture_study
+        return fracture_study(self, panel, concept, targets, contexts, domains, groups, **options)
+
     def pursue_context(self, *, budget, max_order, rounds, focus=None,
                        authorized_offers=(), issuer=None, jobs=0,
                        offer_budget=32, cell_budget=65536, timeout_ms=10000):
