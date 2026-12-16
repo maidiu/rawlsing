@@ -7,11 +7,11 @@
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A85_COMPLETE_RIVAL_EXHAUSTION_AND_JOINT_DISTRIBUTION_ACTUAL_23_PASS",
+      "state": "A86_EXACT_A85_OFFLINE_INSTALLED_255_PYTHON",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A85_COMPLETE_RIVAL_AND_JOINT_REPRODUCTIVE_DISTRIBUTION.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A86_ACTUAL_A85_INSTALL_AND_OWNER_ROUTING.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -56,7 +56,8 @@
         "A82_PAIRED_RECEIVING_PROPOSAL.json",
         "A83_PAIRED_RECEIVING_PROPOSAL.json",
         "A84_PAIRED_RECEIVING_PROPOSAL.json",
-        "A85_PAIRED_RECEIVING_PROPOSAL.json"
+        "A85_PAIRED_RECEIVING_PROPOSAL.json",
+        "A86_PAIRED_RECEIVING_PROPOSAL.json"
       ],
       "prior_increment": "97d7d8ca845199caf798ace9f3a2b1fab2b5d5a9",
       "owner_patch": {
@@ -97,7 +98,7 @@
         "readback": "ALL_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
         "execution": "A85_ACTUAL_23_PASS__A82_488_PRIOR_CUT__FULL_COMBINED_NOT_RUN",
         "package": "f2b92b3fd145e39bfa4908e3fbf4da82ede0b109",
-        "package_install": "A85_NOT_RUN__A82_OFFLINE_PRIOR_CUT",
+        "package_install": "A86_ACTUAL_OFFLINE_0_0_85_INSTALL_255_EXACT_PYTHON",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -378,6 +379,22 @@
         "seconds": 13.67,
         "Study": "2b379ddb54418034f4a2287268eb7acd46320a5c",
         "C101R": "d4ddd61fc5af7fec35410937835aec0f5535bdbb"
+      },
+      "a86_receiving": {
+        "code": "b2db6b52dfec030167c7b01fc20ed0d071b52258",
+        "manifest": "3ed879a6417cf17ca3bf62a0dc0a752605dfc301",
+        "pins": 432,
+        "installed_python": 255,
+        "wheel_version": "0.0.85",
+        "wheel_bytes": 1504457,
+        "wheel_sha256": "4a1336876431038770cf5d73c2b91a209ede4400ab9d4bf90126eab5be9204a3",
+        "installed_imports": [
+          "mastra.inquiry.Study.receive_frozen_rivals",
+          "mastra.field",
+          "C101R_JOINT_DISTRIBUTION"
+        ],
+        "solver": "upstream Z3 4.13.3 matching local library; not official wheel",
+        "scope": "OFFLINE_NO_DEPS_INSTALL_ACTUAL__PHYSICAL_AND_NATIVE_HELD"
       }
     },
     "B": {
