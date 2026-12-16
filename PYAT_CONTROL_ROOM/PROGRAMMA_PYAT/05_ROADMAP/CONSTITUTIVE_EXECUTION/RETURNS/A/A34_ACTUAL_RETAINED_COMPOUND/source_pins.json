@@ -692,5 +692,20 @@
     },
     "court": "749a1c57359bbdfbad84e3372050f4f99af1bd42",
     "scope": "D27 author actual red/green and measured bounded economy; A63 exact postimages only; combined not run"
+  },
+  "a64_receiving": {
+    "peer_head": "2b684cf77ab5489d24b0797c46ca5c1143b05f1a",
+    "peer_blobs": {
+      "B52_RELATION_DISCOVERY.py": "5fd44a9b98e7268f5b369434b994594d77ad8dc1",
+      "B53_MARGIN_INQUIRY.py": "cf02f21682bd1a80c2da99d84351eee975c24776",
+      "B54_BLOCK_PREDICTION.py": "07f8a01f1c3f598042b5742943e6c17194e85a0c",
+      "test_B52_RELATION_DISCOVERY.py": "a380b61605a6935bb96acddb1c872d976a219005",
+      "test_B53_MARGIN_INQUIRY.py": "a7a7d91a10b0724c5b9d12fc92c262cce5166681",
+      "test_B54_BLOCK_PREDICTION.py": "2a08923e0ac8c4a691dfaee3cc2f4eaf37b10350"
+    },
+    "inquiry_preimage": "eb8ca893e36290f15f03a5e68c1fd81cde7a14f0",
+    "inquiry_postimage": "c622832f972e002443f99397dea33cdfaff6047d",
+    "new_court": "5028fa98cb71e02c06dce39b3954396f16b25b49",
+    "scope": "B52–54 exact source receive; Study owner gains bounded continuing contextual inquiry using incumbent _receive and exact externally offered scopes; native/generated combined court NOT_RUN"
   }
 }

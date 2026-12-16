@@ -351,6 +351,123 @@ class Study:
         return tuple(trail),tuple(pending)
 
 
+    def discover_relations(self, panel, **options):
+        """Observed directional, higher-order and minority rival discovery."""
+        from B52_RELATION_DISCOVERY import discover_study
+        return discover_study(self, panel, **options)
+
+    def nominate_contexts(self, **options):
+        """Originate missing contextual joints from the retained margins."""
+        from B53_MARGIN_INQUIRY import nominate
+        return nominate(self, **options)
+
+    def adjudicate_context(self, nomination, **options):
+        """Use all retained evidence before nominating further measurement."""
+        from B53_MARGIN_INQUIRY import adjudicate
+        return adjudicate(self, nomination, **options)
+
+    def assess_context_prediction(self, panel, target, predictors, blocks, **options):
+        """Nested held-context prediction, not external population validation."""
+        from B54_BLOCK_PREDICTION import assess_study
+        return assess_study(self, panel, target, predictors, blocks, **options)
+
+    def pursue_context(self, *, budget, max_order, rounds, focus=None,
+                       authorized_offers=(), issuer=None, jobs=0,
+                       offer_budget=32, cell_budget=65536, timeout_ms=10000):
+        """Continue missing-joint inquiry in this same retained Study.
+
+        Each round originates questions from current panel memberships and
+        adjudicates them against all retained evidence. A proof's selected
+        scope is a nomination, not a grant. Only an explicitly offered exact
+        scope can be read or passed to the independently supplied issuer.
+        No issuer is created here; rounds and new issuances are separate
+        finite budgets. The last round never acquires unassessed evidence.
+        """
+        from mastra.rivals import _receive
+        if (type(rounds) is not int or rounds < 1
+                or type(jobs) is not int or jobs < 0 or (jobs and issuer is None)
+                or type(budget) is not int or budget < 0
+                or type(offer_budget) is not int or offer_budget < 1
+                or type(timeout_ms) is not int or timeout_ms < 1):
+            raise ValueError("finite inquiry and issuance budgets required")
+        offers = tuple(map(tuple, authorized_offers))
+        if len(set(offers)) != len(offers) or not all(offers):
+            raise ValueError("explicit distinct nonempty offers required")
+        for offer in offers:
+            self._roles(offer)
+        focus = None if focus is None else tuple(focus)
+        if focus is not None:
+            if len(focus) < 3:
+                raise ValueError("pair and contextual role required")
+            self._roles(focus)
+        meanings = dict(self.meanings)
+        def pins():
+            return {k:(p.receipt.ref,p.product_root,p.components)
+                    for k,p in self.panels.items()}
+        trail = []
+        for turn in range(rounds):
+            if self.meanings != meanings:
+                raise Held("interpretation changed during contextual inquiry")
+            before = pins()
+            evidence = self.evidence()
+            nominations, coverage = self.nominate_contexts(
+                budget=budget,max_order=max_order,cell_budget=cell_budget)
+            proofs, held, selected = [], [], []
+            observed = next((p for p in self.panels.values()
+                             if focus is not None and set(focus)<=set(p.axes)),None)
+            if observed is None:
+                for q in nominations:
+                    if focus is not None and q["focus"] != focus:
+                        continue
+                    if q["state"] == "HELD_SCOPE":
+                        held.append((q["focus"],q["reason"]))
+                        continue
+                    try:
+                        result = self.adjudicate_context(
+                            q,offer_budget=offer_budget,cell_budget=cell_budget,
+                            timeout_ms=timeout_ms)
+                    except Held as exc:
+                        held.append((q["focus"],str(exc)))
+                        continue
+                    proofs.append((q["focus"],result))
+                    for proof in result["proof"]:
+                        if proof.selected:
+                            selected.append(tuple(proof.selected))
+            if (pins()!=before or self.meanings!=meanings
+                    or self.evidence()!=evidence):
+                raise Held("changed grounds before contextual acquisition")
+            requests = tuple(dict.fromkeys(selected))
+            request = next((q for q in offers if q in requests),None)
+            state = ("OBSERVED_FOCUS" if observed is not None else
+                     "NO_AUTHORIZED_DISCRIMINANT" if requests and request is None else
+                     "NO_DISCRIMINANT_IN_BOUNDED_SCAN" if request is None else
+                     "ROUND_LIMIT" if turn+1==rounds else "REQUESTED")
+            row = dict(grounds=tuple(before.items()),nominations=nominations,
+                       coverage=coverage,proofs=tuple(proofs),held=tuple(held),
+                       requests=requests,request=request,state=state,
+                       observed=None if observed is None else
+                           (observed.axes,observed.receipt.ref,observed.product_root),
+                       new_issuances=0)
+            trail.append(row)
+            if state != "REQUESTED":
+                break
+            if request in before:
+                raise Held("contextual request did not refine existing evidence")
+            received,fresh = _receive(self,request,issuer if jobs else None)
+            if not received:
+                row["state"] = "NO_ISSUER_OR_BUDGET"
+                break
+            jobs -= fresh
+            row["new_issuances"] = fresh
+            after = pins()
+            if (request not in after or self.meanings != meanings
+                    or any(after.get(k)!=v for k,v in before.items())):
+                raise Held("contextual acquisition changed prior pinned grounds")
+            self.evidence()
+            row["state"] = "RECEIVED"
+        return tuple(trail)
+
+
 def completion(scope, *, positive, negative, unresolved, warrant):
     """Finite eligible completion of an explicitly defined unary event.
 
