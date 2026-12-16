@@ -1,0 +1,54 @@
+--- a/C93_SITUATED_OPPORTUNITIES.py
++++ b/C93_SITUATED_OPPORTUNITIES.py
+@@ -229,15 +229,42 @@
+                           token+':'+digest(assignment),admitted_state,(),t.requires,tuple(sorted(burdens.items())))
+             rows.append((assignment,o))
+     if not rows:return finish('NO_BOUNDED_SITUATED_OPPORTUNITIES')
+-    excluded={o.key:[] for _,o in rows}
+-    for (a,o),(b,v) in combinations(rows,2):
+-        if checks>=collision_budget:return finish('UNSEARCHED')
+-        checks+=1
+-        if a.tick!=b.tick:continue
+-        same_window=a.template==b.template and windows[(a.template,a.tick)].exclusive
+-        collision=any({bearer for role,bearer in a.roles if (a.template,role) in c.roles}&
+-                      {bearer for role,bearer in b.roles if (b.template,role) in c.roles} for c in s.collisions)
+-        if same_window or collision:excluded[o.key].append(v.key);excluded[v.key].append(o.key)
++    # Keep the original attempted-pair budget and exact sorted exclusions.
++    # For canonical role identities, construct only the pairs sharing a
++    # physical window or a collision-rule/bearer/tick group. A cutoff never
++    # exposes partial rows, so charging the original total is sufficient.
++    canonical=(len({o.key for _,o in rows})==len(rows)
++               and all(type(a.template) is str and all(type(r) is str and type(b) is str
++                       for r,b in a.roles) for a,_ in rows)
++               and all(type(t) is str and type(r) is str for c in s.collisions for t,r in c.roles))
++    if canonical:
++        total=len(rows)*(len(rows)-1)//2
++        checks=min(total,collision_budget)
++        if total>collision_budget:return finish('UNSEARCHED')
++        excluded={o.key:set() for _,o in rows}
++        groups={}; role_groups={}
++        for ci,c in enumerate(s.collisions):
++            for tr in c.roles:role_groups.setdefault(tr,[]).append(ci)
++        for a,o in rows:
++            if windows[(a.template,a.tick)].exclusive:
++                groups.setdefault(('window',a.template,a.tick),[]).append(o.key)
++            memberships={(ci,bearer) for role,bearer in a.roles
++                         for ci in role_groups.get((a.template,role),())}
++            for ci,bearer in memberships:
++                groups.setdefault(('collision',ci,bearer,a.tick),[]).append(o.key)
++        for members in groups.values():
++            for a,b in combinations(members,2):
++                excluded[a].add(b);excluded[b].add(a)
++    else:
++        excluded={o.key:[] for _,o in rows}
++        for (a,o),(b,v) in combinations(rows,2):
++            if checks>=collision_budget:return finish('UNSEARCHED')
++            checks+=1
++            if a.tick!=b.tick:continue
++            same_window=a.template==b.template and windows[(a.template,a.tick)].exclusive
++            collision=any({bearer for role,bearer in a.roles if (a.template,role) in c.roles}&
++                          {bearer for role,bearer in b.roles if (b.template,role) in c.roles} for c in s.collisions)
++            if same_window or collision:excluded[o.key].append(v.key);excluded[v.key].append(o.key)
+     rows=[(a,replace(o,excludes=tuple(sorted(excluded[o.key])))) for a,o in rows]
+     bindings=[];filings=[]
+     for a,o in rows:

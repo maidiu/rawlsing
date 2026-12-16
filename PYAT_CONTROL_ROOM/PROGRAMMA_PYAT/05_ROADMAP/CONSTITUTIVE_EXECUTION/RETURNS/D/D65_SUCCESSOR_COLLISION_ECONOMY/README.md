@@ -1,0 +1,3 @@
+# D65 — successor collision economy
+2026-12-15 | D62 collision group optimization rebased on C95 exact C93 source, preserving stable gate/filing anchors, source provenance, independent revision replay. 15 actual passes 7.34s, whole Prepared differential and C94/C95 plus actual C6. 800 assignments, 319600 charged pairs, median 117.199 -> 72.392 ms (~1.62x), ordered three trials, not generalized speed.
+A75 candidate 623ca05d51b19934479ce68c944bb96ddb5354f5 for D63; A74 candidate 3f884699fee2f743271699927abacf36ab2fa4fc and C95 worker 26f79420716e5858f59380ecac0d0d37591f1253 for D64–66. Alternate test-only native libz3, official dependencies unavailable; no protected/native/paired/original rights. A common #1527, C/B independent review and #1446 separate.
