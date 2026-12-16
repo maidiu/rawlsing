@@ -1,6 +1,6 @@
 # Computational partner — what is actually conserved before differentiation?
 
-**Controlling continuation:** [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) directs both researchers to realize and execute candidate constructions, not merely analyze possible mechanisms. Existing candidate questions and unexecuted proposal grades below are preserved.
+**Controlling continuation:** [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) directs both researchers to sustain the theoretical exchange with concrete computational implications throughout, and realize and execute candidate constructions when the relevant theoretical determination reaches an appropriate closure-point. The questions below are active research questions, not an immediate implementation order. Existing candidate questions and unexecuted proposal grades below are preserved.
 No settled storage format, architecture, new primitive or engineering commission is issued.
 
 ## Three strategies

@@ -21,3 +21,12 @@ These latest clarifications supersede the insufficiently explicit earlier Astra 
 
 ## Controlling continuation: joint theory/code MULCHINEERING
 The principal subsequently clarified that both investigators must gear toward actual engineering rather than a mere theory-off. Theory is not limited to what can currently be coded; code must pursue economy and experiential verisimilitude even when faithful theory is incompletely realizable, with deviations openly disciplined by what theory implicates. See the verbatim principal amendment and operative scope in [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md). This supersedes analytical-only invitation language, not source evidence or authority protections.
+
+## Latest clarification of tempo and intellectual movement
+> But I think you're making it sound like they should just be coding right off the bat, before they have actually gotten to the bototm of any of the problems
+>
+> I am saying what I am saying because I want them to do the back-and-forth but remember all the time what it is for, and to be articulating theory-theory, and then with a "and as for SOROK/FACSEAMILE/GERMINAL-DIALECTIC, ..." 
+>
+> When it becomes appropriate due to having reached an appropriate closure-point, they should code, having kept code in mind the entire time things developed
+
+The prior amendment is retained as the purpose of the whole undertaking, not an instruction to code immediately. Theory-theory first in the actual exchange; constructional implications articulated throughout; actual implementation at appropriate bounded closure-points. See the controlling revised [10](10_THEORY_CODE_MULCHINEERING.md).
