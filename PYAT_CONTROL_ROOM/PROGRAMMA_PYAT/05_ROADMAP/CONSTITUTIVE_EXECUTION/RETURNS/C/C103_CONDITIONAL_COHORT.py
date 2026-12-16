@@ -98,7 +98,7 @@ def read(study, request, *, admitted, join_limits=None, schedule_budget=4096,
     if (type(c) is not Comparison or c not in admitted or not c.warrant or type(c.prepared) is not Prepared
             or type(p) is not PositionIntent or p not in admitted or not p.warrant):
         raise DiscoveryHold('unadmitted conditional operands')
-    i=c.prepared.intent; limits=join_limits or {}; claims={q.key for q in i.claims}
+    i=c.prepared.intent; limits=join_limits or {}; claims={q.key:q for q in i.claims}
     if (set(limits)-{'history_limits','lineage_limits'} or type(i.derivation) is not Situated
             or p.terminal!=i.joined or p.claims!=i.claims or p.withdrawals!=i.withdrawals
             or p.derivation!=i.derivation.search.courses or not c.queries
