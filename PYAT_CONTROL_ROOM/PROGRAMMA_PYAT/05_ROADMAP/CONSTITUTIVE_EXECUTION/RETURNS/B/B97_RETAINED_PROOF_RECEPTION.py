@@ -70,7 +70,7 @@ def replay_counts(receipt,grammar,names,left,right,axes,*,proof_options=None):
     return verify(p,receipt.assessment,**opts)
 
 
-def read_pair(source,panel,source_pin,request,grammar):
+def read_pair(source,panel,source_pin,request,grammar,*,extra_domains=None):
     """Shared incumbent reader and exact typed projection; no new evidence owner."""
     from mastra.inquiry import Study
     from mastra.families import Held
@@ -82,6 +82,9 @@ def read_pair(source,panel,source_pin,request,grammar):
     if l[0]!=source_pin or type(x) is not Correspondence or x.source_pin!=l[0] or x.target_pin!=r[0]: raise Held('changed correspondence grounds')
     if type(grammar) is not Grammar: raise ValueError('frozen grammar required')
     parent=grammar.parent; roles=grammar.contexts+(parent.exposure,parent.outcome); d=dict(grammar.domains)
+    extra=dict(extra_domains or {})
+    if set(extra)&set(roles) or any(type(k) is not str or not k for k in extra): raise ValueError('distinct extra projection roles required')
+    roles+=tuple(extra); d.update(extra)
     a,n=align(l[1],panel,roles,d); b,m=align(r[1],tp,roles,d,x)
     names=(l[0][0].content_hash,r[0][0].content_hash)
     return panel,tp,l,r,x,roles,a,b,names,(n,m)
