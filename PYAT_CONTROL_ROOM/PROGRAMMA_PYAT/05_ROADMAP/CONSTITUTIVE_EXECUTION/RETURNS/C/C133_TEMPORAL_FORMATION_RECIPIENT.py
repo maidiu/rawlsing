@@ -65,6 +65,7 @@ class Reading:
     selected: None=None
     route_probability: None=None
     actor_state_transition: None=None
+    profile_readings: tuple=()
 
 def _difference(before,after):
     x,y=dict(before),dict(after)
@@ -117,7 +118,8 @@ def _transitions(left,right):
     require(len({t.successor for t in out})==len(out),'duplicate successor episode')
     return tuple(out),tuple(k for k in keys if k!=parent_id)
 
-def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entrances,registry):
+def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entrances,registry,
+         profile_plans=(),profile_limits=None):
     """Cold exact source-local F7, actual C124 at both historical cuts.
     
     Registry supplies candidate F7 authority only; this does not issue
@@ -167,8 +169,20 @@ def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entra
     d=prepare_s04_temporal_joint(*ws,**scope)
     require(d.governed_use_ref==plan.temporal_profile.governed_use_ref,'changed exact temporal use')
     temporal=compare_s04_temporal_joint(*ws,profile=plan.temporal_profile,registry=registry,**scope)
-    left,right=tuple(formation_read(s,f,p.demand,admitted=admitted,entrances=entrances)
-                     for s,f,p in zip(studies,findings,phases))
+    profiles=()
+    if profile_plans:
+        from C129_FORWARD_PROFILE_STAFFING import Plan as ProfilePlan,read as profile_read
+        require(type(profile_plans) is tuple and len(profile_plans)==2
+                and all(type(q) is ProfilePlan and q in admitted and q.demand==p.demand
+                        and q.snapshot==p.snapshot and q.source_axes==p.axes
+                        for q,p in zip(profile_plans,phases)),
+                'unbound source-local temporal staffing plan')
+        profiles=tuple(profile_read(s,f,q,admitted=admitted,entrances=entrances,**(profile_limits or {}))
+                       for s,f,q in zip(studies,findings,profile_plans))
+        left,right=tuple(x.base for x in profiles)
+    else:
+        left,right=tuple(formation_read(s,f,p.demand,admitted=admitted,entrances=entrances)
+                         for s,f,p in zip(studies,findings,phases))
     # Temporal noncomparability cannot prevent the independent material read.
     # Conversely a material effect does not turn unknown movement into zero.
     if all(x.state=='COMPLETE_BOUNDED_FORWARD_RECIPIENT' for x in (left,right)):
@@ -186,4 +200,4 @@ def read(left_study,right_study,left_finding,right_finding,plan,*,admitted,entra
         require(temporal['state'] in ('OBSERVED_RAW_JOINT_NO_CHANGE','OBSERVED_RAW_JOINT_REDISTRIBUTION')
                 and all(movement[k] is None for k in ('individual_transition','intermediate_history','causal_attribution')),
                 'unqualified individual temporal movement')
-    return Reading(plan,temporal,left,right,transitions,other,state,movement)
+    return Reading(plan,temporal,left,right,transitions,other,state,movement,profile_readings=profiles)

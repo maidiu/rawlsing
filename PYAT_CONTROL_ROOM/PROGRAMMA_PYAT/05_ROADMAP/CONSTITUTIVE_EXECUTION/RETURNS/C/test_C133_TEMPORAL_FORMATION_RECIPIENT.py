@@ -79,6 +79,34 @@ def test_temporal_refusal_preserves_material_change_and_local_entrances(tmp_path
     assert good.empirical_movement['joint_total_variation']==a.frac(1)
     assert {t.successor:t for t in refused.transitions}=={t.successor:t for t in good.transitions}
     assert good.individual_transition is good.causal_attribution is good.selected is None
+    # Now recruit actual same-bearer profile support at BOTH independently
+    # constituted cuts. Noncomparable source profiles are not equated.
+    from C129_FORWARD_PROFILE_STAFFING import Binding,Plan as ProfilePlan
+    from C134_PROFILE_TEMPORAL_PATH import TransitionRule,read as path_read
+    from mastra.participation import Participation
+    from mastra.families import Event
+    def profile_plan(p):
+        axis=next(a for a in p.snapshot.axes if a.name=='Y')
+        event=Event(('Y',),frozenset((v,) for v in axis.states))
+        links=tuple(Participation(k,b,event,'controlled neutral local role/profile relation')
+                    for k,b in (('labor','worker'),('care','worker'),('care','household:child')))
+        _,pairs=replay(p.demand.history,admitted=ad)
+        bindings=tuple(Binding(sc,links,'controlled local role profile')
+                       for sc in dict.fromkeys(f.scope for _,f in pairs))
+        return ProfilePlan(p.demand,p.snapshot,'work-care','worker',p.axes,bindings,
+                          'controlled local profile support'),(*links,*bindings)
+    aplan,aa=profile_plan(lp);bplan,ba=profile_plan(rp)
+    _,tp,registry=a.qualify(*ws,scope,ts,fail=('instrument_release_and_route',))
+    plan=Plan(lp,rp,2,scope['population_ref'],tp,'controlled temporally noncomparable material path')
+    rule=TransitionRule(plan,aplan,bplan,'worker',None,'explicit open hypothetical individual development')
+    full=(*ad,*aa,*ba,aplan,bplan,tp,plan,rule)
+    paths=path_read(l,rgt,lf,rf,rule,admitted=full,entrances=entries,registry=registry)
+    assert paths.state=='COMPLETE_BOUNDED_HYPOTHETICAL_PROFILE_PATHS' and paths.witnesses
+    assert paths.base.temporal['movement'] is None and paths.individual_transition is None
+    assert paths.trajectory_probability is None
+    assert all(w.material.successor_material=='CONTINGENT' and
+               w.historical_qualification=='CONDITIONAL_HISTORY_UNRESOLVED' for w in paths.witnesses)
+    assert any(v[-1]=='NO_LATER_PROFILE_STAFFING' for v in paths.unmatched)
     assert l.calls==rgt.calls==0
     old=le['resolver'].record
     try:
