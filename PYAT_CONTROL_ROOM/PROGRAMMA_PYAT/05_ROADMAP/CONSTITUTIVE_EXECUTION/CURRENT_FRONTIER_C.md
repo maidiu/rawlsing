@@ -1,4 +1,4 @@
-# CURRENT FRONTIER C — CONTINUING R4.1 / C62
+# CURRENT FRONTIER C — CONTINUING R4.1 / C63
 2026-12-15 | Principal-selected continuing C lane. [C01–54 exact predecessor frontier](https://github.com/maidiu/rawlsing/blob/8223edcfc3e0463831dab9c2c16a87d8250e9b82/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_C.md); all earlier receipts and adverse evidence conserved.
 
 ## Actual common and independent receiving
@@ -30,11 +30,14 @@ Common A53 f68fee9ef57d5cd0a07b7e573a170eb7664762cd. A50 actual C48 native retai
 
 Live A56 2def4a312a49356c0c4dd33341a49d15bd238865 commits convergence through C58/B50/D21, fresh execution not attested by commit alone. D22 12dae9189e1b7a5e44b2791a6d3ad07597f59cf9 reports 1 actual 10.64s cold retained C58 learned wrapper pass, including revocation, original work and inherited hour. C58 prior wrapper NOT_RUN now superseded at D22 scope, not C62. C59–62 exact successor and native C56/61/62 remain to receive; no parallel native solver or invented crosswalk.
 
+## C63 — unify D24 and C62 historical-course receiving
+[Receipt](https://github.com/maidiu/rawlsing/blob/655705350fbcb366b230f0b15b784390ca58f4e4/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C/C63_RECEIPT.md) blob 89b85160aedc039f50364ad658a36ebf69801f28. D23 actual retained C59 quotient 8 -> 4 classes pass 23.91s; D24 actual retained two-successor course and after-projection source revocation pass 23.89s at exact D patch/test. Single C63 helper implements both APIs, exact support equality, independent added-answer refinement, preserves C62 full before/after replay and outer world frontier. 51 bounded actual tests pass 15.02s, helper 95825dfcdd9edf3b88d9b0a4cb0c60f95c7379bb test 8a5df09ae44dfdf31fd37e7b5989baa75907c55e; C41 unchanged. D24 native court on C63 exact successor NOT_RUN. No native/official/independent C63 approval.
+
 ## Next
-Actual C56 native M1–M5/D19 court and retained institutional continuation through existing owner/common replay; reconcile A/B and D20, then substantive economy and original-qualified reader. C58 observed succession feedback available. No duplicate solver/census or invented crosswalk.
+Resolve prospective succession after replayed observed itinerary with exact explicit reconstructed predecessor, not captured object or global scope substitution. Actual C56 native M1–M5/D19 and D24 on C63 common execution, A/B receiving; no duplicate solver/census or invented crosswalk.
 
 ## Custody
-C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–62 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
+C lane only expected-head checks, A sole common writer. MASTRA 6fa7bfa24012f7a991f3407c9104c99f61b32bdd, protected PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687. OATH opening and prior canonical sources preserved; full canonical/paired/native reconciliation held, C worker not HQ. #1527 common, #1446 paired evidence. A53 proposal only. C11 separate, seven baseline locks, FORGE/FF native pause, source/science/actor rights unchanged. HQ_CURRENTNESS_HOLD exact Drive/Library mirrors C23–63 plus inherited C17–20/C22; official/native/protected/paired receiving. No MINE-dependent action. Native/strategy NO_CHANGE.
 
 TO YOU: ACTION NONE.
 MY STATE: CONTINUE.
