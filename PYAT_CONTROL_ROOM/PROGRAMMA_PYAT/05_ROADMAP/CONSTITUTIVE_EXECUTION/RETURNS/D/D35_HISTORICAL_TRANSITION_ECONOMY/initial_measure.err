@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/mnt/data/cei_d35_candidate/test_D35_HISTORY_TRANSITIONS.py", line 81, in <module>
+    if __name__=='__main__':measure()
+                            ~~~~~~~^^
+  File "/mnt/data/cei_d35_candidate/test_D35_HISTORY_TRANSITIONS.py", line 74, in measure
+    t=perf_counter();f=m.discover_history(x,admitted=a,edge_budget=1000000);times.append(perf_counter()-t)
+                       ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/cei_d35_candidate/D35_BASELINE_C72.py", line 87, in discover_history
+    raise DiscoveryHold('unadmitted or reused dated authorization evidence')
+C67_MATERIAL_DISCOVERY.DiscoveryHold: unadmitted or reused dated authorization evidence

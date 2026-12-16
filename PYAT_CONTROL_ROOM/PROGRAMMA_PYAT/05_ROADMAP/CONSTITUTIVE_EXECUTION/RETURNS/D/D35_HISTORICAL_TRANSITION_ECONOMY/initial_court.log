@@ -1,0 +1,49 @@
+............................F....                                        [100%]
+=================================== FAILURES ===================================
+_________ test_large_saturated_graph_conserves_all_terminal_histories __________
+
+    def test_large_saturated_graph_conserves_all_terminal_histories():
+>       h,ad=stress();f=compare(h,ad,state_budget=4096,edge_budget=1000000)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_D35_HISTORY_TRANSITIONS.py:53: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+test_D35_HISTORY_TRANSITIONS.py:26: in compare
+    baseline=b.discover_history(p,admitted=aa,**limits)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+intent = HistoryIntent(site='district', epochs=(Epoch(tick=1, material=Premise(site='district', regime='edition-1', as_of=5, re...idence')), max_changes=0, correspondence='stable typed identities across dates', product_warrant='bounded conjunction')
+
+    def discover_history(intent, *, admitted, material_limits=None, gate_limits=None,
+                         state_budget=4096, edge_budget=1000000):
+        if (type(intent) is not HistoryIntent or intent not in admitted or not intent.site
+                or not intent.epochs or not intent.correspondence or not intent.product_warrant
+                or not _nat(intent.max_changes) or not _nat(state_budget) or not state_budget
+                or not _nat(edge_budget) or not edge_budget):
+            raise DiscoveryHold('unadmitted historical formation or invalid bounds')
+        epochs=intent.epochs
+        if any(type(e) is not Epoch or e not in admitted or not e.warrant or type(e.tick) is not int for e in epochs):
+            raise DiscoveryHold('unadmitted historical epoch')
+        if any(a.tick>=b.tick for a,b in zip(epochs,epochs[1:])):
+            raise DiscoveryHold('historical observations not strictly dated')
+        identity=_identity(epochs[0]); seen_l=set();seen_g=set(); discoveries=[];states=[];used=0
+        for e in epochs:
+            p=e.material
+            if (p.site!=intent.site or e.tick>p.as_of or _identity(e)!=identity
+                    or any(row.tick!=e.tick or row.key in seen_l for row in e.ledgers)
+                    or len({g.premise.gate for g in e.gates})!=len(e.gates)):
+                raise DiscoveryHold('changed historical identity, date or reused ledger')
+            seen_l.update(r.key for r in e.ledgers)
+            m=discover(p,e.ledgers,admitted=admitted,**(material_limits or {})); gs=[]
+            for g in e.gates:
+                if (type(g) is not GateEvidence or g not in admitted or g.premise.site!=intent.site
+                        or g.premise.regime!=p.regime or e.tick>g.premise.as_of
+                        or any(d.tick!=e.tick or d.key in seen_g for d in g.decisions)):
+>                   raise DiscoveryHold('unadmitted or reused dated authorization evidence')
+E                   C67_MATERIAL_DISCOVERY.DiscoveryHold: unadmitted or reused dated authorization evidence
+
+D35_BASELINE_C72.py:87: DiscoveryHold
+=========================== short test summary info ============================
+FAILED test_D35_HISTORY_TRANSITIONS.py::test_large_saturated_graph_conserves_all_terminal_histories - C67_MATERIAL_DISCOVERY.DiscoveryHold: unadmitted or reused dated authorization evidence
+1 failed, 32 passed in 1.08s
