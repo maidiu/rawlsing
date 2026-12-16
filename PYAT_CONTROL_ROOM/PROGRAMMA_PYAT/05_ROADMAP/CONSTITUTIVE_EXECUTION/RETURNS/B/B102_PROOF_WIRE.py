@@ -14,14 +14,16 @@ from B95_PROOF_BEARING_POLICY_REPLAY import QueryProof as SignQuery,RivalProof a
 from B96_FIXED_ASSESSMENT_RECEIPTS import AssessmentReceipt as SignReceipt
 from B98_QUANTITATIVE_RIVALS import Claim
 from B101_QUANTITATIVE_PROOF_REPLAY import QueryProof,RivalProof,AssessmentReceipt
+from B110_PARTIAL_ASSESSMENT_RECEIPTS import PartialAssessmentReceipt
 
 # Stable format identifiers, not import paths. No arbitrary class resolution.
 _RECORDS=dict((name,t) for name,t in (
     ('offer',Offer),('scoped-offer',ScopedOffer),('policy',Certificate),
     ('sign-query',SignQuery),('sign-rival',SignRival),('sign-assessment',SignReceipt),
-    ('quant-claim',Claim),('quant-query',QueryProof),('quant-rival',RivalProof),('quant-assessment',AssessmentReceipt)))
+    ('quant-claim',Claim),('quant-query',QueryProof),('quant-rival',RivalProof),('quant-assessment',AssessmentReceipt),
+    ('partial-quant-assessment',PartialAssessmentReceipt)))
 _TAGS={v:k for k,v in _RECORDS.items()}
-_ROOTS=(Certificate,SignReceipt,AssessmentReceipt)
+_ROOTS=(Certificate,SignReceipt,AssessmentReceipt,PartialAssessmentReceipt)
 _VERSION='CEI-PROOF-1'
 
 
