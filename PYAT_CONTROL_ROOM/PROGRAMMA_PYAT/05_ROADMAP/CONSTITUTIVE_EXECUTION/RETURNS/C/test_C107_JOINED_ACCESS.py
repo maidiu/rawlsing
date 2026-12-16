@@ -94,7 +94,7 @@ def test_composed_joined_access_revision_preserves_historical_support():
     from C80_COMMON_COHORT_CONTRAST import Comparison,Query
     from C102_COHORT_DISTRIBUTION import Request as Distribution
     from C103_CONDITIONAL_COHORT import Request as Conditional
-    from C104_JOINT_INQUIRY import Inquiry
+    from C104_JOINT_INQUIRY import Inquiry,Question,Receipt
     from C107_JOINED_ACCESS import prepare,read,revised_components,recompose
     from test_C99_INTERINSTITUTIONAL_REPRODUCTION import fixture
     from test_C75_PARTICIPATION_BRIDGE import target
@@ -108,8 +108,13 @@ def test_composed_joined_access_revision_preserves_historical_support():
     q=scientific(study,s,admitted=ad);ad=(*ad,*dependencies(q));i=receive(study,q,admitted=ad,warrant='source correspondence');ad=(*ad,i)
     b=bridge_prepare(study,i,admitted=ad);ad=(*ad,b,*(m for _,_,m in b.correspondence))
     pos=position_receive(p,admitted=ad,withdrawals=((),),warrant='material inquiry');query=Query('elder',('elder',),1,(),'same cohort')
-    comp=Comparison(b,(query,),'one law');base=Distribution(comp,pos,'joined support');conditional=Conditional(base,'fixed constitution');inquiry=Inquiry(conditional,(),'bounded joint inquiry')
-    ad=(*ad,pos,query,comp,base,conditional,inquiry)
+    comp=Comparison(b,(query,),'one law');base=Distribution(comp,pos,'joined support');conditional=Conditional(base,'fixed constitution')
+    questions=(Question('A','empirical',('A',),'independent marginal offer'),
+               Question('AB','empirical',('A','B'),'independent joint offer'),
+               Question('work-other','access',(case.field.scope,'common-work:other'),'independent access question'),
+               Question('household-other-care','access',(case.field.scope,'household:care:other:elder'),'independent access question'))
+    inquiry=Inquiry(conditional,questions,'bounded joint inquiry')
+    ad=(*ad,pos,query,comp,base,conditional,*questions,inquiry)
     answer=Answer('labor',6,'worker','other',False,'independent dated denial','work institution only')
     batch=Batch(root.components[0].terminal,(answer,),'exact work access evidence');ad=(*ad,answer,batch)
     prepared=prepare(study,inquiry,admitted=ad,batches=(('work',batch),));ad=(*ad,prepared,*prepared.relations)
@@ -145,3 +150,27 @@ def test_composed_joined_access_revision_preserves_historical_support():
     assert step.audit and step.audit[1]<step.audit[0] and step.audit[4]<=step.audit[3]
     assert step.result.selected is None and step.result.probability is None
     with pytest.raises((AccessHold,DiscoveryHold)):advance(study,plan,admitted=tuple(x for x in ad if x!=answer))
+    # C110: use actual joined owners, a same-frame additive empirical
+    # constraint, and prior receipts carried or discharged by C95 revision.
+    from fractions import Fraction as F
+    from C110_JOINT_REGENERATION import Plan as JointPlan,advance as joint_advance,JointHold
+    revised_study,_=target((F(0),));revised_snapshot=capture(revised_study)
+    receipts=(Receipt(inquiry,questions[0],((('0',),1),(('1',),1)),'independent marginal count','exact marginal receipt'),
+              Receipt(inquiry,questions[2],False,'independent earlier direct answer','exact denied access receipt'),
+              Receipt(inquiry,questions[3],True,'independent earlier direct answer','exact granted access receipt'))
+    joint=JointPlan(plan,revised_snapshot,receipts,'independent joint revision');ad=(*ad,revised_snapshot,*receipts,joint)
+    stages=[]
+    for _ in range(30):
+        outcome=joint_advance(study,revised_study,joint,admitted=ad)
+        if not outcome.pending:break
+        assert outcome.state not in stages and all(x not in ad for x in outcome.pending)
+        stages.append(outcome.state);ad=(*ad,*outcome.pending)
+    assert outcome.state in ('COMPLETE_BOUNDED_CORRELATED_INQUIRY','COMPLETE_NO_SUFFICIENT_CORRELATED_OFFER')
+    assert outcome.discharged==((receipts[1],False),) and len(outcome.carried)==2
+    assert outcome.empirical_step.audit[1:3]==(2,1)
+    assert outcome.audit[3][1]==outcome.audit[3][2]
+    assert outcome.empirical_step.result.selected is None
+    with pytest.raises(JointHold):joint_advance(study,revised_study,joint,admitted=tuple(x for x in ad if x!=receipts[0]))
+    wrong=replace(receipts[1],value=True);conflict=replace(joint,receipts=(receipts[0],wrong,receipts[2]))
+    bad=joint_advance(study,revised_study,conflict,admitted=(*ad,wrong,conflict))
+    assert bad.state=='INCONSISTENT_ACCESS_RECEIPT' and bad.conflicts==((wrong,False),)
