@@ -83,14 +83,14 @@ def prepare(root,*,admitted,**limits):
     return _prepare(root,admitted,limits)[0]
 
 
-def read(inquiry,*,admitted,root_limits=None,prefix_budget=128,strategy_budget=64,cut_budget=2048):
+def _inputs(inquiry,admitted,root_limits):
+    """One independently validated input boundary for all incumbent Horizon consumers."""
     from mastra.field import Record
-    from mastra.horizon import Horizon,Notice
+    from mastra.horizon import Notice
     if (type(inquiry) is not Inquiry or inquiry not in admitted or not inquiry.warrant
             or inquiry.prepared not in admitted or not inquiry.claims or not inquiry.withdrawals
-            or () not in inquiry.withdrawals or len({frozenset(w) for w in inquiry.withdrawals})!=len(inquiry.withdrawals)
-            or not all(_nat(n) and n for n in (prefix_budget,strategy_budget,cut_budget))):
-        raise DiscoveryHold('unadmitted horizon inquiry or invalid budgets')
+            or () not in inquiry.withdrawals or len({frozenset(w) for w in inquiry.withdrawals})!=len(inquiry.withdrawals)):
+        raise DiscoveryHold('unadmitted horizon inquiry')
     p,fs=_prepare(inquiry.prepared.root,admitted,root_limits or {})
     if p!=inquiry.prepared:raise DiscoveryHold('changed prepared horizon')
     scopes=tuple(f.scope for f in fs);first=fs[0];keys=first.rules.keys();at=dict(p.jurisdiction)
@@ -123,6 +123,22 @@ def read(inquiry,*,admitted,root_limits=None,prefix_budget=128,strategy_budget=6
     controls={v for f in fs for a in f.rules.values() for v in a.veto}
     if any(len(set(w))!=len(w) or not set(w)<=controls for w in inquiry.withdrawals):
         raise DiscoveryHold('unbound withdrawal vocabulary')
+    return p,fs,offices,tuple(news),demands,ordered
+
+
+def _still_admitted(inquiry,admitted,root_limits):
+    p=inquiry.prepared
+    if (inquiry not in admitted or p not in admitted or any(x not in admitted for x in
+            (*inquiry.records,*inquiry.offices,*inquiry.notices,*inquiry.claims))
+            or _prepare(p.root,admitted,root_limits or {})[0]!=p):
+        raise DiscoveryHold('changed local authority or constitution during horizon read')
+
+
+def read(inquiry,*,admitted,root_limits=None,prefix_budget=128,strategy_budget=64,cut_budget=2048):
+    from mastra.horizon import Horizon
+    if not all(_nat(n) and n for n in (prefix_budget,strategy_budget,cut_budget)):
+        raise DiscoveryHold('invalid horizon budgets')
+    p,fs,offices,news,demands,ordered=_inputs(inquiry,admitted,root_limits)
     out=[]
     for w in inquiry.withdrawals:
         result=Horizon.prospects(fs,offices,news,demands,correspondence=inquiry.warrant,
@@ -130,8 +146,5 @@ def read(inquiry,*,admitted,root_limits=None,prefix_budget=128,strategy_budget=6
             strategy_budget=strategy_budget,cut_budget=cut_budget)
         if set(result.origins)!=set(range(len(fs))):raise DiscoveryHold('lost historical scenario in actual Horizon')
         out.append((w,result))
-    if (inquiry not in admitted or p not in admitted or any(x not in admitted for x in
-            (*inquiry.records,*inquiry.offices,*inquiry.notices,*inquiry.claims))
-            or _prepare(p.root,admitted,root_limits or {})[0]!=p):
-        raise DiscoveryHold('changed local authority or constitution during horizon read')
+    _still_admitted(inquiry,admitted,root_limits)
     return Reading(inquiry,tuple(out))
