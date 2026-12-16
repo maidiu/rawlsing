@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A80_ACTUAL_SCIENTIFIC_STUDY_RECEIVING_AT_A79",
+  "status": "A81_RETAINED_SCIENTIFIC_POLICY_ACTUAL_24_PASS",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A80_ACTUAL_SCIENTIFIC_STUDY_RECEIVING_AT_A79",
+      "state": "A81_RETAINED_SCIENTIFIC_POLICY_ACTUAL_24_PASS",
       "lease": "PRINCIPAL_LAUNCH__EXPECTED_HEAD_REPOSITORY_CAS__NO_EXTERNAL_HOST_EXCLUSIVITY_OR_NATIVE_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A80_ACTUAL_SCIENTIFIC_STUDY_RECEIVING.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A81_RETAINED_SCIENTIFIC_POLICY_AND_CERTIFICATES.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "399dd3128521041869bc6d1a4ad99287f4836757",
+      "current_increment_code": "b70a081adba899711683dd0ead5ffa58abce046c",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -51,9 +51,10 @@
         "A77_PAIRED_RECEIVING_PROPOSAL.json",
         "A78_PAIRED_RECEIVING_PROPOSAL.json",
         "A79_PAIRED_RECEIVING_PROPOSAL.json",
-        "A80_PAIRED_RECEIVING_PROPOSAL.json"
+        "A80_PAIRED_RECEIVING_PROPOSAL.json",
+        "A81_PAIRED_RECEIVING_PROPOSAL.json"
       ],
-      "prior_increment": "3f884699fee2f743271699927abacf36ab2fa4fc",
+      "prior_increment": "399dd3128521041869bc6d1a4ad99287f4836757",
       "owner_patch": {
         "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A23_COMPOUND/A24_RECIPIENT_SHARED_READ.patch",
         "blob": "867d3e80269d388c6c70d767100b88ae8698816c",
@@ -84,15 +85,15 @@
         }
       },
       "effective_candidate": {
-        "commit": "399dd3128521041869bc6d1a4ad99287f4836757",
-        "tree": "1b627ffdc8f322d86984bf366b117682dd6a1667",
-        "locator": "https://github.com/maidiu/rawlsing/tree/399dd3128521041869bc6d1a4ad99287f4836757/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
-        "pinned_files": 400,
-        "tree_files": 402,
+        "commit": "b70a081adba899711683dd0ead5ffa58abce046c",
+        "tree": "905d676d34502b6863f319133f391ec1b2ef6d54",
+        "locator": "https://github.com/maidiu/rawlsing/tree/b70a081adba899711683dd0ead5ffa58abce046c/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
+        "pinned_files": 413,
+        "tree_files": 415,
         "readback": "ALL_PINNED_BLOBS_MATCH__TWO_METADATA_FILES",
-        "execution": "ACTUAL_5_DISTINCT_REPAIRED_TESTS_3_HASH_SEEDS; BROADER_A78_141_PASS_PRIOR_CUT; A80 exact A79 Study/transfer subset 6 PASS",
-        "package": "6d50a7a145706069f581261456b952a10dc2c607",
-        "package_install": "ACTUAL_OFFLINE_NO_DEPS_0_0_79_WHEEL_242_VERIFIED",
+        "execution": "A81_ACTUAL_24_SCOPED_PASS__FULL_COMBINED_NOT_RUN",
+        "package": "5fd6bca00702fcb002dffa07b67c9c2c95c42484",
+        "package_install": "A81_NOT_RUN__A79_OFFLINE_WHEEL_PRIOR_CUT",
         "native_receiving": "NOT_ESTABLISHED",
         "scoped_execution": {
           "receipt": "https://github.com/maidiu/rawlsing/blob/797f604016a3609b7b13ffae5a07b6137761e7d3/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261215_A60_ACTUAL_RESTORED_CONTRAST_AND_MATERIAL_SUFFIX.md",
@@ -280,6 +281,14 @@
           "D": "b9077b1d715d0f33beee4d4dd31b70a476a2cd9a"
         },
         "scope": "A79 actual subset"
+      },
+      "a81_receiving": {
+        "B": "a0e86eb70a1caf3c5dacd703662e18f35e48f3f2",
+        "tests": 24,
+        "seconds": 2.92,
+        "manifest": "3103bcd29369facc11632ee1e80705cccdd05eb5",
+        "source_owner": "d2209e66dbc85f7bc3cdd34e29b73e4619664176",
+        "scope": "Complete retained frames only"
       }
     },
     "B": {
@@ -707,7 +716,7 @@
           "scope": "A65 exact descriptive concept refinement, 5 peer numerical passes"
         }
       ],
-      "observed_head": "f8c7daf98e024f3043877be2555e8a4d01ca53ab",
+      "observed_head": "a0e86eb70a1caf3c5dacd703662e18f35e48f3f2",
       "pre_R4_state": {
         "state": "EXIT_FINITE_ROLE__B21_FINAL_INDEPENDENT_INTELLECTUAL_CHALLENGE_RECEIVED",
         "lease": "ROLE_BOUNDED__EXTERNAL_EXCLUSIVITY_NOT_ATTESTED"
