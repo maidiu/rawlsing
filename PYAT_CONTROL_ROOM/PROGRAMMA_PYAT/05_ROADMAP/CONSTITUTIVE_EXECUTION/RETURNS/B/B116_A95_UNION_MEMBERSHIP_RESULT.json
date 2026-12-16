@@ -1,0 +1,30 @@
+{
+  "cut": "d646e953468277b88354531dc8b78dc312c9aa66",
+  "source": "ec7e520108556c0f61aac1aa93916eb763b6f54d",
+  "fragment": "689f62188178642b849d89be234b6ebc50b66559",
+  "grade": "EXACT_VERIFIER_FUNCTIONS_GENERATED_WHEEL_AND_INSTALLED_TREE_NOT_AUTHOR_WHEEL",
+  "results": {
+    "wheel:baseline:original": "ACCEPTED",
+    "wheel:baseline:repaired": "ACCEPTED",
+    "wheel:unrecorded_python:original": "ACCEPTED",
+    "wheel:unrecorded_python:repaired": "REFUSED",
+    "wheel:unrecorded_data:original": "ACCEPTED",
+    "wheel:unrecorded_data:repaired": "REFUSED",
+    "wheel:unrecorded_dist_metadata:original": "ACCEPTED",
+    "wheel:unrecorded_dist_metadata:repaired": "REFUSED",
+    "wheel:duplicate_member:original": "ACCEPTED",
+    "wheel:duplicate_member:repaired": "REFUSED",
+    "wheel:missing_metadata:original": "ACCEPTED",
+    "wheel:missing_metadata:repaired": "REFUSED",
+    "installed:baseline:original": "ACCEPTED",
+    "installed:baseline:repaired": "ACCEPTED",
+    "installed:unrecorded_python:original": "ACCEPTED",
+    "installed:unrecorded_python:repaired": "REFUSED",
+    "installed:unrecorded_data:original": "ACCEPTED",
+    "installed:unrecorded_data:repaired": "REFUSED",
+    "installed:unrecorded_dist_metadata:original": "ACCEPTED",
+    "installed:unrecorded_dist_metadata:repaired": "REFUSED",
+    "installed:unrelated_dependency:original": "ACCEPTED",
+    "installed:unrelated_dependency:repaired": "ACCEPTED"
+  }
+}
