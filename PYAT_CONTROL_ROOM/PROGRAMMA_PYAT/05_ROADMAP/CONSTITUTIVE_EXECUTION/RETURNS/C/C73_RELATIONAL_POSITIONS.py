@@ -13,6 +13,7 @@ class TerminalIntent:
     formation: object
     constitution: object
     warrant: str  # prospective schedule under the terminal modeled laws
+    derivation: object | None = None
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,7 @@ class LineageTerminalIntent:
     family: object
     constitution: object
     warrant: str  # common prospective schedule, no choice of historical lineage
+    derivation: object | None = None
 
 
 @dataclass(frozen=True)
@@ -38,6 +40,9 @@ def fields(intent, *, admitted, history_limits=None, constitution_limits=None, l
     if type(intent) not in (TerminalIntent,LineageTerminalIntent) or intent not in admitted or not intent.warrant:
         raise DiscoveryHold('unadmitted historically conditioned constitution')
     c=intent.constitution
+    if intent.derivation is not None:
+        from C93_SITUATED_OPPORTUNITIES import verify
+        verify(intent,admitted=admitted,history_limits=history_limits,lineage_limits=lineage_limits)
     plural=type(intent) is LineageTerminalIntent
     if plural:
         from C86_LINEAGE_DISCOVERY import Family, receive, identity
@@ -77,6 +82,10 @@ def fields(intent, *, admitted, history_limits=None, constitution_limits=None, l
         raise DiscoveryHold('lost terminal historical alternative')
     if plural and any(x not in admitted for x in lineage_dependencies(intent)):
         raise DiscoveryHold('historical lineage admission changed during field construction')
+    if intent.derivation is not None:
+        from C93_SITUATED_OPPORTUNITIES import dependencies
+        if any(x not in admitted for x in dependencies(intent.derivation)):
+            raise DiscoveryHold('situated opportunity admission changed during field construction')
     return tuple(out)
 
 
