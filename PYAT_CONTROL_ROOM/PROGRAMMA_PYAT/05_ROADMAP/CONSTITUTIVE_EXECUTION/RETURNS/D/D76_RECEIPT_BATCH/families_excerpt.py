@@ -1,0 +1,181 @@
+"""Sharp event identification over finite count or rational probability laws.
+
+Inputs are qualified constraints on a common estimand, never a respondent join.
+A variable is a source-interpreted state, possibly an entire response pattern.
+"""
+from dataclasses import dataclass
+from fractions import Fraction as F
+from itertools import combinations, product
+from math import prod
+from typing import Hashable
+import z3 as z
+
+
+@dataclass(frozen=True)
+class Basis:
+    target: str
+    time: str
+    measure: str
+    alignment: str
+    # A finite frame needs actual common membership and count, never just N.
+    frame: tuple[str, int] | None = None
+
+    def __post_init__(self):
+        if not all((self.target, self.time, self.measure, self.alignment)):
+            raise ValueError("unqualified target")
+        if self.frame is not None and (not self.frame[0] or
+                type(self.frame[1]) is not int or self.frame[1] <= 0):
+            raise ValueError("finite membership")
+
+
+@dataclass(frozen=True)
+class Event:
+    axes: tuple[str, ...]
+    cells: frozenset[tuple[Hashable, ...]]
+
+
+def match(**values):
+    return Event(tuple(values), frozenset([tuple(values.values())]))
+
+
+@dataclass(frozen=True)
+class Bound:
+    basis: Basis
+    source: str
+    event: Event
+    lo: F
+    hi: F
+    given: Event = match()
+
+
+@dataclass(frozen=True)
+class Range:
+    lower: F | None
+    upper: F | None
+    may_be_undefined: bool
+    # Projections of extremal feasible laws. Never label these observations.
+    witnesses: tuple
+    cells: int
+    sources: tuple
+
+    def decide(self, threshold):
+        if self.may_be_undefined:
+            return "CONDITION_CAN_BE_EMPTY"
+        if self.lower >= threshold:
+            return "ROBUST_YES"
+        if self.upper < threshold:
+            return "ROBUST_NO"
+        return "DISCRIMINATING_EVIDENCE_NEEDED"
+
+
+class Inconsistent(ValueError):
+    pass
+
+
+class Held(RuntimeError):
+    pass
+
+
+def bags(domains, scopes):
+    """Min-fill elimination. Each separator is contained in a later bag."""
+    graph = {a: set() for a in domains}
+    for scope in scopes:
+        for a in scope:
+            graph[a].update(scope - {a})
+    out = []
+    while graph:
+        def cost(a):
+            n = graph[a]
+            return (sum(j not in graph[i] for i, j in combinations(n, 2)),
+                    prod(len(domains[i]) for i in n), a)
+        a = min(graph, key=cost)
+        n = graph.pop(a)
+        out.append((a, *sorted(n)))
+        for i in n:
+            graph[i].remove(a)
+            graph[i].update(n - {i})
+    return out
+
+
+def rational(v):
+    return F(v.as_long()) if z.is_int_value(v) else F(v.numerator_as_long(), v.denominator_as_long())
+
+
+def _system(domains, basis, bounds, questions, cell_budget, *, point=None, reserved=()):
+    """Compile local tables once for a specified set of projections."""
+    domains = {k: tuple(v) for k, v in domains.items()}
+    if not domains or any(not v or len(set(v)) != len(v) for v in domains.values()):
+        raise ValueError("invalid state domains")
+    def scope(e):
+        if len(set(e.axes)) != len(e.axes) or not domains.keys() >= set(e.axes):
+            raise ValueError("invalid axes")
+        for c in e.cells:
+            if len(c) != len(e.axes) or any(x not in domains[a] for a, x in zip(e.axes, c)):
+                raise ValueError("invalid cell")
+        return set(e.axes)
+
+    scopes = [scope(x) for x in questions]
+    for b in bounds:
+        if b.basis != basis or not b.source:
+            raise ValueError("unaligned evidence")
+        if any(type(x) not in (F, int) for x in (b.lo, b.hi)) or not 0 <= b.lo <= b.hi <= 1:
+            raise ValueError("exact probability interval required")
+        scopes.append(scope(b.event) | scope(b.given))
+    order = bags(domains, scopes)
+    size = sum(prod(len(domains[a]) for a in bag) for bag in order)
+    if size > cell_budget:
+        raise Held(f"unsearched: {size} local cells exceed budget")
+    tables = {}
+    conditions = []
+    integer = basis.frame is not None
+    total = z.IntVal(basis.frame[1]) if integer else z.Real("scale")
+    if not integer:
+        conditions.append(total >= 1)
+    def find(s):
+        return next(k for k in tables if s.issubset(k))
+    def projection(bag, axes):
+        result = {}
+        ix = [bag.index(a) for a in axes]
+        for cell, x in tables[bag].items():
+            result.setdefault(tuple(cell[i] for i in ix), []).append(x)
+        return {k: z.Sum(v) for k, v in result.items()}
+    # Reverse elimination builds a junction forest. Add the eliminated axis
+    # even for nonmaximal bags here so separators always have a parent.
+    for i, bag in enumerate(reversed(order)):
+        sep = bag[1:]
+        parent = find(set(sep)) if sep else None
+        make = z.FreshInt if integer else z.FreshReal
+        tables[bag] = t = {c: make(f"b{i}_{j}") for j, c in
+                           enumerate(product(*(domains[a] for a in bag)))}
+        conditions.extend(v >= 0 for v in t.values())
+        if reserved:
+            # Reserve these full rows before gluing the residual integer
+            # tables. Shared local cells must pay the entire multiplicity.
+            if not integer:
+                raise ValueError("row reservation requires finite counts")
+            for c,v in t.items():
+                conditions.append(v>=z.Sum([z.If(z.And(*(row[a]==domains[a].index(x)
+                    for a,x in zip(bag,c))),1,0) for row in reserved]))
+        if point is not None:
+            # A consistent choice of one positive row per bag can occur
+            # together in an extension by gluing those rows first.
+            conditions.append(z.Or(*(z.And(v>0,*(point[a]==domains[a].index(x)
+                for a,x in zip(bag,c))) for c,v in t.items())))
+        if parent is None:
+            conditions.append(z.Sum(list(t.values())) == total)
+        else:
+            l, r = projection(bag, sep), projection(parent, sep)
+            conditions.extend(l[k] == r[k] for k in l)
+
+    def mass(s, *events):
+        bag = find(s)
+        tests = [(tuple(bag.index(a) for a in e.axes), e.cells) for e in events]
+        return z.Sum([v for c, v in tables[bag].items()
+                      if all(tuple(c[i] for i in ix) in cells for ix, cells in tests)] + [z.IntVal(0)])
+    for b, s in zip(bounds, scopes[len(questions):]):
+        n, d = mass(s, b.event, b.given), mass(s, b.given)
+        for a, sign in ((F(b.lo), 1), (F(b.hi), -1)):
+            conditions.append(sign * a.denominator*n >= sign * a.numerator*d)
+    def marginal(axes):
+        return projection(find(set(axes)), axes)
+    return conditions, marginal, mass, size, total
