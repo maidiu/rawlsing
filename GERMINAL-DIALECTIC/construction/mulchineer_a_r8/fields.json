@@ -1,0 +1,114 @@
+{
+  "scope": "New actual co-exercise and independent adverse field, staged after seed formation. All prior receipts remain exact. Comparison probes are executed in forks and do not enter the formative history. Actual basal recoil after grip is granted, not inferred from a psychological trait. The new shared reconstitution is not yet authored here.",
+  "combined": {
+    "id": "home-2",
+    "person": "father",
+    "object": "rubber-ring",
+    "place": "home-floor",
+    "hand": {
+      "incoming": true,
+      "wait": false,
+      "response": "exchange"
+    },
+    "voice": {
+      "motif": "low-two-note-call",
+      "accept": true
+    },
+    "coupled": {
+      "accept": true
+    }
+  },
+  "adverse": {
+    "id": "grip-1",
+    "person": "unfamiliar-X",
+    "object": "tin-cup",
+    "place": "porch",
+    "hand": {
+      "incoming": true,
+      "wait": false,
+      "response": "grip",
+      "release": true
+    }
+  },
+  "probes": [
+    {
+      "id": "probe-home",
+      "person": "father",
+      "object": "rubber-ring",
+      "place": "home-floor",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      },
+      "voice": {
+        "motif": "low-two-note-call",
+        "accept": true
+      },
+      "coupled": {
+        "accept": true
+      }
+    },
+    {
+      "id": "probe-mara",
+      "person": "Mara",
+      "object": "blue-block",
+      "place": "garden",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "probe-jon",
+      "person": "Jon",
+      "object": "cloth-ball",
+      "place": "hall",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "probe-new",
+      "person": "unfamiliar-Y",
+      "object": "spool",
+      "place": "street",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "probe-no-current",
+      "person": "unfamiliar-Y",
+      "object": "spool",
+      "place": "street",
+      "hand": {
+        "incoming": false,
+        "wait": false,
+        "response": "exchange"
+      }
+    }
+  ],
+  "secular": {
+    "id": "secular-1",
+    "person": "singer-C",
+    "object": "phrase-3",
+    "place": "street-soul-session",
+    "music": {
+      "phrase": "phrase-3",
+      "pulse": "pulse-3",
+      "notes": [
+        53,
+        55,
+        58
+      ],
+      "beats": 3,
+      "accept": true
+    }
+  }
+}

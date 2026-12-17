@@ -64,6 +64,18 @@ class Encounter{
   if(effect.independent==="hand gripped and moved")this.add("independent",op("grip",t(person),t(o)));
   return act;
  }
+ couple(acts){
+  // A further material act actually consumes both own settled products.
+  // This is inherited compositional material physics, not a psychological trait.
+  if(!this.spec.coupled||!this.spec.body&&this.spec.body===false)return {state:"blocked",reason:"no coupled material surface"};
+  const actual=acts.map(a=>this.acts.find(x=>x.id===a.id));
+  if(actual.some(x=>!x))return {state:"blocked",reason:"no actual own products"};
+  const hand=actual.find(x=>["reach","reach_waiting"].includes(x.operation.op)&&x.effect.independent==="object passed back");
+  const voice=actual.find(x=>x.operation.op==="voice_continue"&&x.effect.independent==="independent answering voice");
+  if(!hand||!voice||hand.operation.target!==voice.operation.target||hand.operation.current!==voice.operation.current)return {state:"blocked",reason:"no actual returned object and answering voice in the same activity"};
+  const act={id:this.spec.id+"-a"+(this.acts.length+1),state:"settled",operation:{op:"coupled_exchange",target:hand.operation.target,current:hand.operation.current,object:hand.operation.object},inputs:[hand.id,voice.id],effect:{own:"own rhythmic pass of the actually returned object through the continuing vocal exchange",independent:this.spec.coupled.accept?"other catches and returns the object in the sounding turn":"other does not take up the combined pass"}};
+  this.acts.push(act);this.events.push({kind:"own_act",...clone(act)});this.events.push({kind:"independent_settlement",act:act.id,effect:act.effect.independent});return act;
+ }
  receipt(){return {id:this.spec.id,person:this.person,accessible:this.spec.access!==false,fullMaterial:clone(this.facts),events:clone(this.events),acts:clone(this.acts)};}
 }
 function fromAct(receipt,act){
@@ -106,13 +118,19 @@ class Medium{
   this.state.transactions.push({kind:"formation",receipt:receipt.id,act:act.id,node:id,shared:candidates.length===1});
   return id;
  }
- compose(receipt,children,meaning){
+ compose(receipt,children,meaning,actualCombined=null){
   this.bank(receipt);need(children.length>0&&children.every(id=>this.state.nodes[id]),"no actual constituents");
   // This is a historical joint organization: the children were exercised
   // in this same receipt, not a taxonomic list of persons.
   const leaves=[...new Set(children.flatMap(id=>this.leaves(id)))];
   need(leaves.every(id=>this.state.nodes[id].occurrences.some(o=>o.receipt===receipt.id)),"composition not actually co-exercised");
-  const id=this.addNode({kind:"composition",children,person:receipt.person,origin:receipt.id,meaning});
+  let product=null;
+  if(actualCombined){
+   need(receipt.acts.some(a=>eq(a,actualCombined))&&actualCombined.operation.op==="coupled_exchange"&&receipt.events.some(e=>e.kind==="independent_settlement"&&e.act===actualCombined.id),"unqualified combined act");
+   need(actualCombined.inputs.every(actId=>leaves.some(id=>this.state.nodes[id].occurrences.some(o=>o.receipt===receipt.id&&o.act===actId))),"combined product did not actually consume the constituent acts");
+   product={op:actualCombined.operation.op,origin:actualCombined.id,inputs:clone(actualCombined.inputs),effect:clone(actualCombined.effect)};
+  }
+  const id=this.addNode({kind:"composition",children,person:receipt.person,origin:receipt.id,meaning,product});
   this.state.roots.push(id);return id;
  }
  leaves(id){const n=this.state.nodes[id];need(n,"unknown node "+id);return n.kind==="constituent"?[id]:n.children.flatMap(x=>this.leaves(x));}
@@ -154,17 +172,8 @@ class Medium{
   const present=world.surface();if(!present.accessible)return {productions:[],compositions:[],settlements:[],interference:[]};
   const reachable=[...new Set(this.state.roots.flatMap(id=>this.leaves(id)))];
   const byNode=Object.fromEntries(reachable.map(id=>[id,this.candidates(id,present)]));
-  // Evaluate nested co-productions against the same actual encounter.
+  // Nested co-productions are resolved after actual leaf settlement.
   // Shared leaf identities are not counted repeatedly or given more votes.
-  const assembled=[];
-  const walk=id=>{
-   const n=this.state.nodes[id];
-   if(n.kind==="constituent")return byNode[id]??[];
-   if(n.person!==world.person)return [];
-   const groups=n.children.map(walk);if(groups.some(g=>g.length===0))return [];
-   const a=groups.flat();assembled.push({id,children:clone(n.children),actualConstituents:a.map(x=>({id:x.node,version:x.version,act:x.act}))});return a;
-  };
-  for(const id of this.state.roots)walk(id);
   // A constituent is also productive outside its old whole when its actual
   // consumed relation is available. Its historical parents remain intact.
   const productions=Object.values(byNode).flat(),uniq=new Map();
@@ -178,6 +187,24 @@ class Medium{
    if(x.length>1){interference.push({channel,acts:x});continue;}
    settlements.push({production:x[0],actual:world.perform(x[0].act)});
   }
+  const assembled=[],memo=new Map();
+  const walk=id=>{
+   if(memo.has(id))return memo.get(id);
+   const n=this.state.nodes[id];let a=[];
+   if(n.kind==="constituent"){
+    a=settlements.filter(s=>s.actual.state==="settled"&&s.production.consumers.some(c=>c.id===id)).map(s=>s.actual);
+   }else if(n.person===world.person){
+    const groups=n.children.map(walk);
+    if(groups.every(g=>g.length>0)){
+     const input=[...new Map(groups.flat().map(x=>[x.id,x])).values()];
+     const combined=n.product?world.couple(input):null;
+     assembled.push({id,children:clone(n.children),actualConstituentActs:input.map(x=>x.id),combined});
+     a=n.product?(combined.state==="settled"?[...input,combined]:[]):input;
+    }
+   }
+   memo.set(id,a);return a;
+  };
+  for(const id of this.state.roots)walk(id);
   return {productions,compositions:assembled,settlements,interference};
  }
  snapshot(){return clone(this.state);}
