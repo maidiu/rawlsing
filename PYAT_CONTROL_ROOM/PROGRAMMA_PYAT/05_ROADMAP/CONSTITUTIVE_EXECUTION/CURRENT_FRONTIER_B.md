@@ -70,4 +70,6 @@ B174: B171/B172 actual shared continuation and acquisition owners accept B173 ch
 
 B175: actual A116 discovered concept closure replay to B162 qualified conjunctive probes over explicit selected cases. Raw observed incidence never a negative, conflict-free class fact, or explanatory mechanism. A116 U03 exact local 3 tests plus 2 new bridge tests; reconstructed combined 89 PASS. 
 
-B176: exact A116+B149–175 source-only reconstruction, 1020 files and 56 B final runtime/test paths, all paths and hashes independently read back through Git tree. 89 local subset tests PASS; full source tree NOT_RUN; C91/C92 owner execution unresolved. A116 detached packaging untouched, not an installed or native candidate. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+B176: exact A116+B149–175 source-only reconstruction, 1020 files and 56 B final runtime/test paths, all paths and hashes independently read back through Git tree. 89 local subset tests PASS; full source tree NOT_RUN; C91/C92 owner execution unresolved. A116 detached packaging untouched, not an installed or native candidate. 
+
+B177: paired baseline/alternative historical interventions over B170/B173, shared natural initial conditions and drives, explicit admitted variable-specific overrides at cuts, exact joint effects and multiplicities, baseline-only evidence constraint. 93 reconstructed tests PASS including 100 randomized paired transition tables. TO YOU: ACTION NONE. MY STATE: CONTINUE.
