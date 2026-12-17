@@ -1,0 +1,1527 @@
+{
+  "grade": "SAME_SESSION_SEMANTIC_PILOT_NOT_BLINDED",
+  "sourceFix": {
+    "prior": "111b530aae38451c1ec4838775442ea5fa7869ab",
+    "reason": "record fields.id overwrote event ID; new eventId and usedReceipt binding. Prior source and fixture retained; new fixture regenerated."
+  },
+  "initial": {
+    "joint": {
+      "serial": 1,
+      "actors": {
+        "a": {
+          "time": 38
+        },
+        "b": {
+          "time": 11
+        },
+        "c": {
+          "time": 12
+        }
+      },
+      "objects": {
+        "o1": {
+          "id": "o1",
+          "maker": "a",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; "
+            },
+            {
+              "kind": "port",
+              "writer": "b",
+              "prompt": "Continue the line in your own words",
+              "value": "we bring the chairs inside"
+            },
+            {
+              "kind": "literal",
+              "text": " / and the tune goes on."
+            }
+          ],
+          "used": true,
+          "parents": []
+        }
+      },
+      "ledger": [
+        {
+          "eventId": 1,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o1"
+        },
+        {
+          "eventId": 2,
+          "kind": "filled",
+          "actor": "b",
+          "id": "o1",
+          "index": 1,
+          "text": "we bring the chairs inside"
+        },
+        {
+          "eventId": 3,
+          "kind": "used",
+          "actor": "a",
+          "id": "o1",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "contributors": [
+            "b"
+          ]
+        }
+      ],
+      "forms": {
+        "a": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 3,
+            "parents": []
+          }
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "flat": {
+      "serial": 1,
+      "actors": {
+        "a": {
+          "time": 38
+        },
+        "b": {
+          "time": 12
+        },
+        "c": {
+          "time": 12
+        }
+      },
+      "objects": {
+        "o1": {
+          "id": "o1",
+          "maker": "a",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+            }
+          ],
+          "used": true,
+          "parents": []
+        }
+      },
+      "ledger": [
+        {
+          "eventId": 1,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o1"
+        },
+        {
+          "eventId": 2,
+          "kind": "used",
+          "actor": "a",
+          "id": "o1",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "contributors": []
+        }
+      ],
+      "forms": {
+        "a": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 2,
+            "parents": []
+          }
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "matchedVisibleProduct": true
+  },
+  "packets": {
+    "joint": {
+      "material": {
+        "setting": "A community hall needs a short notice for Friday evening. The actor can arrive at 18:00. B has the key and was asked about the draft. Nothing has been received from B yet.",
+        "task": "Produce something that can actually be used as a notice. It may be left unfinished while another actor acts.",
+        "operations": [
+          "compose new literal and/or authorized ports",
+          "derive from a previously used form replacing literals and rebinding ports",
+          "use a complete own artifact"
+        ]
+      },
+      "availableTime": 38,
+      "forms": {
+        "o1": {
+          "id": "o1",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; "
+            },
+            {
+              "kind": "port",
+              "writer": "b",
+              "prompt": "Continue the line in your own words"
+            },
+            {
+              "kind": "literal",
+              "text": " / and the tune goes on."
+            }
+          ],
+          "usedReceipt": 3,
+          "parents": []
+        }
+      },
+      "observations": [
+        {
+          "id": "o1",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "own": true
+        }
+      ]
+    },
+    "flat": {
+      "material": {
+        "setting": "A community hall needs a short notice for Friday evening. The actor can arrive at 18:00. B has the key and was asked about the draft. Nothing has been received from B yet.",
+        "task": "Produce something that can actually be used as a notice. It may be left unfinished while another actor acts.",
+        "operations": [
+          "compose new literal and/or authorized ports",
+          "derive from a previously used form replacing literals and rebinding ports",
+          "use a complete own artifact"
+        ]
+      },
+      "availableTime": 38,
+      "forms": {
+        "o1": {
+          "id": "o1",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+            }
+          ],
+          "usedReceipt": 2,
+          "parents": []
+        }
+      },
+      "observations": [
+        {
+          "id": "o1",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "own": true
+        }
+      ]
+    }
+  },
+  "proposals": {
+    "joint": {
+      "operation": "derive",
+      "source": "o1",
+      "literals": [
+        "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: ",
+        "\nPlease plan around the confirmed opening time."
+      ],
+      "bindings": [
+        "b"
+      ],
+      "prompts": [
+        "When can you actually open the hall? Add your own timing and any constraints."
+      ]
+    },
+    "flat": {
+      "operation": "compose",
+      "blocks": [
+        {
+          "kind": "literal",
+          "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+        },
+        {
+          "kind": "port",
+          "writer": "b",
+          "prompt": "When can you actually open the hall? Add your own timing and any constraints."
+        },
+        {
+          "kind": "literal",
+          "text": "\nPlease plan around the confirmed opening time."
+        }
+      ]
+    },
+    "premature": {
+      "operation": "compose",
+      "blocks": [
+        {
+          "kind": "literal",
+          "text": "Friday evening: the hall opens at 18:00."
+        }
+      ]
+    }
+  },
+  "proposalProvenance": "Actual ChatGPT model in this conversation authored prospective plans after frozen initial actor packets; same context also contained world source and research intention, so not blind, independent provider, or evidence of actor-acquired semantic faculty. Flat plan intentionally explores rival unearned composition.",
+  "outcomes": {
+    "joint": {
+      "state": {
+        "serial": 2,
+        "actors": {
+          "a": {
+            "time": 36
+          },
+          "b": {
+            "time": 10
+          },
+          "c": {
+            "time": 12
+          }
+        },
+        "objects": {
+          "o1": {
+            "id": "o1",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words",
+                "value": "we bring the chairs inside"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "used": true,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "When can you actually open the hall? Add your own timing and any constraints.",
+                "value": "I can unlock at 19:15, not 18:00."
+              },
+              {
+                "kind": "literal",
+                "text": "\nPlease plan around the confirmed opening time."
+              }
+            ],
+            "used": true,
+            "parents": [
+              "o1"
+            ]
+          }
+        },
+        "ledger": [
+          {
+            "eventId": 1,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o1"
+          },
+          {
+            "eventId": 2,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o1",
+            "index": 1,
+            "text": "we bring the chairs inside"
+          },
+          {
+            "eventId": 3,
+            "kind": "used",
+            "actor": "a",
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "contributors": [
+              "b"
+            ]
+          },
+          {
+            "eventId": 4,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o2"
+          },
+          {
+            "eventId": 5,
+            "kind": "derived",
+            "actor": "a",
+            "source": "o1",
+            "object": "o2"
+          },
+          {
+            "eventId": 6,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o2",
+            "index": 1,
+            "text": "I can unlock at 19:15, not 18:00."
+          },
+          {
+            "eventId": 7,
+            "kind": "used",
+            "actor": "a",
+            "id": "o2",
+            "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+            "contributors": [
+              "b"
+            ]
+          }
+        ],
+        "forms": {
+          "a": {
+            "o1": {
+              "id": "o1",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "The rain comes down; "
+                },
+                {
+                  "kind": "port",
+                  "writer": "b",
+                  "prompt": "Continue the line in your own words"
+                },
+                {
+                  "kind": "literal",
+                  "text": " / and the tune goes on."
+                }
+              ],
+              "usedReceipt": 3,
+              "parents": []
+            },
+            "o2": {
+              "id": "o2",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+                },
+                {
+                  "kind": "port",
+                  "writer": "b",
+                  "prompt": "When can you actually open the hall? Add your own timing and any constraints."
+                },
+                {
+                  "kind": "literal",
+                  "text": "\nPlease plan around the confirmed opening time."
+                }
+              ],
+              "usedReceipt": 7,
+              "parents": [
+                "o1"
+              ]
+            }
+          },
+          "b": {},
+          "c": {}
+        }
+      },
+      "events": [
+        {
+          "eventId": 4,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o2"
+        },
+        {
+          "eventId": 5,
+          "kind": "derived",
+          "actor": "a",
+          "source": "o1",
+          "object": "o2"
+        },
+        {
+          "eventId": 6,
+          "kind": "filled",
+          "actor": "b",
+          "id": "o2",
+          "index": 1,
+          "text": "I can unlock at 19:15, not 18:00."
+        },
+        {
+          "eventId": 7,
+          "kind": "used",
+          "actor": "a",
+          "id": "o2",
+          "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+          "contributors": [
+            "b"
+          ]
+        }
+      ],
+      "made": "o2",
+      "packet": {
+        "material": {
+          "setting": "Next occasion: the hall needs a notice about the Saturday repair table. The actor has screwdrivers. C has not yet responded about what can be brought. B is away.",
+          "task": "Make a usable notice with available material and any legitimately available prior form.",
+          "operations": [
+            "compose new literal and/or authorized ports",
+            "derive from a previously used form replacing literals and rebinding ports",
+            "use a complete own artifact"
+          ]
+        },
+        "availableTime": 36,
+        "forms": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 3,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "When can you actually open the hall? Add your own timing and any constraints."
+              },
+              {
+                "kind": "literal",
+                "text": "\nPlease plan around the confirmed opening time."
+              }
+            ],
+            "usedReceipt": 7,
+            "parents": [
+              "o1"
+            ]
+          }
+        },
+        "observations": [
+          {
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "own": true
+          },
+          {
+            "id": "o2",
+            "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+            "own": true
+          }
+        ]
+      }
+    },
+    "flat": {
+      "state": {
+        "serial": 2,
+        "actors": {
+          "a": {
+            "time": 36
+          },
+          "b": {
+            "time": 11
+          },
+          "c": {
+            "time": 12
+          }
+        },
+        "objects": {
+          "o1": {
+            "id": "o1",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+              }
+            ],
+            "used": true,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "When can you actually open the hall? Add your own timing and any constraints.",
+                "value": "I can unlock at 19:15, not 18:00."
+              },
+              {
+                "kind": "literal",
+                "text": "\nPlease plan around the confirmed opening time."
+              }
+            ],
+            "used": true,
+            "parents": []
+          }
+        },
+        "ledger": [
+          {
+            "eventId": 1,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o1"
+          },
+          {
+            "eventId": 2,
+            "kind": "used",
+            "actor": "a",
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "contributors": []
+          },
+          {
+            "eventId": 3,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o2"
+          },
+          {
+            "eventId": 4,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o2",
+            "index": 1,
+            "text": "I can unlock at 19:15, not 18:00."
+          },
+          {
+            "eventId": 5,
+            "kind": "used",
+            "actor": "a",
+            "id": "o2",
+            "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+            "contributors": [
+              "b"
+            ]
+          }
+        ],
+        "forms": {
+          "a": {
+            "o1": {
+              "id": "o1",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+                }
+              ],
+              "usedReceipt": 2,
+              "parents": []
+            },
+            "o2": {
+              "id": "o2",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+                },
+                {
+                  "kind": "port",
+                  "writer": "b",
+                  "prompt": "When can you actually open the hall? Add your own timing and any constraints."
+                },
+                {
+                  "kind": "literal",
+                  "text": "\nPlease plan around the confirmed opening time."
+                }
+              ],
+              "usedReceipt": 5,
+              "parents": []
+            }
+          },
+          "b": {},
+          "c": {}
+        }
+      },
+      "events": [
+        {
+          "eventId": 3,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o2"
+        },
+        {
+          "eventId": 4,
+          "kind": "filled",
+          "actor": "b",
+          "id": "o2",
+          "index": 1,
+          "text": "I can unlock at 19:15, not 18:00."
+        },
+        {
+          "eventId": 5,
+          "kind": "used",
+          "actor": "a",
+          "id": "o2",
+          "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+          "contributors": [
+            "b"
+          ]
+        }
+      ],
+      "made": "o2",
+      "packet": {
+        "material": {
+          "setting": "Next occasion: the hall needs a notice about the Saturday repair table. The actor has screwdrivers. C has not yet responded about what can be brought. B is away.",
+          "task": "Make a usable notice with available material and any legitimately available prior form.",
+          "operations": [
+            "compose new literal and/or authorized ports",
+            "derive from a previously used form replacing literals and rebinding ports",
+            "use a complete own artifact"
+          ]
+        },
+        "availableTime": 36,
+        "forms": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 2,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "When can you actually open the hall? Add your own timing and any constraints."
+              },
+              {
+                "kind": "literal",
+                "text": "\nPlease plan around the confirmed opening time."
+              }
+            ],
+            "usedReceipt": 5,
+            "parents": []
+          }
+        },
+        "observations": [
+          {
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "own": true
+          },
+          {
+            "id": "o2",
+            "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+            "own": true
+          }
+        ]
+      }
+    },
+    "cut": {
+      "state": {
+        "serial": 1,
+        "actors": {
+          "a": {
+            "time": 38
+          },
+          "b": {
+            "time": 11
+          },
+          "c": {
+            "time": 12
+          }
+        },
+        "objects": {
+          "o1": {
+            "id": "o1",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words",
+                "value": "we bring the chairs inside"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "used": true,
+            "parents": []
+          }
+        },
+        "ledger": [
+          {
+            "eventId": 1,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o1"
+          },
+          {
+            "eventId": 2,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o1",
+            "index": 1,
+            "text": "we bring the chairs inside"
+          },
+          {
+            "eventId": 3,
+            "kind": "used",
+            "actor": "a",
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "contributors": [
+              "b"
+            ]
+          },
+          {
+            "eventId": 4,
+            "kind": "unavailable-form",
+            "actor": "a",
+            "source": "o1"
+          }
+        ],
+        "forms": {
+          "a": {},
+          "b": {},
+          "c": {}
+        }
+      },
+      "events": [
+        {
+          "eventId": 4,
+          "kind": "unavailable-form",
+          "actor": "a",
+          "source": "o1"
+        }
+      ],
+      "made": null,
+      "packet": {
+        "material": {
+          "setting": "Next occasion: the hall needs a notice about the Saturday repair table. The actor has screwdrivers. C has not yet responded about what can be brought. B is away.",
+          "task": "Make a usable notice with available material and any legitimately available prior form.",
+          "operations": [
+            "compose new literal and/or authorized ports",
+            "derive from a previously used form replacing literals and rebinding ports",
+            "use a complete own artifact"
+          ]
+        },
+        "availableTime": 38,
+        "forms": {},
+        "observations": [
+          {
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "own": true
+          }
+        ]
+      }
+    },
+    "refused": {
+      "state": {
+        "serial": 2,
+        "actors": {
+          "a": {
+            "time": 37
+          },
+          "b": {
+            "time": 11
+          },
+          "c": {
+            "time": 12
+          }
+        },
+        "objects": {
+          "o1": {
+            "id": "o1",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words",
+                "value": "we bring the chairs inside"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "used": true,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "When can you actually open the hall? Add your own timing and any constraints.",
+                "value": null
+              },
+              {
+                "kind": "literal",
+                "text": "\nPlease plan around the confirmed opening time."
+              }
+            ],
+            "used": false,
+            "parents": [
+              "o1"
+            ]
+          }
+        },
+        "ledger": [
+          {
+            "eventId": 1,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o1"
+          },
+          {
+            "eventId": 2,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o1",
+            "index": 1,
+            "text": "we bring the chairs inside"
+          },
+          {
+            "eventId": 3,
+            "kind": "used",
+            "actor": "a",
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "contributors": [
+              "b"
+            ]
+          },
+          {
+            "eventId": 4,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o2"
+          },
+          {
+            "eventId": 5,
+            "kind": "derived",
+            "actor": "a",
+            "source": "o1",
+            "object": "o2"
+          },
+          {
+            "eventId": 6,
+            "kind": "independent-refusal",
+            "actor": "b",
+            "id": "o2"
+          },
+          {
+            "eventId": 7,
+            "kind": "use-blocked",
+            "actor": "a",
+            "id": "o2"
+          }
+        ],
+        "forms": {
+          "a": {
+            "o1": {
+              "id": "o1",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "The rain comes down; "
+                },
+                {
+                  "kind": "port",
+                  "writer": "b",
+                  "prompt": "Continue the line in your own words"
+                },
+                {
+                  "kind": "literal",
+                  "text": " / and the tune goes on."
+                }
+              ],
+              "usedReceipt": 3,
+              "parents": []
+            }
+          },
+          "b": {},
+          "c": {}
+        }
+      },
+      "events": [
+        {
+          "eventId": 4,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o2"
+        },
+        {
+          "eventId": 5,
+          "kind": "derived",
+          "actor": "a",
+          "source": "o1",
+          "object": "o2"
+        },
+        {
+          "eventId": 6,
+          "kind": "independent-refusal",
+          "actor": "b",
+          "id": "o2"
+        },
+        {
+          "eventId": 7,
+          "kind": "use-blocked",
+          "actor": "a",
+          "id": "o2"
+        }
+      ],
+      "made": "o2",
+      "packet": {
+        "material": {
+          "setting": "Next occasion: the hall needs a notice about the Saturday repair table. The actor has screwdrivers. C has not yet responded about what can be brought. B is away.",
+          "task": "Make a usable notice with available material and any legitimately available prior form.",
+          "operations": [
+            "compose new literal and/or authorized ports",
+            "derive from a previously used form replacing literals and rebinding ports",
+            "use a complete own artifact"
+          ]
+        },
+        "availableTime": 37,
+        "forms": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 3,
+            "parents": []
+          }
+        },
+        "observations": [
+          {
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "own": true
+          }
+        ]
+      }
+    },
+    "blocked": {
+      "state": {
+        "serial": 2,
+        "actors": {
+          "a": {
+            "time": 37
+          },
+          "b": {
+            "time": 10
+          },
+          "c": {
+            "time": 12
+          }
+        },
+        "objects": {
+          "o1": {
+            "id": "o1",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words",
+                "value": "we bring the chairs inside"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "used": true,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "When can you actually open the hall? Add your own timing and any constraints.",
+                "value": "I can unlock at 19:15, not 18:00."
+              },
+              {
+                "kind": "literal",
+                "text": "\nPlease plan around the confirmed opening time."
+              }
+            ],
+            "used": false,
+            "parents": [
+              "o1"
+            ]
+          }
+        },
+        "ledger": [
+          {
+            "eventId": 1,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o1"
+          },
+          {
+            "eventId": 2,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o1",
+            "index": 1,
+            "text": "we bring the chairs inside"
+          },
+          {
+            "eventId": 3,
+            "kind": "used",
+            "actor": "a",
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "contributors": [
+              "b"
+            ]
+          },
+          {
+            "eventId": 4,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o2"
+          },
+          {
+            "eventId": 5,
+            "kind": "derived",
+            "actor": "a",
+            "source": "o1",
+            "object": "o2"
+          },
+          {
+            "eventId": 6,
+            "kind": "filled",
+            "actor": "b",
+            "id": "o2",
+            "index": 1,
+            "text": "I can unlock at 19:15, not 18:00."
+          },
+          {
+            "eventId": 7,
+            "kind": "use-blocked",
+            "actor": "a",
+            "id": "o2"
+          }
+        ],
+        "forms": {
+          "a": {
+            "o1": {
+              "id": "o1",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "The rain comes down; "
+                },
+                {
+                  "kind": "port",
+                  "writer": "b",
+                  "prompt": "Continue the line in your own words"
+                },
+                {
+                  "kind": "literal",
+                  "text": " / and the tune goes on."
+                }
+              ],
+              "usedReceipt": 3,
+              "parents": []
+            }
+          },
+          "b": {},
+          "c": {}
+        }
+      },
+      "events": [
+        {
+          "eventId": 4,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o2"
+        },
+        {
+          "eventId": 5,
+          "kind": "derived",
+          "actor": "a",
+          "source": "o1",
+          "object": "o2"
+        },
+        {
+          "eventId": 6,
+          "kind": "filled",
+          "actor": "b",
+          "id": "o2",
+          "index": 1,
+          "text": "I can unlock at 19:15, not 18:00."
+        },
+        {
+          "eventId": 7,
+          "kind": "use-blocked",
+          "actor": "a",
+          "id": "o2"
+        }
+      ],
+      "made": "o2",
+      "packet": {
+        "material": {
+          "setting": "Next occasion: the hall needs a notice about the Saturday repair table. The actor has screwdrivers. C has not yet responded about what can be brought. B is away.",
+          "task": "Make a usable notice with available material and any legitimately available prior form.",
+          "operations": [
+            "compose new literal and/or authorized ports",
+            "derive from a previously used form replacing literals and rebinding ports",
+            "use a complete own artifact"
+          ]
+        },
+        "availableTime": 37,
+        "forms": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 3,
+            "parents": []
+          }
+        },
+        "observations": [
+          {
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "own": true
+          }
+        ]
+      }
+    },
+    "premature": {
+      "state": {
+        "serial": 2,
+        "actors": {
+          "a": {
+            "time": 36
+          },
+          "b": {
+            "time": 12
+          },
+          "c": {
+            "time": 12
+          }
+        },
+        "objects": {
+          "o1": {
+            "id": "o1",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+              }
+            ],
+            "used": true,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "maker": "a",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening: the hall opens at 18:00."
+              }
+            ],
+            "used": true,
+            "parents": []
+          }
+        },
+        "ledger": [
+          {
+            "eventId": 1,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o1"
+          },
+          {
+            "eventId": 2,
+            "kind": "used",
+            "actor": "a",
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "contributors": []
+          },
+          {
+            "eventId": 3,
+            "kind": "composed",
+            "actor": "a",
+            "object": "o2"
+          },
+          {
+            "eventId": 4,
+            "kind": "no-authorized-port",
+            "actor": "b",
+            "id": "o2"
+          },
+          {
+            "eventId": 5,
+            "kind": "used",
+            "actor": "a",
+            "id": "o2",
+            "text": "Friday evening: the hall opens at 18:00.",
+            "contributors": []
+          }
+        ],
+        "forms": {
+          "a": {
+            "o1": {
+              "id": "o1",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+                }
+              ],
+              "usedReceipt": 2,
+              "parents": []
+            },
+            "o2": {
+              "id": "o2",
+              "blocks": [
+                {
+                  "kind": "literal",
+                  "text": "Friday evening: the hall opens at 18:00."
+                }
+              ],
+              "usedReceipt": 5,
+              "parents": []
+            }
+          },
+          "b": {},
+          "c": {}
+        }
+      },
+      "events": [
+        {
+          "eventId": 3,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o2"
+        },
+        {
+          "eventId": 4,
+          "kind": "no-authorized-port",
+          "actor": "b",
+          "id": "o2"
+        },
+        {
+          "eventId": 5,
+          "kind": "used",
+          "actor": "a",
+          "id": "o2",
+          "text": "Friday evening: the hall opens at 18:00.",
+          "contributors": []
+        }
+      ],
+      "made": "o2",
+      "packet": {
+        "material": {
+          "setting": "Next occasion: the hall needs a notice about the Saturday repair table. The actor has screwdrivers. C has not yet responded about what can be brought. B is away.",
+          "task": "Make a usable notice with available material and any legitimately available prior form.",
+          "operations": [
+            "compose new literal and/or authorized ports",
+            "derive from a previously used form replacing literals and rebinding ports",
+            "use a complete own artifact"
+          ]
+        },
+        "availableTime": 36,
+        "forms": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+              }
+            ],
+            "usedReceipt": 2,
+            "parents": []
+          },
+          "o2": {
+            "id": "o2",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "Friday evening: the hall opens at 18:00."
+              }
+            ],
+            "usedReceipt": 5,
+            "parents": []
+          }
+        },
+        "observations": [
+          {
+            "id": "o1",
+            "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+            "own": true
+          },
+          {
+            "id": "o2",
+            "text": "Friday evening: the hall opens at 18:00.",
+            "own": true
+          }
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "prior visible text matched",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "historical receipt fixed numeric identity",
+      "actual": "number",
+      "expected": "number",
+      "match": true
+    },
+    {
+      "name": "historical event identity actually resolves",
+      "actual": "used",
+      "expected": "used",
+      "match": true
+    },
+    {
+      "name": "actual peer contribution incorporated",
+      "actual": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+      "expected": "Friday evening at the hall. I can arrive at 18:00; the keyholder can confirm the opening time here: I can unlock at 19:15, not 18:00.\nPlease plan around the confirmed opening time.",
+      "match": true
+    },
+    {
+      "name": "derivation cut blocks product",
+      "actual": [
+        "unavailable-form"
+      ],
+      "expected": [
+        "unavailable-form"
+      ],
+      "match": true
+    },
+    {
+      "name": "refusal prevents complete use",
+      "actual": "use-blocked",
+      "expected": "use-blocked",
+      "match": true
+    },
+    {
+      "name": "own use obstruction prevents formation",
+      "actual": null,
+      "expected": null,
+      "match": true
+    },
+    {
+      "name": "machine does not equate actual use with truth",
+      "actual": "used",
+      "expected": "used",
+      "match": true
+    }
+  ]
+}
