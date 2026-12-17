@@ -1,0 +1,468 @@
+{
+  "checks": [
+    {
+      "name": "matched actual exploratory acts",
+      "match": true
+    },
+    {
+      "name": "matched marginal received token counts",
+      "match": true
+    },
+    {
+      "name": "matched total physical renewal events",
+      "match": true
+    },
+    {
+      "name": "opposite historically acquired precursor",
+      "match": true
+    },
+    {
+      "name": "opposite world formation",
+      "match": true
+    },
+    {
+      "name": "balanced history no specific precursor",
+      "match": true
+    },
+    {
+      "name": "exact replay alias",
+      "match": true
+    },
+    {
+      "name": "passive identical visible cues no own precursor",
+      "match": true
+    },
+    {
+      "name": "independent refusal prevents precursor formation",
+      "match": true
+    },
+    {
+      "name": "withholding prevents precursor formation",
+      "match": true
+    },
+    {
+      "name": "late receipt prevents formation",
+      "match": true
+    },
+    {
+      "name": "cut earlier renewal prevents precursor formation",
+      "match": true
+    },
+    {
+      "name": "ownership hidden from actor cannot alter formation",
+      "match": true
+    },
+    {
+      "name": "no current no precursor even though learned",
+      "match": true
+    },
+    {
+      "name": "live initiates condition and sustains without further starts",
+      "match": true
+    },
+    {
+      "name": "live restores local current",
+      "match": true
+    },
+    {
+      "name": "reversed world extinguishes exercise despite standing acquisition",
+      "match": true
+    },
+    {
+      "name": "appropriately reversed history remains productive",
+      "match": true
+    },
+    {
+      "name": "refusal leaves attempted activity but no independently produced token",
+      "match": true
+    },
+    {
+      "name": "withholding separates production from access",
+      "match": true
+    },
+    {
+      "name": "capture preserves own activity despite other appropriation",
+      "match": true
+    },
+    {
+      "name": "capture changes actual product ownership",
+      "match": true
+    },
+    {
+      "name": "cut acquired precursor removes actual production",
+      "match": true
+    },
+    {
+      "name": "balanced history no production by this route",
+      "match": true
+    },
+    {
+      "name": "material budget limits local renewal",
+      "match": true
+    },
+    {
+      "name": "standing precursor survives world obstruction",
+      "match": true
+    },
+    {
+      "name": "resource balances",
+      "match": true
+    }
+  ],
+  "selection": {
+    "direct": {
+      "matrix": [
+        [
+          0.66666667,
+          0
+        ],
+        [
+          0,
+          0.66666667
+        ]
+      ],
+      "cold": [
+        0,
+        1
+      ]
+    },
+    "reverse": {
+      "matrix": [
+        [
+          0,
+          0.66666667
+        ],
+        [
+          0.66666667,
+          0
+        ]
+      ],
+      "cold": [
+        1,
+        0
+      ]
+    },
+    "balanced": {
+      "matrix": [
+        [
+          0.33333334,
+          0.33333334
+        ],
+        [
+          0.33333334,
+          0.33333334
+        ]
+      ],
+      "cold": [
+        null,
+        null
+      ]
+    },
+    "replay": {
+      "matrix": [
+        [
+          0.66666667,
+          0
+        ],
+        [
+          0,
+          0.66666667
+        ]
+      ],
+      "cold": [
+        0,
+        1
+      ]
+    },
+    "passive": {
+      "matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cold": [
+        null,
+        null
+      ]
+    },
+    "refused": {
+      "matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cold": [
+        null,
+        null
+      ]
+    },
+    "withheld": {
+      "matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cold": [
+        null,
+        null
+      ]
+    },
+    "late": {
+      "matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cold": [
+        null,
+        null
+      ]
+    },
+    "cutRenewal": {
+      "matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "cold": [
+        null,
+        null
+      ]
+    },
+    "captured": {
+      "matrix": [
+        [
+          0.66666667,
+          0
+        ],
+        [
+          0,
+          0.66666667
+        ]
+      ],
+      "cold": [
+        0,
+        1
+      ]
+    }
+  },
+  "arms": {
+    "live": {
+      "acts": 8,
+      "settled": 8,
+      "final": [
+        100,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 40,
+        "remaining": 27.8,
+        "cost": {
+          "start": 1,
+          "act": 8,
+          "renew": 3.2
+        },
+        "residual": 0
+      }
+    },
+    "reversedWorld": {
+      "acts": 2,
+      "settled": 2,
+      "final": [
+        1.679616,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 40,
+        "remaining": 37,
+        "cost": {
+          "start": 1,
+          "act": 2,
+          "renew": 0
+        },
+        "residual": 0
+      }
+    },
+    "reversedHistory": {
+      "acts": 8,
+      "settled": 8,
+      "final": [
+        100,
+        0
+      ],
+      "first": 1,
+      "account": {
+        "initial": 40,
+        "remaining": 27.8,
+        "cost": {
+          "start": 1,
+          "act": 8,
+          "renew": 3.2
+        },
+        "residual": 0
+      }
+    },
+    "refused": {
+      "acts": 2,
+      "settled": 0,
+      "final": [
+        1.679616,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 40,
+        "remaining": 37,
+        "cost": {
+          "start": 1,
+          "act": 2,
+          "renew": 0
+        },
+        "residual": 0
+      }
+    },
+    "withheld": {
+      "acts": 2,
+      "settled": 2,
+      "final": [
+        1.679616,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 40,
+        "remaining": 37,
+        "cost": {
+          "start": 1,
+          "act": 2,
+          "renew": 0
+        },
+        "residual": 0
+      }
+    },
+    "capture": {
+      "acts": 8,
+      "settled": 8,
+      "final": [
+        100,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 40,
+        "remaining": 27.8,
+        "cost": {
+          "start": 1,
+          "act": 8,
+          "renew": 3.2
+        },
+        "residual": 0
+      }
+    },
+    "noPrecursor": {
+      "acts": 0,
+      "settled": 0,
+      "final": [
+        1.679616,
+        0
+      ],
+      "first": null,
+      "account": {
+        "initial": 40,
+        "remaining": 39,
+        "cost": {
+          "start": 1,
+          "act": 0,
+          "renew": 0
+        },
+        "residual": 0
+      }
+    },
+    "noContrast": {
+      "acts": 0,
+      "settled": 0,
+      "final": [
+        1.679616,
+        0
+      ],
+      "first": null,
+      "account": {
+        "initial": 40,
+        "remaining": 39,
+        "cost": {
+          "start": 1,
+          "act": 0,
+          "renew": 0
+        },
+        "residual": 0
+      }
+    },
+    "ends": {
+      "acts": 5,
+      "settled": 3,
+      "final": [
+        7.776,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 40,
+        "remaining": 32.8,
+        "cost": {
+          "start": 1,
+          "act": 5,
+          "renew": 1.2
+        },
+        "residual": 0
+      }
+    },
+    "scarce": {
+      "acts": 2,
+      "settled": 2,
+      "final": [
+        4.6656,
+        0
+      ],
+      "first": 0,
+      "account": {
+        "initial": 4,
+        "remaining": 0.2,
+        "cost": {
+          "start": 1,
+          "act": 2,
+          "renew": 0.8
+        },
+        "residual": 0
+      }
+    }
+  },
+  "deterministic": true,
+  "seedBlob": "1376b59cf0ab3111136c644f8a98dca567db7eb0"
+}
