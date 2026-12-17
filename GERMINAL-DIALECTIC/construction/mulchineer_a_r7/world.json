@@ -1,0 +1,92 @@
+{
+  "scope": "New synthetic independent offer and material conditions. The whole practice and its actual unavailable material means are given; possible constituent determinations are not enumerated in actor-local projection. The own ordinary printing is granted and physically records actual impressions. The initial choice of live/snapshot basal product is an experimental difference in actually made material, not a model's inferred desire. The reply policy is scripted for this focused recruitment test; R6 separately has question-dependent world settlement.",
+  "initial": {
+    "tick": 0,
+    "sources": {
+      "radio": {
+        "owner": "radio coordinator",
+        "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "visible": true,
+        "variable": true,
+        "join": true,
+        "copy": true,
+        "invite": false
+      },
+      "other": {
+        "owner": "another maker",
+        "text": "I can answer questions about a different practice.",
+        "visible": true,
+        "variable": true,
+        "join": true,
+        "copy": true,
+        "invite": true,
+        "offer": "I can answer questions about a different practice."
+      }
+    },
+    "actor": {
+      "ownStripAvailable": true,
+      "invitationChannelAvailable": true
+    }
+  },
+  "events": [
+    {
+      "tick": 1,
+      "source": "radio",
+      "patch": {
+        "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+        "invite": true,
+        "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+      },
+      "reason": "The independent coordinator offers a reply while retaining the original contribution."
+    }
+  ],
+  "invitationPolicy": {
+    "radio": {
+      "owner": "radio coordinator",
+      "reply": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+      "delay": 1,
+      "accept": true
+    },
+    "other": {
+      "owner": "another maker",
+      "reply": "This is an independent reply from the unconnected maker.",
+      "delay": 1,
+      "accept": true
+    }
+  },
+  "projection": {
+    "accessible": true,
+    "source": "radio",
+    "sourceText": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+    "terms": {
+      "rehearsal": {
+        "label": "rehearsing radio scripts together"
+      },
+      "booth": {
+        "label": "using the station booth"
+      }
+    },
+    "facts": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "term": "rehearsal"
+          },
+          {
+            "term": "booth"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "term": "booth"
+          }
+        ]
+      }
+    ]
+  },
+  "ordinaryOwnText": "Notes on the community radio theatre:"
+}
