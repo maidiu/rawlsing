@@ -80,6 +80,61 @@ def _formation(component,point):
     return t.formation
 
 
+def _formation_reader():
+    """Operation-local exact structural lookup; never an admission receipt."""
+    from C72_HISTORICAL_FORMATION import Formation, HistoryIntent, Continuity, Lineage
+    from C86_LINEAGE_DISCOVERY import Family, KINDS
+    from C74_INTERPENETRATION import Component, OriginChoice
+    tables={};remaining=131072
+    def key_ok(x):
+        return type(x) in (int,str) or (type(x) is tuple and all(key_ok(v) for v in x))
+    def qualifies(f):
+        if type(f) is not Formation or type(f.state) is not str:return False
+        if f.state!='COMPATIBLE_BOUNDED_FORMATIONS':return True
+        h=f.intent
+        if type(h) is not HistoryIntent or type(h.continuities) is not tuple:return False
+        for c in h.continuities:
+            if type(c) is not Continuity or type(c.before) is not int or type(c.after) is not int:return False
+            for k in KINDS:
+                groups=getattr(c,k)
+                if type(groups) is not tuple:return False
+                for g in groups:
+                    if (type(g) is not Lineage or type(g.before) is not tuple or type(g.after) is not tuple
+                            or any(type(v) is not str for v in (*g.before,*g.after))):return False
+        return True
+    def read(component,point):
+        nonlocal remaining
+        if type(component) is not Component or type(point) is not OriginChoice:return _formation(component,point)
+        t=component.terminal
+        if type(t) is not LineageTerminalIntent or type(t.family) is not Family:return _formation(component,point)
+        try:
+            if not key_ok(point.lineage):return _formation(component,point)
+        except RecursionError:return _formation(component,point)
+        forms=t.family.formations
+        if type(forms) is not tuple or len(forms)<16:return _formation(component,point)
+        k=id(t)
+        if k not in tables:
+            if len(tables)>=128 or len(forms)>remaining:return _formation(component,point)
+            # Validate only identity-bearing structure, not irrelevant state payloads.
+            # No foreign equality or hash during qualification.
+            try:qualified=all(qualifies(f) for f in forms)
+            except AttributeError:qualified=False
+            if not qualified:
+                tables[k]=(t,forms,None)
+            else:
+                index={}
+                for f in forms:
+                    if f.state=='COMPATIBLE_BOUNDED_FORMATIONS':
+                        index.setdefault(identity(f.intent),[]).append(f)
+                tables[k]=(t,forms,index);remaining-=len(forms)
+        owner,original,index=tables[k]
+        if owner is not t or original is not forms or index is None:return _formation(component,point)
+        hits=index.get(point.lineage,())
+        if len(hits)!=1:raise DiscoveryHold('unbound trajectory lineage')
+        return hits[0]
+    return read
+
+
 def _state_value(feature,formation,k,node):
     state=formation.states[k][node[0]];epoch=formation.intent.epochs[k]
     if feature.kind=='cumulative-changes':
@@ -123,6 +178,7 @@ def _search(s,domains,*,admitted,node_budget,edge_budget):
         epochs=t.family.prepared.search.epochs if type(t) is LineageTerminalIntent else t.formation.intent.epochs
         if tuple(cut.ticks[i] for cut in s.cuts)!=tuple(e.tick for e in epochs):
             raise DiscoveryHold('incomplete or changed local epoch alignment')
+    formation=_formation_reader()
     by_cut=[[] for _ in s.cuts];keys=set()
     for e in s.evidence:
         if (type(e) is not Evidence or e not in admitted or not e.key or e.key in keys or not e.warrant or not e.receipt
@@ -138,7 +194,7 @@ def _search(s,domains,*,admitted,node_budget,edge_budget):
             # Validate every local domain, even if terminal joint support is empty
             # or another constraint already defeats the history.
             for point in domains[ix[f.component]]:
-                h=_formation(components[ix[f.component]],point)
+                h=formation(components[ix[f.component]],point)
                 _state_value(f,h,e.cut,h.layers[e.cut][0])
         by_cut[e.cut].append(e)
     graphs=[];vn=ve=0
@@ -146,7 +202,7 @@ def _search(s,domains,*,admitted,node_budget,edge_budget):
         return Prepared(s,() if stopped else tuple(graphs),() if stopped else tuple(g.origin for g in graphs if g.path_count),
                         vn,ve,node_budget,edge_budget,'UNSEARCHED' if stopped else 'COMPLETE_BOUNDED_JOINT_TRAJECTORIES')
     for row in p.rows:
-        hs=tuple(_formation(c,q) for c,q in zip(components,row.choices));n=len(s.cuts)
+        hs=tuple(formation(c,q) for c,q in zip(components,row.choices));n=len(s.cuts)
         cache={}
         def valid(k,dest,src=None):
             for e in by_cut[k]:

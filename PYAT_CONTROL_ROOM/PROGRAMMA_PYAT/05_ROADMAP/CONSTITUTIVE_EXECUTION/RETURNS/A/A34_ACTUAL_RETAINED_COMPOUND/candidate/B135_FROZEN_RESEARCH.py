@@ -20,11 +20,14 @@ def reopen(study, history, *, expected_cut):
     rivals, signals = _reopen(study, history[-1], cut)
     if not 2 <= len(rivals) <= 8 or not 1 <= len(signals) <= 32:
         raise Held('plural active scientific rivals and bounded original grounds required')
-    if read_cut(study)['cut'] != expected_cut:
-        raise Held('changed scientific grounds during reopening')
     origin = dict(kind='FROZEN_CONTINUING_RESEARCH',cut=expected_cut,
                   record_id=parent,signals=signals)
-    compiled = dict(reason='Reopened operational rivals from continuing scientific inquiry',
-                    rivals=rivals)
+    from B147_FROZEN_CONCEPTS import active_packet
+    compiled = active_packet(history,rivals,cut['domains'],signals)
+    if compiled.get('concepts'):
+        from B144_CONCEPTUAL_ABSTRACTION import diagnose
+        origin['conceptual_diagnostics']=diagnose(study,cut,compiled['concepts'])
+    if read_cut(study)['cut'] != expected_cut:
+        raise Held('changed scientific grounds during reopening')
     # Detach ordinary wire values from the caller's mutable history.
     return json.loads(encode(origin)), json.loads(encode(compiled))

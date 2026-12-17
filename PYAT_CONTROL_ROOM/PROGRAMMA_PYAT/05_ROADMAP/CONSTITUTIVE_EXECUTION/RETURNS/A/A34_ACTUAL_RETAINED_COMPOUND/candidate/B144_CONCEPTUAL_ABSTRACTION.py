@@ -128,13 +128,31 @@ def compile_concepts(packet,domains,signals,compiler,*,cap=8,claim_cap=24):
         concept_grade='PROPOSED_FINITE_ABSTRACTIONS_NOT_NEW_MEASURED_ROLES')
 
 
-def prior_definitions(history,rivals):
+def matching_proposal(history,rivals):
+    """Latest explicit proposal for the exact family, including plain revisions.
+
+    Declines do not erase active concepts. An explicit replacement with the
+    same operational rivals but no named concept does supersede old metadata.
+    """
+    from mastra.families import Held
+    if not rivals:return None
     ids=[r['id'] for r in rivals]
+    fields={'concepts','concept_uses','concept_grade'}
     for record in reversed(history):
-        proposal=record.get('proposal') or {}
-        if [r['id'] for r in proposal.get('rivals',())]==ids and proposal.get('concepts'):
-            return proposal['concepts']
-    return []
+        p=record.get('proposal') or {}
+        if [r['id'] for r in p.get('rivals',())]!=ids:continue
+        if p['rivals']!=rivals:raise Held('changed historical rival identity')
+        present=fields.intersection(p)
+        if present and (present!=fields or not p['concepts'] or not p['concept_uses']
+                or p['concept_grade']!='PROPOSED_FINITE_ABSTRACTIONS_NOT_NEW_MEASURED_ROLES'):
+            raise Held('changed historical conceptual packet')
+        return p
+    return None
+
+
+def prior_definitions(history,rivals):
+    p=matching_proposal(history,rivals)
+    return p.get('concepts',[]) if p is not None else []
 
 
 def evaluate(definition,domains,panel,rows,*,max_cells=4096,max_comparisons=4096):

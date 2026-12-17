@@ -6,15 +6,14 @@ and their exact use across that same operation, with independent diagnostics.
 """
 from mastra.families import Held
 from B125_SEMANTIC_ORIGINATION import digest,_event,_object,compile_rivals
-from B144_CONCEPTUAL_ABSTRACTION import normalize,evaluate
+from B144_CONCEPTUAL_ABSTRACTION import normalize,evaluate,matching_proposal
 
 
 def source_packet(history,rivals,reason):
-    out=dict(rivals=rivals,reason=reason);ids=[r['id'] for r in rivals]
-    for record in reversed(history):
-        p=record.get('proposal') or {}
-        if [r['id'] for r in p.get('rivals',())]==ids and p.get('concepts'):
-            out.update(concepts=p['concepts'],concept_uses=p['concept_uses']);break
+    out=dict(rivals=rivals,reason=reason)
+    p=matching_proposal(history,rivals)
+    if p is not None and p.get('concepts'):
+        out.update(concepts=p['concepts'],concept_uses=p['concept_uses'])
     return out
 
 
@@ -28,7 +27,7 @@ def _expanded(ref,definition,domains):
     return _event(dict(axes=definition['axes'],cells=[c for s in states for c in classes[s]]),domains)
 
 
-def rebind(proposal,raw,compiled,source_domains,local_domains,axes,states,ground):
+def rebind(proposal,raw,compiled,source_domains,local_domains,axes,states,ground,*,signals=None):
     """Keep full definitions only where their explicit role map covers them.
 
     An unmapped diagnostic axis or target-role naming collision holds the
@@ -84,8 +83,13 @@ def rebind(proposal,raw,compiled,source_domains,local_domains,axes,states,ground
     for original,r in zip(proposal['rivals'],raw):
         claims=[]
         if len(original['claims'])!=len(r['claims']):raise Held('transport claim coverage changed')
-        for c,m in zip(original['claims'],r['claims']):
-            m=dict(m);ref=refs.get(original['id'],{}).get(digest(c))
+        # Claim identities are canonicalized by B125; concept-use order is
+        # the original proposal order. Restore it before recompilation.
+        paired={digest(c):m for c,m in zip(original['claims'],r['claims'])}
+        if len(paired)!=len(original['claims']):raise Held('duplicate source claim identity')
+        referenced=refs.get(original['id'],{})
+        for key in (*referenced,*(k for k in paired if k not in referenced)):
+            m=dict(paired[key]);ref=referenced.get(key)
             if ref:
                 for field in ('event','given'):
                     v=ref[field]
@@ -94,7 +98,7 @@ def rebind(proposal,raw,compiled,source_domains,local_domains,axes,states,ground
         out.append(dict(r,claims=claims))
     if local:
         packet=dict(rivals=out,reason=proposal['reason'],concepts=list(local.values()))
-        rebound=compile_rivals(packet,local_domains,[ground])
+        rebound=compile_rivals(packet,local_domains,[ground] if signals is None else signals)
         if rebound['rivals']!=compiled['rivals']:
             raise Held('transported concept changed expanded rival consequences')
     else:rebound=compiled

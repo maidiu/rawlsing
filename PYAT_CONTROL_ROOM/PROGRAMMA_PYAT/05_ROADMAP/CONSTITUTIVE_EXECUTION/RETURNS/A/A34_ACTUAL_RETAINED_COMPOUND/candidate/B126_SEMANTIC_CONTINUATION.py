@@ -14,6 +14,7 @@ import B138_SEMANTIC_SOLICITATION as solicitation
 import B130_RIVAL_GEOMETRY as geometry
 import B132_RESEARCH_PORTFOLIO as portfolio
 import B144_CONCEPTUAL_ABSTRACTION as concepts
+import B146_CONCEPTUAL_INQUIRY as concept_work
 from B133_SEMANTIC_MODEL_PROPOSER import receipt_for
 from B125_SEMANTIC_ORIGINATION import (
     read_cut, originate, compile_rivals, decode_proposal, digest, freeze, encode)
@@ -285,7 +286,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     else:
         reassessment=None
     current=dict(panels=[dict(id=digest(p),axes=list(p[0])) for p in cut["pins"]],
-                 offers=authorized_offers,evaluation_options=evaluation_options)
+                 offers=authorized_offers,evaluation_options=evaluation_options,
+                 domains=cut["domains"],cell_budget=cell_budget)
     retest_context=digest((evaluation_options,authorized_offers))
     preferred=solicitation.preferred_families(history,cut,min(cell_budget,4096),retest_context)
     blocked=solicitation.blocked_families(history,cut,min(cell_budget,4096),retest_context)
@@ -293,8 +295,10 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
                                 budget=reopen_budget,summary_cap=portfolio_cap,preferred=preferred,blocked=blocked)
     reopened=[];held_reopenings=[];retested=[]
     if reassessment is not None:
-        retested.append(concepts.annotate(_retested_signal(cut,old,reassessment),
-            study,cut,history,old,max_cells=min(cell_budget,4096)))
+        signal=concepts.annotate(_retested_signal(cut,old,reassessment),
+            study,cut,history,old,max_cells=min(cell_budget,4096))
+        reassessment=concept_work.qualify(reassessment,signal.get("conceptual_diagnostics",()),current)
+        retested.append(signal)
     for selected in research["selected"]:
         origin=selected["origin"]
         try:
@@ -305,10 +309,12 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
             held_reopenings.append(dict(family=selected["family"],
                 origin_record_id=origin["id"],reason=str(e)))
             continue
+        signal=concepts.annotate(_retested_signal(cut,prior,exact),
+            study,cut,history,prior,max_cells=min(cell_budget,4096))
+        exact=concept_work.qualify(exact,signal.get("conceptual_diagnostics",()),current)
         reopened.append(dict(family=selected["family"],origin_record_id=origin["id"],
                              reason=selected["reason"],assessment=exact))
-        retested.append(concepts.annotate(_retested_signal(cut,prior,exact),
-            study,cut,history,prior,max_cells=min(cell_budget,4096)))
+        retested.append(signal)
     cursors=previous["origin"]["cursors"] if previous else None
     # Drain already discovered opportunities before expanding the cursor frontier.
     # A zero-budget scan retains exact cursor identity and does not lose unvisited work.
@@ -368,6 +374,7 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         assessment=adjudicate(study,active,authorized_offers=authorized_offers,
                              cell_budget=cell_budget,timeout_ms=timeout_ms,
                              pair_budget=pair_budget)
+        assessment=concept_work.qualify(assessment,compiled.get("conceptual_diagnostics",()),current)
     else:
         assessment=reassessment or adjudicate(study,[])
     if read_cut(study)["cut"]!=cut["cut"]:
@@ -447,8 +454,11 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
             raise Held("scientific nomination is not acquisition authority")
         before=read_cut(study)
         action,jobs,acquisition_stop=acquire_one(study,request,issuer,jobs,before,parent=record["id"])
-        if choice["kind"] in ("REOPENED","RETROSPECTIVE"):
+        if "family" in choice:
             action["investigation"]=choice["family"]
+        if choice["kind"].startswith("CONCEPT_"):
+            action["conceptual_diagnostic"]=dict(concept=choice["concept"],
+                definition_digest=choice["definition_digest"])
         actions.append(action)
         if acquisition_stop is not None:
             stop=acquisition_stop

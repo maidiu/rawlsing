@@ -61,6 +61,7 @@ class Screened:
     formations: tuple=()
     relation: object=None
     accounts: tuple=()
+    conceptual_context: object=None
 
 
 def _context(study,plan,admitted):
@@ -227,7 +228,8 @@ def screen(study,plan,joint,stage,*,admitted,observations=None,authorized_offers
     live()
     return Screened(plan,joint,stage,candidate,material.state,episodes,material.held,material.visited,
                    report['rivals'],report['empirical'],report['model_receipt'],report['scientific_history_record'],
-                   formations=report.get('formations',()),relation=report.get('relation'),accounts=report.get('accounts',()))
+                   formations=report.get('formations',()),relation=report.get('relation'),accounts=report.get('accounts',()),
+                   conceptual_context=report.get('conceptual_context'))
 
 
 def reassess(old_study,new_study,plan,joint,stage,*,admitted,new_snapshot,authorized_offers=(),accepted_associations=None):

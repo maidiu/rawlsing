@@ -118,13 +118,40 @@ def _search(s,domains,*,admitted,node_budget,row_budget):
         tests.append((tuple((ix[f.component],cache[f]) for f in e.features),e.allowed))
     # Exact finite natural join. Prefix projection is a safe pruning test,
     # not an independent reconstruction of marginal histories.
+    # Compile only actual finite projections of independently admitted rows.
+    # Native integer equality is exact; unfamiliar carriers/values retain
+    # the original ordered comparison path for the entire search.
+    indexed=[None for _ in tests]
+    if (any(type(allowed) is tuple and len(allowed)>=8 for _,allowed in tests)
+            and all(type(allowed) is tuple and all(type(row) is tuple and
+                    all(type(v) is int for v in row) for row in allowed)
+                    and all(type(v) is int for _,values in features for v in values)
+                    for features,allowed in tests)):
+        indexed=[{} if len(allowed)>=8 else None for _,allowed in tests]
+    projection_cells=1048576  # local construction cap, not a search charge
     rows=[];visited=0;stopped=False
     def visit(path):
-        nonlocal visited,stopped
+        nonlocal visited,stopped,projection_cells
         if visited>=node_budget:stopped=True;return
         visited+=1
-        for features,allowed in tests:
-            known=tuple((j,values[path[i]]) for j,(i,values) in enumerate(features) if i<len(path))
+        depth=len(path)
+        for (features,allowed),index in zip(tests,indexed):
+            if index is not None:
+                if depth not in index and len(index)<128:
+                    columns=tuple(j for j,(i,_) in enumerate(features) if i<depth)
+                    cost=len(allowed)*len(columns) if columns else 1
+                    if cost<=projection_cells:
+                        refs=tuple(features[j] for j in columns)
+                        support={tuple(row[j] for j in columns) for row in allowed} if columns else {()}
+                        index[depth]=(refs,support)
+                        projection_cells-=cost
+                    else:index[depth]=None
+                projection=index.get(depth)
+                if projection is not None:
+                    refs,support=projection
+                    if tuple(values[path[i]] for i,values in refs) not in support:return
+                    continue
+            known=tuple((j,values[path[i]]) for j,(i,values) in enumerate(features) if i<depth)
             if not any(all(row[j]==v for j,v in known) for row in allowed):return
         if len(path)==len(domains):
             if len(rows)>=row_budget:stopped=True;return

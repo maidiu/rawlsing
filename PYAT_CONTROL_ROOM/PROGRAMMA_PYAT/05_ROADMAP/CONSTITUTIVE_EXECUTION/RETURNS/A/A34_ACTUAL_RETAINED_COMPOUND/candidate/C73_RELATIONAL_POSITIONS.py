@@ -36,7 +36,7 @@ def lineage_dependencies(t):
     return (t,f,p,*source_dependencies(p.search),*candidate_dependencies(p),*f.formations)
 
 
-def _terminal_from_family(h,replayed,admitted,history_limits,*,prequalified=False):
+def _terminal_from_family(h,replayed,admitted,history_limits,*,prequalified=False,formation_ids=None):
     """Project only a same-operation, exact replay of ordinary native history."""
     from C72_HISTORICAL_FORMATION import Formation
     def plain(limits,keys):
@@ -57,7 +57,7 @@ def _terminal_from_family(h,replayed,admitted,history_limits,*,prequalified=Fals
         else:
             # The caller has just independently reconstructed the exact
             # family with the same limits. Do not reuse a prior admission.
-            if h not in admitted:
+            if not (prequalified and formation_ids is not None and id(h) in formation_ids) and h not in admitted:
                 raise DiscoveryHold('independent historical formation admission required')
             if h.state!='COMPATIBLE_BOUNDED_FORMATIONS':
                 raise DiscoveryHold('no complete historical formation support')
@@ -79,10 +79,21 @@ def fields(intent, *, admitted, history_limits=None, constitution_limits=None, l
     if plural:
         from C86_LINEAGE_DISCOVERY import Family, receive, identity
         f=intent.family
+        prequalified=replayed is not None
+        formation_ids=None
+        if prequalified and type(admitted) is tuple and len(admitted)<=131072:
+            # D115 has qualified the complete comparison domain, including
+            # all Formation operands and all unrelated admission carriers.
+            # Exact identity in this immutable tuple is a fresh membership
+            # witness, not a cached positive result or a digest match.
+            from C72_HISTORICAL_FORMATION import Formation
+            formation_ids={id(x) for x in admitted if type(x) is Formation}
+            cold_contains=contains
+            def contains(value):
+                return (type(value) is Formation and id(value) in formation_ids) or cold_contains(value)
         if (type(f) is not Family or f.state!='COMPATIBLE_LINEAGE_HISTORIES'
                 or any(not contains(x) for x in lineage_dependencies(intent))):
             raise DiscoveryHold('incomplete or changed historical lineage family')
-        prequalified=replayed is not None
         if replayed is None:
             replayed=receive(f.prepared,admitted=admitted,lineage_limits=lineage_limits,
                              history_limits=history_limits)
@@ -90,7 +101,7 @@ def fields(intent, *, admitted, history_limits=None, constitution_limits=None, l
             raise DiscoveryHold('incomplete or changed historical lineage family')
         if (type(f.formations) is tuple and type(replayed) is Family
                 and type(replayed.formations) is tuple and len(f.formations)==len(replayed.formations)):
-            origins=tuple((identity(h.intent),h,_terminal_from_family(h,new,admitted,history_limits,prequalified=prequalified))
+            origins=tuple((identity(h.intent),h,_terminal_from_family(h,new,admitted,history_limits,prequalified=prequalified,formation_ids=formation_ids))
                           for h,new in zip(f.formations,replayed.formations)
                           if h.state=='COMPATIBLE_BOUNDED_FORMATIONS')
         else:

@@ -92,7 +92,10 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),
         new_panel=any(pin not in last.get('source_pin_ids',()) and reach.intersection(p)
                       for pin,p in panels)
         changed_options=last.get('evaluation_options')!=current['evaluation_options']
+        from B146_CONCEPTUAL_INQUIRY import archive_reason
+        concept_reason=archive_reason(a,last,current)
         reason=('RETAINED_UNFULFILLED_DISCRIMINANT' if unserved else
+                concept_reason if concept_reason else
                 'NEW_AUTHORIZED_DISCRIMINANT_SCOPE' if new_offer else
                 'NEW_CONNECTED_RETAINED_EVIDENCE' if new_panel else
                 'CHANGED_EXACT_WORK_LIMITS' if changed_options else None)
@@ -101,15 +104,15 @@ def planning(history,current,*,exclude=None,budget=2,summary_cap=8,preferred=(),
         elif f in priority and budget:
             reason='DEFERRED_SEMANTIC_SOLICITATION'
             pending.append((-1,priority[f],f,origin,reason))
-        elif (unresolved or unserved) and reason:
-            pending.append((0 if unserved or new_offer else 1 if new_panel else 2,
+        elif (unresolved or unserved or concept_reason) and reason:
+            pending.append((0 if unserved or new_offer or concept_reason else 1 if new_panel else 2,
                             -row['position'],f,origin,reason))
         summary.append(dict(family=f,origin_record_id=origin['id'],focus=list(focus),
             rivals=[dict(name=r['name'],account=r['account'][:500],status=status)
                     for r,status in zip(origin['active'],statuses)],
             prior_grade=a.get('grade'),last_cut=last['cut'],
             disposition='SOLICITATION_WAITING_FOR_CHANGED_GROUNDS' if f in blocked else
-                'REOPEN_ELIGIBLE' if ((unresolved or unserved) and reason) or (f in priority and budget) else
+                'REOPEN_ELIGIBLE' if ((unresolved or unserved or concept_reason) and reason) or (f in priority and budget) else
                 'UNRESOLVED_WAITING_FOR_NEW_GROUNDS' if unresolved else
                 'HISTORICAL_DISPOSITION_RETAINED',
             prior_equivalence=any(r.get('novel_discriminant_needed')
@@ -134,4 +137,5 @@ def selection(active, reopened, *, retrospective=None):
         if row['assessment'].get('request'):
             return dict(kind='REOPENED',family=row['family'],
                         request=row['assessment']['request'])
-    return dict(kind='NONE',request=None)
+    from B146_CONCEPTUAL_INQUIRY import selection as select_concept
+    return select_concept(active,reopened,retrospective)
