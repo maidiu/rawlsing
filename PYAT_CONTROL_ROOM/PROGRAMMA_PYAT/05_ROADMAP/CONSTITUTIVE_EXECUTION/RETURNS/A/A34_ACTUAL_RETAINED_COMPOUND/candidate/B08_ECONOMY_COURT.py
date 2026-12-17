@@ -187,10 +187,15 @@ def test_retained_fresh_joint_reaches_actual_c6_entrances(estates,fresh):
     from rawlsing_next.pre553_c6_seam_contextual_entrances import (ENTRY_PARENT,ENTRY_NADIA,
         assemble_c6_contextual_entrance, replay_c6_contextual_entrance,as_nonissuing_world_conditioned_prefix,HELD_WORLD_STATE)
     from rawlsing_next.pre553_world_conditioned_progressive_service import consume_world_conditioned_prefixes
-    class Catalog:
-        def read(self,snapshot,key):
-            assert key=='empirical'
-            return {'state':'SUPPORTED_TEST_ONLY'}
+    from rawlsing_next.pre553_empirical_objects import ExactRef, semantic_hash
+    from rawlsing_next.sourcefree_world.world import SelectedWorldCatalog
+    def selected_world_catalog():
+        ref=lambda k:ExactRef(k,'urn:test:B08:C6:'+k,semantic_hash(['B08-C6',k]))
+        universe=SimpleNamespace(ref=ref('universe'),field_or_reference_time='2026',sampling_geography='synthetic')
+        catalog=SelectedWorldCatalog({'source':{'universe':universe,'release_ref':ref('release'),
+            'risk_refs':{'R':ref('risk')}},'rows_hash':semantic_hash('B08-C6-rows'),'publication':'2026-03-01'},
+            structural_revision=True,sanction_revision=True)
+        return catalog,catalog.select(valid_at='2026-09-01',published_asof='2026-09-01')
     for mode,(c,q,_,_) in fresh.items():
         c._live(); assert not estates[mode]['path'].exists()
         ret=c.read_s04(q.ref,conditioner_index=0)
@@ -210,7 +215,8 @@ def test_retained_fresh_joint_reaches_actual_c6_entrances(estates,fresh):
             assert (cell[2]['candidate_state']==cell[3]['candidate_state'])==(mode=='ALIGNED')
             prefix=as_nonissuing_world_conditioned_prefix(receipt=packet,envelope=build.envelope,external_pin=build.external_pin,path=path,expected_receipt_ref=packet.ref)
             assert prefix.step['state']==HELD_WORLD_STATE and prefix.step['cells']==[]
-            out=consume_world_conditioned_prefixes(snapshot=SimpleNamespace(snapshot_hash='B08-C6-TEST-ONLY'),catalog=Catalog(),prefixes=(prefix,))[0]
+            catalog,snapshot=selected_world_catalog()
+            out=consume_world_conditioned_prefixes(snapshot=snapshot,catalog=catalog,prefixes=(prefix,))[0]
             assert out.native_material['state']==HELD_WORLD_STATE
             assert out.native_material['structural_routes']=={} and out.native_material['route_probability'] is None
             assert out.native_material['typed_unavailable_reason']=='PREFIX_NOT_EXACT_SUPPORTED'

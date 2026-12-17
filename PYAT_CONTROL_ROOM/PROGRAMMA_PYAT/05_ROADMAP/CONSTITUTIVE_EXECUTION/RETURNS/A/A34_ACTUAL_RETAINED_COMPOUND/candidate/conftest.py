@@ -30,3 +30,10 @@ os.environ.setdefault("C81_BASELINE_DIR", str(_ROOT / "court_baselines" / "c81")
 os.environ.setdefault("D29_PREIMAGE", str(_ROOT / "court_baselines" / "D29_PREIMAGE.py"))
 
 os.environ.setdefault("A77_C95_BASELINE", str(_ROOT / "court_baselines" / "A77_C95_BASELINE_C93.py"))
+
+try:
+    from SOROK_OWNER_DEPENDENCY import bind_sorok_owner
+    bind_sorok_owner()
+except ModuleNotFoundError as _exc:
+    if _exc.name != "SOROK_OWNER_DEPENDENCY":
+        raise

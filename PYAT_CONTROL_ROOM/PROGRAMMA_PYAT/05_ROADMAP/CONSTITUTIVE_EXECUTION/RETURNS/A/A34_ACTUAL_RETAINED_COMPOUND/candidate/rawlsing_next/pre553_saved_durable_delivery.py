@@ -479,16 +479,29 @@ class ColdSavedProduct:
         The caller explicitly selects the cohort/estimand through basis_query_ref.
         Returned projection receipts are the existing S04 algebra's products.
         """
-        _require(self.complete and self._record.scope == "TEST_ONLY_SOURCEFREE",
-                 "COMPLETE_SOURCEFREE_RETAINED_PRODUCT_REQUIRED")
+        _require(self.complete, "COMPLETE_RETAINED_PRODUCT_REQUIRED")
+        if self._record.scope == "TEST_ONLY_SOURCEFREE":
+            _require(type(additional_products) is tuple
+                     and all(type(p) is ColdSavedProduct and p.complete
+                             and p._record.scope == "TEST_ONLY_SOURCEFREE"
+                             and p._host == self._host and p._purpose == self._purpose
+                             for p in additional_products),
+                     "SAME_USE_COMPLETE_SOURCEFREE_RETAINED_PRODUCTS_REQUIRED")
+        elif self._record.scope == "ORIGINAL_SOURCE_GRANTED":
+            _require(type(self._country_scope) is _OriginalCountryDeliveryScope
+                     and self._country_scope.action == "LOCAL_RESULT_SERVE"
+                     and type(additional_products) is tuple
+                     and all(type(p) is ColdSavedProduct and p.complete
+                             and p._record.scope == "ORIGINAL_SOURCE_GRANTED"
+                             and type(p._country_scope) is _OriginalCountryDeliveryScope
+                             and p._country_scope.action == "LOCAL_RESULT_SERVE"
+                             and p._host == self._host and p._purpose == self._purpose
+                             for p in additional_products),
+                     "ORIGINAL_RETAINED_PRODUCT_REQUIRES_SAME_CURRENT_SERVING_SCOPE")
+        else:
+            _require(False, "UNSUPPORTED_RETAINED_PRODUCT_SCOPE")
         _require(type(basis_query_ref) is ExactRef and type(requests) in (list, tuple)
                  and bool(requests), "EXACT_BASIS_AND_NONEMPTY_QUESTIONS_REQUIRED")
-        _require(type(additional_products) is tuple
-                 and all(type(p) is ColdSavedProduct and p.complete
-                         and p._record.scope == "TEST_ONLY_SOURCEFREE"
-                         and p._host == self._host and p._purpose == self._purpose
-                         for p in additional_products),
-                 "SAME_USE_COMPLETE_SOURCEFREE_RETAINED_PRODUCTS_REQUIRED")
         products = (self,) + additional_products
         _require(len({id(p) for p in products}) == len(products),
                  "DUPLICATE_RETAINED_PRODUCT")
@@ -748,6 +761,10 @@ def _open_native_product(closure_path, *, expected_root, release, binding,
     states = native["typed_states"]
     _require(canonical_json(states["saved_batch_manifest"]) ==
              canonical_json(manifest.semantic_projection()), "ARCHIVE_BATCH_MANIFEST_DRIFT")
+    if type(country_scope) is _OriginalCountryDeliveryScope:
+        _require(closure.manifest["core"].get("evidence_grade")=="S2_ORIGINAL_ISSUED_SCOPE_CANDIDATE"
+                 and canonical_json(states.get("forge_recipe_binding"))==canonical_json(country_scope.recipe_binding),
+                 "ORIGINAL_RETAINED_RECIPE_OR_GRADE_DRIFT")
     _require(type(allow_partial) is bool, "EXPLICIT_PARTIAL_READ_REQUIRED")
     receipts = tuple(_restore_receipt(row) for row in states["saved_batch_receipts"])
     direct = {r.query_ref.key: r for r in closure.i03_results}
@@ -819,6 +836,10 @@ class _OriginalCountryDeliveryScope:
             "recipe":recipe_binding})
         self.current=current
         self.action=action
+        self.recipe_binding=recipe_binding
+        self.receipt=receipt
+        self.release=release
+        self.root_dir=Path(root_dir).resolve()
         self.current_only()
 
     def _use(self):
@@ -1358,6 +1379,8 @@ class SelectedCountryQuestionSource:
     resolver: object
     host: str
     purpose: str
+    original_delivery_current: object | None = None
+    recipe_binding: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -1379,8 +1402,15 @@ class _SelectedCountryQuestionReader:
         self.scope,self.record,self.archive,self.manifest,self.states=_selected_country_binding(
             source.closure_path,expected_root=source.expected_root,
             expected_release_ref=source.expected_release_ref,country_receipt=source.country_receipt,
-            workload=source.workload,resolver=source.resolver,host=source.host,purpose=source.purpose)
-        _require(self.record.scope=="TEST_ONLY_SOURCEFREE", "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
+            workload=source.workload,resolver=source.resolver,host=source.host,purpose=source.purpose,
+            original_delivery_current=source.original_delivery_current,
+            recipe_binding=source.recipe_binding)
+        _require(self.record.scope=="TEST_ONLY_SOURCEFREE" or
+                 (self.record.scope=="ORIGINAL_SOURCE_GRANTED"
+                  and type(self.scope) is _OriginalCountryDeliveryScope
+                  and self.scope.action=="LOCAL_RESULT_SERVE"
+                  and source.original_delivery_current is not None),
+                 "ORIGINAL_SELECTED_PROJECTION_AUTHORITY_HELD")
         self.units={u.job_ref.key:u for u in self.manifest.units if u.job_kind=="QUERY"}
         _require(set(self.archive.direct)<=set(self.units) and set(self.states["s04_first_reads"])==set(self.archive.direct),
                  "ARCHIVE_NATIVE_OUTPUT_CENSUS_DRIFT")
@@ -1460,6 +1490,7 @@ def read_country_s04_questions_selected(source, *, basis_query_ref, requests,
     """
     _require(type(source) is SelectedCountryQuestionSource and type(additional_sources) is tuple
              and all(type(s) is SelectedCountryQuestionSource and (s.host,s.purpose)==(source.host,source.purpose)
+                     and (s.original_delivery_current is None)==(source.original_delivery_current is None)
                      for s in additional_sources),"SAME_USE_SELECTED_COUNTRY_SOURCES_REQUIRED")
     sources=(source,)+additional_sources
     _require(len({s.expected_root for s in sources})==len(sources),"DUPLICATE_RETAINED_PRODUCT")
@@ -1948,16 +1979,28 @@ def read_country_i05_roles_selected(closure_path,*,expected_root,expected_releas
 
 
 def open_country_product(closure_path, *, expected_root, expected_release_ref,
-                         country_receipt,workload,resolver,host,purpose,allow_partial=False):
+                         country_receipt,workload,resolver,host,purpose,allow_partial=False,
+                         original_delivery_current=None,recipe_binding=None):
     """Cold S04/FF01/learned consumer, no country file or source needed.
 
     An incomplete historical checkpoint requires explicit opt-in; it may
-    never impersonate completed workload coverage.
+    never impersonate completed workload coverage. Original-scope serving
+    requires explicit current LOCAL_RESULT_SERVE owner resolver and exact
+    recipe binding; TEST_ONLY calls keep their existing path.
     """
-    scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,allow_test_only=True)
-    record=scope.record
-    _require(record.scope=="TEST_ONLY_SOURCEFREE","S2F_ORIGINAL_RETENTION_AND_SERVING_AUTHORITY_HELD")
     release=exact_ref(expected_release_ref)
+    if original_delivery_current is None and recipe_binding is None:
+        scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,allow_test_only=True)
+        record=scope.record
+        _require(record.scope=="TEST_ONLY_SOURCEFREE","S2F_ORIGINAL_RETENTION_AND_SERVING_AUTHORITY_HELD")
+    else:
+        _require(original_delivery_current is not None and recipe_binding is not None,
+                 "ORIGINAL_SERVING_REQUIRES_CURRENT_RESULT_USE_AND_RECIPE_BINDING")
+        scope=_original_selected_scope(workload,resolver,host=host,purpose=purpose,
+            receipt=country_receipt,release=release,closure_path=closure_path,
+            recipe_binding=recipe_binding,current=original_delivery_current)
+        record=scope.record
+        _require(record.scope=="ORIGINAL_SOURCE_GRANTED","ORIGINAL_SERVING_REQUIRES_ORIGINAL_SCOPE")
     return _open_native_product(closure_path,expected_root=expected_root,release=release,
         binding=_country_binding(record,workload,release,country_receipt),
         workload=workload,resolver=resolver,host=host,purpose=purpose,record=record,

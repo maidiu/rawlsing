@@ -13,7 +13,6 @@ from typing import Any, Iterable, Mapping, Sequence
 from rawlsing_next.pre553_empirical_objects import (
     AuthorityRef,
     AuthoritySnapshot,
-    _FrozenSemanticList,
     CanonicalSemanticObject,
     Pre553IntegrityError,
     Pre553SemanticCollapseError,
@@ -204,67 +203,6 @@ def require_positive_authority(
     return snapshot
 
 
-def require_positive_authority_for_sources(
-    snapshot: AuthoritySnapshot,
-    *,
-    source_universe_refs: Iterable[Any],
-    authority_kind: str | None = None,
-    operation: str | None = None,
-    object_family: str | None = None,
-    target_use_ref: Any | None = None,
-    predicate_or_risk_set_ref: Any | None = None,
-) -> AuthoritySnapshot:
-    """Check a nonempty source set against one currently supplied snapshot.
-
-    Reuse only exact canonical scope material within this invocation. No
-    positive decision, registry resolution, or replay receipt is cached.
-    Preserve the single-source owner's failure order: first source, target,
-    predicate, then subsequent sources. Noncanonical/subclass inputs retain
-    the original per-source checks.
-    """
-    refs = tuple(source_universe_refs)
-    if not refs or any(ref is None for ref in refs):
-        raise Pre553AuthorityError("a nonempty exact source set is required")
-    kwargs = dict(authority_kind=authority_kind, operation=operation,
-                  object_family=object_family, target_use_ref=target_use_ref,
-                  predicate_or_risk_set_ref=predicate_or_risk_set_ref)
-    if (len(refs) == 1 or type(snapshot) is not AuthoritySnapshot
-            or type(snapshot.scope_envelope) is not MappingProxyType):
-        for ref in refs:
-            require_positive_authority(snapshot, source_universe_ref=ref, **kwargs)
-        return snapshot
-
-    # Retain the existing owner for state/kind/operation/family validation.
-    snapshot = require_positive_authority(snapshot, authority_kind=authority_kind,
-                                          operation=operation, object_family=object_family)
-    scope = snapshot.scope_envelope
-    source_scope = scope.get("source_universe_refs")
-    # The canonical owner freezes list descendants as immutable tuples.
-    # Other scope shapes use the incumbent exact containment path.
-    first = canonicalize(refs[0])
-    if type(source_scope) in (tuple, _FrozenSemanticList):
-        needle = _material_key(first)
-        index = {_material_key(item) for item in source_scope}
-        first_present = needle in index
-        def source_contains(ref):
-            return _material_key(canonicalize(ref)) in index
-    else:
-        first_present = _scope_contains(source_scope, first)
-        def source_contains(ref):
-            return _scope_contains(source_scope, canonicalize(ref))
-
-    if not first_present:
-        raise Pre553AuthorityError("exact authority scope does not include source_universe_refs")
-    for key, required in (("target_use_refs", target_use_ref),
-                          ("predicate_or_risk_set_refs", predicate_or_risk_set_ref)):
-        if required is not None and not _scope_contains(scope.get(key), canonicalize(required)):
-            raise Pre553AuthorityError(f"exact authority scope does not include {key}")
-    for ref in refs[1:]:
-        if not source_contains(ref):
-            raise Pre553AuthorityError("exact authority scope does not include source_universe_refs")
-    return snapshot
-
-
 @dataclass(frozen=True)
 class AuthorityResolution:
     ref: AuthorityRef
@@ -392,7 +330,7 @@ __all__ = [
     "AUTHORITY_KINDS", "RELATION_AUTHORITY_KINDS", "AUTHORITY_KIND_CEILINGS",
     "POSITIVE_AUTHORITY_STATE", "FAIL_CLOSED_STATES", "Pre553AuthorityError",
     "Pre553AuthorityConflict", "AuthorityRegistry", "AuthorityResolution",
-    "require_exact_authority_ref", "validate_authority_snapshot", "require_positive_authority", "require_positive_authority_for_sources",
+    "require_exact_authority_ref", "validate_authority_snapshot", "require_positive_authority",
     "validate_object_authority_closure", "validate_replay_authority_closure",
     "validate_relation_authority_only", "validate_structural_admission_authority",
 ]
