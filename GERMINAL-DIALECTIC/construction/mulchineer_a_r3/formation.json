@@ -1,0 +1,134 @@
+{
+  "status": "STAGED_AUTHOR_SEMANTIC_CONSTRUCTION_NOT_BLINDED",
+  "commission": "Preserve the concrete generative relation of own doing and received independent activity before later domains are supplied. Do not specify desired future faculties or assign motives.",
+  "scope": "Two authored miniature formation histories; semantic products generated here by the investigating ChatGPT at the stipulated reception boundary. No claim that a real child formed them or that an independently isolated model did.",
+  "histories": {
+    "joint": {
+      "events": [
+        {
+          "id": "j1",
+          "own": "I cut an uneven opening into my piece of paper, which I can still move.",
+          "other": "At her separate table, she cuts a curved piece she can still move.",
+          "receipt": "I can see her curve when she holds it beside my opening."
+        },
+        {
+          "id": "j2",
+          "own": "I trim my opening to follow the curve she has actually made, leaving the two pieces movable.",
+          "other": "She moves her curve into the opening of her own accord.",
+          "receipt": "Light passing between the two pieces makes a narrow crescent that neither piece makes alone."
+        },
+        {
+          "id": "j3",
+          "own": "I move and trim my piece again after she changes hers, without taking her piece out of her hands.",
+          "other": "She turns her piece farther; the earlier crescent disappears, and a different bright opening forms.",
+          "receipt": "I see the new shape through our two altered pieces; I take up the new edge by trimming my side again."
+        },
+        {
+          "id": "j4",
+          "own": "I put my own paper back beside hers so that our last opening appears again.",
+          "other": "She independently leaves her piece in that position.",
+          "receipt": "The last opening is visible again. I can still move my piece and she can still move hers."
+        }
+      ],
+      "semantic_product": {
+        "id": "J",
+        "source": [
+          "j1",
+          "j2",
+          "j3",
+          "j4"
+        ],
+        "substance": "My cut becomes a particular cut through the edge she is independently making. The bright opening is not a shape copied from her paper: it is something that my changed edge and her changing edge make together. Her further movement can undo the opening that my movement had made possible; my further alteration can bring a different opening into being with it. My paper remains mine to alter; hers remains hers.",
+        "generative_expression": {
+          "op": "compose",
+          "left": {
+            "op": "make",
+            "relation": "Shape or alter my own contribution against the independently made particular contribution so that what the two produce is not supplied by either in isolation.",
+            "input": {
+              "op": "read",
+              "bind": "x"
+            }
+          },
+          "right": {
+            "op": "reference",
+            "bind": "x"
+          }
+        },
+        "binding": {
+          "x": {
+            "must": "An actually accessible contribution from a separately proceeding maker, which that maker can still alter; a material way exists for my contribution and theirs to take effect together.",
+            "cannot": "A represented or merely quoted other whose actual subsequent alteration cannot affect this joint product."
+          }
+        },
+        "exposed_dependency": "Changes in the referenced contribution can change or obstruct the joint product independently of my wish; the relationship of my own made part to it can require actual further making.",
+        "nonclaims": "No inferred desire for cooperation, virtue, empathy, obligation, or particular later domain. The material expression is a provisional apparatus-level representation, not a child's explicit knowledge."
+      }
+    },
+    "exemplar": {
+      "events": [
+        {
+          "id": "e1",
+          "own": "I cut an uneven opening into my paper.",
+          "other": "At her separate table, she holds up a completed paper arrangement with a narrow crescent.",
+          "receipt": "I see the shape to reproduce."
+        },
+        {
+          "id": "e2",
+          "own": "I trace the displayed edge onto a spare piece and cut my pieces to fit the tracing.",
+          "other": "She leaves her own arrangement in her hands.",
+          "receipt": "My independent copy makes the narrow crescent."
+        },
+        {
+          "id": "e3",
+          "own": "I alter the traced edge after she shows a different completed arrangement, then fit both of my pieces to the new tracing.",
+          "other": "She holds the second arrangement still while I trace it.",
+          "receipt": "My own arrangement now makes a different bright opening. The two pieces are under my control."
+        },
+        {
+          "id": "e4",
+          "own": "I restore the last arrangement of my pieces.",
+          "other": "She independently leaves her demonstration in its last position.",
+          "receipt": "The last opening is visible again in my arrangement, regardless of what happens to hers."
+        }
+      ],
+      "semantic_product": {
+        "id": "E",
+        "source": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "substance": "The other person's completed opening furnishes a particular shape to my making. I take that edge into a tracing and fit my own pieces to it, so that what I make can be carried or restored by me when the exhibited arrangement is not there. A different displayed opening can furnish a different tracing; its later movement does not itself change the piece I have already made.",
+        "generative_expression": {
+          "op": "compose",
+          "left": {
+            "op": "make",
+            "relation": "Shape or alter my own contribution against the particular given exemplar, reproducing its useful arrangement in material I can keep and restore myself.",
+            "input": {
+              "op": "read",
+              "bind": "x"
+            }
+          },
+          "right": {
+            "op": "snapshot",
+            "bind": "x"
+          }
+        },
+        "binding": {
+          "x": {
+            "must": "An actually accessible particular contribution which can furnish material for a reproducible arrangement I can retain.",
+            "cannot": "A merely expected exemplar that is not actually accessible or cannot be reproduced with my available material."
+          }
+        },
+        "exposed_dependency": "A new displayed exemplar may furnish new material, but the completed product does not require its continuing presence or change with it.",
+        "nonclaims": "No inferred selfishness, compliance, attachment, virtue, aesthetic preference, or future domain."
+      }
+    }
+  },
+  "semantics_protocol": {
+    "formation": "Generate a productive expression from actual own activity, accessible other contribution and resumed activity as witnessed at the stipulated reception. No future scenario is input.",
+    "use": "A later semantic constructor grounds x and makes the left contribution in presently available material. The right operand is generated by the preserved expression, not by a subsequent action-choice menu. World settlement independently constrains both. Both branches keep access and ownership distinct.",
+    "limit": "The two expressions were authored by the same model from synthetic histories, not induced by a general algorithm. Their primitive material composition operators are inherited apparatus powers; their composition and particular meaning are the historical product proposed at this stage."
+  }
+}

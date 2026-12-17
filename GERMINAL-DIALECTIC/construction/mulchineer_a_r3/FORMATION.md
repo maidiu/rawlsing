@@ -1,0 +1,9 @@
+# R3 — staged formation before prospective encounter
+
+This commit banks a pair of actual semantic constructions made by the investigator from stipulated synthetic own activity and receipt, before producing the prospective world field. It does not qualify an independently generated child, nor establish blindness: the same investigator designs all stages and retains context. The purpose is to separate contemporaneous formation from retrospective explanation, and to force later operation to consume the committed constructive product.
+
+The subject of acquisition is a relation of production, not a preference for an object. In J, the particular opening is internally constituted through two independently alterable pieces; in E the opening is reproduced in own material from a received exemplar. Both can be valuable ways of making. Their final appearance is deliberately stipulated comparable; the historical causal organizations differ. These are authored histories, not a controlled equal-marginal empirical study.
+
+The semantic product comprises a rich, concrete account of this productive unity and a small open expression that can make a new product when concretely grounded. Its free material x is not a psychological feature or pretyped future goal. The expression determines whether the actual independent contribution remains an operand of the resulting construction or whether its presently available product is taken into locally retained material. The difference is not a moral label, nor does it exhaust the rich acquisition. No subsequent domain, selected response, or desired developmental conclusion appears in formation.json.
+
+The next stage will independently constrain prospective material through a world-owned executable court and use these committed forms. No retrospective edits to these source histories or expressions. No claim to actual RŪḤ at this point. The prior R2 mathematical invariant-breaking result remains intact.
