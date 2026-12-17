@@ -1,0 +1,3632 @@
+{
+  "state": {
+    "nodes": {
+      "u1": {
+        "id": "u1",
+        "kind": "constituent",
+        "occurrences": [
+          {
+            "receipt": "home-1",
+            "act": "home-1-a1",
+            "actualInputs": [
+              "home-1-f3",
+              "home-1-f4"
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            }
+          },
+          {
+            "receipt": "play-1",
+            "act": "play-1-a1",
+            "actualInputs": [
+              "play-1-f3",
+              "play-1-f4"
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            }
+          },
+          {
+            "receipt": "play-2",
+            "act": "play-2-a1",
+            "actualInputs": [
+              "play-2-f3",
+              "play-2-f4"
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": 0,
+            "meaning": "In the midst of my own handling, the other's moving hand enters the particular space of the thing I am handling. My hand enters that contact; the object's further movement comes through both. This is one particular operative relation, not a category of people or a rule that contact is good.",
+            "branches": [
+              {
+                "contact": [
+                  {
+                    "op": "handling",
+                    "args": [
+                      {
+                        "term": "own-home-1"
+                      },
+                      {
+                        "term": "wooden-ring"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "incoming_hand",
+                    "args": [
+                      {
+                        "term": "father"
+                      },
+                      {
+                        "term": "wooden-ring"
+                      }
+                    ]
+                  }
+                ],
+                "operation": {
+                  "op": "reach",
+                  "target": "father",
+                  "current": "own-home-1",
+                  "object": "wooden-ring"
+                },
+                "origin": {
+                  "receipt": "home-1",
+                  "act": "home-1-a1",
+                  "actualInputs": [
+                    "home-1-f3",
+                    "home-1-f4"
+                  ],
+                  "effect": {
+                    "own": "own hand enters incoming contact",
+                    "independent": "object passed back"
+                  }
+                }
+              }
+            ],
+            "cause": {
+              "receipt": "home-1",
+              "act": "home-1-a1",
+              "actualInputs": [
+                "home-1-f3",
+                "home-1-f4"
+              ],
+              "effect": {
+                "own": "own hand enters incoming contact",
+                "independent": "object passed back"
+              }
+            }
+          }
+        ]
+      },
+      "u2": {
+        "id": "u2",
+        "kind": "constituent",
+        "occurrences": [
+          {
+            "receipt": "home-1",
+            "act": "home-1-a2",
+            "actualInputs": [
+              "home-1-f5",
+              "home-1-f6"
+            ],
+            "effect": {
+              "own": "own continuation of low-two-note-call",
+              "independent": "independent answering voice"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": 0,
+            "meaning": "My own low calling sound proceeds through the answering sound of this other, and my own sound continues in that exchange. The relation is distinct from moving an object by hand.",
+            "branches": [
+              {
+                "contact": [
+                  {
+                    "op": "vocal_current",
+                    "args": [
+                      {
+                        "term": "own-home-1"
+                      },
+                      {
+                        "term": "low-two-note-call"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "responding_sound",
+                    "args": [
+                      {
+                        "term": "father"
+                      },
+                      {
+                        "term": "low-two-note-call"
+                      }
+                    ]
+                  }
+                ],
+                "operation": {
+                  "op": "voice_continue",
+                  "target": "father",
+                  "current": "own-home-1",
+                  "object": "low-two-note-call"
+                },
+                "origin": {
+                  "receipt": "home-1",
+                  "act": "home-1-a2",
+                  "actualInputs": [
+                    "home-1-f5",
+                    "home-1-f6"
+                  ],
+                  "effect": {
+                    "own": "own continuation of low-two-note-call",
+                    "independent": "independent answering voice"
+                  }
+                }
+              }
+            ],
+            "cause": {
+              "receipt": "home-1",
+              "act": "home-1-a2",
+              "actualInputs": [
+                "home-1-f5",
+                "home-1-f6"
+              ],
+              "effect": {
+                "own": "own continuation of low-two-note-call",
+                "independent": "independent answering voice"
+              }
+            }
+          }
+        ]
+      },
+      "u3": {
+        "id": "u3",
+        "kind": "composition",
+        "children": [
+          "u1"
+        ],
+        "person": "father",
+        "origin": "home-1",
+        "meaning": "The ring and the independently moving hand enter actual joint material production on the home floor."
+      },
+      "u4": {
+        "id": "u4",
+        "kind": "composition",
+        "children": [
+          "u3",
+          "u2"
+        ],
+        "person": "father",
+        "origin": "home-1",
+        "meaning": "In this actual home exchange, the hand and vocal continuations are co-exercised. Their participants are the same concrete person; the voice is not a property of the hand relation."
+      },
+      "u5": {
+        "id": "u5",
+        "kind": "composition",
+        "children": [
+          "u1"
+        ],
+        "person": "Mara",
+        "origin": "play-1",
+        "meaning": "The particular independently proceeding person, place, object and actual own contact remain conserved in this whole receipt, even when one productive constituent is shared."
+      },
+      "u6": {
+        "id": "u6",
+        "kind": "composition",
+        "children": [
+          "u1"
+        ],
+        "person": "Jon",
+        "origin": "play-2",
+        "meaning": "The particular independently proceeding person, place, object and actual own contact remain conserved in this whole receipt, even when one productive constituent is shared."
+      },
+      "u7": {
+        "id": "u7",
+        "kind": "constituent",
+        "occurrences": [
+          {
+            "receipt": "song-1",
+            "act": "song-1-a1",
+            "actualInputs": [
+              "song-1-f3",
+              "song-1-f4",
+              "song-1-f5"
+            ],
+            "effect": {
+              "own": {
+                "notes": [
+                  64,
+                  62,
+                  60
+                ],
+                "atPulse": 4
+              },
+              "independent": "independent next phrase"
+            }
+          },
+          {
+            "receipt": "song-2",
+            "act": "song-2-a1",
+            "actualInputs": [
+              "song-2-f3",
+              "song-2-f4",
+              "song-2-f5"
+            ],
+            "effect": {
+              "own": {
+                "notes": [
+                  69,
+                  67,
+                  65
+                ],
+                "atPulse": 4
+              },
+              "independent": "independent next phrase"
+            }
+          }
+        ],
+        "versions": [
+          {
+            "version": 0,
+            "meaning": "My own tapping proceeds with the other's phrased sound in its pulse; the other leaves an actual turn. My answering sound takes its starting material from the end of that particular phrase and moves through a small descending figure. The contact is the constituted turn, not the religious name of the music.",
+            "branches": [
+              {
+                "contact": [
+                  {
+                    "op": "tapping_pulse",
+                    "args": [
+                      {
+                        "term": "own-song-1"
+                      },
+                      {
+                        "term": "pulse-1"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "phrase_in_pulse",
+                    "args": [
+                      {
+                        "term": "singer-A"
+                      },
+                      {
+                        "term": "phrase-1"
+                      },
+                      {
+                        "term": "pulse-1"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "left_turn",
+                    "args": [
+                      {
+                        "term": "singer-A"
+                      },
+                      {
+                        "term": "phrase-1"
+                      }
+                    ]
+                  }
+                ],
+                "operation": {
+                  "op": "phrase_answer",
+                  "target": "singer-A",
+                  "current": "own-song-1",
+                  "object": "phrase-1",
+                  "pulse": "pulse-1",
+                  "offsets": [
+                    0,
+                    -2,
+                    -4
+                  ]
+                },
+                "origin": {
+                  "receipt": "song-1",
+                  "act": "song-1-a1",
+                  "actualInputs": [
+                    "song-1-f3",
+                    "song-1-f4",
+                    "song-1-f5"
+                  ],
+                  "effect": {
+                    "own": {
+                      "notes": [
+                        64,
+                        62,
+                        60
+                      ],
+                      "atPulse": 4
+                    },
+                    "independent": "independent next phrase"
+                  }
+                }
+              }
+            ],
+            "cause": {
+              "receipt": "song-1",
+              "act": "song-1-a1",
+              "actualInputs": [
+                "song-1-f3",
+                "song-1-f4",
+                "song-1-f5"
+              ],
+              "effect": {
+                "own": {
+                  "notes": [
+                    64,
+                    62,
+                    60
+                  ],
+                  "atPulse": 4
+                },
+                "independent": "independent next phrase"
+              }
+            }
+          }
+        ]
+      },
+      "u8": {
+        "id": "u8",
+        "kind": "composition",
+        "children": [
+          "u7"
+        ],
+        "person": "singer-A",
+        "origin": "song-1",
+        "meaning": "The whole particular sounding encounter retains the actual phrase, independent singer, pulse and response."
+      },
+      "u9": {
+        "id": "u9",
+        "kind": "composition",
+        "children": [
+          "u7"
+        ],
+        "person": "singer-B",
+        "origin": "song-2",
+        "meaning": "The whole particular sounding encounter retains the actual phrase, independent singer, pulse and response."
+      }
+    },
+    "roots": [
+      "u3",
+      "u4",
+      "u5",
+      "u6",
+      "u8",
+      "u9"
+    ],
+    "receipts": {
+      "home-1": {
+        "id": "home-1",
+        "person": "father",
+        "accessible": true,
+        "fullMaterial": [
+          {
+            "id": "home-1-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-home-1"
+                },
+                {
+                  "term": "home-floor"
+                }
+              ]
+            }
+          },
+          {
+            "id": "home-1-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "father"
+                }
+              ]
+            }
+          },
+          {
+            "id": "home-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-home-1"
+                },
+                {
+                  "term": "wooden-ring"
+                }
+              ]
+            }
+          },
+          {
+            "id": "home-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "father"
+                },
+                {
+                  "term": "wooden-ring"
+                }
+              ]
+            }
+          },
+          {
+            "id": "home-1-f5",
+            "origin": "own",
+            "expr": {
+              "op": "vocal_current",
+              "args": [
+                {
+                  "term": "own-home-1"
+                },
+                {
+                  "term": "low-two-note-call"
+                }
+              ]
+            }
+          },
+          {
+            "id": "home-1-f6",
+            "origin": "independent",
+            "expr": {
+              "op": "responding_sound",
+              "args": [
+                {
+                  "term": "father"
+                },
+                {
+                  "term": "low-two-note-call"
+                }
+              ]
+            }
+          }
+        ],
+        "events": [
+          {
+            "kind": "material",
+            "id": "home-1-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-home-1"
+                },
+                {
+                  "term": "home-floor"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "home-1-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "father"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "home-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-home-1"
+                },
+                {
+                  "term": "wooden-ring"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "home-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "father"
+                },
+                {
+                  "term": "wooden-ring"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "home-1-f5",
+            "origin": "own",
+            "expr": {
+              "op": "vocal_current",
+              "args": [
+                {
+                  "term": "own-home-1"
+                },
+                {
+                  "term": "low-two-note-call"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "home-1-f6",
+            "origin": "independent",
+            "expr": {
+              "op": "responding_sound",
+              "args": [
+                {
+                  "term": "father"
+                },
+                {
+                  "term": "low-two-note-call"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "own_act",
+            "id": "home-1-a1",
+            "state": "settled",
+            "operation": {
+              "op": "reach",
+              "target": "father",
+              "current": "own-home-1",
+              "object": "wooden-ring"
+            },
+            "inputs": [
+              "home-1-f3",
+              "home-1-f4"
+            ],
+            "inputFacts": [
+              {
+                "id": "home-1-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "handling",
+                  "args": [
+                    {
+                      "term": "own-home-1"
+                    },
+                    {
+                      "term": "wooden-ring"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "home-1-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "incoming_hand",
+                  "args": [
+                    {
+                      "term": "father"
+                    },
+                    {
+                      "term": "wooden-ring"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            },
+            "params": {}
+          },
+          {
+            "kind": "independent_settlement",
+            "act": "home-1-a1",
+            "effect": "object passed back"
+          },
+          {
+            "kind": "own_act",
+            "id": "home-1-a2",
+            "state": "settled",
+            "operation": {
+              "op": "voice_continue",
+              "target": "father",
+              "current": "own-home-1",
+              "object": "low-two-note-call"
+            },
+            "inputs": [
+              "home-1-f5",
+              "home-1-f6"
+            ],
+            "inputFacts": [
+              {
+                "id": "home-1-f5",
+                "origin": "own",
+                "expr": {
+                  "op": "vocal_current",
+                  "args": [
+                    {
+                      "term": "own-home-1"
+                    },
+                    {
+                      "term": "low-two-note-call"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "home-1-f6",
+                "origin": "independent",
+                "expr": {
+                  "op": "responding_sound",
+                  "args": [
+                    {
+                      "term": "father"
+                    },
+                    {
+                      "term": "low-two-note-call"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own continuation of low-two-note-call",
+              "independent": "independent answering voice"
+            },
+            "params": {}
+          },
+          {
+            "kind": "independent_settlement",
+            "act": "home-1-a2",
+            "effect": "independent answering voice"
+          }
+        ],
+        "acts": [
+          {
+            "id": "home-1-a1",
+            "state": "settled",
+            "operation": {
+              "op": "reach",
+              "target": "father",
+              "current": "own-home-1",
+              "object": "wooden-ring"
+            },
+            "inputs": [
+              "home-1-f3",
+              "home-1-f4"
+            ],
+            "inputFacts": [
+              {
+                "id": "home-1-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "handling",
+                  "args": [
+                    {
+                      "term": "own-home-1"
+                    },
+                    {
+                      "term": "wooden-ring"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "home-1-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "incoming_hand",
+                  "args": [
+                    {
+                      "term": "father"
+                    },
+                    {
+                      "term": "wooden-ring"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            },
+            "params": {}
+          },
+          {
+            "id": "home-1-a2",
+            "state": "settled",
+            "operation": {
+              "op": "voice_continue",
+              "target": "father",
+              "current": "own-home-1",
+              "object": "low-two-note-call"
+            },
+            "inputs": [
+              "home-1-f5",
+              "home-1-f6"
+            ],
+            "inputFacts": [
+              {
+                "id": "home-1-f5",
+                "origin": "own",
+                "expr": {
+                  "op": "vocal_current",
+                  "args": [
+                    {
+                      "term": "own-home-1"
+                    },
+                    {
+                      "term": "low-two-note-call"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "home-1-f6",
+                "origin": "independent",
+                "expr": {
+                  "op": "responding_sound",
+                  "args": [
+                    {
+                      "term": "father"
+                    },
+                    {
+                      "term": "low-two-note-call"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own continuation of low-two-note-call",
+              "independent": "independent answering voice"
+            },
+            "params": {}
+          }
+        ]
+      },
+      "play-1": {
+        "id": "play-1",
+        "person": "Mara",
+        "accessible": true,
+        "fullMaterial": [
+          {
+            "id": "play-1-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-play-1"
+                },
+                {
+                  "term": "garden"
+                }
+              ]
+            }
+          },
+          {
+            "id": "play-1-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "Mara"
+                }
+              ]
+            }
+          },
+          {
+            "id": "play-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-play-1"
+                },
+                {
+                  "term": "blue-block"
+                }
+              ]
+            }
+          },
+          {
+            "id": "play-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "blue-block"
+                }
+              ]
+            }
+          }
+        ],
+        "events": [
+          {
+            "kind": "material",
+            "id": "play-1-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-play-1"
+                },
+                {
+                  "term": "garden"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "play-1-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "Mara"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "play-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-play-1"
+                },
+                {
+                  "term": "blue-block"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "play-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "blue-block"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "own_act",
+            "id": "play-1-a1",
+            "state": "settled",
+            "operation": {
+              "op": "reach",
+              "target": "Mara",
+              "current": "own-play-1",
+              "object": "blue-block"
+            },
+            "inputs": [
+              "play-1-f3",
+              "play-1-f4"
+            ],
+            "inputFacts": [
+              {
+                "id": "play-1-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "handling",
+                  "args": [
+                    {
+                      "term": "own-play-1"
+                    },
+                    {
+                      "term": "blue-block"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "play-1-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "incoming_hand",
+                  "args": [
+                    {
+                      "term": "Mara"
+                    },
+                    {
+                      "term": "blue-block"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            },
+            "params": {}
+          },
+          {
+            "kind": "independent_settlement",
+            "act": "play-1-a1",
+            "effect": "object passed back"
+          }
+        ],
+        "acts": [
+          {
+            "id": "play-1-a1",
+            "state": "settled",
+            "operation": {
+              "op": "reach",
+              "target": "Mara",
+              "current": "own-play-1",
+              "object": "blue-block"
+            },
+            "inputs": [
+              "play-1-f3",
+              "play-1-f4"
+            ],
+            "inputFacts": [
+              {
+                "id": "play-1-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "handling",
+                  "args": [
+                    {
+                      "term": "own-play-1"
+                    },
+                    {
+                      "term": "blue-block"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "play-1-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "incoming_hand",
+                  "args": [
+                    {
+                      "term": "Mara"
+                    },
+                    {
+                      "term": "blue-block"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            },
+            "params": {}
+          }
+        ]
+      },
+      "play-2": {
+        "id": "play-2",
+        "person": "Jon",
+        "accessible": true,
+        "fullMaterial": [
+          {
+            "id": "play-2-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-play-2"
+                },
+                {
+                  "term": "hall"
+                }
+              ]
+            }
+          },
+          {
+            "id": "play-2-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "Jon"
+                }
+              ]
+            }
+          },
+          {
+            "id": "play-2-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-play-2"
+                },
+                {
+                  "term": "cloth-ball"
+                }
+              ]
+            }
+          },
+          {
+            "id": "play-2-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Jon"
+                },
+                {
+                  "term": "cloth-ball"
+                }
+              ]
+            }
+          }
+        ],
+        "events": [
+          {
+            "kind": "material",
+            "id": "play-2-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-play-2"
+                },
+                {
+                  "term": "hall"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "play-2-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "Jon"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "play-2-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-play-2"
+                },
+                {
+                  "term": "cloth-ball"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "play-2-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Jon"
+                },
+                {
+                  "term": "cloth-ball"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "own_act",
+            "id": "play-2-a1",
+            "state": "settled",
+            "operation": {
+              "op": "reach",
+              "target": "Jon",
+              "current": "own-play-2",
+              "object": "cloth-ball"
+            },
+            "inputs": [
+              "play-2-f3",
+              "play-2-f4"
+            ],
+            "inputFacts": [
+              {
+                "id": "play-2-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "handling",
+                  "args": [
+                    {
+                      "term": "own-play-2"
+                    },
+                    {
+                      "term": "cloth-ball"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "play-2-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "incoming_hand",
+                  "args": [
+                    {
+                      "term": "Jon"
+                    },
+                    {
+                      "term": "cloth-ball"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            },
+            "params": {}
+          },
+          {
+            "kind": "independent_settlement",
+            "act": "play-2-a1",
+            "effect": "object passed back"
+          }
+        ],
+        "acts": [
+          {
+            "id": "play-2-a1",
+            "state": "settled",
+            "operation": {
+              "op": "reach",
+              "target": "Jon",
+              "current": "own-play-2",
+              "object": "cloth-ball"
+            },
+            "inputs": [
+              "play-2-f3",
+              "play-2-f4"
+            ],
+            "inputFacts": [
+              {
+                "id": "play-2-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "handling",
+                  "args": [
+                    {
+                      "term": "own-play-2"
+                    },
+                    {
+                      "term": "cloth-ball"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "play-2-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "incoming_hand",
+                  "args": [
+                    {
+                      "term": "Jon"
+                    },
+                    {
+                      "term": "cloth-ball"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": "own hand enters incoming contact",
+              "independent": "object passed back"
+            },
+            "params": {}
+          }
+        ]
+      },
+      "song-1": {
+        "id": "song-1",
+        "person": "singer-A",
+        "accessible": true,
+        "fullMaterial": [
+          {
+            "id": "song-1-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-song-1"
+                },
+                {
+                  "term": "church-room"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-1-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "singer-A"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "tapping_pulse",
+              "args": [
+                {
+                  "term": "own-song-1"
+                },
+                {
+                  "term": "pulse-1"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "phrase_in_pulse",
+              "args": [
+                {
+                  "term": "singer-A"
+                },
+                {
+                  "term": "phrase-1"
+                },
+                {
+                  "term": "pulse-1"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-1-f5",
+            "origin": "independent",
+            "expr": {
+              "op": "left_turn",
+              "args": [
+                {
+                  "term": "singer-A"
+                },
+                {
+                  "term": "phrase-1"
+                }
+              ]
+            }
+          }
+        ],
+        "events": [
+          {
+            "kind": "material",
+            "id": "song-1-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-song-1"
+                },
+                {
+                  "term": "church-room"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-1-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "singer-A"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "tapping_pulse",
+              "args": [
+                {
+                  "term": "own-song-1"
+                },
+                {
+                  "term": "pulse-1"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "phrase_in_pulse",
+              "args": [
+                {
+                  "term": "singer-A"
+                },
+                {
+                  "term": "phrase-1"
+                },
+                {
+                  "term": "pulse-1"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-1-f5",
+            "origin": "independent",
+            "expr": {
+              "op": "left_turn",
+              "args": [
+                {
+                  "term": "singer-A"
+                },
+                {
+                  "term": "phrase-1"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "own_act",
+            "id": "song-1-a1",
+            "state": "settled",
+            "operation": {
+              "op": "phrase_answer",
+              "target": "singer-A",
+              "current": "own-song-1",
+              "object": "phrase-1",
+              "pulse": "pulse-1",
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            },
+            "inputs": [
+              "song-1-f3",
+              "song-1-f4",
+              "song-1-f5"
+            ],
+            "inputFacts": [
+              {
+                "id": "song-1-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "tapping_pulse",
+                  "args": [
+                    {
+                      "term": "own-song-1"
+                    },
+                    {
+                      "term": "pulse-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-1-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "phrase_in_pulse",
+                  "args": [
+                    {
+                      "term": "singer-A"
+                    },
+                    {
+                      "term": "phrase-1"
+                    },
+                    {
+                      "term": "pulse-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-1-f5",
+                "origin": "independent",
+                "expr": {
+                  "op": "left_turn",
+                  "args": [
+                    {
+                      "term": "singer-A"
+                    },
+                    {
+                      "term": "phrase-1"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": {
+                "notes": [
+                  64,
+                  62,
+                  60
+                ],
+                "atPulse": 4
+              },
+              "independent": "independent next phrase"
+            },
+            "params": {
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            }
+          },
+          {
+            "kind": "independent_settlement",
+            "act": "song-1-a1",
+            "effect": "independent next phrase"
+          }
+        ],
+        "acts": [
+          {
+            "id": "song-1-a1",
+            "state": "settled",
+            "operation": {
+              "op": "phrase_answer",
+              "target": "singer-A",
+              "current": "own-song-1",
+              "object": "phrase-1",
+              "pulse": "pulse-1",
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            },
+            "inputs": [
+              "song-1-f3",
+              "song-1-f4",
+              "song-1-f5"
+            ],
+            "inputFacts": [
+              {
+                "id": "song-1-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "tapping_pulse",
+                  "args": [
+                    {
+                      "term": "own-song-1"
+                    },
+                    {
+                      "term": "pulse-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-1-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "phrase_in_pulse",
+                  "args": [
+                    {
+                      "term": "singer-A"
+                    },
+                    {
+                      "term": "phrase-1"
+                    },
+                    {
+                      "term": "pulse-1"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-1-f5",
+                "origin": "independent",
+                "expr": {
+                  "op": "left_turn",
+                  "args": [
+                    {
+                      "term": "singer-A"
+                    },
+                    {
+                      "term": "phrase-1"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": {
+                "notes": [
+                  64,
+                  62,
+                  60
+                ],
+                "atPulse": 4
+              },
+              "independent": "independent next phrase"
+            },
+            "params": {
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            }
+          }
+        ]
+      },
+      "song-2": {
+        "id": "song-2",
+        "person": "singer-B",
+        "accessible": true,
+        "fullMaterial": [
+          {
+            "id": "song-2-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-song-2"
+                },
+                {
+                  "term": "church-room"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-2-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "singer-B"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-2-f3",
+            "origin": "own",
+            "expr": {
+              "op": "tapping_pulse",
+              "args": [
+                {
+                  "term": "own-song-2"
+                },
+                {
+                  "term": "pulse-2"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-2-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "phrase_in_pulse",
+              "args": [
+                {
+                  "term": "singer-B"
+                },
+                {
+                  "term": "phrase-2"
+                },
+                {
+                  "term": "pulse-2"
+                }
+              ]
+            }
+          },
+          {
+            "id": "song-2-f5",
+            "origin": "independent",
+            "expr": {
+              "op": "left_turn",
+              "args": [
+                {
+                  "term": "singer-B"
+                },
+                {
+                  "term": "phrase-2"
+                }
+              ]
+            }
+          }
+        ],
+        "events": [
+          {
+            "kind": "material",
+            "id": "song-2-f1",
+            "origin": "context",
+            "expr": {
+              "op": "located",
+              "args": [
+                {
+                  "term": "own-song-2"
+                },
+                {
+                  "term": "church-room"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-2-f2",
+            "origin": "independent",
+            "expr": {
+              "op": "present",
+              "args": [
+                {
+                  "term": "singer-B"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-2-f3",
+            "origin": "own",
+            "expr": {
+              "op": "tapping_pulse",
+              "args": [
+                {
+                  "term": "own-song-2"
+                },
+                {
+                  "term": "pulse-2"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-2-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "phrase_in_pulse",
+              "args": [
+                {
+                  "term": "singer-B"
+                },
+                {
+                  "term": "phrase-2"
+                },
+                {
+                  "term": "pulse-2"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "material",
+            "id": "song-2-f5",
+            "origin": "independent",
+            "expr": {
+              "op": "left_turn",
+              "args": [
+                {
+                  "term": "singer-B"
+                },
+                {
+                  "term": "phrase-2"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "own_act",
+            "id": "song-2-a1",
+            "state": "settled",
+            "operation": {
+              "op": "phrase_answer",
+              "target": "singer-B",
+              "current": "own-song-2",
+              "object": "phrase-2",
+              "pulse": "pulse-2",
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            },
+            "inputs": [
+              "song-2-f3",
+              "song-2-f4",
+              "song-2-f5"
+            ],
+            "inputFacts": [
+              {
+                "id": "song-2-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "tapping_pulse",
+                  "args": [
+                    {
+                      "term": "own-song-2"
+                    },
+                    {
+                      "term": "pulse-2"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-2-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "phrase_in_pulse",
+                  "args": [
+                    {
+                      "term": "singer-B"
+                    },
+                    {
+                      "term": "phrase-2"
+                    },
+                    {
+                      "term": "pulse-2"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-2-f5",
+                "origin": "independent",
+                "expr": {
+                  "op": "left_turn",
+                  "args": [
+                    {
+                      "term": "singer-B"
+                    },
+                    {
+                      "term": "phrase-2"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": {
+                "notes": [
+                  69,
+                  67,
+                  65
+                ],
+                "atPulse": 4
+              },
+              "independent": "independent next phrase"
+            },
+            "params": {
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            }
+          },
+          {
+            "kind": "independent_settlement",
+            "act": "song-2-a1",
+            "effect": "independent next phrase"
+          }
+        ],
+        "acts": [
+          {
+            "id": "song-2-a1",
+            "state": "settled",
+            "operation": {
+              "op": "phrase_answer",
+              "target": "singer-B",
+              "current": "own-song-2",
+              "object": "phrase-2",
+              "pulse": "pulse-2",
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            },
+            "inputs": [
+              "song-2-f3",
+              "song-2-f4",
+              "song-2-f5"
+            ],
+            "inputFacts": [
+              {
+                "id": "song-2-f3",
+                "origin": "own",
+                "expr": {
+                  "op": "tapping_pulse",
+                  "args": [
+                    {
+                      "term": "own-song-2"
+                    },
+                    {
+                      "term": "pulse-2"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-2-f4",
+                "origin": "independent",
+                "expr": {
+                  "op": "phrase_in_pulse",
+                  "args": [
+                    {
+                      "term": "singer-B"
+                    },
+                    {
+                      "term": "phrase-2"
+                    },
+                    {
+                      "term": "pulse-2"
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "song-2-f5",
+                "origin": "independent",
+                "expr": {
+                  "op": "left_turn",
+                  "args": [
+                    {
+                      "term": "singer-B"
+                    },
+                    {
+                      "term": "phrase-2"
+                    }
+                  ]
+                }
+              }
+            ],
+            "effect": {
+              "own": {
+                "notes": [
+                  69,
+                  67,
+                  65
+                ],
+                "atPulse": 4
+              },
+              "independent": "independent next phrase"
+            },
+            "params": {
+              "offsets": [
+                0,
+                -2,
+                -4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "transactions": [
+      {
+        "kind": "formation",
+        "receipt": "home-1",
+        "act": "home-1-a1",
+        "node": "u1",
+        "shared": false
+      },
+      {
+        "kind": "formation",
+        "receipt": "home-1",
+        "act": "home-1-a2",
+        "node": "u2",
+        "shared": false
+      },
+      {
+        "kind": "formation",
+        "receipt": "play-1",
+        "act": "play-1-a1",
+        "node": "u1",
+        "shared": true
+      },
+      {
+        "kind": "formation",
+        "receipt": "play-2",
+        "act": "play-2-a1",
+        "node": "u1",
+        "shared": true
+      },
+      {
+        "kind": "formation",
+        "receipt": "song-1",
+        "act": "song-1-a1",
+        "node": "u7",
+        "shared": false
+      },
+      {
+        "kind": "formation",
+        "receipt": "song-2",
+        "act": "song-2-a1",
+        "node": "u7",
+        "shared": true
+      }
+    ],
+    "next": 10
+  },
+  "ids": {
+    "home-1": "u4",
+    "play-1": "u5",
+    "play-2": "u6",
+    "song-1": "u8",
+    "song-2": "u9"
+  },
+  "shared": {
+    "hand": "u1",
+    "voice": "u2",
+    "music": "u7"
+  },
+  "receipts": {
+    "home-1": {
+      "id": "home-1",
+      "person": "father",
+      "accessible": true,
+      "fullMaterial": [
+        {
+          "id": "home-1-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-home-1"
+              },
+              {
+                "term": "home-floor"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-1-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "father"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-1-f3",
+          "origin": "own",
+          "expr": {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-home-1"
+              },
+              {
+                "term": "wooden-ring"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-1-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "father"
+              },
+              {
+                "term": "wooden-ring"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-1-f5",
+          "origin": "own",
+          "expr": {
+            "op": "vocal_current",
+            "args": [
+              {
+                "term": "own-home-1"
+              },
+              {
+                "term": "low-two-note-call"
+              }
+            ]
+          }
+        },
+        {
+          "id": "home-1-f6",
+          "origin": "independent",
+          "expr": {
+            "op": "responding_sound",
+            "args": [
+              {
+                "term": "father"
+              },
+              {
+                "term": "low-two-note-call"
+              }
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "kind": "material",
+          "id": "home-1-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-home-1"
+              },
+              {
+                "term": "home-floor"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "home-1-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "father"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "home-1-f3",
+          "origin": "own",
+          "expr": {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-home-1"
+              },
+              {
+                "term": "wooden-ring"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "home-1-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "father"
+              },
+              {
+                "term": "wooden-ring"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "home-1-f5",
+          "origin": "own",
+          "expr": {
+            "op": "vocal_current",
+            "args": [
+              {
+                "term": "own-home-1"
+              },
+              {
+                "term": "low-two-note-call"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "home-1-f6",
+          "origin": "independent",
+          "expr": {
+            "op": "responding_sound",
+            "args": [
+              {
+                "term": "father"
+              },
+              {
+                "term": "low-two-note-call"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "own_act",
+          "id": "home-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "reach",
+            "target": "father",
+            "current": "own-home-1",
+            "object": "wooden-ring"
+          },
+          "inputs": [
+            "home-1-f3",
+            "home-1-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "home-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-home-1"
+                  },
+                  {
+                    "term": "wooden-ring"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "home-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "father"
+                  },
+                  {
+                    "term": "wooden-ring"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own hand enters incoming contact",
+            "independent": "object passed back"
+          },
+          "params": {}
+        },
+        {
+          "kind": "independent_settlement",
+          "act": "home-1-a1",
+          "effect": "object passed back"
+        },
+        {
+          "kind": "own_act",
+          "id": "home-1-a2",
+          "state": "settled",
+          "operation": {
+            "op": "voice_continue",
+            "target": "father",
+            "current": "own-home-1",
+            "object": "low-two-note-call"
+          },
+          "inputs": [
+            "home-1-f5",
+            "home-1-f6"
+          ],
+          "inputFacts": [
+            {
+              "id": "home-1-f5",
+              "origin": "own",
+              "expr": {
+                "op": "vocal_current",
+                "args": [
+                  {
+                    "term": "own-home-1"
+                  },
+                  {
+                    "term": "low-two-note-call"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "home-1-f6",
+              "origin": "independent",
+              "expr": {
+                "op": "responding_sound",
+                "args": [
+                  {
+                    "term": "father"
+                  },
+                  {
+                    "term": "low-two-note-call"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own continuation of low-two-note-call",
+            "independent": "independent answering voice"
+          },
+          "params": {}
+        },
+        {
+          "kind": "independent_settlement",
+          "act": "home-1-a2",
+          "effect": "independent answering voice"
+        }
+      ],
+      "acts": [
+        {
+          "id": "home-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "reach",
+            "target": "father",
+            "current": "own-home-1",
+            "object": "wooden-ring"
+          },
+          "inputs": [
+            "home-1-f3",
+            "home-1-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "home-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-home-1"
+                  },
+                  {
+                    "term": "wooden-ring"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "home-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "father"
+                  },
+                  {
+                    "term": "wooden-ring"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own hand enters incoming contact",
+            "independent": "object passed back"
+          },
+          "params": {}
+        },
+        {
+          "id": "home-1-a2",
+          "state": "settled",
+          "operation": {
+            "op": "voice_continue",
+            "target": "father",
+            "current": "own-home-1",
+            "object": "low-two-note-call"
+          },
+          "inputs": [
+            "home-1-f5",
+            "home-1-f6"
+          ],
+          "inputFacts": [
+            {
+              "id": "home-1-f5",
+              "origin": "own",
+              "expr": {
+                "op": "vocal_current",
+                "args": [
+                  {
+                    "term": "own-home-1"
+                  },
+                  {
+                    "term": "low-two-note-call"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "home-1-f6",
+              "origin": "independent",
+              "expr": {
+                "op": "responding_sound",
+                "args": [
+                  {
+                    "term": "father"
+                  },
+                  {
+                    "term": "low-two-note-call"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own continuation of low-two-note-call",
+            "independent": "independent answering voice"
+          },
+          "params": {}
+        }
+      ]
+    },
+    "play-1": {
+      "id": "play-1",
+      "person": "Mara",
+      "accessible": true,
+      "fullMaterial": [
+        {
+          "id": "play-1-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-play-1"
+              },
+              {
+                "term": "garden"
+              }
+            ]
+          }
+        },
+        {
+          "id": "play-1-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "Mara"
+              }
+            ]
+          }
+        },
+        {
+          "id": "play-1-f3",
+          "origin": "own",
+          "expr": {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-play-1"
+              },
+              {
+                "term": "blue-block"
+              }
+            ]
+          }
+        },
+        {
+          "id": "play-1-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "Mara"
+              },
+              {
+                "term": "blue-block"
+              }
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "kind": "material",
+          "id": "play-1-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-play-1"
+              },
+              {
+                "term": "garden"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "play-1-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "Mara"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "play-1-f3",
+          "origin": "own",
+          "expr": {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-play-1"
+              },
+              {
+                "term": "blue-block"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "play-1-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "Mara"
+              },
+              {
+                "term": "blue-block"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "own_act",
+          "id": "play-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "reach",
+            "target": "Mara",
+            "current": "own-play-1",
+            "object": "blue-block"
+          },
+          "inputs": [
+            "play-1-f3",
+            "play-1-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "play-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-play-1"
+                  },
+                  {
+                    "term": "blue-block"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "play-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "Mara"
+                  },
+                  {
+                    "term": "blue-block"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own hand enters incoming contact",
+            "independent": "object passed back"
+          },
+          "params": {}
+        },
+        {
+          "kind": "independent_settlement",
+          "act": "play-1-a1",
+          "effect": "object passed back"
+        }
+      ],
+      "acts": [
+        {
+          "id": "play-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "reach",
+            "target": "Mara",
+            "current": "own-play-1",
+            "object": "blue-block"
+          },
+          "inputs": [
+            "play-1-f3",
+            "play-1-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "play-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-play-1"
+                  },
+                  {
+                    "term": "blue-block"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "play-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "Mara"
+                  },
+                  {
+                    "term": "blue-block"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own hand enters incoming contact",
+            "independent": "object passed back"
+          },
+          "params": {}
+        }
+      ]
+    },
+    "play-2": {
+      "id": "play-2",
+      "person": "Jon",
+      "accessible": true,
+      "fullMaterial": [
+        {
+          "id": "play-2-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-play-2"
+              },
+              {
+                "term": "hall"
+              }
+            ]
+          }
+        },
+        {
+          "id": "play-2-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "Jon"
+              }
+            ]
+          }
+        },
+        {
+          "id": "play-2-f3",
+          "origin": "own",
+          "expr": {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-play-2"
+              },
+              {
+                "term": "cloth-ball"
+              }
+            ]
+          }
+        },
+        {
+          "id": "play-2-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "Jon"
+              },
+              {
+                "term": "cloth-ball"
+              }
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "kind": "material",
+          "id": "play-2-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-play-2"
+              },
+              {
+                "term": "hall"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "play-2-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "Jon"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "play-2-f3",
+          "origin": "own",
+          "expr": {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-play-2"
+              },
+              {
+                "term": "cloth-ball"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "play-2-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "Jon"
+              },
+              {
+                "term": "cloth-ball"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "own_act",
+          "id": "play-2-a1",
+          "state": "settled",
+          "operation": {
+            "op": "reach",
+            "target": "Jon",
+            "current": "own-play-2",
+            "object": "cloth-ball"
+          },
+          "inputs": [
+            "play-2-f3",
+            "play-2-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "play-2-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-play-2"
+                  },
+                  {
+                    "term": "cloth-ball"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "play-2-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "Jon"
+                  },
+                  {
+                    "term": "cloth-ball"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own hand enters incoming contact",
+            "independent": "object passed back"
+          },
+          "params": {}
+        },
+        {
+          "kind": "independent_settlement",
+          "act": "play-2-a1",
+          "effect": "object passed back"
+        }
+      ],
+      "acts": [
+        {
+          "id": "play-2-a1",
+          "state": "settled",
+          "operation": {
+            "op": "reach",
+            "target": "Jon",
+            "current": "own-play-2",
+            "object": "cloth-ball"
+          },
+          "inputs": [
+            "play-2-f3",
+            "play-2-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "play-2-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-play-2"
+                  },
+                  {
+                    "term": "cloth-ball"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "play-2-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "Jon"
+                  },
+                  {
+                    "term": "cloth-ball"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "own hand enters incoming contact",
+            "independent": "object passed back"
+          },
+          "params": {}
+        }
+      ]
+    },
+    "song-1": {
+      "id": "song-1",
+      "person": "singer-A",
+      "accessible": true,
+      "fullMaterial": [
+        {
+          "id": "song-1-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-song-1"
+              },
+              {
+                "term": "church-room"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-1-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "singer-A"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-1-f3",
+          "origin": "own",
+          "expr": {
+            "op": "tapping_pulse",
+            "args": [
+              {
+                "term": "own-song-1"
+              },
+              {
+                "term": "pulse-1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-1-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "phrase_in_pulse",
+            "args": [
+              {
+                "term": "singer-A"
+              },
+              {
+                "term": "phrase-1"
+              },
+              {
+                "term": "pulse-1"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-1-f5",
+          "origin": "independent",
+          "expr": {
+            "op": "left_turn",
+            "args": [
+              {
+                "term": "singer-A"
+              },
+              {
+                "term": "phrase-1"
+              }
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "kind": "material",
+          "id": "song-1-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-song-1"
+              },
+              {
+                "term": "church-room"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-1-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "singer-A"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-1-f3",
+          "origin": "own",
+          "expr": {
+            "op": "tapping_pulse",
+            "args": [
+              {
+                "term": "own-song-1"
+              },
+              {
+                "term": "pulse-1"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-1-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "phrase_in_pulse",
+            "args": [
+              {
+                "term": "singer-A"
+              },
+              {
+                "term": "phrase-1"
+              },
+              {
+                "term": "pulse-1"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-1-f5",
+          "origin": "independent",
+          "expr": {
+            "op": "left_turn",
+            "args": [
+              {
+                "term": "singer-A"
+              },
+              {
+                "term": "phrase-1"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "own_act",
+          "id": "song-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "phrase_answer",
+            "target": "singer-A",
+            "current": "own-song-1",
+            "object": "phrase-1",
+            "pulse": "pulse-1",
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          },
+          "inputs": [
+            "song-1-f3",
+            "song-1-f4",
+            "song-1-f5"
+          ],
+          "inputFacts": [
+            {
+              "id": "song-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "tapping_pulse",
+                "args": [
+                  {
+                    "term": "own-song-1"
+                  },
+                  {
+                    "term": "pulse-1"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "phrase_in_pulse",
+                "args": [
+                  {
+                    "term": "singer-A"
+                  },
+                  {
+                    "term": "phrase-1"
+                  },
+                  {
+                    "term": "pulse-1"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-1-f5",
+              "origin": "independent",
+              "expr": {
+                "op": "left_turn",
+                "args": [
+                  {
+                    "term": "singer-A"
+                  },
+                  {
+                    "term": "phrase-1"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": {
+              "notes": [
+                64,
+                62,
+                60
+              ],
+              "atPulse": 4
+            },
+            "independent": "independent next phrase"
+          },
+          "params": {
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          }
+        },
+        {
+          "kind": "independent_settlement",
+          "act": "song-1-a1",
+          "effect": "independent next phrase"
+        }
+      ],
+      "acts": [
+        {
+          "id": "song-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "phrase_answer",
+            "target": "singer-A",
+            "current": "own-song-1",
+            "object": "phrase-1",
+            "pulse": "pulse-1",
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          },
+          "inputs": [
+            "song-1-f3",
+            "song-1-f4",
+            "song-1-f5"
+          ],
+          "inputFacts": [
+            {
+              "id": "song-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "tapping_pulse",
+                "args": [
+                  {
+                    "term": "own-song-1"
+                  },
+                  {
+                    "term": "pulse-1"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "phrase_in_pulse",
+                "args": [
+                  {
+                    "term": "singer-A"
+                  },
+                  {
+                    "term": "phrase-1"
+                  },
+                  {
+                    "term": "pulse-1"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-1-f5",
+              "origin": "independent",
+              "expr": {
+                "op": "left_turn",
+                "args": [
+                  {
+                    "term": "singer-A"
+                  },
+                  {
+                    "term": "phrase-1"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": {
+              "notes": [
+                64,
+                62,
+                60
+              ],
+              "atPulse": 4
+            },
+            "independent": "independent next phrase"
+          },
+          "params": {
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          }
+        }
+      ]
+    },
+    "song-2": {
+      "id": "song-2",
+      "person": "singer-B",
+      "accessible": true,
+      "fullMaterial": [
+        {
+          "id": "song-2-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-song-2"
+              },
+              {
+                "term": "church-room"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-2-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "singer-B"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-2-f3",
+          "origin": "own",
+          "expr": {
+            "op": "tapping_pulse",
+            "args": [
+              {
+                "term": "own-song-2"
+              },
+              {
+                "term": "pulse-2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-2-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "phrase_in_pulse",
+            "args": [
+              {
+                "term": "singer-B"
+              },
+              {
+                "term": "phrase-2"
+              },
+              {
+                "term": "pulse-2"
+              }
+            ]
+          }
+        },
+        {
+          "id": "song-2-f5",
+          "origin": "independent",
+          "expr": {
+            "op": "left_turn",
+            "args": [
+              {
+                "term": "singer-B"
+              },
+              {
+                "term": "phrase-2"
+              }
+            ]
+          }
+        }
+      ],
+      "events": [
+        {
+          "kind": "material",
+          "id": "song-2-f1",
+          "origin": "context",
+          "expr": {
+            "op": "located",
+            "args": [
+              {
+                "term": "own-song-2"
+              },
+              {
+                "term": "church-room"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-2-f2",
+          "origin": "independent",
+          "expr": {
+            "op": "present",
+            "args": [
+              {
+                "term": "singer-B"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-2-f3",
+          "origin": "own",
+          "expr": {
+            "op": "tapping_pulse",
+            "args": [
+              {
+                "term": "own-song-2"
+              },
+              {
+                "term": "pulse-2"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-2-f4",
+          "origin": "independent",
+          "expr": {
+            "op": "phrase_in_pulse",
+            "args": [
+              {
+                "term": "singer-B"
+              },
+              {
+                "term": "phrase-2"
+              },
+              {
+                "term": "pulse-2"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "material",
+          "id": "song-2-f5",
+          "origin": "independent",
+          "expr": {
+            "op": "left_turn",
+            "args": [
+              {
+                "term": "singer-B"
+              },
+              {
+                "term": "phrase-2"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "own_act",
+          "id": "song-2-a1",
+          "state": "settled",
+          "operation": {
+            "op": "phrase_answer",
+            "target": "singer-B",
+            "current": "own-song-2",
+            "object": "phrase-2",
+            "pulse": "pulse-2",
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          },
+          "inputs": [
+            "song-2-f3",
+            "song-2-f4",
+            "song-2-f5"
+          ],
+          "inputFacts": [
+            {
+              "id": "song-2-f3",
+              "origin": "own",
+              "expr": {
+                "op": "tapping_pulse",
+                "args": [
+                  {
+                    "term": "own-song-2"
+                  },
+                  {
+                    "term": "pulse-2"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-2-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "phrase_in_pulse",
+                "args": [
+                  {
+                    "term": "singer-B"
+                  },
+                  {
+                    "term": "phrase-2"
+                  },
+                  {
+                    "term": "pulse-2"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-2-f5",
+              "origin": "independent",
+              "expr": {
+                "op": "left_turn",
+                "args": [
+                  {
+                    "term": "singer-B"
+                  },
+                  {
+                    "term": "phrase-2"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": {
+              "notes": [
+                69,
+                67,
+                65
+              ],
+              "atPulse": 4
+            },
+            "independent": "independent next phrase"
+          },
+          "params": {
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          }
+        },
+        {
+          "kind": "independent_settlement",
+          "act": "song-2-a1",
+          "effect": "independent next phrase"
+        }
+      ],
+      "acts": [
+        {
+          "id": "song-2-a1",
+          "state": "settled",
+          "operation": {
+            "op": "phrase_answer",
+            "target": "singer-B",
+            "current": "own-song-2",
+            "object": "phrase-2",
+            "pulse": "pulse-2",
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          },
+          "inputs": [
+            "song-2-f3",
+            "song-2-f4",
+            "song-2-f5"
+          ],
+          "inputFacts": [
+            {
+              "id": "song-2-f3",
+              "origin": "own",
+              "expr": {
+                "op": "tapping_pulse",
+                "args": [
+                  {
+                    "term": "own-song-2"
+                  },
+                  {
+                    "term": "pulse-2"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-2-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "phrase_in_pulse",
+                "args": [
+                  {
+                    "term": "singer-B"
+                  },
+                  {
+                    "term": "phrase-2"
+                  },
+                  {
+                    "term": "pulse-2"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "song-2-f5",
+              "origin": "independent",
+              "expr": {
+                "op": "left_turn",
+                "args": [
+                  {
+                    "term": "singer-B"
+                  },
+                  {
+                    "term": "phrase-2"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": {
+              "notes": [
+                69,
+                67,
+                65
+              ],
+              "atPulse": 4
+            },
+            "independent": "independent next phrase"
+          },
+          "params": {
+            "offsets": [
+              0,
+              -2,
+              -4
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "scope": "Synthetic embodied occasions; investigator supplies concrete actor-accessible material and actual basal own exertions. No prior psychological state or adult/safety taxonomy. The material interpreter executes own acts and independently stipulated settlements. Semantic meaning annotations are staged investigator LLM constructions, not independently invoked model calls.",
+  "scenes": [
+    {
+      "id": "home-1",
+      "person": "father",
+      "object": "wooden-ring",
+      "place": "home-floor",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      },
+      "voice": {
+        "motif": "low-two-note-call",
+        "accept": true
+      }
+    },
+    {
+      "id": "play-1",
+      "person": "Mara",
+      "object": "blue-block",
+      "place": "garden",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "play-2",
+      "person": "Jon",
+      "object": "cloth-ball",
+      "place": "hall",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "song-1",
+      "person": "singer-A",
+      "object": "phrase-1",
+      "place": "church-room",
+      "music": {
+        "phrase": "phrase-1",
+        "pulse": "pulse-1",
+        "notes": [
+          60,
+          62,
+          64
+        ],
+        "beats": 3,
+        "accept": true
+      }
+    },
+    {
+      "id": "song-2",
+      "person": "singer-B",
+      "object": "phrase-2",
+      "place": "church-room",
+      "music": {
+        "phrase": "phrase-2",
+        "pulse": "pulse-2",
+        "notes": [
+          65,
+          67,
+          69
+        ],
+        "beats": 3,
+        "accept": true
+      }
+    }
+  ],
+  "semanticConstruction": {
+    "hand": "In the midst of my own handling, the other's moving hand enters the particular space of the thing I am handling. My hand enters that contact; the object's further movement comes through both. This is one particular operative relation, not a category of people or a rule that contact is good.",
+    "voice": "My own low calling sound proceeds through the answering sound of this other, and my own sound continues in that exchange. The relation is distinct from moving an object by hand.",
+    "music": "My own tapping proceeds with the other's phrased sound in its pulse; the other leaves an actual turn. My answering sound takes its starting material from the end of that particular phrase and moves through a small descending figure. The contact is the constituted turn, not the religious name of the music.",
+    "homeHand": "The ring and the independently moving hand enter actual joint material production on the home floor.",
+    "homeWhole": "In this actual home exchange, the hand and vocal continuations are co-exercised. Their participants are the same concrete person; the voice is not a property of the hand relation.",
+    "individual": "The particular independently proceeding person, place, object and actual own contact remain conserved in this whole receipt, even when one productive constituent is shared.",
+    "songWhole": "The whole particular sounding encounter retains the actual phrase, independent singer, pulse and response."
+  }
+}
