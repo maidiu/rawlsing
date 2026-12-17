@@ -1,0 +1,420 @@
+{
+  "checks": [
+    [
+      "Additive matched exposure counts",
+      true
+    ],
+    [
+      "Additive same overt acts",
+      true
+    ],
+    [
+      "Additive held-out cross-medium recruitment",
+      true
+    ],
+    [
+      "Additive balanced noncontingent",
+      true
+    ],
+    [
+      "Additive marginal decomposition",
+      true
+    ],
+    [
+      "Additive exact replay alias",
+      true
+    ],
+    [
+      "Additive passive exposure",
+      true
+    ],
+    [
+      "Additive operative cut",
+      true
+    ],
+    [
+      "Additive unformed shape",
+      true
+    ],
+    [
+      "Additive live all sixteen",
+      false
+    ],
+    [
+      "Additive live both new entrances",
+      false
+    ],
+    [
+      "Additive live second generation both entrances",
+      false
+    ],
+    [
+      "Additive cut shape prevents settlement",
+      true
+    ],
+    [
+      "Additive cut shape prevents tone",
+      true
+    ],
+    [
+      "Additive refusal prevents settlement",
+      true
+    ],
+    [
+      "Additive refusal prevents tone",
+      true
+    ],
+    [
+      "Additive withholding prevents tone",
+      true
+    ],
+    [
+      "Additive aliased product remains ambiguous",
+      false
+    ],
+    [
+      "Additive same act independently appropriated",
+      true
+    ],
+    [
+      "Additive bodily obstruction not erasure",
+      true
+    ],
+    [
+      "Additive contrary acquired context retains old route",
+      false
+    ],
+    [
+      "Additive contrary context can produce different route",
+      false
+    ],
+    [
+      "Additive conflict beyond both contexts remains open",
+      true
+    ],
+    [
+      "Joint matched exposure counts",
+      true
+    ],
+    [
+      "Joint same overt acts",
+      true
+    ],
+    [
+      "Joint held-out cross-medium recruitment",
+      true
+    ],
+    [
+      "Joint balanced noncontingent",
+      true
+    ],
+    [
+      "Joint exact replay alias",
+      true
+    ],
+    [
+      "Joint passive exposure",
+      true
+    ],
+    [
+      "Joint operative cut",
+      true
+    ],
+    [
+      "Joint unformed shape",
+      true
+    ],
+    [
+      "Joint live all sixteen",
+      true
+    ],
+    [
+      "Joint live both new entrances",
+      true
+    ],
+    [
+      "Joint live second generation both entrances",
+      false
+    ],
+    [
+      "Joint cut shape prevents settlement",
+      true
+    ],
+    [
+      "Joint cut shape prevents tone",
+      true
+    ],
+    [
+      "Joint refusal prevents settlement",
+      true
+    ],
+    [
+      "Joint refusal prevents tone",
+      true
+    ],
+    [
+      "Joint withholding prevents tone",
+      true
+    ],
+    [
+      "Joint aliased product remains ambiguous",
+      true
+    ],
+    [
+      "Joint same act independently appropriated",
+      true
+    ],
+    [
+      "Joint bodily obstruction not erasure",
+      true
+    ],
+    [
+      "Joint contrary acquired context retains old route",
+      true
+    ],
+    [
+      "Joint contrary context can produce different route",
+      true
+    ],
+    [
+      "Joint conflict beyond both contexts remains open",
+      true
+    ]
+  ],
+  "kernels": {
+    "Additive": {
+      "reversal": {
+        "old": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "new": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "unseen": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "marginal": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "arms": {
+        "live": {
+          "settled": 8,
+          "tone": [
+            0,
+            null
+          ],
+          "second": 8,
+          "surface": [
+            0,
+            null
+          ]
+        },
+        "reverse_order": {
+          "settled": 8,
+          "tone": [
+            null,
+            1
+          ],
+          "second": 8,
+          "surface": [
+            null,
+            1
+          ]
+        },
+        "cut_shape": {
+          "settled": 0,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ]
+        },
+        "refuse": {
+          "settled": 0,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ]
+        },
+        "withhold": {
+          "settled": 8,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ]
+        },
+        "aliased_product": {
+          "settled": 8,
+          "tone": [
+            0,
+            null
+          ],
+          "second": 8,
+          "surface": [
+            0,
+            null
+          ]
+        },
+        "cut_material": {
+          "settled": 16,
+          "tone": [
+            0,
+            1
+          ],
+          "second": 16,
+          "surface": [
+            0,
+            1
+          ]
+        },
+        "freeze_old": {
+          "settled": 16,
+          "tone": [
+            0,
+            1
+          ],
+          "second": 16,
+          "surface": [
+            0,
+            1
+          ]
+        }
+      }
+    },
+    "Joint": {
+      "reversal": {
+        "old": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "new": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "unseen": [
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "marginal": [
+        0,
+        1,
+        1,
+        0
+      ],
+      "arms": {
+        "live": {
+          "settled": 16,
+          "tone": [
+            0,
+            1
+          ],
+          "second": 16,
+          "surface": [
+            null,
+            null
+          ],
+          "mode": "partial-completion"
+        },
+        "reverse_order": {
+          "settled": 16,
+          "tone": [
+            0,
+            1
+          ],
+          "second": 16,
+          "surface": [
+            null,
+            null
+          ],
+          "mode": "partial-completion"
+        },
+        "cut_shape": {
+          "settled": 0,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ],
+          "mode": "unformed"
+        },
+        "refuse": {
+          "settled": 0,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ],
+          "mode": "unformed"
+        },
+        "withhold": {
+          "settled": 16,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ],
+          "mode": "unformed"
+        },
+        "aliased_product": {
+          "settled": 16,
+          "tone": [
+            null,
+            null
+          ],
+          "second": 0,
+          "surface": [
+            null,
+            null
+          ],
+          "mode": "conflict"
+        }
+      }
+    }
+  }
+}
