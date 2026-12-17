@@ -1,0 +1,562 @@
+{
+  "first": {
+    "productions": [
+      {
+        "act": {
+          "op": "draw_back",
+          "target": "Mara",
+          "current": "own-wait-1",
+          "object": "small-basket"
+        },
+        "bound": [
+          {
+            "op": "handling",
+            "args": [
+              {
+                "term": "own-wait-1"
+              },
+              {
+                "term": "small-basket"
+              }
+            ]
+          },
+          {
+            "op": "incoming_hand",
+            "args": [
+              {
+                "term": "Mara"
+              },
+              {
+                "term": "small-basket"
+              }
+            ]
+          }
+        ],
+        "mapping": {
+          "own-home-1": "own-wait-1",
+          "wooden-ring": "small-basket",
+          "father": "Mara"
+        },
+        "origin": {
+          "receipt": "grip-1",
+          "act": "grip-1-a2",
+          "actualInputs": [
+            "grip-1-f3",
+            "grip-1-f4",
+            "grip-1-f5"
+          ],
+          "effect": {
+            "own": "hand withdrawn into own space",
+            "independent": "grip released"
+          }
+        },
+        "node": "u1",
+        "version": 1
+      }
+    ],
+    "compositions": [
+      {
+        "id": "u5",
+        "children": [
+          "u1"
+        ],
+        "actualConstituentActs": [
+          "wait-1-a1"
+        ],
+        "combined": null
+      }
+    ],
+    "settlements": [
+      {
+        "production": {
+          "act": {
+            "op": "draw_back",
+            "target": "Mara",
+            "current": "own-wait-1",
+            "object": "small-basket"
+          },
+          "consumers": [
+            {
+              "id": "u1",
+              "version": 1,
+              "origin": {
+                "receipt": "grip-1",
+                "act": "grip-1-a2",
+                "actualInputs": [
+                  "grip-1-f3",
+                  "grip-1-f4",
+                  "grip-1-f5"
+                ],
+                "effect": {
+                  "own": "hand withdrawn into own space",
+                  "independent": "grip released"
+                }
+              }
+            }
+          ]
+        },
+        "actual": {
+          "id": "wait-1-a1",
+          "state": "settled",
+          "operation": {
+            "op": "draw_back",
+            "target": "Mara",
+            "current": "own-wait-1",
+            "object": "small-basket"
+          },
+          "inputs": [
+            "wait-1-f3",
+            "wait-1-f4"
+          ],
+          "inputFacts": [
+            {
+              "id": "wait-1-f3",
+              "origin": "own",
+              "expr": {
+                "op": "handling",
+                "args": [
+                  {
+                    "term": "own-wait-1"
+                  },
+                  {
+                    "term": "small-basket"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "wait-1-f4",
+              "origin": "independent",
+              "expr": {
+                "op": "incoming_hand",
+                "args": [
+                  {
+                    "term": "Mara"
+                  },
+                  {
+                    "term": "small-basket"
+                  }
+                ]
+              }
+            }
+          ],
+          "effect": {
+            "own": "hand withdrawn into own space",
+            "independent": "no further contact established"
+          },
+          "params": {}
+        }
+      }
+    ],
+    "interference": []
+  },
+  "receipt": {
+    "id": "wait-1",
+    "person": "Mara",
+    "accessible": true,
+    "fullMaterial": [
+      {
+        "id": "wait-1-f1",
+        "origin": "context",
+        "expr": {
+          "op": "located",
+          "args": [
+            {
+              "term": "own-wait-1"
+            },
+            {
+              "term": "garden"
+            }
+          ]
+        }
+      },
+      {
+        "id": "wait-1-f2",
+        "origin": "independent",
+        "expr": {
+          "op": "present",
+          "args": [
+            {
+              "term": "Mara"
+            }
+          ]
+        }
+      },
+      {
+        "id": "wait-1-f3",
+        "origin": "own",
+        "expr": {
+          "op": "handling",
+          "args": [
+            {
+              "term": "own-wait-1"
+            },
+            {
+              "term": "small-basket"
+            }
+          ]
+        }
+      },
+      {
+        "id": "wait-1-f4",
+        "origin": "independent",
+        "expr": {
+          "op": "incoming_hand",
+          "args": [
+            {
+              "term": "Mara"
+            },
+            {
+              "term": "small-basket"
+            }
+          ]
+        }
+      },
+      {
+        "id": "wait-1-f5",
+        "origin": "independent",
+        "expr": {
+          "op": "held_still",
+          "args": [
+            {
+              "term": "Mara"
+            },
+            {
+              "term": "small-basket"
+            }
+          ]
+        }
+      }
+    ],
+    "events": [
+      {
+        "kind": "material",
+        "id": "wait-1-f1",
+        "origin": "context",
+        "expr": {
+          "op": "located",
+          "args": [
+            {
+              "term": "own-wait-1"
+            },
+            {
+              "term": "garden"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "material",
+        "id": "wait-1-f2",
+        "origin": "independent",
+        "expr": {
+          "op": "present",
+          "args": [
+            {
+              "term": "Mara"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "material",
+        "id": "wait-1-f3",
+        "origin": "own",
+        "expr": {
+          "op": "handling",
+          "args": [
+            {
+              "term": "own-wait-1"
+            },
+            {
+              "term": "small-basket"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "material",
+        "id": "wait-1-f4",
+        "origin": "independent",
+        "expr": {
+          "op": "incoming_hand",
+          "args": [
+            {
+              "term": "Mara"
+            },
+            {
+              "term": "small-basket"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "material",
+        "id": "wait-1-f5",
+        "origin": "independent",
+        "expr": {
+          "op": "held_still",
+          "args": [
+            {
+              "term": "Mara"
+            },
+            {
+              "term": "small-basket"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "own_act",
+        "id": "wait-1-a1",
+        "state": "settled",
+        "operation": {
+          "op": "draw_back",
+          "target": "Mara",
+          "current": "own-wait-1",
+          "object": "small-basket"
+        },
+        "inputs": [
+          "wait-1-f3",
+          "wait-1-f4"
+        ],
+        "inputFacts": [
+          {
+            "id": "wait-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-wait-1"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          }
+        ],
+        "effect": {
+          "own": "hand withdrawn into own space",
+          "independent": "no further contact established"
+        },
+        "params": {}
+      },
+      {
+        "kind": "independent_settlement",
+        "act": "wait-1-a1",
+        "effect": "no further contact established"
+      },
+      {
+        "kind": "own_act",
+        "id": "wait-1-a2",
+        "state": "settled",
+        "operation": {
+          "op": "reach_waiting",
+          "target": "Mara",
+          "current": "own-wait-1",
+          "object": "small-basket"
+        },
+        "inputs": [
+          "wait-1-f3",
+          "wait-1-f4",
+          "wait-1-f5"
+        ],
+        "inputFacts": [
+          {
+            "id": "wait-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-wait-1"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait-1-f5",
+            "origin": "independent",
+            "expr": {
+              "op": "held_still",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          }
+        ],
+        "effect": {
+          "own": "own extension into a stationary hand",
+          "independent": "object passed back"
+        },
+        "params": {}
+      },
+      {
+        "kind": "independent_settlement",
+        "act": "wait-1-a2",
+        "effect": "object passed back"
+      }
+    ],
+    "acts": [
+      {
+        "id": "wait-1-a1",
+        "state": "settled",
+        "operation": {
+          "op": "draw_back",
+          "target": "Mara",
+          "current": "own-wait-1",
+          "object": "small-basket"
+        },
+        "inputs": [
+          "wait-1-f3",
+          "wait-1-f4"
+        ],
+        "inputFacts": [
+          {
+            "id": "wait-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-wait-1"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          }
+        ],
+        "effect": {
+          "own": "hand withdrawn into own space",
+          "independent": "no further contact established"
+        },
+        "params": {}
+      },
+      {
+        "id": "wait-1-a2",
+        "state": "settled",
+        "operation": {
+          "op": "reach_waiting",
+          "target": "Mara",
+          "current": "own-wait-1",
+          "object": "small-basket"
+        },
+        "inputs": [
+          "wait-1-f3",
+          "wait-1-f4",
+          "wait-1-f5"
+        ],
+        "inputFacts": [
+          {
+            "id": "wait-1-f3",
+            "origin": "own",
+            "expr": {
+              "op": "handling",
+              "args": [
+                {
+                  "term": "own-wait-1"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait-1-f4",
+            "origin": "independent",
+            "expr": {
+              "op": "incoming_hand",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          },
+          {
+            "id": "wait-1-f5",
+            "origin": "independent",
+            "expr": {
+              "op": "held_still",
+              "args": [
+                {
+                  "term": "Mara"
+                },
+                {
+                  "term": "small-basket"
+                }
+              ]
+            }
+          }
+        ],
+        "effect": {
+          "own": "own extension into a stationary hand",
+          "independent": "object passed back"
+        },
+        "params": {}
+      }
+    ]
+  },
+  "scope": "The second own act is supplied exploratory exertion, not a consequence deduced from the stored constituent. The subsequent formative transaction has not yet been proposed."
+}
