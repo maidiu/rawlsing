@@ -1,0 +1,724 @@
+{
+  "actual": {
+    "production": {
+      "state": "made",
+      "form": "R4-RELATION-THROUGH-LOSS",
+      "binding": {
+        "r": "watch",
+        "m": "opening"
+      },
+      "expression": {
+        "op": "question",
+        "args": [
+          {
+            "op": "without",
+            "args": [
+              {
+                "op": "continue",
+                "args": [
+                  {
+                    "term": "watch"
+                  }
+                ]
+              },
+              {
+                "term": "opening"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?"
+    },
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+          "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+          "source": "gate"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "gate",
+              "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "tick": 0,
+            "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+          "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+              "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "tick": 0,
+            "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          },
+          "reply-q1": {
+            "owner": "groundskeeper",
+            "text": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+        "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+              "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+              "source": "gate"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  },
+  "earlier": {
+    "production": {
+      "state": "made",
+      "form": "R4-EARLIER-MEDIATION-CONTRAST",
+      "binding": {
+        "r": "watch",
+        "m": "opening"
+      },
+      "expression": {
+        "op": "question",
+        "args": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "watch"
+              },
+              {
+                "term": "opening"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?"
+    },
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+          "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+          "source": "gate"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "gate",
+              "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0,
+            "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+          "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+              "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0,
+            "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          },
+          "reply-q1": {
+            "owner": "groundskeeper",
+            "text": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+        "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+              "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+              "source": "gate"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  },
+  "substituted": {
+    "production": {
+      "state": "made",
+      "form": "SEMANTIC-BODY-SUBSTITUTION",
+      "binding": {
+        "r": "watch",
+        "m": "opening"
+      },
+      "expression": {
+        "op": "question",
+        "args": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "watch"
+              },
+              {
+                "term": "opening"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?"
+    },
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+          "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+          "source": "gate"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "gate",
+              "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0,
+            "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+          "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+              "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0,
+            "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+          },
+          "reply-q1": {
+            "owner": "groundskeeper",
+            "text": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+        "right": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "How did opening the courtyard at noon make the neighbours' shared watching of the swifts possible?",
+              "input": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+              "source": "gate"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  },
+  "controls": {
+    "sameTermsNoMediation": {
+      "state": "unbound",
+      "matches": []
+    },
+    "mediationNoWithdrawal": {
+      "state": "unbound",
+      "matches": []
+    },
+    "ambiguous": {
+      "state": "underdetermined",
+      "matches": [
+        {
+          "r": "watch",
+          "m": "opening"
+        },
+        {
+          "r": "sketch",
+          "m": "opening"
+        }
+      ]
+    },
+    "masked": {
+      "state": "blocked",
+      "reason": "no actor-local access"
+    }
+  }
+}
