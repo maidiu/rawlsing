@@ -1,0 +1,105 @@
+{
+  "scope": "Independent synthetic material practice field. Owner-controlled source records, resource availability, disclosure and contact permission are given world physics. Each material practice actually performs constituent work on each tick where any means is available. No form or history identifier in world records. Reply structure is calculated from independent resource state and actual question's semantic expression, rather than a canned answer string.",
+  "resources": {
+    "studio": {
+      "label": "the shared recording studio",
+      "available": false,
+      "owner": "archive"
+    },
+    "laptop": {
+      "label": "home transcription computers",
+      "available": true,
+      "owner": "scribe"
+    },
+    "room": {
+      "label": "the library meeting room",
+      "available": false,
+      "owner": "scribe"
+    },
+    "board": {
+      "label": "the shared translation board",
+      "available": false,
+      "owner": "reader"
+    }
+  },
+  "people": {
+    "archive": {
+      "label": "the oral-history archivist",
+      "accept": true,
+      "discloseParticipants": true,
+      "admit": true
+    },
+    "scribe": {
+      "label": "the transcript editor",
+      "accept": true,
+      "discloseParticipants": true,
+      "admit": true
+    },
+    "reader": {
+      "label": "the translation reader",
+      "accept": true,
+      "discloseParticipants": false,
+      "admit": false
+    }
+  },
+  "practices": {
+    "oral": {
+      "label": "making oral histories together",
+      "owner": "archive",
+      "originalMeans": "studio",
+      "parts": [
+        {
+          "id": "transcript",
+          "label": "editing the existing transcripts",
+          "means": [
+            "studio",
+            "laptop"
+          ]
+        },
+        {
+          "id": "record",
+          "label": "recording stories together",
+          "means": [
+            "studio"
+          ]
+        }
+      ]
+    },
+    "translation": {
+      "label": "revising translations together",
+      "owner": "scribe",
+      "originalMeans": "room",
+      "parts": [
+        {
+          "id": "compare",
+          "label": "comparing translated lines",
+          "means": [
+            "room",
+            "board"
+          ]
+        },
+        {
+          "id": "spoken",
+          "label": "spoken group revision",
+          "means": [
+            "room"
+          ]
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "tick": 2,
+      "resource": "board",
+      "available": true,
+      "reason": "The reader independently reopens the message board."
+    }
+  ],
+  "exchange": {
+    "owner": "archive",
+    "entryPractice": "oral",
+    "acceptsPublishedWork": true
+  },
+  "physics": "An actual own published artifact can be admitted to the public exchange. A request must be actually sent through an accessible contact. Owner responds or refuses independently; reply is computed after the world's next tick, with no actor write access to resources or people. A current can be continued at an independently granted contact only by actual own publication of the actual reply that furnished it. The public exchange transmits the current artifact, not a list of possible next actions. A sole entry contact is a world affordance. Further addresses are generated from actual reply content and independently available permission. One inscribable line per local material surface per tick; distinct simultaneous inscriptions on the same line interfere rather than being centrally ranked. In separate surfaces they can both settle."
+}
