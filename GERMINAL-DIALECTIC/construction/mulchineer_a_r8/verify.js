@@ -1,0 +1,12 @@
+"use strict";
+const fs=require("fs"),path=require("path");
+const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
+const json=n=>JSON.parse(read(n)),body=n=>new Function(read(n))();
+const sem=body("../mulchineer_a_r5/conjunction.js"),api=body("medium.js");
+const exact=(actual,n)=>{if(JSON.stringify(actual)!==JSON.stringify(json(n)))throw Error("R8 replay mismatch "+n);return actual;};
+const seed=exact(body("seed.js").seed(api,sem,json("initial.json")),"seed_result.json");
+const stage=exact(body("stage.js").stage(api,sem,seed,json("fields.json")),"stage_result.json");
+const revised=exact(body("reconstitute.js").exercise(api,sem,stage,json("fields.json"),json("reconstitution.json")),"reconstituted_result.json");
+const positive=exact(body("positive.js").recover(api,sem,revised,json("positive_field.json")),"positive_result.json");
+exact(body("differentiate.js").exercise(api,sem,revised,positive,json("differentiation.json"),json("differentiated_field.json"),stage),"differentiated_result.json");
+console.log("R8 five exact staged replays verified. Material boundary and semantic assimilation limitations remain.");
