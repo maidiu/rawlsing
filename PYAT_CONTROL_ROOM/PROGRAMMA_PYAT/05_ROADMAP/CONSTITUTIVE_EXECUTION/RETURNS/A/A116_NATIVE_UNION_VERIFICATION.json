@@ -1,0 +1,70 @@
+{
+  "schema": "A116_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "0a313f63d72e0a31cf4143a81103f6d1c21b9173",
+  "candidate_tree": "bcc81ef4e250b36e4c035a5d5a2423027258c431",
+  "manifest_blob": "530dff356c9ab4236e038621705d7ac298627d5f",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "93c80563c7749e48da93d516be4e3db1c2a718f8",
+  "overlay_tree": "19723889e0fcf4cfa771dc2c4d4b59435e6fe8ed",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 550,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 651,
+    "package_data": 27,
+    "detached_python": 340,
+    "preserved_native_python": 311,
+    "total": 678
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "7a71d5bf2d44df953748a154a83334eb84788903",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.115-py3-none-any.whl",
+    "wheel_bytes": 3399156,
+    "wheel_sha256": "8449c3411c2b690d623d5928c0322bf4fce832f5f36927f0ab6c681e0c1936a2",
+    "wheel_entries": 682,
+    "python": 651,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a116_wheel /private/tmp/native_union_a116",
+    "native_source": "git archive 93c80563c7749e48da93d516be4e3db1c2a718f8"
+  },
+  "source_execution": {
+    "candidate_commit": "0a313f63d72e0a31cf4143a81103f6d1c21b9173",
+    "candidate_tree": "bcc81ef4e250b36e4c035a5d5a2423027258c431",
+    "manifest_blob": "530dff356c9ab4236e038621705d7ac298627d5f",
+    "pins": 626,
+    "passed": 1479,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1481,
+    "wall_seconds": 990.985,
+    "batch_count": 12,
+    "skips": [
+      "B133 detached endpoint provider absent",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "universal_execution": {
+    "source_test": "U01+U02+U03 15 passed; U03 final 3 passed after installed-layout vocabulary path fix",
+    "installed_test": "15 passed 3.23s against final union wheel 0.0.115",
+    "installed_imports": [
+      "UNIVERSAL_EVIDENCE_INTERFACE",
+      "UNIVERSAL_INQUIRY_ENGINE",
+      "UNIVERSAL_CONCEPT_FORMATION",
+      "C67_MATERIAL_DISCOVERY",
+      "mastra.field",
+      "C117_COMPOUND_FORMATION_INQUIRY"
+    ],
+    "scope": "generated heterogeneous evidence; no original-source right claim"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}
