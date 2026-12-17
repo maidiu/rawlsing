@@ -1,0 +1,15 @@
+........................................................................ [ 54%]
+...........................................................              [100%]
+=============================== warnings summary ===============================
+../../../../../../../../../le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123
+  /Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pytest-of-matthewsmith/garbage-df070d22-ad8f-403e-b12c-36c49a44fd65/test_rds_verified_temporary_op0/02_ILOSTAT/indicator/fixture.rds
+  <class 'OSError'>: [Errno 22] Invalid argument: 'fixture.rds'
+    warnings.warn(
+
+../../../../../../../../../le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123
+  /Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pytest-of-matthewsmith/garbage-df070d22-ad8f-403e-b12c-36c49a44fd65/test_retained_training_rivals_0/replication/products/closures/closure-61a846a8baf7f21a7ea348146edc49a33b25cdf0896bd07e08f556b4d6971185/manifest.v1.json.z
+  <class 'OSError'>: [Errno 22] Invalid argument: 'manifest.v1.json.z'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+131 passed, 2 warnings in 416.36s (0:06:56)

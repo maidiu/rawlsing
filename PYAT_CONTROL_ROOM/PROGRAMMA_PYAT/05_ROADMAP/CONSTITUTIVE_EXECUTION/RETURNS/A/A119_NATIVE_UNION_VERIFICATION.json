@@ -1,0 +1,73 @@
+{
+  "schema": "A119_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "8bc9cabdf0af039b9f8659f48daf0add04375666",
+  "candidate_tree": "c45d160c4d25f7225e42dbcec728d689e694b271",
+  "manifest_blob": "3732f16dacc708ca06bcfe7dc00ee616288ec419",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "750479f60f6a375f8b965bc08f1ad7cbd16651b7",
+  "overlay_tree": "20d575a6df611877a222ca1ce6e0b3402ef4def6",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 556,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 654,
+    "package_data": 27,
+    "detached_python": 343,
+    "preserved_native_python": 311,
+    "total": 681
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "a2632457c2f7bb84fe798f60f55bf122feeba270",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.118-py3-none-any.whl",
+    "wheel_bytes": 3407510,
+    "wheel_sha256": "989ca9a4674f816c29cfab34b1a75f2d6faf1fbd8f5f0294145ecc7e37524f51",
+    "wheel_entries": 685,
+    "python": 654,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a119_wheel /private/tmp/native_union_a119",
+    "native_source": "git archive 750479f60f6a375f8b965bc08f1ad7cbd16651b7"
+  },
+  "source_execution": {
+    "candidate_commit": "8bc9cabdf0af039b9f8659f48daf0add04375666",
+    "candidate_tree": "c45d160c4d25f7225e42dbcec728d689e694b271",
+    "manifest_blob": "3732f16dacc708ca06bcfe7dc00ee616288ec419",
+    "pins": 632,
+    "passed": 1491,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1493,
+    "wall_seconds": 785.868,
+    "batch_count": 13,
+    "note": "raw_world test file isolated as its own parallel batch (bin0 18 passed 416.38s); no recurrence of prior parallel interference",
+    "skips": [
+      "B133 detached endpoint provider absent",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "universal_execution": {
+    "source_test": "U01-U06 27 passed",
+    "installed_test": "27 passed 3.77s against final union wheel 0.0.118",
+    "installed_imports": [
+      "UNIVERSAL_EVIDENCE_INTERFACE",
+      "UNIVERSAL_INQUIRY_ENGINE",
+      "UNIVERSAL_CONCEPT_FORMATION",
+      "UNIVERSAL_STRUCTURAL_EXPLANATION",
+      "UNIVERSAL_ALIGNMENT",
+      "UNIVERSAL_TRAJECTORY_STRUCTURE",
+      "C67_MATERIAL_DISCOVERY",
+      "mastra.field"
+    ],
+    "scope": "generated heterogeneous evidence/trajectory premises; no original-source right claim"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}
