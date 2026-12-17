@@ -1,0 +1,10 @@
+"use strict";
+const fs=require("fs"),path=require("path");
+const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
+const json=n=>JSON.parse(read(n)),body=n=>new Function(read(n))();
+const deps={r8:body("../mulchineer_a_r8/medium.js"),sem:body("../mulchineer_a_r5/conjunction.js"),runtime:body("../mulchineer_a_r3/runtime.js"),rich:body("../mulchineer_a_r6/current.js")};
+const api=body("court.js"),runner=body("continuation.js"),seed=json("seed.json"),spec=json("world.json"),patch=json("formation.json");
+const actual=runner.exercise(api,deps,seed,spec,patch);
+if(JSON.stringify(actual.history.first)!==JSON.stringify(json("first_result.json")))throw Error("R9 first exact replay mismatch");
+if(JSON.stringify(actual)!==JSON.stringify(json("result.json")))throw Error("R9 continuing exact replay mismatch");
+console.log("R9 exact first and continuing replay verified; expectation and endogenous solicitation remain unestablished.");
