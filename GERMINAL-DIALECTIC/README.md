@@ -21,3 +21,5 @@ Both invited investigators conduct reciprocal theoretical investigation in #1530
 
 ### RŪḤ theoretical mulch — 2026-12-17
 [11_RUH.md](11_RUH.md) banks the principal-affirmed provisional cosmos/RŪḤ/germinal-dialectic synthesis, Sufi-map transposition, D&G becoming and desire, Tupac witness, fetishized mediation, recognition/answerability, universal love and Horizon. Read as complementary theoretical substance for the current germ inquiry, not a new commission or adopted architecture. The acquired-unity representation and its actual positive solicitation remain unresolved.
+
+**Second conservation sweep (2026-12-17):** [11_RUH.md §17](11_RUH.md#17-second-conservation-sweep--exact-principal-determinations-and-recovered-emphases-2026-12-17) supplements the initial bank with exact principal formulations and recovered nuances, including RŪḤ congealing into gods, cosmic-order-sync, felt spirit distinct from elation, adult negotiation, D&G becoming and the ordinary/limit registers of idolatry and universal love. Existing sections are unchanged. This is a conceptual conservation sweep, not a new commission or transcript.
