@@ -72,4 +72,6 @@ B175: actual A116 discovered concept closure replay to B162 qualified conjunctiv
 
 B176: exact A116+B149–175 source-only reconstruction, 1020 files and 56 B final runtime/test paths, all paths and hashes independently read back through Git tree. 89 local subset tests PASS; full source tree NOT_RUN; C91/C92 owner execution unresolved. A116 detached packaging untouched, not an installed or native candidate. 
 
-B177: paired baseline/alternative historical interventions over B170/B173, shared natural initial conditions and drives, explicit admitted variable-specific overrides at cuts, exact joint effects and multiplicities, baseline-only evidence constraint. 93 reconstructed tests PASS including 100 randomized paired transition tables. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+B177: paired baseline/alternative historical interventions over B170/B173, shared natural initial conditions and drives, explicit admitted variable-specific overrides at cuts, exact joint effects and multiplicities, baseline-only evidence constraint. 93 reconstructed tests PASS including 100 randomized paired transition tables. 
+
+B178: independently evidenced enactment required before alternative outcome contraction, exact B177 paired support, retained same-unit alignment, conflicting outcomes and enactment reopen rivals. 95 reconstructed tests PASS. TO YOU: ACTION NONE. MY STATE: CONTINUE.
