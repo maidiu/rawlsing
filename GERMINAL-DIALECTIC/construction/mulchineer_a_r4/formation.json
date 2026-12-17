@@ -1,0 +1,179 @@
+{
+  "source": {
+    "status": "AUTHOR_SEMANTIC_REALIZATION_AT_R4_STAGE_NOT_RETROACTIVE_ACTOR_STATE",
+    "notes": "The current investigating model articulates the particular semantic relation of the already settled R3 own question and independent reply. This is new constructional work on that material, not an assertion that the actor already possessed this differentiated semantic expression at R3 tick 3. The compiler abstracts only designated terms, not arbitrary future capabilities.",
+    "id": "R4-RELATION-THROUGH-LOSS",
+    "origin": {
+      "r3Commit": "37207ace33a2ea638b2cba7f1a9425c1150299c2",
+      "own": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "independentReply": "I remember the hand without needing to keep what it repaired.",
+      "earlierAccessibleStatement": "I keep the broken cup because it remembers the hand that repaired it.",
+      "actualOwnReprise": "publication of the own question beside the independently published reply"
+    },
+    "qualifications": {
+      "actualOwnReprise": true,
+      "accessibleReceipt": true,
+      "scope": "synthetic executed material receipt, semantic articulation by investigating model"
+    },
+    "terms": {
+      "remember": {
+        "label": "remembrance of the person who repaired the cup"
+      },
+      "keep": {
+        "label": "keeping the repaired cup"
+      }
+    },
+    "retainedSubstance": "The particular relation to the hand that repaired the cup was lived through keeping the repaired object; the visitor now says that remembrance can continue without the object. The acquisition is not 'objects are dispensable' or a desire for deprivation. It makes the earlier relation between material carrier and continuing relation available for further productive questioning, without asserting that the relation always survives loss.",
+    "abstracted": {
+      "remember": "r",
+      "keep": "m"
+    },
+    "context": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "term": "remember"
+          },
+          {
+            "term": "keep"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "term": "keep"
+          }
+        ]
+      }
+    ],
+    "actualReceivedExpression": {
+      "op": "without",
+      "args": [
+        {
+          "op": "continue",
+          "args": [
+            {
+              "term": "remember"
+            }
+          ]
+        },
+        {
+          "term": "keep"
+        }
+      ]
+    }
+  },
+  "formed": {
+    "id": "R4-RELATION-THROUGH-LOSS",
+    "origin": {
+      "r3Commit": "37207ace33a2ea638b2cba7f1a9425c1150299c2",
+      "own": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "independentReply": "I remember the hand without needing to keep what it repaired.",
+      "earlierAccessibleStatement": "I keep the broken cup because it remembers the hand that repaired it.",
+      "actualOwnReprise": "publication of the own question beside the independently published reply"
+    },
+    "retainedSubstance": "The particular relation to the hand that repaired the cup was lived through keeping the repaired object; the visitor now says that remembrance can continue without the object. The acquisition is not 'objects are dispensable' or a desire for deprivation. It makes the earlier relation between material carrier and continuing relation available for further productive questioning, without asserting that the relation always survives loss.",
+    "sourceTerms": {
+      "remember": {
+        "label": "remembrance of the person who repaired the cup"
+      },
+      "keep": {
+        "label": "keeping the repaired cup"
+      }
+    },
+    "pattern": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "var": "r"
+          },
+          {
+            "var": "m"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "var": "m"
+          }
+        ]
+      }
+    ],
+    "expression": {
+      "op": "question",
+      "args": [
+        {
+          "op": "without",
+          "args": [
+            {
+              "op": "continue",
+              "args": [
+                {
+                  "var": "r"
+                }
+              ]
+            },
+            {
+              "var": "m"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "alternative": {
+    "id": "R4-EARLIER-MEDIATION-CONTRAST",
+    "origin": {
+      "r3Commit": "37207ace33a2ea638b2cba7f1a9425c1150299c2",
+      "own": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "independentReply": "I remember the hand without needing to keep what it repaired.",
+      "earlierAccessibleStatement": "I keep the broken cup because it remembers the hand that repaired it.",
+      "actualOwnReprise": "publication of the own question beside the independently published reply"
+    },
+    "retainedSubstance": "Earlier actual statement: keeping the particular repaired cup makes remembrance of the repairing hand present. This is the earlier relation, not proof of a separate actor's formation.",
+    "sourceTerms": {
+      "remember": {
+        "label": "remembrance of the person who repaired the cup"
+      },
+      "keep": {
+        "label": "keeping the repaired cup"
+      }
+    },
+    "pattern": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "var": "r"
+          },
+          {
+            "var": "m"
+          }
+        ]
+      }
+    ],
+    "expression": {
+      "op": "question",
+      "args": [
+        {
+          "op": "mediated_by",
+          "args": [
+            {
+              "var": "r"
+            },
+            {
+              "var": "m"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scope": "The alternative is a contrast from the earlier statement, not a claim of an independently formed person. Both semantic skeletons are author-model interpretations of actual staged material; no independent model call. The open representation preserves one relation and its contrast, not the full acquired unity."
+}
