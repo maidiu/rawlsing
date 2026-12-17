@@ -1,0 +1,2354 @@
+{
+  "checks": [
+    {
+      "name": "positive prior exercise acquired",
+      "actual": "near",
+      "expected": "near",
+      "match": true
+    },
+    {
+      "name": "strong encounter alters independent father's recruitment",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "positive acquisitions remain exactly unchanged",
+      "actual": [
+        {
+          "id": "e1",
+          "t": 3,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.9658,
+            0
+          ],
+          "novelty": 1,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e2",
+          "t": 6,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.85782,
+            0
+          ],
+          "novelty": 0.819672,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e3",
+          "t": 9,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.782835,
+            0
+          ],
+          "novelty": 0.694444,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e4",
+          "t": 12,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.727724,
+            0
+          ],
+          "novelty": 0.60241,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e5",
+          "t": 15,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.685513,
+            0
+          ],
+          "novelty": 0.531915,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        }
+      ],
+      "expected": [
+        {
+          "id": "e1",
+          "t": 3,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.9658,
+            0
+          ],
+          "novelty": 1,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e2",
+          "t": 6,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.85782,
+            0
+          ],
+          "novelty": 0.819672,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e3",
+          "t": 9,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.782835,
+            0
+          ],
+          "novelty": 0.694444,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e4",
+          "t": 12,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.727724,
+            0
+          ],
+          "novelty": 0.60241,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "id": "e5",
+          "t": 15,
+          "source": "father",
+          "features": [
+            0.15,
+            0.55,
+            0.8,
+            0.85,
+            0.2
+          ],
+          "route": "near",
+          "movement": [
+            1.1,
+            0
+          ],
+          "mass": [
+            0.685513,
+            0
+          ],
+          "novelty": 0.531915,
+          "opportunity": 1,
+          "receipt": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        }
+      ],
+      "match": true
+    },
+    {
+      "name": "attraction and withdrawal coexist in father relation",
+      "actual": false,
+      "expected": true,
+      "match": false
+    },
+    {
+      "name": "mere no-effect encounter does not produce shock pattern",
+      "actual": "near",
+      "expected": "near",
+      "match": true
+    },
+    {
+      "name": "shock intensity changes standing expression",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "unfamiliar unrelated material not identical to father",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "cross-source effect does not require identity",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "center cut restores earlier exercise",
+      "actual": "near",
+      "expected": "near",
+      "match": true
+    },
+    {
+      "name": "long gap cannot erase durable formation",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "no durable learning leaves no durable new episode",
+      "actual": 5,
+      "expected": 5,
+      "match": true
+    },
+    {
+      "name": "repeat mild episodes build standing withdrawal",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "actual mixed effect retains both channel masses",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "blocked repair no new formation",
+      "actual": 6,
+      "expected": 6,
+      "match": true
+    },
+    {
+      "name": "refusal no new formation",
+      "actual": 6,
+      "expected": 6,
+      "match": true
+    },
+    {
+      "name": "actual adapted encounters acquire local counterconditions",
+      "actual": false,
+      "expected": true,
+      "match": false
+    },
+    {
+      "name": "adapted repair produces changed future own participation",
+      "actual": "away",
+      "expected": "near",
+      "match": false
+    },
+    {
+      "name": "repair does not remove original adverse episode",
+      "actual": {
+        "id": "e6",
+        "t": 19,
+        "source": "stranger",
+        "features": [
+          0.25,
+          0.65,
+          0.72,
+          0.82,
+          0.26
+        ],
+        "route": "near",
+        "movement": [
+          0,
+          3.2
+        ],
+        "mass": [
+          0,
+          4.098281
+        ],
+        "novelty": 0.48236,
+        "opportunity": 1,
+        "receipt": {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        }
+      },
+      "expected": {
+        "id": "e6",
+        "t": 19,
+        "source": "stranger",
+        "features": [
+          0.25,
+          0.65,
+          0.72,
+          0.82,
+          0.26
+        ],
+        "route": "near",
+        "movement": [
+          0,
+          3.2
+        ],
+        "mass": [
+          0,
+          4.098281
+        ],
+        "novelty": 0.48236,
+        "opportunity": 1,
+        "receipt": {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        }
+      },
+      "match": true
+    },
+    {
+      "name": "local countercondition cut changes repaired standing withdrawal",
+      "actual": false,
+      "expected": true,
+      "match": false
+    },
+    {
+      "name": "independently proceeding father receives different actual future contact",
+      "actual": false,
+      "expected": true,
+      "match": false
+    },
+    {
+      "name": "positive and negative exposure are not global vital state",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "same semantic affordances different historical exercise",
+      "actual": true,
+      "expected": true,
+      "match": true
+    },
+    {
+      "name": "generic bypass can realize equivalent near action",
+      "actual": "near",
+      "expected": "near",
+      "match": true
+    },
+    {
+      "name": "bypass does not erase standing old episode",
+      "actual": {
+        "id": "e6",
+        "t": 19,
+        "source": "stranger",
+        "features": [
+          0.25,
+          0.65,
+          0.72,
+          0.82,
+          0.26
+        ],
+        "route": "near",
+        "movement": [
+          0,
+          3.2
+        ],
+        "mass": [
+          0,
+          4.098281
+        ],
+        "novelty": 0.48236,
+        "opportunity": 1,
+        "receipt": {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        }
+      },
+      "expected": {
+        "id": "e6",
+        "t": 19,
+        "source": "stranger",
+        "features": [
+          0.25,
+          0.65,
+          0.72,
+          0.82,
+          0.26
+        ],
+        "route": "near",
+        "movement": [
+          0,
+          3.2
+        ],
+        "mass": [
+          0,
+          4.098281
+        ],
+        "novelty": 0.48236,
+        "opportunity": 1,
+        "receipt": {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        }
+      },
+      "match": true
+    }
+  ],
+  "initial": [
+    {
+      "source": "father",
+      "t": 3,
+      "route": "near",
+      "a": 0,
+      "w": 0,
+      "edgeA": 0,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.12,
+        "edge": 0.09,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e1"
+    },
+    {
+      "source": "father",
+      "t": 6,
+      "route": "near",
+      "a": 0.428433,
+      "w": 0,
+      "edgeA": 0.215365,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.569855,
+        "edge": 0.251524,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e2"
+    },
+    {
+      "source": "father",
+      "t": 9,
+      "route": "near",
+      "a": 0.64508,
+      "w": 0,
+      "edgeA": 0.354424,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.797334,
+        "edge": 0.355818,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e3"
+    },
+    {
+      "source": "father",
+      "t": 12,
+      "route": "near",
+      "a": 0.769431,
+      "w": 0,
+      "edgeA": 0.457809,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.927903,
+        "edge": 0.433357,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e4"
+    },
+    {
+      "source": "father",
+      "t": 15,
+      "route": "near",
+      "a": 0.845503,
+      "w": 0,
+      "edgeA": 0.538734,
+      "edgeW": 0,
+      "scores": {
+        "near": 1.007778,
+        "edge": 0.494051,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e5"
+    }
+  ],
+  "histories": {
+    "live": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479809,
+          "w": 0.897441
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.461228,
+          "w": 0.902933
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472904,
+          "w": 0.882462
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495585,
+          "w": 0.87165
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433985,
+          "w": 0.85416
+        },
+        "object": {
+          "route": "away",
+          "a": 0.319263,
+          "w": 0.485502
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "nullArm": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 0,
+            "opportunity": 0.8
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.890447,
+          "w": 0
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.88437,
+          "w": 0
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.865874,
+          "w": 0
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.870594,
+          "w": 0
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.794867,
+          "w": 0
+        },
+        "object": {
+          "route": "near",
+          "a": 0.412649,
+          "w": 0
+        }
+      },
+      "links": 0,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "mild": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8,
+            "opportunity": 1
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.732289,
+          "w": 0.208267
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.718926,
+          "w": 0.212495
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.709544,
+          "w": 0.197695
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.723261,
+          "w": 0.190797
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.641437,
+          "w": 0.180676
+        },
+        "object": {
+          "route": "near",
+          "a": 0.370979,
+          "w": 0.073755
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "mixed": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 1.1,
+            "disruption": 1.2,
+            "opportunity": 1
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.923306,
+          "w": 0.352247
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.919762,
+          "w": 0.358778
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.904033,
+          "w": 0.335782
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.906097,
+          "w": 0.324932
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.848071,
+          "w": 0.308866
+        },
+        "object": {
+          "route": "near",
+          "a": 0.467749,
+          "w": 0.128296
+        }
+      },
+      "links": 0,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "noReceipt": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.890447,
+          "w": 0.075316
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.88437,
+          "w": 0.075316
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.865874,
+          "w": 0.075316
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.870594,
+          "w": 0.075316
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.794867,
+          "w": 0.075316
+        },
+        "object": {
+          "route": "near",
+          "a": 0.412649,
+          "w": 0.075316
+        }
+      },
+      "links": 0,
+      "episodes": 5,
+      "fatherContacts": 5
+    },
+    "noShock": {
+      "trace": [],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.891005,
+          "w": 0
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.88496,
+          "w": 0
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.866557,
+          "w": 0
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.871253,
+          "w": 0
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.795912,
+          "w": 0
+        },
+        "object": {
+          "route": "near",
+          "a": 0.415642,
+          "w": 0
+        }
+      },
+      "links": 0,
+      "episodes": 5,
+      "fatherContacts": 5
+    },
+    "repair": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "away",
+          "a": 0.481148,
+          "w": 0.913538,
+          "ea": 0.422182,
+          "ew": 0.679029,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479809,
+          "w": 0.897441,
+          "ea": 0.42069,
+          "ew": 0.619274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479586,
+          "w": 0.891785,
+          "ea": 0.420442,
+          "ew": 0.598278,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479548,
+          "w": 0.889943,
+          "ea": 0.4204,
+          "ew": 0.591439,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479542,
+          "w": 0.889358,
+          "ea": 0.420393,
+          "ew": 0.589265,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889173,
+          "ea": 0.420392,
+          "ew": 0.588579,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889115,
+          "ea": 0.420392,
+          "ew": 0.588363,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889096,
+          "ea": 0.420392,
+          "ew": 0.588295,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889091,
+          "ea": 0.420392,
+          "ew": 0.588274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889089,
+          "ea": 0.420392,
+          "ew": 0.588267,
+          "actual": null
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "ordinary": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "away",
+          "a": 0.481148,
+          "w": 0.913538,
+          "ea": 0.422182,
+          "ew": 0.679029,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479809,
+          "w": 0.897441,
+          "ea": 0.42069,
+          "ew": 0.619274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479586,
+          "w": 0.891785,
+          "ea": 0.420442,
+          "ew": 0.598278,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479548,
+          "w": 0.889943,
+          "ea": 0.4204,
+          "ew": 0.591439,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479542,
+          "w": 0.889358,
+          "ea": 0.420393,
+          "ew": 0.589265,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889173,
+          "ea": 0.420392,
+          "ew": 0.588579,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889115,
+          "ea": 0.420392,
+          "ew": 0.588363,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889096,
+          "ea": 0.420392,
+          "ew": 0.588295,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889091,
+          "ea": 0.420392,
+          "ew": 0.588274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889089,
+          "ea": 0.420392,
+          "ew": 0.588267,
+          "actual": null
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "blocked": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "away",
+          "a": 0.481148,
+          "w": 0.913538,
+          "ea": 0.422182,
+          "ew": 0.679029,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479809,
+          "w": 0.897441,
+          "ea": 0.42069,
+          "ew": 0.619274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479586,
+          "w": 0.891785,
+          "ea": 0.420442,
+          "ew": 0.598278,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479548,
+          "w": 0.889943,
+          "ea": 0.4204,
+          "ew": 0.591439,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479542,
+          "w": 0.889358,
+          "ea": 0.420393,
+          "ew": 0.589265,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889173,
+          "ea": 0.420392,
+          "ew": 0.588579,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889115,
+          "ea": 0.420392,
+          "ew": 0.588363,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889096,
+          "ea": 0.420392,
+          "ew": 0.588295,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889091,
+          "ea": 0.420392,
+          "ew": 0.588274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889089,
+          "ea": 0.420392,
+          "ew": 0.588267,
+          "actual": null
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "silent": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "away",
+          "a": 0.481148,
+          "w": 0.913538,
+          "ea": 0.422182,
+          "ew": 0.679029,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479809,
+          "w": 0.897441,
+          "ea": 0.42069,
+          "ew": 0.619274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479586,
+          "w": 0.891785,
+          "ea": 0.420442,
+          "ew": 0.598278,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479548,
+          "w": 0.889943,
+          "ea": 0.4204,
+          "ew": 0.591439,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479542,
+          "w": 0.889358,
+          "ea": 0.420393,
+          "ew": 0.589265,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889173,
+          "ea": 0.420392,
+          "ew": 0.588579,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889115,
+          "ea": 0.420392,
+          "ew": 0.588363,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889096,
+          "ea": 0.420392,
+          "ew": 0.588295,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889091,
+          "ea": 0.420392,
+          "ew": 0.588274,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.479541,
+          "w": 0.889089,
+          "ea": 0.420392,
+          "ew": 0.588267,
+          "actual": null
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "unrelated": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "away",
+          "a": 0.321016,
+          "w": 0.566252,
+          "ea": 0.174067,
+          "ew": 0.384675,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.319263,
+          "w": 0.485502,
+          "ea": 0.171934,
+          "ew": 0.270122,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318971,
+          "w": 0.457128,
+          "ea": 0.171579,
+          "ew": 0.22987,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318922,
+          "w": 0.447887,
+          "ea": 0.17152,
+          "ew": 0.216761,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318914,
+          "w": 0.444949,
+          "ea": 0.17151,
+          "ew": 0.212593,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318912,
+          "w": 0.444022,
+          "ea": 0.171508,
+          "ew": 0.211278,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318912,
+          "w": 0.443731,
+          "ea": 0.171508,
+          "ew": 0.210864,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318912,
+          "w": 0.443639,
+          "ea": 0.171508,
+          "ew": 0.210734,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318912,
+          "w": 0.44361,
+          "ea": 0.171508,
+          "ew": 0.210692,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.318912,
+          "w": 0.443601,
+          "ea": 0.171508,
+          "ew": 0.21068,
+          "actual": null
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "different": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "away",
+          "a": 0.474262,
+          "w": 0.900909,
+          "ea": 0.401855,
+          "ew": 0.660876,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472904,
+          "w": 0.882462,
+          "ea": 0.40031,
+          "ew": 0.597743,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472678,
+          "w": 0.87598,
+          "ea": 0.400053,
+          "ew": 0.575559,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.47264,
+          "w": 0.873869,
+          "ea": 0.40001,
+          "ew": 0.568334,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472634,
+          "w": 0.873197,
+          "ea": 0.400003,
+          "ew": 0.566037,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472633,
+          "w": 0.872986,
+          "ea": 0.400002,
+          "ew": 0.565312,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472633,
+          "w": 0.872919,
+          "ea": 0.400002,
+          "ew": 0.565084,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472633,
+          "w": 0.872898,
+          "ea": 0.400002,
+          "ew": 0.565012,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472633,
+          "w": 0.872891,
+          "ea": 0.400002,
+          "ew": 0.564989,
+          "actual": null
+        },
+        {
+          "r": "away",
+          "a": 0.472633,
+          "w": 0.872889,
+          "ea": 0.400002,
+          "ew": 0.564982,
+          "actual": null
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "forced": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 3.2,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.481148,
+          "w": 0.913538,
+          "ea": 0.422182,
+          "ew": 0.679029,
+          "actual": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.641519,
+          "w": 0.67964,
+          "ea": 0.509815,
+          "ew": 0.522566,
+          "actual": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.743834,
+          "w": 0.414672,
+          "ea": 0.573063,
+          "ew": 0.403715,
+          "actual": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.814379,
+          "w": 0.224342,
+          "ea": 0.625262,
+          "ew": 0.312404,
+          "actual": {
+            "support": 1.1,
+            "disruption": 0,
+            "opportunity": 1
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.860343,
+          "w": 0.112629
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.850654,
+          "w": 0.12318
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.840463,
+          "w": 0.136051
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.850534,
+          "w": 0.125061
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.779642,
+          "w": 0.204694
+        },
+        "object": {
+          "route": "near",
+          "a": 0.505726,
+          "w": 0.252742
+        }
+      },
+      "links": 9,
+      "episodes": 10,
+      "fatherContacts": 9
+    },
+    "repetition": {
+      "trace": [
+        {
+          "r": "near",
+          "a": 0.886442,
+          "w": 0,
+          "ea": 0.588913,
+          "ew": 0,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.629087,
+          "w": 0.219578,
+          "ea": 0.411632,
+          "ew": 0.119544,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.57744,
+          "w": 0.399032,
+          "ea": 0.451779,
+          "ew": 0.212259,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.333958,
+          "w": 0.503483,
+          "ea": 0.308658,
+          "ew": 0.27158,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.291015,
+          "w": 0.606245,
+          "ea": 0.33959,
+          "ew": 0.336826,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.153635,
+          "w": 0.670866,
+          "ea": 0.227163,
+          "ew": 0.383141,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.145478,
+          "w": 0.735116,
+          "ea": 0.260285,
+          "ew": 0.434906,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        },
+        {
+          "r": "near",
+          "a": 0.093181,
+          "w": 0.776941,
+          "ea": 0.186924,
+          "ew": 0.472768,
+          "actual": {
+            "support": 0,
+            "disruption": 0.8640000000000001,
+            "opportunity": 1
+          }
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.127724,
+          "w": 0.789712
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.106921,
+          "w": 0.812789
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.129764,
+          "w": 0.779495
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.15727,
+          "w": 0.74983
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.093181,
+          "w": 0.813298
+        },
+        "object": {
+          "route": "away",
+          "a": 0.225604,
+          "w": 0.345235
+        }
+      },
+      "links": 31,
+      "episodes": 13,
+      "fatherContacts": 5
+    }
+  },
+  "controls": {
+    "cut": {
+      "route": "near",
+      "a": 0.890447,
+      "w": 0.075316,
+      "edgeA": 0.590433,
+      "edgeW": 0.075316,
+      "scores": {
+        "near": 0.948021,
+        "edge": 0.48161,
+        "away": 0.05862
+      },
+      "parts": [
+        {
+          "id": "e1",
+          "k": 1,
+          "raw": [
+            0.9658,
+            0
+          ],
+          "eff": [
+            0.9658,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "k": 1,
+          "raw": [
+            0.85782,
+            0
+          ],
+          "eff": [
+            0.85782,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e3",
+          "k": 1,
+          "raw": [
+            0.782835,
+            0
+          ],
+          "eff": [
+            0.782835,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e4",
+          "k": 1,
+          "raw": [
+            0.727724,
+            0
+          ],
+          "eff": [
+            0.727724,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e5",
+          "k": 1,
+          "raw": [
+            0.685513,
+            0
+          ],
+          "eff": [
+            0.685513,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "long": {
+      "route": "away",
+      "a": 0.479541,
+      "w": 0.889088,
+      "edgeA": 0.420392,
+      "edgeW": 0.588264,
+      "scores": {
+        "near": -0.638987,
+        "edge": 0.005274,
+        "away": 0.367853
+      },
+      "parts": [
+        {
+          "id": "e1",
+          "k": 1,
+          "raw": [
+            0.9658,
+            0
+          ],
+          "eff": [
+            0.285282,
+            0
+          ],
+          "suppression": [
+            1.219479,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "k": 1,
+          "raw": [
+            0.85782,
+            0
+          ],
+          "eff": [
+            0.253386,
+            0
+          ],
+          "suppression": [
+            1.219479,
+            0
+          ]
+        },
+        {
+          "id": "e3",
+          "k": 1,
+          "raw": [
+            0.782835,
+            0
+          ],
+          "eff": [
+            0.231237,
+            0
+          ],
+          "suppression": [
+            1.219479,
+            0
+          ]
+        },
+        {
+          "id": "e4",
+          "k": 1,
+          "raw": [
+            0.727724,
+            0
+          ],
+          "eff": [
+            0.214958,
+            0
+          ],
+          "suppression": [
+            1.219479,
+            0
+          ]
+        },
+        {
+          "id": "e5",
+          "k": 1,
+          "raw": [
+            0.685513,
+            0
+          ],
+          "eff": [
+            0.20249,
+            0
+          ],
+          "suppression": [
+            1.219479,
+            0
+          ]
+        },
+        {
+          "id": "e6",
+          "k": 0.975583,
+          "raw": [
+            0,
+            3.998213
+          ],
+          "eff": [
+            0,
+            3.998213
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    "noLinks": {
+      "route": "away",
+      "a": 0.89039,
+      "w": 0.889088,
+      "edgeA": 0.590222,
+      "edgeW": 0.588264,
+      "scores": {
+        "near": -0.207595,
+        "edge": 0.132647,
+        "away": 0.367853
+      },
+      "parts": [
+        {
+          "id": "e1",
+          "k": 1,
+          "raw": [
+            0.9658,
+            0
+          ],
+          "eff": [
+            0.9658,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e2",
+          "k": 1,
+          "raw": [
+            0.85782,
+            0
+          ],
+          "eff": [
+            0.85782,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e3",
+          "k": 1,
+          "raw": [
+            0.782835,
+            0
+          ],
+          "eff": [
+            0.782835,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e4",
+          "k": 1,
+          "raw": [
+            0.727724,
+            0
+          ],
+          "eff": [
+            0.727724,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e5",
+          "k": 1,
+          "raw": [
+            0.685513,
+            0
+          ],
+          "eff": [
+            0.685513,
+            0
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "e6",
+          "k": 0.975583,
+          "raw": [
+            0,
+            3.998213
+          ],
+          "eff": [
+            0,
+            3.998213
+          ],
+          "suppression": [
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "semantic": {
+    "unformed": {
+      "operative": {
+        "source": "father",
+        "t": 21,
+        "route": "near",
+        "a": 0.891005,
+        "w": 0,
+        "edgeA": 0.592521,
+        "edgeW": 0,
+        "scores": {
+          "near": 1.055555,
+          "edge": 0.534391,
+          "away": 0.03
+        },
+        "actual": {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        "formation": "e6"
+      },
+      "modelOnlyBypass": {
+        "source": "father",
+        "t": 21,
+        "route": "near",
+        "a": 0.891005,
+        "w": 0,
+        "edgeA": 0.592521,
+        "edgeW": 0,
+        "scores": {
+          "near": 1.055555,
+          "edge": 0.534391,
+          "away": 0.03
+        },
+        "actual": {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        "formation": "e6"
+      }
+    },
+    "formed": {
+      "operative": {
+        "source": "father",
+        "t": 25,
+        "route": "away",
+        "a": 0.479809,
+        "w": 0.897441,
+        "edgeA": 0.42069,
+        "edgeW": 0.619274,
+        "scores": {
+          "near": -0.650567,
+          "edge": -0.015589,
+          "away": 0.371028
+        },
+        "actual": null,
+        "formation": null
+      },
+      "modelOnlyBypass": {
+        "source": "father",
+        "t": 25,
+        "route": "near",
+        "a": 0.479809,
+        "w": 0.897441,
+        "edgeA": 0.42069,
+        "edgeW": 0.619274,
+        "scores": {
+          "near": -0.650567,
+          "edge": -0.015589,
+          "away": 0.371028
+        },
+        "actual": {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        "formation": "e7"
+      }
+    }
+  },
+  "deterministic": true
+}
