@@ -1,0 +1,788 @@
+{
+  "schema": "CEI-B_A121_RECEIVING_DELTA@1",
+  "role": "AUTHOR_PROPOSAL_NOT_NATIVE_ADOPTION",
+  "branch_head": "18470b8d4e958518d5e3f1f9a5b74ba690f37f20",
+  "common_bank": "83772c2cad9c89441fed2a1738bbda81cd46b4d1",
+  "common_code": "0597114a3aad1a311033226ebff5b4bf3a819403",
+  "common_manifest": "906d40d9f665b00359960a59c539b684ee85d5f3",
+  "protected_observed": "a75b49ea80fbcd4c50654b982efce18009090687",
+  "common_inputs": {
+    "overlay": {
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A121_NATIVE_UNION_OVERLAY_PROPOSAL.json",
+      "blob": "9c839a9d85bf2db3c526dc49c8a126ada673dbc1"
+    },
+    "source_lock": {
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A121_NATIVE_UNION_SOURCE_LOCK.json",
+      "blob": "8b166eb8543630753aeb898c182df674839d7042"
+    }
+  },
+  "counts": {
+    "total_B_canonical": 90,
+    "inherited": 76,
+    "additions": 14,
+    "changed_inherited": 3
+  },
+  "inherited": [
+    {
+      "path": "B149_HISTORICAL_SCIENCE.py",
+      "blob": "d642dea6820fcbc065b0d42013051f17dcae692b",
+      "B_bank": "d642dea6820fcbc065b0d42013051f17dcae692b",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B150_HISTORICAL_MEANING.py",
+      "blob": "441b6f3b37bd03db71c80346eab07484248c46ea",
+      "B_bank": "441b6f3b37bd03db71c80346eab07484248c46ea",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B151_HISTORICAL_CONTINUATION.py",
+      "blob": "a73287af8f16695312ebe3ccd38db02834103a5c",
+      "B_bank": "a73287af8f16695312ebe3ccd38db02834103a5c",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B152_HISTORICAL_WIRE.py",
+      "blob": "8a1864fc5eb364dac82300cb6f4e2d07c683e34f",
+      "B_bank": "8a1864fc5eb364dac82300cb6f4e2d07c683e34f",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B153_HISTORICAL_QUESTION.py",
+      "blob": "36ff9b9be3c22fc98f81a78de71b654c498d9534",
+      "B_bank": "36ff9b9be3c22fc98f81a78de71b654c498d9534",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B154_HISTORICAL_PORTFOLIO.py",
+      "blob": "b828abedd46240ca23894cc8edf254ab67244c62",
+      "B_bank": "b828abedd46240ca23894cc8edf254ab67244c62",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B155_OBSERVATION_SCIENCE.py",
+      "blob": "baf6dc53a00644b43305e25e6cf3096caf84ead6",
+      "B_bank": "baf6dc53a00644b43305e25e6cf3096caf84ead6",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B156_OBSERVATION_CONTINUATION.py",
+      "blob": "df29a24da845db6f8ab5a2b3067e25e603f042f2",
+      "B_bank": "df29a24da845db6f8ab5a2b3067e25e603f042f2",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B158_OBSERVATION_ACQUISITION.py",
+      "blob": "c67e7892a95b3b2f47a6e5b7e1a79367797ea7bc",
+      "B_bank": "c67e7892a95b3b2f47a6e5b7e1a79367797ea7bc",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B159_OBSERVATION_DISCOVERY.py",
+      "blob": "7d4816b9d9ceaed762cf492800de25063527e886",
+      "B_bank": "7d4816b9d9ceaed762cf492800de25063527e886",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B160_OBSERVATION_PORTFOLIO.py",
+      "blob": "4e5fa52b5d7a52802e4ba1fe95f0c69bf2bcef1c",
+      "B_bank": "4e5fa52b5d7a52802e4ba1fe95f0c69bf2bcef1c",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B161_OBSERVATION_TRANSFER.py",
+      "blob": "828a2b27e77f52eae53710dd15f77c84e413c9bc",
+      "B_bank": "828a2b27e77f52eae53710dd15f77c84e413c9bc",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B162_STRUCTURAL_ABDUCTION.py",
+      "blob": "b0dd296864c18523931fbd4154cb0c19cec40dfb",
+      "B_bank": "b0dd296864c18523931fbd4154cb0c19cec40dfb",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B163_STRUCTURAL_EXPERIMENT.py",
+      "blob": "734d5084a7b56babebc5472f820d9d90d74484b5",
+      "B_bank": "734d5084a7b56babebc5472f820d9d90d74484b5",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B164_STRUCTURAL_RECEIVING.py",
+      "blob": "ebedcc4e40cba6d4b4c793f2007250f7326f12e0",
+      "B_bank": "ebedcc4e40cba6d4b4c793f2007250f7326f12e0",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B165_STRUCTURAL_EXPERIENCE.py",
+      "blob": "e1d251e37b59bfb3ef9b8ec498c08eb03f0ae095",
+      "B_bank": "e1d251e37b59bfb3ef9b8ec498c08eb03f0ae095",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B166_STRUCTURAL_RECONSTRUCTION.py",
+      "blob": "0e7217647f9d91536ac1cb7915df4bfb341cd6d6",
+      "B_bank": "0e7217647f9d91536ac1cb7915df4bfb341cd6d6",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B167_DISCOVERY_STRUCTURAL_BRIDGE.py",
+      "blob": "cfc6efe4329c285a4ad17765da0121a4efdea6c8",
+      "B_bank": "cfc6efe4329c285a4ad17765da0121a4efdea6c8",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B169_TEMPORAL_MECHANISMS.py",
+      "blob": "27ff4d15dbe19105453cfb7e255ae32bfe5f2499",
+      "B_bank": "27ff4d15dbe19105453cfb7e255ae32bfe5f2499",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B170_TEMPORAL_QUOTIENT.py",
+      "blob": "758db9a14c3de422ccd3c81147c911cbb0f04c60",
+      "B_bank": "758db9a14c3de422ccd3c81147c911cbb0f04c60",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B171_TEMPORAL_CONTINUATION.py",
+      "blob": "3ffec1525a4a1c25443fffa3a8044e3a056c1f6e",
+      "B_bank": "3ffec1525a4a1c25443fffa3a8044e3a056c1f6e",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B172_TEMPORAL_ACQUISITION.py",
+      "blob": "d77b95da9719641702dc4baef0a16914498767c4",
+      "B_bank": "d77b95da9719641702dc4baef0a16914498767c4",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B173_EPOCH_MECHANISMS.py",
+      "blob": "70a23ed88084219864ed301444280c374def550b",
+      "B_bank": "70a23ed88084219864ed301444280c374def550b",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B175_CONCEPT_SCIENTIFIC_BRIDGE.py",
+      "blob": "0662eae48cef0caef22f8e197e95b543f0731273",
+      "B_bank": "0662eae48cef0caef22f8e197e95b543f0731273",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B177_TEMPORAL_INTERVENTIONS.py",
+      "blob": "013d15421325d9823421e1d449f0e06e070ca7da",
+      "B_bank": "013d15421325d9823421e1d449f0e06e070ca7da",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B178_TEMPORAL_EXPERIMENT_RECEIVING.py",
+      "blob": "ad602ec9c4c7ffb3664789b83aed6ff2254f99fb",
+      "B_bank": "ad602ec9c4c7ffb3664789b83aed6ff2254f99fb",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B179_COMMON_STRUCTURAL_BRIDGE.py",
+      "blob": "011500ed7a29ad5bc5a69d3318a88e34df44a802",
+      "B_bank": "011500ed7a29ad5bc5a69d3318a88e34df44a802",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B180_COMMON_STRUCTURAL_INTERVENTIONS.py",
+      "blob": "cfe31f16e0ce3036bd2e2b319218ae1015f36928",
+      "B_bank": "e1cdb76d1dbf5d7e31f851630bc4acde3d2b8e15",
+      "disposition": "PRESERVE_A121_OWNER_NORMALIZATION_ORIGINAL_ADAPTER"
+    },
+    {
+      "path": "B182_COMMON_TRAJECTORY_BRIDGE.py",
+      "blob": "efbd624e27bf8b3e5c19c895bfe8cb3029608883",
+      "B_bank": "efbd624e27bf8b3e5c19c895bfe8cb3029608883",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "B183_COMMON_TRAJECTORY_INTERVENTIONS.py",
+      "blob": "7659850825e751bb9bc7b160c418aff8b1b63202",
+      "B_bank": "80a9f6a5996e2795a92116a871a8b0f986b5588d",
+      "disposition": "PRESERVE_A121_OWNER_NORMALIZATION_ORIGINAL_ADAPTER"
+    },
+    {
+      "path": "B184_STRUCTURAL_TRANSPORT.py",
+      "blob": "2a411985599a8eb3de2dc3bd2606252b0912db51",
+      "B_bank": "2a411985599a8eb3de2dc3bd2606252b0912db51",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B149_ACTUAL_HISTORICAL_SCIENCE.py",
+      "blob": "b0e40b6d7688bfba51befd8e00c057ecb4f2a159",
+      "B_bank": "b0e40b6d7688bfba51befd8e00c057ecb4f2a159",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B149_HISTORICAL_SCIENCE.py",
+      "blob": "fa32ed566c80a5babf89eacb82fb06db3b2ecf8a",
+      "B_bank": "fa32ed566c80a5babf89eacb82fb06db3b2ecf8a",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B150_HISTORICAL_MEANING.py",
+      "blob": "22ae1f6e0039b4bdb3fe935526f53ea0eedcc232",
+      "B_bank": "22ae1f6e0039b4bdb3fe935526f53ea0eedcc232",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B151_ACTUAL_HISTORICAL_CONTINUATION.py",
+      "blob": "bc2a0cb12377e8532c31c47384104a73923a3d42",
+      "B_bank": "3af33ac7456ab4861119995f579ade9d639772b9",
+      "disposition": "PRESERVE_A121_HISTORICAL_TEST_REPAIR"
+    },
+    {
+      "path": "test_B151_HISTORICAL_CONTINUATION.py",
+      "blob": "99f1c5b15c0412785303b96ce2703f0678765ab0",
+      "B_bank": "99f1c5b15c0412785303b96ce2703f0678765ab0",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B152_HISTORICAL_WIRE.py",
+      "blob": "59b159023fd25c24385d74c2dd79d65685ba9e8a",
+      "B_bank": "59b159023fd25c24385d74c2dd79d65685ba9e8a",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B153_HISTORICAL_QUESTION.py",
+      "blob": "63df036bd1d5cf35b96b0448ec36a2631ee9bd41",
+      "B_bank": "63df036bd1d5cf35b96b0448ec36a2631ee9bd41",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B154_HISTORICAL_PORTFOLIO.py",
+      "blob": "f731ee2f57b9908e15362057acd75c9389d5ed6e",
+      "B_bank": "f731ee2f57b9908e15362057acd75c9389d5ed6e",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B155_OBSERVATION_SCIENCE.py",
+      "blob": "b2fe160968bc5c0cec102711a034b762f95c8891",
+      "B_bank": "b2fe160968bc5c0cec102711a034b762f95c8891",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B156_OBSERVATION_CONTINUATION.py",
+      "blob": "70095c17048934d01d481eb42f3893ea548fe54d",
+      "B_bank": "70095c17048934d01d481eb42f3893ea548fe54d",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B157_OBSERVATION_RELATIONS.py",
+      "blob": "69e9432cb85bac90b57e4429c5276e3e7ef5823f",
+      "B_bank": "69e9432cb85bac90b57e4429c5276e3e7ef5823f",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B158_OBSERVATION_ACQUISITION.py",
+      "blob": "ec72d7bc0ba48caf226eec1ec1adf74e128b1bde",
+      "B_bank": "ec72d7bc0ba48caf226eec1ec1adf74e128b1bde",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B159_OBSERVATION_DISCOVERY.py",
+      "blob": "c064cf6f0e0db55995a8c1f7dcfbbc89e4427bf9",
+      "B_bank": "c064cf6f0e0db55995a8c1f7dcfbbc89e4427bf9",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B160_OBSERVATION_PORTFOLIO.py",
+      "blob": "e853635d2c98c4f3eac3d393afb6a53415d3e770",
+      "B_bank": "e853635d2c98c4f3eac3d393afb6a53415d3e770",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B161_OBSERVATION_TRANSFER.py",
+      "blob": "b0f019369e21a8ddb8e2b03a6044ad94fa1ad4dc",
+      "B_bank": "b0f019369e21a8ddb8e2b03a6044ad94fa1ad4dc",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B162_STRUCTURAL_ABDUCTION.py",
+      "blob": "a43ca8455f8301c96e830f90c14477439177a5ef",
+      "B_bank": "a43ca8455f8301c96e830f90c14477439177a5ef",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B163_ACTUAL_STRUCTURAL_EXPERIMENT.py",
+      "blob": "d82caa27f8b7c592a40e5c7ce5a2aaee51fe41c5",
+      "B_bank": "d82caa27f8b7c592a40e5c7ce5a2aaee51fe41c5",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B163_STRUCTURAL_EXPERIMENT.py",
+      "blob": "9f59101728e8fc3d582853a28fe207e131cd041b",
+      "B_bank": "9f59101728e8fc3d582853a28fe207e131cd041b",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B164_ACTUAL_STRUCTURAL_RECEIVING.py",
+      "blob": "2b519ac538471dd71e3c43a231eda4b42067a101",
+      "B_bank": "2b519ac538471dd71e3c43a231eda4b42067a101",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B164_STRUCTURAL_RECEIVING.py",
+      "blob": "d5db8c24e696328f4671eb1d874a0626d66a611b",
+      "B_bank": "d5db8c24e696328f4671eb1d874a0626d66a611b",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B165_ACTUAL_STRUCTURAL_EXPERIENCE.py",
+      "blob": "2ceb08645ac684d2d0399d8fdb7f666d0bea737b",
+      "B_bank": "2ceb08645ac684d2d0399d8fdb7f666d0bea737b",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B165_STRUCTURAL_EXPERIENCE.py",
+      "blob": "d1919aaf72b21750894080407305292fc3150675",
+      "B_bank": "d1919aaf72b21750894080407305292fc3150675",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B166_STRUCTURAL_RECONSTRUCTION.py",
+      "blob": "e91b115acea34cfe79932ab01a702e6969aadf17",
+      "B_bank": "e91b115acea34cfe79932ab01a702e6969aadf17",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B167_ACTUAL_DISCOVERY_STRUCTURAL_BRIDGE.py",
+      "blob": "a2c0c9f0ef1c1bad84e5dec4a2c008ac308ad6b9",
+      "B_bank": "a2c0c9f0ef1c1bad84e5dec4a2c008ac308ad6b9",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B167_DISCOVERY_STRUCTURAL_BRIDGE.py",
+      "blob": "7ba476234ca931405fab2e2ca012a907d6193434",
+      "B_bank": "7ba476234ca931405fab2e2ca012a907d6193434",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B169_TEMPORAL_MECHANISMS.py",
+      "blob": "8f916d7e80d548fc03aa4a9aaa0041314bf92a7a",
+      "B_bank": "8f916d7e80d548fc03aa4a9aaa0041314bf92a7a",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B170_TEMPORAL_QUOTIENT.py",
+      "blob": "d1791879e59891c3c6654ef63bdf68bb1876f8aa",
+      "B_bank": "d1791879e59891c3c6654ef63bdf68bb1876f8aa",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B171_TEMPORAL_CONTINUATION.py",
+      "blob": "ea0aec14775c0941061d0ce1007661a0e0835881",
+      "B_bank": "ea0aec14775c0941061d0ce1007661a0e0835881",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B172_TEMPORAL_ACQUISITION.py",
+      "blob": "c160cec1b09bba9d8ec70d143f1420336ec6fb73",
+      "B_bank": "c160cec1b09bba9d8ec70d143f1420336ec6fb73",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B173_EPOCH_MECHANISMS.py",
+      "blob": "a0ba38bcfec467fc89c191831d18f7df227d65da",
+      "B_bank": "a0ba38bcfec467fc89c191831d18f7df227d65da",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B174_EPOCH_CONTINUATION.py",
+      "blob": "f1609188079a03838be2c2d4dce8f6b09e9d5bbe",
+      "B_bank": "f1609188079a03838be2c2d4dce8f6b09e9d5bbe",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B175_CONCEPT_SCIENTIFIC_BRIDGE.py",
+      "blob": "17196a5ff379fd2d96b56bea57540eaf21e09880",
+      "B_bank": "17196a5ff379fd2d96b56bea57540eaf21e09880",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B177_TEMPORAL_INTERVENTIONS.py",
+      "blob": "7d7842348fbf8add5ca1fe9ee81ab82cb4b3aa3b",
+      "B_bank": "7d7842348fbf8add5ca1fe9ee81ab82cb4b3aa3b",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B178_TEMPORAL_EXPERIMENT_RECEIVING.py",
+      "blob": "f659fecc8b17df9e7fe9bf50e0a0b74f7d43d1a6",
+      "B_bank": "f659fecc8b17df9e7fe9bf50e0a0b74f7d43d1a6",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B179_ACTUAL_COMMON_STRUCTURAL_BRIDGE.py",
+      "blob": "6b52c43515e43f7425c146dec4d590c055241d3e",
+      "B_bank": "6b52c43515e43f7425c146dec4d590c055241d3e",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B179_COMMON_STRUCTURAL_BRIDGE.py",
+      "blob": "43698480c7ac8d6ebbf04e67b8fc28bee23c73bb",
+      "B_bank": "43698480c7ac8d6ebbf04e67b8fc28bee23c73bb",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B180_COMMON_STRUCTURAL_INTERVENTIONS.py",
+      "blob": "679db26bf10b918e4da5b054ebdf3e1f50456bd7",
+      "B_bank": "679db26bf10b918e4da5b054ebdf3e1f50456bd7",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B181_ACTUAL_SHARED_RECEIVING.py",
+      "blob": "554b70ea671f7056ec17ac3cb3819ca2367ecb7c",
+      "B_bank": "554b70ea671f7056ec17ac3cb3819ca2367ecb7c",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B181_SHARED_RECEIVING_KERNEL.py",
+      "blob": "422ff7073234faa84573626192505c6db4b9fd38",
+      "B_bank": "422ff7073234faa84573626192505c6db4b9fd38",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B182_ACTUAL_COMMON_TRAJECTORY_BRIDGE.py",
+      "blob": "6a233ff71a4f4ba0c923a4e46ec16f1da8492e93",
+      "B_bank": "6a233ff71a4f4ba0c923a4e46ec16f1da8492e93",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B182_COMMON_TRAJECTORY_BRIDGE.py",
+      "blob": "9251c3a8677cbc83b78de42d22effb8cc5b9775e",
+      "B_bank": "9251c3a8677cbc83b78de42d22effb8cc5b9775e",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B183_ACTUAL_COMMON_TRAJECTORY_INTERVENTIONS.py",
+      "blob": "f9264da11ca9545c5c706027125ffaae70cd7504",
+      "B_bank": "f9264da11ca9545c5c706027125ffaae70cd7504",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B183_COMMON_TRAJECTORY_INTERVENTIONS.py",
+      "blob": "88f55d8cad677d8bb16db4dc7cca1eb73a9c207a",
+      "B_bank": "88f55d8cad677d8bb16db4dc7cca1eb73a9c207a",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B184_ACTUAL_STRUCTURAL_TRANSPORT.py",
+      "blob": "3190afb1ba0e8e6a7221a347c512b1702aaf552c",
+      "B_bank": "3190afb1ba0e8e6a7221a347c512b1702aaf552c",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    },
+    {
+      "path": "test_B184_STRUCTURAL_TRANSPORT.py",
+      "blob": "d60b4df207eef39cdfedcfd1f750871f5bfa1aa7",
+      "B_bank": "d60b4df207eef39cdfedcfd1f750871f5bfa1aa7",
+      "disposition": "IDENTICAL_ALREADY_RECEIVED"
+    }
+  ],
+  "additions": [
+    {
+      "path": "B186_MECHANISM_QUOTIENT.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B186_MECHANISM_QUOTIENT.py",
+      "blob": "1b8de124c9777695852e6996c9736b788447f74f"
+    },
+    {
+      "path": "B187_ABSTRACTION_REFINEMENT.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B187_ABSTRACTION_REFINEMENT.py",
+      "blob": "2f52d2fdc0f5ad317e7f5abf108976ec84dc175e"
+    },
+    {
+      "path": "B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+      "blob": "b9a641e0863fed3fc21b62291cf7c9f573589558"
+    },
+    {
+      "path": "B191_QUOTIENT_INTERVENTIONS.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B196_B191_POSTIMAGE.py",
+      "blob": "ec864aad27281f995ac4e89557212d38c0a0cdc2"
+    },
+    {
+      "path": "B193_TYPED_MECHANISM_ORIGINATION.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B194_B193_POSTIMAGE.py",
+      "blob": "8484ab6ed6a6a783b7d9938d457a7db2d0585915"
+    },
+    {
+      "path": "B194_TYPED_MECHANISM_CONTINUATION.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/B194_TYPED_MECHANISM_CONTINUATION.py",
+      "blob": "efc7e8a440d28162e5f29404162c716304969d16"
+    },
+    {
+      "path": "test_B186_MECHANISM_QUOTIENT.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B186_MECHANISM_QUOTIENT.py",
+      "blob": "978dd9e7570981100af5f635ed4f7b481026aeec"
+    },
+    {
+      "path": "test_B187_ABSTRACTION_REFINEMENT.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B187_ABSTRACTION_REFINEMENT.py",
+      "blob": "11a79de97cdcb2217f85e170dfad794f09463fb7"
+    },
+    {
+      "path": "test_B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+      "blob": "f796146df0519f24dce886e2dfebc0e54967dffd"
+    },
+    {
+      "path": "test_B189_ACTUAL_ABSTRACTION.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B189_ACTUAL_ABSTRACTION.py",
+      "blob": "ecfdbc6a5369afa698b1f59d826d232b364d2926"
+    },
+    {
+      "path": "test_B190_A120_ACTION_BOUNDARY.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B190_A120_ACTION_BOUNDARY.py",
+      "blob": "a62a300a4a68f163080e67899dd78b848f8065cd"
+    },
+    {
+      "path": "test_B191_QUOTIENT_INTERVENTIONS.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B191_QUOTIENT_INTERVENTIONS.py",
+      "blob": "99fb58ab2a3cb373bb209744d66ef4d4839bd5c2"
+    },
+    {
+      "path": "test_B193_TYPED_MECHANISM_ORIGINATION.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B193_TYPED_MECHANISM_ORIGINATION.py",
+      "blob": "7bdba106232df177b92a25461f43909a2fcc0a5a"
+    },
+    {
+      "path": "test_B194_TYPED_MECHANISM_CONTINUATION.py",
+      "source": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/B/test_B194_TYPED_MECHANISM_CONTINUATION.py",
+      "blob": "50f6147f800488ea5436b2f2cc7e136931b01371"
+    }
+  ],
+  "execution": {
+    "A121_B196_selected": {
+      "passed": 25,
+      "failed": 0,
+      "seconds": 0.7,
+      "exact_rows": [
+        {
+          "path": "B155_OBSERVATION_SCIENCE.py",
+          "blob": "baf6dc53a00644b43305e25e6cf3096caf84ead6"
+        },
+        {
+          "path": "B156_OBSERVATION_CONTINUATION.py",
+          "blob": "df29a24da845db6f8ab5a2b3067e25e603f042f2"
+        },
+        {
+          "path": "B162_STRUCTURAL_ABDUCTION.py",
+          "blob": "b0dd296864c18523931fbd4154cb0c19cec40dfb"
+        },
+        {
+          "path": "B169_TEMPORAL_MECHANISMS.py",
+          "blob": "27ff4d15dbe19105453cfb7e255ae32bfe5f2499"
+        },
+        {
+          "path": "B179_COMMON_STRUCTURAL_BRIDGE.py",
+          "blob": "011500ed7a29ad5bc5a69d3318a88e34df44a802"
+        },
+        {
+          "path": "B180_COMMON_STRUCTURAL_INTERVENTIONS.py",
+          "blob": "cfe31f16e0ce3036bd2e2b319218ae1015f36928"
+        },
+        {
+          "path": "B182_COMMON_TRAJECTORY_BRIDGE.py",
+          "blob": "efbd624e27bf8b3e5c19c895bfe8cb3029608883"
+        },
+        {
+          "path": "B183_COMMON_TRAJECTORY_INTERVENTIONS.py",
+          "blob": "7659850825e751bb9bc7b160c418aff8b1b63202"
+        },
+        {
+          "path": "B186_MECHANISM_QUOTIENT.py",
+          "blob": "1b8de124c9777695852e6996c9736b788447f74f"
+        },
+        {
+          "path": "B187_ABSTRACTION_REFINEMENT.py",
+          "blob": "2f52d2fdc0f5ad317e7f5abf108976ec84dc175e"
+        },
+        {
+          "path": "B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+          "blob": "b9a641e0863fed3fc21b62291cf7c9f573589558"
+        },
+        {
+          "path": "B191_QUOTIENT_INTERVENTIONS.py",
+          "blob": "ec864aad27281f995ac4e89557212d38c0a0cdc2"
+        },
+        {
+          "path": "test_B186_MECHANISM_QUOTIENT.py",
+          "blob": "978dd9e7570981100af5f635ed4f7b481026aeec"
+        },
+        {
+          "path": "test_B187_ABSTRACTION_REFINEMENT.py",
+          "blob": "11a79de97cdcb2217f85e170dfad794f09463fb7"
+        },
+        {
+          "path": "test_B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+          "blob": "f796146df0519f24dce886e2dfebc0e54967dffd"
+        },
+        {
+          "path": "test_B189_ACTUAL_ABSTRACTION.py",
+          "blob": "ecfdbc6a5369afa698b1f59d826d232b364d2926"
+        },
+        {
+          "path": "test_B190_A120_ACTION_BOUNDARY.py",
+          "blob": "a62a300a4a68f163080e67899dd78b848f8065cd"
+        },
+        {
+          "path": "test_B191_QUOTIENT_INTERVENTIONS.py",
+          "blob": "99fb58ab2a3cb373bb209744d66ef4d4839bd5c2"
+        },
+        {
+          "path": "UNIVERSAL_EVIDENCE_INTERFACE.py",
+          "blob": "6b38738a681454fd4ae791f5cea0cc13732f3d98"
+        },
+        {
+          "path": "UNIVERSAL_STRUCTURAL_EXPLANATION.py",
+          "blob": "8ba5595197274f9416ce1636368bc5bfcee51fb5"
+        },
+        {
+          "path": "UNIVERSAL_TRAJECTORY_STRUCTURE.py",
+          "blob": "228c7a6ded8da0b6f215078243e7898e99619f11"
+        },
+        {
+          "path": "B193_TYPED_MECHANISM_ORIGINATION.py",
+          "blob": "8484ab6ed6a6a783b7d9938d457a7db2d0585915"
+        },
+        {
+          "path": "test_B193_TYPED_MECHANISM_ORIGINATION.py",
+          "blob": "7bdba106232df177b92a25461f43909a2fcc0a5a"
+        },
+        {
+          "path": "B194_TYPED_MECHANISM_CONTINUATION.py",
+          "blob": "efc7e8a440d28162e5f29404162c716304969d16"
+        },
+        {
+          "path": "test_B194_TYPED_MECHANISM_CONTINUATION.py",
+          "blob": "50f6147f800488ea5436b2f2cc7e136931b01371"
+        }
+      ],
+      "command": "python -m pytest -q test_B186_MECHANISM_QUOTIENT.py test_B187_ABSTRACTION_REFINEMENT.py test_B188_WEIGHTED_QUOTIENT_SUPPORT.py test_B189_ACTUAL_ABSTRACTION.py test_B190_A120_ACTION_BOUNDARY.py test_B191_QUOTIENT_INTERVENTIONS.py test_B193_TYPED_MECHANISM_ORIGINATION.py test_B194_TYPED_MECHANISM_CONTINUATION.py",
+      "scope": "actual reconstructed science owner modules; generated observations/admissions; B125/B133 controlled callback excerpts, no live provider",
+      "callback_boundary": {
+        "B125_owner": "21dcce999c0176ba811e66ea5ca71d8fe489ef85",
+        "B133_owner": "233cf02cdd9c713836153f39c7b19c6986b8ea07",
+        "full_owner_execution": "NOT_RUN"
+      }
+    },
+    "A120_B196_selected": {
+      "passed": 25,
+      "failed": 0,
+      "seconds": 0.75,
+      "exact_rows": [
+        {
+          "path": "B155_OBSERVATION_SCIENCE.py",
+          "blob": "baf6dc53a00644b43305e25e6cf3096caf84ead6"
+        },
+        {
+          "path": "B156_OBSERVATION_CONTINUATION.py",
+          "blob": "df29a24da845db6f8ab5a2b3067e25e603f042f2"
+        },
+        {
+          "path": "B162_STRUCTURAL_ABDUCTION.py",
+          "blob": "b0dd296864c18523931fbd4154cb0c19cec40dfb"
+        },
+        {
+          "path": "B169_TEMPORAL_MECHANISMS.py",
+          "blob": "27ff4d15dbe19105453cfb7e255ae32bfe5f2499"
+        },
+        {
+          "path": "B179_COMMON_STRUCTURAL_BRIDGE.py",
+          "blob": "011500ed7a29ad5bc5a69d3318a88e34df44a802"
+        },
+        {
+          "path": "B180_COMMON_STRUCTURAL_INTERVENTIONS.py",
+          "blob": "e1cdb76d1dbf5d7e31f851630bc4acde3d2b8e15"
+        },
+        {
+          "path": "B182_COMMON_TRAJECTORY_BRIDGE.py",
+          "blob": "efbd624e27bf8b3e5c19c895bfe8cb3029608883"
+        },
+        {
+          "path": "B183_COMMON_TRAJECTORY_INTERVENTIONS.py",
+          "blob": "80a9f6a5996e2795a92116a871a8b0f986b5588d"
+        },
+        {
+          "path": "B186_MECHANISM_QUOTIENT.py",
+          "blob": "1b8de124c9777695852e6996c9736b788447f74f"
+        },
+        {
+          "path": "B187_ABSTRACTION_REFINEMENT.py",
+          "blob": "2f52d2fdc0f5ad317e7f5abf108976ec84dc175e"
+        },
+        {
+          "path": "B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+          "blob": "b9a641e0863fed3fc21b62291cf7c9f573589558"
+        },
+        {
+          "path": "B191_QUOTIENT_INTERVENTIONS.py",
+          "blob": "ec864aad27281f995ac4e89557212d38c0a0cdc2"
+        },
+        {
+          "path": "test_B186_MECHANISM_QUOTIENT.py",
+          "blob": "978dd9e7570981100af5f635ed4f7b481026aeec"
+        },
+        {
+          "path": "test_B187_ABSTRACTION_REFINEMENT.py",
+          "blob": "11a79de97cdcb2217f85e170dfad794f09463fb7"
+        },
+        {
+          "path": "test_B188_WEIGHTED_QUOTIENT_SUPPORT.py",
+          "blob": "f796146df0519f24dce886e2dfebc0e54967dffd"
+        },
+        {
+          "path": "test_B189_ACTUAL_ABSTRACTION.py",
+          "blob": "ecfdbc6a5369afa698b1f59d826d232b364d2926"
+        },
+        {
+          "path": "test_B190_A120_ACTION_BOUNDARY.py",
+          "blob": "a62a300a4a68f163080e67899dd78b848f8065cd"
+        },
+        {
+          "path": "test_B191_QUOTIENT_INTERVENTIONS.py",
+          "blob": "99fb58ab2a3cb373bb209744d66ef4d4839bd5c2"
+        },
+        {
+          "path": "UNIVERSAL_EVIDENCE_INTERFACE.py",
+          "blob": "6b38738a681454fd4ae791f5cea0cc13732f3d98"
+        },
+        {
+          "path": "UNIVERSAL_STRUCTURAL_EXPLANATION.py",
+          "blob": "d2c6873f4fd5623bbc94d020dc2b641ffbc83d70"
+        },
+        {
+          "path": "UNIVERSAL_TRAJECTORY_STRUCTURE.py",
+          "blob": "228c7a6ded8da0b6f215078243e7898e99619f11"
+        },
+        {
+          "path": "B193_TYPED_MECHANISM_ORIGINATION.py",
+          "blob": "8484ab6ed6a6a783b7d9938d457a7db2d0585915"
+        },
+        {
+          "path": "test_B193_TYPED_MECHANISM_ORIGINATION.py",
+          "blob": "7bdba106232df177b92a25461f43909a2fcc0a5a"
+        },
+        {
+          "path": "B194_TYPED_MECHANISM_CONTINUATION.py",
+          "blob": "efc7e8a440d28162e5f29404162c716304969d16"
+        },
+        {
+          "path": "test_B194_TYPED_MECHANISM_CONTINUATION.py",
+          "blob": "50f6147f800488ea5436b2f2cc7e136931b01371"
+        }
+      ],
+      "command": "python -m pytest -q test_B186_MECHANISM_QUOTIENT.py test_B187_ABSTRACTION_REFINEMENT.py test_B188_WEIGHTED_QUOTIENT_SUPPORT.py test_B189_ACTUAL_ABSTRACTION.py test_B190_A120_ACTION_BOUNDARY.py test_B191_QUOTIENT_INTERVENTIONS.py test_B193_TYPED_MECHANISM_ORIGINATION.py test_B194_TYPED_MECHANISM_CONTINUATION.py",
+      "scope": "actual reconstructed science owner modules; generated observations/admissions; B125/B133 controlled callback excerpts, no live provider",
+      "callback_boundary": {
+        "B125_owner": "21dcce999c0176ba811e66ea5ca71d8fe489ef85",
+        "B133_owner": "233cf02cdd9c713836153f39c7b19c6986b8ea07",
+        "full_owner_execution": "NOT_RUN"
+      }
+    },
+    "full_union": "NOT_RUN_BY_B",
+    "nonauthor_review": "PENDING"
+  },
+  "note": "B191 preimage failed 3 actual tests against A121 original B180 raw actions; B196 normalizes at action quotient boundary. Keep A121 B180/B183 and historical test postimages. B190 A120 adapter corrections are conserved historical alternatives, not requested overwrites."
+}
