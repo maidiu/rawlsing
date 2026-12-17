@@ -1,0 +1,174 @@
+{
+  "competent_owner": "FIELD-AUTHORITY / HARMONIZER custodian (with G4/paired progress receiving)",
+  "consumer": "/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217/src04_r13_issuance_request.py",
+  "country": 8,
+  "current_state": {
+    "harmonizer_author_candidates": [
+      {
+        "name": "HARMONIZER_A_PRIORITY_ARABBAR1_AUTHOR_COVERAGE_R1_20261214.zip",
+        "scope": "109 author-grade memberships/92 ArabBar1 fields including q103,q101,q704,q703,q2474,q611,q612,q5071,q5073,q2133; no executable recipe/tranche qualification",
+        "status": "AUTHOR_CANDIDATE_NOT_RECEIVED"
+      },
+      {
+        "name": "HARMONIZER_A_PRIORITY_ARABBAR1_RESIDUAL_R1_20261214.zip",
+        "status": "AUTHOR_CANDIDATE_NOT_RECEIVED"
+      },
+      {
+        "name": "HARMONIZER_A_PRIORITY_ARABBAR1_RESIDUAL_R2_20261214.zip",
+        "status": "AUTHOR_CANDIDATE_NOT_RECEIVED"
+      }
+    ],
+    "held_unique_qualifications": [
+      "q612 attribution held; no executable recipe",
+      "routing UNKNOWN on all country-8 rows; not eligibility",
+      "q217 held in R13 slice; canonical material withheld"
+    ],
+    "historical_fa_tranche": {
+      "archive_sha256": "bf90c1433c8c95a102abc7e39e19c2020ac414294242a8aad0bf3602387a1033",
+      "disposition": "REFERENCE_ONLY__INVALID_FOR_CURRENT_FORGE_INPUT_PER_2026_11_30_HQ_CORRECTION",
+      "tranche_sha256": "ff7dbaab68e3d56aac7e3a4c6f5bbdf0f5da487f6adcaa41db0a64ed63c49e17"
+    }
+  },
+  "field_handles": [
+    "q101",
+    "q102",
+    "q103",
+    "q2133",
+    "q2474",
+    "q5071",
+    "q5072",
+    "q5073",
+    "q611",
+    "q612",
+    "q703",
+    "q704"
+  ],
+  "generated_at_utc": "2026-12-17T17:28:11Z",
+  "host": "USER_LOCAL_MAC",
+  "no_authority_minted": true,
+  "projection_identity": "ba6b626ea0b68d44f86feb3e9fb11f562b4bffdfb828e226226382faab48f040",
+  "proposed_operations": [
+    {
+      "axes": [
+        "q103"
+      ],
+      "operation": "unary_observed_distribution",
+      "recipe_id": "SRC04_C8_RAW_Q103",
+      "request_status": "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED",
+      "scope": "RAW_UNWEIGHTED_RECORDED_OUTCOME_DISTRIBUTION"
+    },
+    {
+      "axes": [
+        "q101",
+        "q103"
+      ],
+      "operation": "exact_same_respondent_joint_and_bidirectional_conditional",
+      "recipe_id": "SRC04_C8_RAW_Q101_Q103_JOINT_CONDITIONAL",
+      "request_status": "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED",
+      "scope": "EXACT_SAME_RESPONDENT_JOINT_AND_BOTH_DIRECTIONS_RAW"
+    },
+    {
+      "axes": [
+        "q703",
+        "q704"
+      ],
+      "operation": "exact_same_respondent_joint_and_bidirectional_conditional",
+      "recipe_id": "SRC04_C8_RAW_Q703_Q704_JOINT_CONDITIONAL",
+      "request_status": "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED",
+      "scope": "EXACT_SAME_RESPONDENT_JOINT_AND_BOTH_DIRECTIONS_RAW"
+    },
+    {
+      "axes": [
+        "q2474",
+        "q5071",
+        "q5072",
+        "q5073"
+      ],
+      "operation": "exact_same_respondent_joint_and_bidirectional_conditional",
+      "recipe_id": "SRC04_C8_RAW_Q2474_Q5071_Q5072_Q5073_JOINT",
+      "request_status": "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED",
+      "scope": "EXACT_SAME_RESPONDENT_JOINT_AND_DIRECTED_CONDITIONALS_RAW"
+    },
+    {
+      "axes": [
+        "q2133",
+        "q2474",
+        "q611"
+      ],
+      "operation": "exact_same_respondent_joint_and_bidirectional_conditional",
+      "recipe_id": "SRC04_C8_RAW_Q2133_Q2474_Q611_JOINT",
+      "request_status": "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED",
+      "scope": "EXACT_SAME_RESPONDENT_JOINT_AND_DIRECTED_CONDITIONALS_RAW"
+    },
+    {
+      "axes": [
+        "q704",
+        "q703",
+        "q103",
+        "q101",
+        "q102"
+      ],
+      "operation": "bounded_recursive_discovery",
+      "recipe_id": "SRC04_C8_BOUNDED_DISCOVERY_Q704_Q703_Q103_Q101_Q102",
+      "request_status": "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED",
+      "scope": "EXACT_BOUNDED_RECURSIVE_DISCOVERY_RAW_WITH_UNVISITED_AND_NEGATIVE"
+    },
+    {
+      "axes": [
+        "q612"
+      ],
+      "operation": "held_candidate",
+      "recipe_id": "SRC04_C8_HELD_Q612_ATTRIBUTION",
+      "request_status": "HELD_SOURCE_STATIC_RECIPE",
+      "scope": "HELD_NO_EXECUTABLE_RECIPE_UNTIL_SOURCE_SEMANTICS_QUALIFIED"
+    }
+  ],
+  "purpose": "SRC04_R13_ORIGINAL_FORGE_EMPIRICAL_INVESTIGATION",
+  "release_identity": {
+    "release_ref": {
+      "content_hash": "1a114a274724992dc6c80f94b91630a4eaa97da57acfcea06c10954a010595b9",
+      "kind": "C11LogicalRelease",
+      "object_id": "SRC04_ARAB_BAROMETER_I_PREPARATION"
+    },
+    "replay_ref": {
+      "content_hash": "b8fa439c35dd1c62eeb6ed91a430e97e9ac54a8d022ccf9246cf102d747a5894",
+      "kind": "C11Internal:ReplayManifest",
+      "object_id": "urn:rawlsing:pre553:c11:ReplayManifest:sha256:b8fa439c35dd1c62eeb6ed91a430e97e9ac54a8d022ccf9246cf102d747a5894"
+    },
+    "semantic_release_hash": "1a114a274724992dc6c80f94b91630a4eaa97da57acfcea06c10954a010595b9",
+    "source_artifact_ref": {
+      "content_hash": "2a48ba4b2f23d022a2dfe4b8a0cc685febbd82579b5434f9ecd96ed4c1243d18",
+      "kind": "SOURCE_ARTIFACT",
+      "object_id": "Arab Barometer Wave 1.sav"
+    },
+    "source_release_manifest_hash": "18b6c2776b231797329645a7eaf28b40519a397288abac31b49ae22f20476b71"
+  },
+  "requested_by": "SRC04 R13 production run",
+  "required_current_semantic_inputs": [
+    "current FIELD-AUTHORITY recipe/tranche resource with exact recipe ids, axes (matching source field handles q101/q102/q103/q2133/q2474/q5071/q5072/q5073/q611/q612/q703/q704), operation method, source-semantic qualification (meaning/role/limits), value/state interpretation and applicable evidence refs",
+    "receipt from the competent PM/custodian that the current resource is received/operative; author candidates alone are insufficient",
+    "current bounded recursive discovery grammar for the discovery recipe (fields q704,q703,q103,q101,q102) including stopping/coverage/negative semantics",
+    "semantic qualification for q612 attribution or explicit held disposition retained"
+  ],
+  "required_output_record_fields": [
+    "schema",
+    "tranche_id",
+    "tranche_sha256",
+    "recipe_id",
+    "recipe_sha256",
+    "axes",
+    "operation",
+    "scope",
+    "semantic_authority_refs",
+    "discovery_grammar_ref",
+    "qualification_grade",
+    "receipt_ref",
+    "issuer",
+    "currentness"
+  ],
+  "schema": "PYAT_CURRENT_FIELD_AUTHORITY_RECIPE_QUALIFICATION_REQUEST@1",
+  "source_id": "SRC04",
+  "status": "REQUEST_ONLY__CURRENT_SEMANTIC_INPUT_MISSING",
+  "target_request": "/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217/requests/SRC04_c8_forge_issuance_request.json",
+  "target_request_sha256": "54b500828d3b27530e2c1a14b14b2b5fb9fb3c40a2beb8e6f61e1a4d5f40914a"
+}

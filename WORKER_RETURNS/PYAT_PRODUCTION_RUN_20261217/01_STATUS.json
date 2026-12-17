@@ -1,0 +1,110 @@
+{
+  "artifacts": [
+    {
+      "name": "SRC04_reopen_verify",
+      "path": "receipts/SRC04_country_reopen_verify.json",
+      "sha256": "86462267abba5dd9fc8072d08207c0b39e1189c3c0ae13b9ca3a102c06560e6d"
+    },
+    {
+      "name": "SRC04_Q103_private_delivery_json",
+      "path": "private/SRC04_Q103_recorded_result_display.private.json",
+      "sha256": "ce946ba1a4369c3c3dac43caa4faabebd33f552c89cd262cbb69150adb0be4c4"
+    },
+    {
+      "name": "SRC04_Q103_private_delivery_md",
+      "path": "private/SRC04_Q103_recorded_result_display.private.md",
+      "sha256": "c40f0b0fab097b2e863dd44b918c9369cdae6f4af313e20b275d350383c68763"
+    },
+    {
+      "name": "SRC04_c8_issuance_request",
+      "path": "requests/SRC04_c8_forge_issuance_request.json",
+      "sha256": "54b500828d3b27530e2c1a14b14b2b5fb9fb3c40a2beb8e6f61e1a4d5f40914a"
+    },
+    {
+      "name": "SRC04_decision_request_json",
+      "path": "requests/SRC04_investigative_decision_request.json",
+      "sha256": "edaea8d32f3db2e33cb8f44e6896b22a29bc33e2643cf653b16f74d78bfec451"
+    },
+    {
+      "name": "SRC04_decision_request_md",
+      "path": "requests/SRC04_investigative_decision_request.md",
+      "sha256": "9a90b2d6f36c7241ac37fb29997e41d4c45a3b4ab72f789daab6ab374d3ce41f"
+    },
+    {
+      "name": "FIELD_AUTHORITY_HARMONIZER_recipe_request",
+      "path": "requests/FIELD_AUTHORITY_HARMONIZER_CURRENT_RECIPE_REQUEST.json",
+      "sha256": "82042353ec35ff0e912a7b943dfd8d673b634743b2fdd74bdc43d859091ca768"
+    },
+    {
+      "name": "SRC35_physical_verify",
+      "path": "receipts/SRC35_physical_estate_verify.json",
+      "sha256": "8605158181299405fefb970b571a9e30a4472883210a0432839fb99c4d6c075e"
+    },
+    {
+      "name": "SRC35_drive_archive_verify",
+      "path": "receipts/SRC35_drive_archive_verify.json",
+      "sha256": "2b4c27dba1238ace85f33f39dc34b02e3195c4deebfde5d67f468d5dc06004dc"
+    },
+    {
+      "name": "SRC35_recovery_status",
+      "path": "receipts/SRC35_recovery_status.json",
+      "sha256": "c4340da72471e0399182c4ed8c74d2ee50e8888b5c7944192cad2c713c24b4b8"
+    },
+    {
+      "name": "SOROK_integration_receipt",
+      "path": "receipts/SOROK_integration_receipt.json",
+      "sha256": "000068cbf6a5ed4f627d109d1a59e65ff8c7c5da5e5deb66c11889badf7eaa4a"
+    },
+    {
+      "name": "SOROK_handoff_md",
+      "path": "SOROK_INTEGRATION_HANDOFF_FOR_CEI_A.md",
+      "sha256": "99394cfcf3f8e7a5269cf3a0faec640f1aca3bcc2b6fb48827fe1a1cc2436649"
+    },
+    {
+      "name": "downstream_integration_mapping",
+      "path": "receipts/PYAT_downstream_integration_mapping.json",
+      "sha256": "640eaef0fc854cfd74dcc5d4f12c0b6d9610d6a85759c5fcec9ab19226985221"
+    },
+    {
+      "name": "resource_policy_proposal",
+      "path": "proposals/RESOURCE_POLICY_READ_ONLY_REOPEN_REPAIR_R1.md",
+      "sha256": "2579d8629fd0d923d73926dbae0837609147dd5f69d3a92256cfff0f059ad8b1"
+    }
+  ],
+  "blockers": [
+    "no current independent original-country IssuedWorkloadRecord or PYAT_COUNTRY_EXISTING_ISSUED_ENVELOPE@1 packet for R13 release identities",
+    "existing R13 construction/retention decisions have new_investigation=DENY; historical Q103 decision bound to old stream roots and not transferable",
+    "2026-11-29 ArabBar1 FORGE tranche is REFERENCE_ONLY / INVALID_FOR_CURRENT_FORGE_INPUT; Dec 14-15 HARMONIZER ArabBar1 candidates are not received/operative",
+    "PYAT_ORIGINAL_COUNTRY_RESULT_USE@1 and original S2F serving authority not granted; A34 publish_executed_original_country helper absent from R13",
+    "WVS7 47 canceled reopens must remain canceled; current WVS7 source/retention/selection/investigative decisions needed for continuation",
+    "actual continuing SOROK organism activity awaits native retained products and independently grounded material-world inputs"
+  ],
+  "cei_a": {
+    "bank_commit": "4d22439147f3c85643f0145e8132935a3f7330be",
+    "branch": "agent/pyat-cei-common-20261213-r1",
+    "code_commit": "232fefe6540fea96cd12f3b17c176ce6c8a87394",
+    "unchanged": true
+  },
+  "executed": {
+    "sorok_tests": "C174/C175/C189 3 passed with actual SOROK checkout; C110+C102 4 passed; B46+preff C6 20 passed; C127 1 passed; B08 13 passed/1 failed stale test-local Catalog stub",
+    "src04_c8_issuance_request": "12 fields bound, 7 proposed recipes, 0 missing native fields; not a decision",
+    "src04_investigate_adapter": "refuses HOLD_EXACT_INDEPENDENT_ISSUED_PACKET_AND_CURRENT_DECISION_REQUIRED without issued packet/record",
+    "src04_q103_result": "historical actual Q103 recorded result delivered privately; no counts exposed here",
+    "src04_reopen": "7/7 country releases reopened, release/replay matched, retained files unchanged",
+    "src04_standard_runner": "preflight passed; refused INSUFFICIENT_DISK_RESERVE (8GiB write reserve vs ~1.8GiB free); read-only driver used and documented",
+    "src35_recovery": "66/66 local carriers hash-verified; Drive archives and Andorra sidecar/carrier/pin/receipts hash-verified; 19 reopen receipts; 47 canceled reopens left untouched"
+  },
+  "first_missing_semantic_inputs": [
+    "current FIELD-AUTHORITY recipe/tranche resource aligned to current HARMONIZER issue/definition schema for SRC04 R13 axes q101/q102/q103/q2133/q2474/q5071/q5072/q5073/q611/q612/q703/q704",
+    "current source-semantic qualification of proposed recipes; q612 attribution held",
+    "current bounded discovery grammar for q704/q703/q103/q101/q102"
+  ],
+  "generated_at_utc": "2026-12-17T17:40:22Z",
+  "next_command_after_issuance": "python3 src04_r13_investigate.py --country 8 --workload-purpose SRC04_R13_ORIGINAL_FORGE_EMPIRICAL_INVESTIGATION --issued-packet <PACKET_JSON> --issued-packet-sha256 <PACKET_SHA256> --issued-decision <ISSUED_WORKLOAD_RECORD_JSON> --issued-decision-sha256 <RECORD_SHA256> --output receipts/SRC04_c8_investigation_001.json",
+  "schema": "PYAT_PRODUCTION_RUN_HQ_STATUS@1",
+  "sorok_checkout": {
+    "branch": "agent/soracle-m2-fare-succession-20261215-r1",
+    "commit": "460f61c7013341f69d5a9e834fc3ed7d2cf3528a",
+    "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+  }
+}
