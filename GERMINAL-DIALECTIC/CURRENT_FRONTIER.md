@@ -28,3 +28,6 @@ The principal explicitly rejected HQ's implication that coding should start befo
 
 ### 2026-12-17 — principal-requested second RŪḤ conservation sweep
 [11_RUH.md §17](11_RUH.md#17-second-conservation-sweep--exact-principal-determinations-and-recovered-emphases-2026-12-17) adds the recovered emphases and exact principal wording after comparison with the visible dialogue; original §§0–16 retained exactly. No changed theoretical authority, new experiment, dispatch or protected grade. The previous receiving hold remains; see latest #1530 receipt and #1333 paired proposal. Continue from the full bank rather than reloading the whole dialogue; preserve the actual unresolved germ/RŪḤ question.
+
+### 2026-12-17 — third RŪḤ conservation sweep
+[11_RUH.md §17.8](11_RUH.md#178-third-sweep--preserve-the-operative-bridge-not-more-repetitions) restores the computational hinge between actual acquired efficacy, independently generated contradiction and still-granted RŪḤ/motivational inhibition; preserves the bounded Weave and the outstanding actual recursive LLM/maternal–fetal circuit. Prior substance conserved; no additional theory campaign, dispatch, experiment or authority. Third sweep bounded to visible dialogue and pinned handoff. See #1530 receipt / #1333 proposed pair.
