@@ -1,0 +1,75 @@
+{
+  "schema": "A117_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "4c0e6963fbc8d54c08bb8fb68800f1e47bac664d",
+  "candidate_tree": "b269116f54be98ccff23b07222ab210ca80d40bb",
+  "manifest_blob": "d6654d9f9c969687edac0d63425cefb7a9312ddf",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "46f10f6c26e6bd1a49330f9b4759ba52a8357399",
+  "overlay_tree": "a0bdb285f5b18c778ffd5b21d5853790f75fd9a4",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 552,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 652,
+    "package_data": 27,
+    "detached_python": 341,
+    "preserved_native_python": 311,
+    "total": 679
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "0dc77eb987c9db109445308fe5dcaf4fcca349d0",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.116-py3-none-any.whl",
+    "wheel_bytes": 3402389,
+    "wheel_sha256": "f014f875027a1226a7f605f1b494b2bf7a465e58f72a92d2e0280eac25bafdb7",
+    "wheel_entries": 683,
+    "python": 652,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a117_wheel /private/tmp/native_union_a117",
+    "native_source": "git archive 46f10f6c26e6bd1a49330f9b4759ba52a8357399"
+  },
+  "source_execution": {
+    "candidate_commit": "4c0e6963fbc8d54c08bb8fb68800f1e47bac664d",
+    "candidate_tree": "b269116f54be98ccff23b07222ab210ca80d40bb",
+    "manifest_blob": "d6654d9f9c969687edac0d63425cefb7a9312ddf",
+    "pins": 628,
+    "passed": 1482,
+    "failed": 1,
+    "skipped": 2,
+    "error": 0,
+    "unique_nodes": 1485,
+    "wall_seconds": 917.509,
+    "batch_count": 12,
+    "failure": "parallel batch raw_world test_same_source_r04_partial_resume_reaches_actual_p41 ConditionValueRelationMismatch; isolated single test passed 36.69s and entire rawlsing_next/tests/test_universal_world_binding.py rerun 18 passed 247.28s",
+    "skips": [
+      "B133 detached endpoint provider absent",
+      "known C83 authentic-excerpt skip"
+    ],
+    "rerun_logs": [
+      "RETURNS/A/A117_EXECUTION/reruns/a117_rerun_single.log",
+      "RETURNS/A/A117_EXECUTION/reruns/a117_raw_world_rerun.log"
+    ]
+  },
+  "universal_execution": {
+    "source_test": "U01+U02+U03+U04 19 passed",
+    "installed_test": "19 passed 3.17s against final union wheel 0.0.116",
+    "installed_imports": [
+      "UNIVERSAL_EVIDENCE_INTERFACE",
+      "UNIVERSAL_INQUIRY_ENGINE",
+      "UNIVERSAL_CONCEPT_FORMATION",
+      "UNIVERSAL_STRUCTURAL_EXPLANATION",
+      "C67_MATERIAL_DISCOVERY",
+      "mastra.field"
+    ],
+    "scope": "generated heterogeneous physical/district evidence; no original-source right claim"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}
