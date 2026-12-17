@@ -74,4 +74,6 @@ B176: exact A116+B149–175 source-only reconstruction, 1020 files and 56 B fina
 
 B177: paired baseline/alternative historical interventions over B170/B173, shared natural initial conditions and drives, explicit admitted variable-specific overrides at cuts, exact joint effects and multiplicities, baseline-only evidence constraint. 93 reconstructed tests PASS including 100 randomized paired transition tables. 
 
-B178: independently evidenced enactment required before alternative outcome contraction, exact B177 paired support, retained same-unit alignment, conflicting outcomes and enactment reopen rivals. 95 reconstructed tests PASS. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+B178: independently evidenced enactment required before alternative outcome contraction, exact B177 paired support, retained same-unit alignment, conflicting outcomes and enactment reopen rivals. 95 reconstructed tests PASS. 
+
+B179: actual A117 structural owner with reversible canonical typed value envelope, exact independently qualified B162 probe mappings, joint compatible support/witnesses. Numeric owner defect reproduced and A notified #7792334330. Four local tests pass .12s, 100 randomized cases; U01 canonical/digest excerpts, actual full B162 adapter NOT_RUN. Next shared multivalued intervention. TO YOU: ACTION NONE. MY STATE: CONTINUE.
