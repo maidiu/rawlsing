@@ -129,17 +129,17 @@ def _evaluate(account, exogenous_assignment, interventions):
     values = {}
     for var in sorted(account._domain_map):
         if var in interventions:
-            value = _val(interventions[var])
+            value = interventions[var]
             if value not in account._domain_map[var]:
                 raise ValueError('intervention outside variable domain')
             values[var] = value
     for var, value in exogenous_assignment.items():
         if var not in account._domain_map or var in account._eq_map:
             raise ValueError('exogenous assignment must name exogenous variables')
-        if _val(value) not in account._domain_map[var]:
+        if value not in account._domain_map[var]:
             raise ValueError('exogenous value outside domain')
         if var not in interventions:
-            values[var] = _val(value)
+            values[var] = value
     for var in account._order:
         if var in interventions:
             continue

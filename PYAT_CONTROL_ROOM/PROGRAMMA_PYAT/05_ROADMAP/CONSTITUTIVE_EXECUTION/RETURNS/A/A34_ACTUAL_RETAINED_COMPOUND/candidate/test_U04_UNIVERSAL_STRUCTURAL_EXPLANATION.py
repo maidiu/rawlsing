@@ -92,6 +92,16 @@ def test_evidence_fabric_entity_observations_feed_abduction_and_actions():
         canonical('wet'): 1}
 
 
+def test_numeric_domains_are_canonical_idempotent_under_abduction_and_actions():
+    a = StructuralAccount('numeric', (('x', (0, 1)), ('y', (0, 1))), (
+        Equation('y', ('x',), (((0,), 0), ((1,), 1))),))
+    result = abduce(a, {'y': 1})
+    assert result.status == 'COMPATIBLE_WORLDS' and result.complete
+    assert result.compatible_exogenous == ((('x', '1'),),)
+    bounds = intervention_bounds(a, {'y': 1}, {'x': 0}, 'y')
+    assert dict(bounds.counts) == {'0': 1} and bounds.possible_values == ('0',)
+
+
 def test_structural_validation_cycles_bounds_and_no_fixed_vocabulary():
     a = wet_account()
     with pytest.raises(ValueError):
