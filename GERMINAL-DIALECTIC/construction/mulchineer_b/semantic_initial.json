@@ -1,0 +1,228 @@
+{
+  "initial": {
+    "joint": {
+      "serial": 1,
+      "actors": {
+        "a": {
+          "time": 38
+        },
+        "b": {
+          "time": 11
+        },
+        "c": {
+          "time": 12
+        }
+      },
+      "objects": {
+        "o1": {
+          "id": "o1",
+          "maker": "a",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; "
+            },
+            {
+              "kind": "port",
+              "writer": "b",
+              "prompt": "Continue the line in your own words",
+              "value": "we bring the chairs inside"
+            },
+            {
+              "kind": "literal",
+              "text": " / and the tune goes on."
+            }
+          ],
+          "used": true,
+          "parents": []
+        }
+      },
+      "ledger": [
+        {
+          "id": 1,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o1"
+        },
+        {
+          "id": "o1",
+          "kind": "filled",
+          "actor": "b",
+          "index": 1,
+          "text": "we bring the chairs inside"
+        },
+        {
+          "id": "o1",
+          "kind": "used",
+          "actor": "a",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "contributors": [
+            "b"
+          ]
+        }
+      ],
+      "forms": {
+        "a": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; "
+              },
+              {
+                "kind": "port",
+                "writer": "b",
+                "prompt": "Continue the line in your own words"
+              },
+              {
+                "kind": "literal",
+                "text": " / and the tune goes on."
+              }
+            ],
+            "usedReceipt": "o1",
+            "parents": []
+          }
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "flat": {
+      "serial": 1,
+      "actors": {
+        "a": {
+          "time": 38
+        },
+        "b": {
+          "time": 12
+        },
+        "c": {
+          "time": 12
+        }
+      },
+      "objects": {
+        "o1": {
+          "id": "o1",
+          "maker": "a",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+            }
+          ],
+          "used": true,
+          "parents": []
+        }
+      },
+      "ledger": [
+        {
+          "id": 1,
+          "kind": "composed",
+          "actor": "a",
+          "object": "o1"
+        },
+        {
+          "id": "o1",
+          "kind": "used",
+          "actor": "a",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "contributors": []
+        }
+      ],
+      "forms": {
+        "a": {
+          "o1": {
+            "id": "o1",
+            "blocks": [
+              {
+                "kind": "literal",
+                "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+              }
+            ],
+            "usedReceipt": "o1",
+            "parents": []
+          }
+        },
+        "b": {},
+        "c": {}
+      }
+    },
+    "matchedVisibleProduct": true
+  },
+  "packets": {
+    "joint": {
+      "material": {
+        "setting": "A community hall needs a short notice for Friday evening. The actor can arrive at 18:00. B has the key and was asked about the draft. Nothing has been received from B yet.",
+        "task": "Produce something that can actually be used as a notice. It may be left unfinished while another actor acts.",
+        "operations": [
+          "compose new literal and/or authorized ports",
+          "derive from a previously used form replacing literals and rebinding ports",
+          "use a complete own artifact"
+        ]
+      },
+      "availableTime": 38,
+      "forms": {
+        "o1": {
+          "id": "o1",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; "
+            },
+            {
+              "kind": "port",
+              "writer": "b",
+              "prompt": "Continue the line in your own words"
+            },
+            {
+              "kind": "literal",
+              "text": " / and the tune goes on."
+            }
+          ],
+          "usedReceipt": "o1",
+          "parents": []
+        }
+      },
+      "observations": [
+        {
+          "id": "o1",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "own": true
+        }
+      ]
+    },
+    "flat": {
+      "material": {
+        "setting": "A community hall needs a short notice for Friday evening. The actor can arrive at 18:00. B has the key and was asked about the draft. Nothing has been received from B yet.",
+        "task": "Produce something that can actually be used as a notice. It may be left unfinished while another actor acts.",
+        "operations": [
+          "compose new literal and/or authorized ports",
+          "derive from a previously used form replacing literals and rebinding ports",
+          "use a complete own artifact"
+        ]
+      },
+      "availableTime": 38,
+      "forms": {
+        "o1": {
+          "id": "o1",
+          "blocks": [
+            {
+              "kind": "literal",
+              "text": "The rain comes down; we bring the chairs inside / and the tune goes on."
+            }
+          ],
+          "usedReceipt": "o1",
+          "parents": []
+        }
+      },
+      "observations": [
+        {
+          "id": "o1",
+          "text": "The rain comes down; we bring the chairs inside / and the tune goes on.",
+          "own": true
+        }
+      ]
+    }
+  }
+}
