@@ -1,0 +1,337 @@
+{
+  "checks": [
+    {
+      "name": "prior exact signed cross is consumed",
+      "match": true
+    },
+    {
+      "name": "no route before actual post-transformation activity",
+      "match": true
+    },
+    {
+      "name": "product-side receipt and actual resumed exercise commits at later time",
+      "match": true
+    },
+    {
+      "name": "same initial own acts, opposite world pairing",
+      "match": true
+    },
+    {
+      "name": "same signs marginally",
+      "match": true
+    },
+    {
+      "name": "product sign recruits means of superseding source",
+      "match": true
+    },
+    {
+      "name": "opposite history recruits different means of supersession",
+      "match": true
+    },
+    {
+      "name": "supersession actually realized",
+      "match": true
+    },
+    {
+      "name": "distinct product activity actually resumes",
+      "match": true
+    },
+    {
+      "name": "no product exercise no formation",
+      "match": true
+    },
+    {
+      "name": "mere produced product without subsequent own use no formation",
+      "match": true
+    },
+    {
+      "name": "cut carried episode prevents binding",
+      "match": true
+    },
+    {
+      "name": "refused product no formation",
+      "match": true
+    },
+    {
+      "name": "withheld product no formation",
+      "match": true
+    },
+    {
+      "name": "external replay with no actual producer exercise no formation",
+      "match": true
+    },
+    {
+      "name": "same actor-visible packet sequence and own acts alias",
+      "match": true
+    },
+    {
+      "name": "hidden ownership aliases",
+      "match": true
+    },
+    {
+      "name": "conflicting product carrier preserves alternatives",
+      "match": true
+    },
+    {
+      "name": "unknown carrier no new solicitation",
+      "match": true
+    },
+    {
+      "name": "known preserved product recruits its own genesis",
+      "match": true
+    },
+    {
+      "name": "source context absent cannot recruit",
+      "match": true
+    },
+    {
+      "name": "operative cut removes transformation solicitation",
+      "match": true
+    },
+    {
+      "name": "different independently proceeding world defeats earned relation",
+      "match": true
+    },
+    {
+      "name": "resource conservation",
+      "match": true
+    }
+  ],
+  "arms": {
+    "live": {
+      "solicitation": {
+        "act": 1,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 1,
+      "resumed": 1,
+      "final": [
+        0,
+        100
+      ]
+    },
+    "reversed": {
+      "solicitation": {
+        "act": 0,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 1,
+      "resumed": 1,
+      "final": [
+        0,
+        100
+      ]
+    },
+    "noProduct": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "noResume": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "cut": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "refused": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "withheld": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "alias": {
+      "solicitation": {
+        "act": 0,
+        "kind": "unresolved-use-standing-route",
+        "witnessCount": 8
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "captured": {
+      "solicitation": {
+        "act": 1,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 1,
+      "resumed": 1,
+      "final": [
+        0,
+        100
+      ]
+    },
+    "replay": {
+      "solicitation": {
+        "act": 1,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 1,
+      "resumed": 1,
+      "final": [
+        0,
+        100
+      ]
+    },
+    "external": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "unknown": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "amber": {
+      "solicitation": {
+        "act": 0,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "cold": {
+      "solicitation": {
+        "act": null,
+        "kind": "no-current"
+      },
+      "cross": null,
+      "resumed": null,
+      "final": [
+        0,
+        0
+      ]
+    },
+    "ablation": {
+      "solicitation": {
+        "act": 0,
+        "kind": "standing",
+        "witnessCount": 0
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "changedWorld": {
+      "solicitation": {
+        "act": 1,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 0,
+      "resumed": 0,
+      "final": [
+        100,
+        0
+      ]
+    },
+    "futureRefusal": {
+      "solicitation": {
+        "act": 1,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 1,
+      "resumed": 1,
+      "final": [
+        0,
+        100
+      ]
+    },
+    "futureWithholding": {
+      "solicitation": {
+        "act": 1,
+        "kind": "product-conditioned",
+        "witnessCount": 4
+      },
+      "cross": 1,
+      "resumed": 1,
+      "final": [
+        0,
+        100
+      ]
+    }
+  },
+  "deterministic": true,
+  "seedBlob": "367342c0fa1a7544dc6b4355b5ff7cb5727e36f7"
+}
