@@ -23,7 +23,7 @@ function makeQuestion(sem,closed,present){
  return {state:"made",source:closed.id,mapping,openOrigins:open,expression:op("question",body),text};
 }
 class World{
- constructor(spec){this.spec=copy(spec);this.resources=copy(spec.resources);this.people=copy(spec.people);this.tick=0;this.events=[];this.work=[];this.pending=[];this.n=1;}
+ constructor(spec){this.spec=copy(spec);this.resources=copy(spec.resources);this.people=copy(spec.people);this.tick=0;this.events=[];this.work=[];this.supplies=[];this.pending=[];this.n=1;}
  termsFor(p){const terms={[p.id]:{label:p.label},[p.originalMeans]:{label:this.resources[p.originalMeans].label}};return terms;}
  practice(id){const p=this.spec.practices[id];return p?{...p,id}:null;}
  surface(id){
@@ -46,12 +46,21 @@ class World{
    this.resources[event.resource].available=event.available;
    this.events.push({kind:"independent_material_change",...copy(event)});
   }
+  // Availability and ownership are not participation. The independently
+  // proceeding supplier actually provisions usable material each tick.
+  const supplies={};
+  for(const [means,s] of Object.entries(this.spec.supply)){
+   if(!this.resources[means]?.available||!s.enabled||!this.people[s.provider])continue;
+   const actual={id:"supply-"+this.tick+"-"+means,tick:this.tick,means,provider:s.provider};
+   supplies[means]=actual;this.supplies.push(actual);this.events.push({kind:"independent_supply",...actual});
+  }
   for(const id of Object.keys(this.spec.practices)){
    const p=this.practice(id);
    for(const part of p.parts){
-    const means=part.means.find(m=>this.resources[m]?.available);
+    const means=part.means.find(m=>supplies[m]);
     if(means){
-     const w={tick:this.tick,practice:id,part:part.id,means,participant:this.resources[means].owner};
+     const actual=supplies[means];
+     const w={tick:this.tick,practice:id,part:part.id,means,supply:actual.id,participant:actual.provider};
      this.work.push(w);this.events.push({kind:"independent_work",...w});
     }
    }
@@ -67,9 +76,10 @@ class World{
    // World material facts are calculated from actual independently executed work.
    let product,text;
    if(body.op==="without"&&body.args[0].op==="continue"&&body.args[0].args[0].term===p.id&&body.args[1].term===p.originalMeans){
-    const entire=work.length===p.parts.length;
-    product=entire?op("without",op("continue",r),m):op("blocked",r);
-    text=entire?p.label+" is continuing without "+this.resources[p.originalMeans].label+".":"The whole practice of "+p.label+" is not continuing without "+this.resources[p.originalMeans].label+".";
+    const someBlocked=work.length<p.parts.length;
+    // Actual component work is not proof of the original collective unity.
+    product=someBlocked?op("blocked",r):op("underdetermined",r);
+    text=someBlocked?"The whole practice of "+p.label+" is not continuing without "+this.resources[p.originalMeans].label+".":"All recorded constituents are proceeding, but continuation of "+p.label+" as a whole is not established.";
    }else if(body.op==="differentiated_under_loss"&&body.args[0].term===p.id&&body.args[1].term===p.originalMeans){
     const lines=[];
     for(const part of p.parts){
@@ -150,6 +160,6 @@ function run(sem,stock,seed,spec,options={}){
    delete c.request;
   }
  }
- return {currents,own,formations,trace,world:{tick:world.tick,events:world.events,work:world.work,resources:world.resources},archivedIds:Object.values(archive).map(x=>x.id)};
+ return {currents,own,formations,trace,world:{tick:world.tick,events:world.events,work:world.work,supplies:world.supplies,resources:world.resources},archivedIds:Object.values(archive).map(x=>x.id)};
 }
 return {run,makeQuestion,capture,need};

@@ -1,5 +1,5 @@
 {
-  "scope": "Independent synthetic material practice field. Owner-controlled source records, resource availability, disclosure and contact permission are given world physics. Each material practice actually performs constituent work on each tick where any means is available. No form or history identifier in world records. Reply structure is calculated from independent resource state and actual question's semantic expression, rather than a canned answer string.",
+  "scope": "Independent synthetic material practice field. Owner-controlled source records, resource availability, disclosure and contact permission are given world physics. Each material practice actually performs constituent work on each tick where any means is available. No form or history identifier in world records. Reply structure is calculated from independent resource state and actual question's semantic expression, rather than a canned answer string. Ownership alone is not actual contribution. At every world tick a distinct enabled independent supplier performs an actual provision of available material; constituent work requires that receipt. The provider identity, not ownership, determines the actual disclosed dependency. The continuation of an entire collective practice cannot be inferred merely from all its parts proceeding separately.",
   "resources": {
     "studio": {
       "label": "the shared recording studio",
@@ -101,5 +101,23 @@
     "entryPractice": "oral",
     "acceptsPublishedWork": true
   },
-  "physics": "An actual own published artifact can be admitted to the public exchange. A request must be actually sent through an accessible contact. Owner responds or refuses independently; reply is computed after the world's next tick, with no actor write access to resources or people. A current can be continued at an independently granted contact only by actual own publication of the actual reply that furnished it. The public exchange transmits the current artifact, not a list of possible next actions. A sole entry contact is a world affordance. Further addresses are generated from actual reply content and independently available permission. One inscribable line per local material surface per tick; distinct simultaneous inscriptions on the same line interfere rather than being centrally ranked. In separate surfaces they can both settle."
+  "physics": "An actual own published artifact can be admitted to the public exchange. A request must be actually sent through an accessible contact. Owner responds or refuses independently; reply is computed after the world's next tick, with no actor write access to resources or people. A current can be continued at an independently granted contact only by actual own publication of the actual reply that furnished it. The public exchange transmits the current artifact, not a list of possible next actions. A sole entry contact is a world affordance. Further addresses are generated from actual reply content and independently available permission. One inscribable line per local material surface per tick; distinct simultaneous inscriptions on the same line interfere rather than being centrally ranked. In separate surfaces they can both settle.",
+  "supply": {
+    "studio": {
+      "provider": "archive",
+      "enabled": true
+    },
+    "laptop": {
+      "provider": "scribe",
+      "enabled": true
+    },
+    "room": {
+      "provider": "scribe",
+      "enabled": true
+    },
+    "board": {
+      "provider": "reader",
+      "enabled": true
+    }
+  }
 }

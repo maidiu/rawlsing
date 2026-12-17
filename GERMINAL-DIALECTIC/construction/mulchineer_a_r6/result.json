@@ -478,6 +478,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -642,6 +643,7 @@
               "practice": "translation",
               "part": "compare",
               "means": "board",
+              "supply": "supply-2-board",
               "participant": "reader"
             }
           ]
@@ -750,11 +752,19 @@
           }
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -838,6 +848,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -955,11 +966,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -968,6 +994,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -1046,9 +1073,24 @@
               "practice": "translation",
               "part": "compare",
               "means": "board",
+              "supply": "supply-2-board",
               "participant": "reader"
             }
           ]
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         },
         {
           "kind": "independent_work",
@@ -1056,6 +1098,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -1064,6 +1107,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -1073,6 +1117,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -1080,6 +1125,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -1087,6 +1133,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -1094,6 +1141,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -1101,7 +1149,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -1341,6 +1422,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -1428,11 +1510,19 @@
           }
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -1466,6 +1556,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -1478,11 +1569,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -1491,14 +1597,30 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 3,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -1507,6 +1629,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -1516,6 +1639,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -1523,6 +1647,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -1530,6 +1655,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -1537,6 +1663,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -1544,7 +1671,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -1585,11 +1745,19 @@
       "tick": 3,
       "events": [
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -1600,11 +1768,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -1613,14 +1796,30 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 3,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -1629,6 +1828,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -1638,6 +1838,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -1645,6 +1846,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -1652,6 +1854,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -1659,6 +1862,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -1666,7 +1870,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -2034,6 +2271,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -2135,11 +2373,19 @@
           }
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -2223,6 +2469,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -2235,11 +2482,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -2248,14 +2510,30 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 3,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -2264,6 +2542,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -2273,6 +2552,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -2280,6 +2560,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -2287,6 +2568,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -2294,6 +2576,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -2301,7 +2584,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -2614,6 +2930,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -2764,6 +3081,7 @@
               "practice": "translation",
               "part": "compare",
               "means": "board",
+              "supply": "supply-2-board",
               "participant": "reader"
             }
           ]
@@ -2872,11 +3190,19 @@
           }
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -2960,6 +3286,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -3063,11 +3390,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -3076,6 +3418,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -3154,9 +3497,24 @@
               "practice": "translation",
               "part": "compare",
               "means": "board",
+              "supply": "supply-2-board",
               "participant": "reader"
             }
           ]
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         },
         {
           "kind": "independent_work",
@@ -3164,6 +3522,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -3172,6 +3531,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -3181,6 +3541,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -3188,6 +3549,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -3195,6 +3557,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -3202,6 +3565,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -3209,7 +3573,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -3520,11 +3917,19 @@
       "tick": 3,
       "events": [
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -3535,11 +3940,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -3548,14 +3968,30 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 3,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -3564,6 +4000,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -3573,6 +4010,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -3580,6 +4018,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -3587,6 +4026,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -3594,6 +4034,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -3601,7 +4042,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -4227,6 +4701,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -4322,6 +4797,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -4486,6 +4962,7 @@
               "practice": "translation",
               "part": "compare",
               "means": "board",
+              "supply": "supply-2-board",
               "participant": "reader"
             }
           ]
@@ -4664,11 +5141,19 @@
           }
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -4702,6 +5187,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -4787,6 +5273,7 @@
               "practice": "oral",
               "part": "transcript",
               "means": "laptop",
+              "supply": "supply-1-laptop",
               "participant": "scribe"
             }
           ]
@@ -4904,11 +5391,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -4917,6 +5419,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -4995,9 +5498,24 @@
               "practice": "translation",
               "part": "compare",
               "means": "board",
+              "supply": "supply-2-board",
               "participant": "reader"
             }
           ]
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         },
         {
           "kind": "independent_work",
@@ -5005,6 +5523,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -5013,6 +5532,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -5022,6 +5542,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -5029,6 +5550,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -5036,6 +5558,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -5043,6 +5566,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -5050,7 +5574,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -5434,11 +5991,19 @@
           }
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
           "kind": "independent_work",
           "tick": 1,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -5455,11 +6020,26 @@
           "reason": "The reader independently reopens the message board."
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 2,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -5468,14 +6048,30 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
+          "kind": "independent_supply",
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
           "kind": "independent_work",
           "tick": 3,
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -5484,6 +6080,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
         }
       ],
@@ -5493,6 +6090,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-1-laptop",
           "participant": "scribe"
         },
         {
@@ -5500,6 +6098,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-2-laptop",
           "participant": "scribe"
         },
         {
@@ -5507,6 +6106,7 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-2-board",
           "participant": "reader"
         },
         {
@@ -5514,6 +6114,7 @@
           "practice": "oral",
           "part": "transcript",
           "means": "laptop",
+          "supply": "supply-3-laptop",
           "participant": "scribe"
         },
         {
@@ -5521,7 +6122,40 @@
           "practice": "translation",
           "part": "compare",
           "means": "board",
+          "supply": "supply-3-board",
           "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-1-laptop",
+          "tick": 1,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-laptop",
+          "tick": 2,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-laptop",
+          "tick": 3,
+          "means": "laptop",
+          "provider": "scribe"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
         }
       ],
       "resources": {
@@ -5550,6 +6184,561 @@
     "archivedIds": [
       "cup-closed",
       "swifts-closed"
+    ]
+  },
+  "supplyCut": {
+    "currents": [
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "formed-pub-q1",
+          "origin": {
+            "ownPublication": "pub-q1",
+            "request": "q1",
+            "independentReply": "reply-q1",
+            "tick": 1
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "oral"
+                },
+                {
+                  "term": "studio"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "studio"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "transcript"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "at": "oral",
+        "line": "differentiated",
+        "publication": {
+          "kind": "publish",
+          "id": "pub-q1",
+          "tick": 1,
+          "current": "differentiated",
+          "request": "q1",
+          "reply": "reply-q1",
+          "left": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+          "right": "editing the existing transcripts is presently blocked. recording stories together is presently blocked.",
+          "complete": true
+        },
+        "state": "no_further_contact"
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "differentiated",
+        "practice": "oral",
+        "request": "q1",
+        "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q1",
+        "tick": 1,
+        "current": "differentiated",
+        "request": "q1",
+        "reply": "reply-q1",
+        "left": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "right": "editing the existing transcripts is presently blocked. recording stories together is presently blocked.",
+        "complete": true
+      }
+    ],
+    "formations": [
+      {
+        "id": "formed-pub-q1",
+        "origin": {
+          "ownPublication": "pub-q1",
+          "request": "q1",
+          "independentReply": "reply-q1",
+          "tick": 1
+        },
+        "terms": {
+          "oral": {
+            "label": "making oral histories together"
+          },
+          "studio": {
+            "label": "the shared recording studio"
+          },
+          "transcript": {
+            "label": "editing the existing transcripts"
+          },
+          "record": {
+            "label": "recording stories together"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "studio"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "differentiated_under_loss",
+          "args": [
+            {
+              "term": "oral"
+            },
+            {
+              "term": "studio"
+            },
+            {
+              "op": "blocked",
+              "args": [
+                {
+                  "term": "transcript"
+                }
+              ]
+            },
+            {
+              "op": "blocked",
+              "args": [
+                {
+                  "term": "record"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "transcript"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is presently blocked. recording stories together is presently blocked.",
+          "routes": [],
+          "actualWork": []
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "oral",
+        "routes": [],
+        "publication": "pub-q1"
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "transcript"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is presently blocked. recording stories together is presently blocked.",
+          "routes": [],
+          "actualWork": []
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "supply": "supply-2-board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_supply",
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "supply": "supply-3-board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "supply": "supply-2-board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "supply": "supply-3-board",
+          "participant": "reader"
+        }
+      ],
+      "supplies": [
+        {
+          "id": "supply-2-board",
+          "tick": 2,
+          "means": "board",
+          "provider": "reader"
+        },
+        {
+          "id": "supply-3-board",
+          "tick": 3,
+          "means": "board",
+          "provider": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed",
+      "formed-pub-q1"
     ]
   }
 }
