@@ -1,0 +1,71 @@
+{
+  "schema": "A120_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "e7913349e5d5c0b93a6444bc923f80604d4cdce0",
+  "candidate_tree": "f31a2801faea9110dd327e6cd05ec18555bb29fe",
+  "manifest_blob": "345ae09093f6978847b4799e2d558a6c1be8f6f4",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "f6dfdce93c514c76eb9ffc4743e2f3f735f322e8",
+  "overlay_tree": "ce7b42a1f31ada942f6a54cd811a054413ba0bb2",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 556,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 654,
+    "package_data": 27,
+    "detached_python": 343,
+    "preserved_native_python": 311,
+    "total": 681
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "f7f31fa9af655f38a0bae8034b10aac4a7b46556",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.119-py3-none-any.whl",
+    "wheel_bytes": 3407502,
+    "wheel_sha256": "ca0d4a9bfe7e2d45cda101c3db7c381409857490ee04b6cfda607db08b66d2d4",
+    "wheel_entries": 685,
+    "python": 654,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a120_wheel /private/tmp/native_union_a120",
+    "native_source": "git archive f6dfdce93c514c76eb9ffc4743e2f3f735f322e8"
+  },
+  "source_execution": {
+    "candidate_commit": "e7913349e5d5c0b93a6444bc923f80604d4cdce0",
+    "candidate_tree": "f31a2801faea9110dd327e6cd05ec18555bb29fe",
+    "manifest_blob": "345ae09093f6978847b4799e2d558a6c1be8f6f4",
+    "pins": 632,
+    "passed": 1492,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1494,
+    "wall_seconds": 836.411,
+    "batch_count": 13,
+    "note": "raw_world isolated bin0 18 passed; clean full suite",
+    "skips": [
+      "B133 detached endpoint provider absent",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "universal_execution": {
+    "source_test": "U01-U06 28 passed",
+    "installed_test": "28 passed 4.40s against final union wheel 0.0.119",
+    "scope": "generated heterogeneous evidence; numeric-domain canonicality regression; no original-source right claim"
+  },
+  "repair": {
+    "peer_finding": "B179 reported A117 StructuralAccount numeric domain failure: Internal canonical values were re-encoded by _val during _evaluate (exogenous value outside domain).",
+    "fix": "_evaluate now treats already-canonical internal assignments/interventions as canonical values; external observations/actions are normalized once by _clean_assignment. U04 adds numeric 0/1 truth-table regression; U06 numeric trajectory regression unchanged and passes.",
+    "files": [
+      "UNIVERSAL_STRUCTURAL_EXPLANATION.py",
+      "test_U04_UNIVERSAL_STRUCTURAL_EXPLANATION.py"
+    ]
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}
