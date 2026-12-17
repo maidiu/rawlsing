@@ -1,22 +1,21 @@
-# CURRENT FRONTIER A — A122
+# CURRENT FRONTIER A — A123
 
-Sole common writer `agent/pyat-cei-common-20261213-r1`; current code **`13e30487f3325ff9dcf9c06d053955c9259f8f91`** (candidate tree `fa3e2d02d16dc6fc103c6c27e8eedb0668c98f46`), manifest `24ab78635c25e622e08957a36e343dc72883986e`, **725/725 pins**, version **0.0.121**, **196 installed court registrations**. Native base `f66d102ff09d76b6a125307e775669222b363b1a`, protected observed `a75b49ea80fbcd4c50654b982efce18009090687`; no native/protected/source/actor/paid/C11/FORGE-FF grant; mirrors HELD.
+Sole common writer `agent/pyat-cei-common-20261213-r1`; current code **`232fefe6540fea96cd12f3b17c176ce6c8a87394`** (candidate tree `e4252a752fed2a621ea131de4024e43848a6159a`), manifest `13f008fa5ab99a4d8199a8c8da6409175d106cf2`, **797/797 pins**, version **0.0.122**, **234 installed court registrations**. Native base `f66d102ff09d76b6a125307e775669222b363b1a`, protected observed `a75b49ea80fbcd4c50654b982efce18009090687`; no native/protected/source/actor/paid/C11/FORGE-FF grant; mirrors HELD.
 
 ## Deliverable
 
-- A121 clean received live **B146–B184 / C155–C163 / D116–D119** with full source **1,719 passed / 2 skipped / 0 failed** (1,721 nodes, 923.301s) and all **195** installed courts **780 passed** (861.515s); 717-payload union wheel verified (sha256 `cede74bf…`). A121 receipt [A121_B146_B184_C155_C163_D116_D119_INTAKE](RETURNS/A/A121_B146_B184_C155_C163_D116_D119_INTAKE.md).
-- A122 adds **`UNIVERSAL_RELATIONAL_ONTOLOGY_COMPOSITION.py`** and generated court **U07**: explicit typed relation schemas/facts/rules, finite inner-join/projection closure with derivations and bounded completeness, held result-kind constraints, and cross-ontology alignment with exact-only merges, directed narrower/broader edges, retained related mappings, no same-label merging, and cycle/disjoint conflicts. Domain-independent and free of fixed vocabulary.
-- Cumulative universal layers: A114 evidence interface, A115 inquiry engine, A116 concept formation, A117 structural explanation, A118 alignment, A119 trajectory structure, A122 relational/ontology composition.
-- **U01–U07: 32 passed source and 32 passed installed** against A122 installed union wheel.
+- Received **B186–B196** (B196 delta `3ad8fd25…`, B195 map `18470b8d…`), **C164–C204** (C204 68-row manifest `1899bbc9…`) and **D37/D70–D73** universal extensions (evidence `011b1b45…`, structural `2a553626…`, trajectory `41066831…`), preserving A121/A122 universal layers and prior B/C/D postimages.
+- Repairs at boundaries: D structural `_evaluate` accepts canonical internal assignments and raw bridge action envelopes; C157 controlled `read_cut` fixture restored after C204 postimage replacement; C202 successor fixture now carries two distinct C115-required proposals; D universal vocabulary scanner-compatible wording.
+- Cumulative universal layers now include A114 evidence, A115 inquiry, A116 concepts, A117 structural explanation (extended by D63–D72 mechanism/temporal/rival families), A118 alignment, A119 trajectory structure (extended by D64–D70 durable relational trajectories), A122 relational/ontology composition.
 
-## Exact A122 evidence
+## Exact evidence
 
-- Code `13e30487f3`, 725 pins, version `0.0.121`; candidate tree `fa3e2d02…`, manifest `24ab78635…`.
-- [Overlay](RETURNS/A/A122_NATIVE_UNION_OVERLAY_PROPOSAL.json): **649 additions / 30 replacements / 46 identical**; prospective union tree **`965b9a9bfbfe7b59d7ce45c7928f4bc992fe2506`**; overlay tree `f8e496fd…`; metadata `61d2b34d…`.
-- [Lock](RETURNS/A/A122_NATIVE_UNION_SOURCE_LOCK.json): **718 payloads = 691 Python (380 detached + 311 preserved) + 27 data**; binding re-evaluated 7/8/1, no repin.
-- Wheel 0.0.121: **3,519,106 bytes**, sha256 **`beaa9123b0f885d6aa8701c8c89d8771061283bed531ea166ea47f40ac3af142`**, 722 entries; [verifier](RETURNS/A/A122_NATIVE_UNION_VERIFY.log) PASS; [verification](RETURNS/A/A122_NATIVE_UNION_VERIFICATION.json); [paired proposal](RETURNS/A/A122_PAIRED_RECEIVING_PROPOSAL.json); logs [A122_EXECUTION](RETURNS/A/A122_EXECUTION/); receipt [A122_UNIVERSAL_RELATIONAL_ONTOLOGY_COMPOSITION](RETURNS/A/A122_UNIVERSAL_RELATIONAL_ONTOLOGY_COMPOSITION.md).
+- Full detached source: **1,782 passed, 4 skipped, 0 failed/error**, 1,786 unique nodes, 13 batches, **1,356.184s**; raw-world isolated batch 0 (18 passed). Skips: C175/C189 absent pinned SOROK checkout, historical C83 bounded excerpts, B133 detached provider. [full_source](RETURNS/A/A123_EXECUTION/full_source/full_source_execution.json).
+- All **234 installed courts**: **843 passed, 2 skipped, 0 failed/error**, 845 unique nodes, 12 batches, **1,286.236s**; skips only C175/C189 pinned SOROK owner dependency. [installed_union](RETURNS/A/A123_EXECUTION/installed_union/installed_execution.json).
+- Native packet: [overlay](RETURNS/A/A123_NATIVE_UNION_OVERLAY_PROPOSAL.json) **721 additions / 30 replacements / 46 identical**; prospective union tree **`13301071fc7ad30b8752945eed6fbe577d5f9963`**; [lock](RETURNS/A/A123_NATIVE_UNION_SOURCE_LOCK.json) **751 payloads = 724 Python (413 detached + 311 preserved) + 27 data**; binding 7/8/1, no repin.
+- Scratch wheel `0.0.122`: **3,655,423 bytes**, sha256 **`2db1bae74c14ee8070f02a765b1b923362751e9774ce5900abbed0e664bb780c`**, **755 entries**; [verifier](RETURNS/A/A123_NATIVE_UNION_VERIFY.log) PASS; [verification](RETURNS/A/A123_NATIVE_UNION_VERIFICATION.json); [paired proposal](RETURNS/A/A123_PAIRED_RECEIVING_PROPOSAL.json); receipt [A123_B186_B196_C164_C204_D70_D73_INTAKE](RETURNS/A/A123_B186_B196_C164_C204_D70_D73_INTAKE.md).
 
 ## Remaining and next
 
-- A122 full detached source and all-196 installed suite not rerun; A121 full source 1,719/2-skip and all-195 installed 780-pass apply to the predecessor cut. D86 re-profile not rerun.
-- This is generated detached-source/scratch-union architecture evidence only; no real qualified source adapter, original-source/actor right, owner receiving, or downstream SOROK/SEAM execution is claimed. Fetch fresh peer heads before next receive; preserve independent A-Browser review and the G4 native owner decision. TO YOU: ACTION NONE. MY STATE: CONTINUE.
+- Generated detached-source/scratch-union evidence only. No real qualified source adapter, original-source/actor right, owner receiving, SOROK actual owner execution, or paid/C11/FORGE-FF access is claimed. C175/C189 await a pinned SOROK checkout; D's full bundled controlled courts and D86 re-profile were not supplied/rerun.
+- Fetch fresh peer heads before next receive; continue universal gaps: qualified source adapters, SOROK/SEAM downstream, non-survey economy, and concept/ontology revision beyond relational composition. Preserve independent A-Browser review and G4 incumbent owner decision. TO YOU: ACTION NONE. MY STATE: CONTINUE.

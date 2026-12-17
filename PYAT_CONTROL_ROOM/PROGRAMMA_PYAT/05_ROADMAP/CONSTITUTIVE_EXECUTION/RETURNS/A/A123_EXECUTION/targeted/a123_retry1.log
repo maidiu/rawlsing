@@ -1,0 +1,61 @@
+.....FF                                                                  [100%]
+=================================== FAILURES ===================================
+__ test_actual_new_selective_power_after_reorganization_of_material_practices __
+
+    def test_actual_new_selective_power_after_reorganization_of_material_practices():
+        transition,ad=transition_fixture()
+>       x=read(transition,admitted=ad)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_C202_ACTUAL_HISTORICAL_POWER_TRANSFORMATION.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+C202_HISTORICAL_POWER_TRANSFORMATION.py:112: in read
+    before=selective_read(q.before,admitted=admitted);after=selective_read(q.after,admitted=admitted)
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C199_SELECTIVE_COLLECTIVE_POWER.py:92: in read
+    material=collective_read(q.material,admitted=admitted)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C198_COLLECTIVE_REPRODUCTION_POWER.py:141: in read
+    family,pairs=replay(q.history,admitted=admitted)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C124_FORWARD_RECIPIENT.py:85: in replay
+    out=advance(parent,field,stage.proposals,admitted=admitted,schedule_budget=history.schedule_budget)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C115_BECOMING_FORMATIONS.py:614: in advance
+    require(2<=len(proposals)<=8 and len({p.packet for p in proposals})==len(proposals),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, message = 'plural distinct modeled alternatives required'
+
+    def require(ok, message):
+        if not ok:
+>           raise DiscoveryHold(message)
+E           C67_MATERIAL_DISCOVERY.DiscoveryHold: plural distinct modeled alternatives required
+
+C115_BECOMING_FORMATIONS.py:20: DiscoveryHold
+______ test_actual_historical_power_change_is_recruited_into_continuation ______
+
+    def test_actual_historical_power_change_is_recruited_into_continuation():
+        q,ad=transition_fixture()
+        h=q.after.material.history
+>       _,pairs=replay(h,admitted=ad)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+test_C203_ACTUAL_POWER_TRANSFORMATION_CONTEXT.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+C124_FORWARD_RECIPIENT.py:85: in replay
+    out=advance(parent,field,stage.proposals,admitted=admitted,schedule_budget=history.schedule_budget)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C115_BECOMING_FORMATIONS.py:614: in advance
+    require(2<=len(proposals)<=8 and len({p.packet for p in proposals})==len(proposals),
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, message = 'plural distinct modeled alternatives required'
+
+    def require(ok, message):
+        if not ok:
+>           raise DiscoveryHold(message)
+E           C67_MATERIAL_DISCOVERY.DiscoveryHold: plural distinct modeled alternatives required
+
+C115_BECOMING_FORMATIONS.py:20: DiscoveryHold
+2 failed, 5 passed in 6.05s
