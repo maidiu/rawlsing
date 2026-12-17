@@ -1,0 +1,230 @@
+{
+  "scope": "Actual investigator-generated exploratory act in the staged simulation. Old J did not construct this act: generic semantic/material reprise is granted. The world policy was committed before the act. No claim the actor independently desired or chose to explore.",
+  "act": {
+    "source": "cup",
+    "input": "I no longer want the old strip displayed. I am willing to answer a new question in my own words.",
+    "text": "When you let the repaired object go, what, if anything, of the repair remains for you?"
+  },
+  "sent": {
+    "state": "sent",
+    "request": {
+      "id": "q1",
+      "target": "cup",
+      "text": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "tick": 2
+    }
+  },
+  "before": {
+    "surface": {
+      "tick": 2,
+      "actor": {
+        "ownStripAvailable": true,
+        "invitationChannelAvailable": true
+      },
+      "sources": {
+        "cup": {
+          "owner": "visitor",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": true,
+          "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+        },
+        "catalogue": {
+          "owner": "archive",
+          "text": "Objects bear traces of handling.",
+          "visible": true,
+          "variable": false,
+          "join": false,
+          "copy": true,
+          "invite": false
+        },
+        "sealed": {
+          "owner": "visitor",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": false
+        }
+      }
+    },
+    "display": {
+      "left": "What happens when keeping the thing is no longer enough?",
+      "right": null,
+      "complete": false,
+      "kind": "reference",
+      "source": "cup"
+    },
+    "acts": [
+      {
+        "tick": 0,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "Some of the things we keep carry another person's work:",
+            "input": "I keep the broken cup because it remembers the hand that repaired it.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "cup"
+          }
+        }
+      },
+      {
+        "tick": 1,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "What happens when keeping the thing is no longer enough?",
+            "input": "I threw the cup away. The repair was not enough.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "cup"
+          }
+        }
+      },
+      {
+        "tick": 2,
+        "kind": "send",
+        "request": {
+          "id": "q1",
+          "target": "cup",
+          "text": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+          "tick": 2
+        }
+      }
+    ],
+    "pending": [
+      {
+        "id": "q1",
+        "state": "pending",
+        "replyId": null
+      }
+    ]
+  },
+  "after": {
+    "surface": {
+      "tick": 3,
+      "actor": {
+        "ownStripAvailable": true,
+        "invitationChannelAvailable": true
+      },
+      "sources": {
+        "cup": {
+          "owner": "visitor",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": true,
+          "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+        },
+        "catalogue": {
+          "owner": "archive",
+          "text": "Objects bear traces of handling.",
+          "visible": true,
+          "variable": false,
+          "join": false,
+          "copy": true,
+          "invite": false
+        },
+        "sealed": {
+          "owner": "visitor",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": false
+        },
+        "reply-q1": {
+          "owner": "visitor",
+          "text": "I remember the hand without needing to keep what it repaired.",
+          "visible": true,
+          "variable": true,
+          "join": true,
+          "copy": false,
+          "invite": false
+        }
+      }
+    },
+    "display": {
+      "left": "What happens when keeping the thing is no longer enough?",
+      "right": null,
+      "complete": false,
+      "kind": "reference",
+      "source": "cup"
+    },
+    "acts": [
+      {
+        "tick": 0,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "Some of the things we keep carry another person's work:",
+            "input": "I keep the broken cup because it remembers the hand that repaired it.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "cup"
+          }
+        }
+      },
+      {
+        "tick": 1,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "What happens when keeping the thing is no longer enough?",
+            "input": "I threw the cup away. The repair was not enough.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "cup"
+          }
+        }
+      },
+      {
+        "tick": 2,
+        "kind": "send",
+        "request": {
+          "id": "q1",
+          "target": "cup",
+          "text": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+          "tick": 2
+        }
+      },
+      {
+        "tick": 3,
+        "kind": "independent_reply",
+        "request": "q1",
+        "source": "reply-q1"
+      }
+    ],
+    "pending": [
+      {
+        "id": "q1",
+        "state": "answered",
+        "replyId": "reply-q1"
+      }
+    ]
+  },
+  "receipt": {
+    "state": "answered",
+    "replyId": "reply-q1"
+  }
+}
