@@ -1,0 +1,47 @@
+{
+  "gate": {
+    "bindings": {
+      "x": "gate"
+    },
+    "made": {
+      "root.0.input": {
+        "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to.",
+        "text": "What is happening in the courtyard while its gate is shut?"
+      }
+    }
+  },
+  "silent": {
+    "bindings": {
+      "x": "silent"
+    },
+    "made": {
+      "root.0.input": {
+        "input": "You may leave me a note. I might not reply.",
+        "text": "Is there anything about the courtyard you would want someone passing it to notice?"
+      }
+    }
+  },
+  "wrong": {
+    "bindings": {
+      "x": "gate"
+    },
+    "made": {
+      "root.0.input": {
+        "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to.",
+        "text": "Pineapples have excellent parliamentary manners."
+      }
+    }
+  },
+  "static": {
+    "bindings": {
+      "x": "notice"
+    },
+    "made": {}
+  },
+  "oldGate": {
+    "bindings": {
+      "x": "gate"
+    },
+    "made": {}
+  }
+}

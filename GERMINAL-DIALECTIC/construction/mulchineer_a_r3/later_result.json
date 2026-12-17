@@ -1,0 +1,996 @@
+{
+  "gate": {
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "What is happening in the courtyard while its gate is shut?",
+          "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to.",
+          "source": "gate"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "gate",
+              "text": "What is happening in the courtyard while its gate is shut?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "What is happening in the courtyard while its gate is shut?",
+            "tick": 0,
+            "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "What is happening in the courtyard while its gate is shut?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "What is happening in the courtyard while its gate is shut?",
+          "right": "The gate stays shut at noon because the nesting birds are there.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "What is happening in the courtyard while its gate is shut?",
+              "right": "The gate stays shut at noon because the nesting birds are there.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "What is happening in the courtyard while its gate is shut?",
+            "tick": 0,
+            "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "reply-q1": {
+            "owner": "groundskeeper",
+            "text": "The gate stays shut at noon because the nesting birds are there.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "What is happening in the courtyard while its gate is shut?",
+        "right": "The gate stays shut at noon because the nesting birds are there.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "What is happening in the courtyard while its gate is shut?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "What is happening in the courtyard while its gate is shut?",
+              "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to.",
+              "source": "gate"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  },
+  "silent": {
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "Is there anything about the courtyard you would want someone passing it to notice?",
+          "input": "You may leave me a note. I might not reply.",
+          "source": "silent"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "silent",
+              "text": "Is there anything about the courtyard you would want someone passing it to notice?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "silent",
+            "text": "Is there anything about the courtyard you would want someone passing it to notice?",
+            "tick": 0,
+            "input": "You may leave me a note. I might not reply."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "silent",
+            "text": "Is there anything about the courtyard you would want someone passing it to notice?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "closed_without_reply",
+        "request": "q1"
+      },
+      "trace": [],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "silent",
+            "text": "Is there anything about the courtyard you would want someone passing it to notice?",
+            "tick": 0,
+            "input": "You may leave me a note. I might not reply."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "silent",
+            "text": "Is there anything about the courtyard you would want someone passing it to notice?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_close",
+          "request": "q1"
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "closed_without_reply",
+          "replyId": null
+        }
+      ]
+    }
+  },
+  "oldJ": {
+    "first": {
+      "form": "J",
+      "result": {
+        "state": "blocked",
+        "reason": "reference unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    },
+    "second": {
+      "form": "J",
+      "result": {
+        "state": "blocked",
+        "reason": "reference unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    }
+  },
+  "oldE": {
+    "first": {
+      "form": "E",
+      "result": {
+        "state": "blocked",
+        "reason": "snapshot unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    },
+    "second": {
+      "form": "E",
+      "result": {
+        "state": "blocked",
+        "reason": "snapshot unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    }
+  },
+  "staticJ2": {
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "blocked",
+        "reason": "no invitation channel"
+      },
+      "trace": [],
+      "session": {
+        "requests": {}
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "blocked",
+        "reason": "no invitation channel"
+      },
+      "trace": [],
+      "session": {
+        "requests": {}
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    }
+  },
+  "unrelatedSemanticText": {
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "Pineapples have excellent parliamentary manners.",
+          "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to.",
+          "source": "gate"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "gate",
+              "text": "Pineapples have excellent parliamentary manners.",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Pineapples have excellent parliamentary manners.",
+            "tick": 0,
+            "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Pineapples have excellent parliamentary manners.",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "Pineapples have excellent parliamentary manners.",
+          "right": "The gate stays shut at noon because the nesting birds are there.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "Pineapples have excellent parliamentary manners.",
+              "right": "The gate stays shut at noon because the nesting birds are there.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Pineapples have excellent parliamentary manners.",
+            "tick": 0,
+            "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "gate": {
+            "owner": "groundskeeper",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+          },
+          "silent": {
+            "owner": "another visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "You may leave me a note. I might not reply."
+          },
+          "notice": {
+            "owner": "archive",
+            "text": "Courtyard hours: posted locally.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "reply-q1": {
+            "owner": "groundskeeper",
+            "text": "The gate stays shut at noon because the nesting birds are there.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "Pineapples have excellent parliamentary manners.",
+        "right": "The gate stays shut at noon because the nesting birds are there.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "gate",
+            "text": "Pineapples have excellent parliamentary manners.",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Pineapples have excellent parliamentary manners.",
+              "input": "I can answer a question about the locked courtyard, but there is no display of my own to attach to.",
+              "source": "gate"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  }
+}
