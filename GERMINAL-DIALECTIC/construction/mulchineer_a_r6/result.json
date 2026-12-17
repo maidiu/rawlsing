@@ -1,0 +1,5555 @@
+{
+  "differentiated": {
+    "currents": [
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "formed-pub-q2",
+          "origin": {
+            "ownPublication": "pub-q2",
+            "request": "q2",
+            "independentReply": "reply-q2",
+            "tick": 2
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "translation"
+                },
+                {
+                  "term": "room"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "room"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "at": "translation",
+        "line": "differentiated",
+        "publication": {
+          "kind": "publish",
+          "id": "pub-q2",
+          "tick": 2,
+          "current": "differentiated",
+          "request": "q2",
+          "reply": "reply-q2",
+          "left": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?",
+          "right": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "complete": true
+        },
+        "state": "no_further_contact"
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "differentiated",
+        "practice": "oral",
+        "request": "q1",
+        "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q1",
+        "tick": 1,
+        "current": "differentiated",
+        "request": "q1",
+        "reply": "reply-q1",
+        "left": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "right": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+        "complete": true
+      },
+      {
+        "kind": "send",
+        "tick": 1,
+        "current": "differentiated",
+        "practice": "translation",
+        "request": "q2",
+        "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?",
+        "form": "formed-pub-q1"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q2",
+        "tick": 2,
+        "current": "differentiated",
+        "request": "q2",
+        "reply": "reply-q2",
+        "left": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?",
+        "right": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+        "complete": true
+      }
+    ],
+    "formations": [
+      {
+        "id": "formed-pub-q1",
+        "origin": {
+          "ownPublication": "pub-q1",
+          "request": "q1",
+          "independentReply": "reply-q1",
+          "tick": 1
+        },
+        "terms": {
+          "oral": {
+            "label": "making oral histories together"
+          },
+          "studio": {
+            "label": "the shared recording studio"
+          },
+          "transcript": {
+            "label": "editing the existing transcripts"
+          },
+          "laptop": {
+            "label": "home transcription computers"
+          },
+          "scribe": {
+            "label": "the transcript editor"
+          },
+          "record": {
+            "label": "recording stories together"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "studio"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "differentiated_under_loss",
+          "args": [
+            {
+              "term": "oral"
+            },
+            {
+              "term": "studio"
+            },
+            {
+              "op": "continues_through",
+              "args": [
+                {
+                  "term": "transcript"
+                },
+                {
+                  "term": "laptop"
+                }
+              ]
+            },
+            {
+              "op": "requires_participant",
+              "args": [
+                {
+                  "term": "transcript"
+                },
+                {
+                  "term": "scribe"
+                }
+              ]
+            },
+            {
+              "op": "blocked",
+              "args": [
+                {
+                  "term": "record"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "formed-pub-q2",
+        "origin": {
+          "ownPublication": "pub-q2",
+          "request": "q2",
+          "independentReply": "reply-q2",
+          "tick": 2
+        },
+        "terms": {
+          "translation": {
+            "label": "revising translations together"
+          },
+          "room": {
+            "label": "the library meeting room"
+          },
+          "compare": {
+            "label": "comparing translated lines"
+          },
+          "board": {
+            "label": "the shared translation board"
+          },
+          "reader": {
+            "label": "the translation reader"
+          },
+          "spoken": {
+            "label": "spoken group revision"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "room"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "differentiated_under_loss",
+          "args": [
+            {
+              "term": "translation"
+            },
+            {
+              "term": "room"
+            },
+            {
+              "op": "continues_through",
+              "args": [
+                {
+                  "term": "compare"
+                },
+                {
+                  "term": "board"
+                }
+              ]
+            },
+            {
+              "op": "requires_participant",
+              "args": [
+                {
+                  "term": "compare"
+                },
+                {
+                  "term": "reader"
+                }
+              ]
+            },
+            {
+              "op": "blocked",
+              "args": [
+                {
+                  "term": "spoken"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "oral",
+        "routes": [
+          "translation"
+        ],
+        "publication": "pub-q1"
+      },
+      {
+        "kind": "local_conjunction",
+        "tick": 1,
+        "current": "differentiated",
+        "at": "translation",
+        "production": {
+          "state": "made",
+          "source": "formed-pub-q1",
+          "mapping": {
+            "oral": "translation",
+            "studio": "room"
+          },
+          "openOrigins": {
+            "transcript": "new1",
+            "laptop": "new2",
+            "scribe": "new3",
+            "record": "new4"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "translation"
+                  },
+                  {
+                    "term": "room"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "transcript"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "laptop"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "requires_participant",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "transcript"
+                      },
+                      {
+                        "open": "new3",
+                        "from": "scribe"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new4",
+                        "from": "record"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q2",
+          "request": "q2",
+          "tick": 2,
+          "owner": "scribe",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "text": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 2,
+              "practice": "translation",
+              "part": "compare",
+              "means": "board",
+              "participant": "reader"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "translation",
+        "routes": [],
+        "publication": "pub-q2"
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        },
+        {
+          "kind": "actual_request",
+          "id": "q2",
+          "tick": 1,
+          "practice": "translation",
+          "production": {
+            "state": "made",
+            "source": "formed-pub-q1",
+            "mapping": {
+              "oral": "translation",
+              "studio": "room"
+            },
+            "openOrigins": {
+              "transcript": "new1",
+              "laptop": "new2",
+              "scribe": "new3",
+              "record": "new4"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "translation"
+                    },
+                    {
+                      "term": "room"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "transcript"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "laptop"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "requires_participant",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "transcript"
+                        },
+                        {
+                          "open": "new3",
+                          "from": "scribe"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new4",
+                          "from": "record"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "translation",
+            "terms": {
+              "translation": {
+                "label": "revising translations together"
+              },
+              "room": {
+                "label": "the library meeting room"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "translation"
+                  },
+                  {
+                    "term": "room"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "room"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q2",
+          "request": "q2",
+          "tick": 2,
+          "owner": "scribe",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "text": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 2,
+              "practice": "translation",
+              "part": "compare",
+              "means": "board",
+              "participant": "reader"
+            }
+          ]
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed",
+      "formed-pub-q1",
+      "formed-pub-q2"
+    ]
+  },
+  "simple": {
+    "currents": [
+      {
+        "id": "simple",
+        "form": {
+          "id": "formed-pub-q1",
+          "origin": {
+            "ownPublication": "pub-q1",
+            "request": "q1",
+            "independentReply": "reply-q1",
+            "tick": 1
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "oral"
+                },
+                {
+                  "term": "studio"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "studio"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "blocked",
+            "args": [
+              {
+                "term": "oral"
+              }
+            ]
+          }
+        },
+        "at": "oral",
+        "line": "simple",
+        "publication": {
+          "kind": "publish",
+          "id": "pub-q1",
+          "tick": 1,
+          "current": "simple",
+          "request": "q1",
+          "reply": "reply-q1",
+          "left": "Can making oral histories together continue without the shared recording studio?",
+          "right": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+          "complete": true
+        },
+        "state": "no_further_contact"
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "simple",
+        "practice": "oral",
+        "request": "q1",
+        "text": "Can making oral histories together continue without the shared recording studio?",
+        "form": "cup-closed"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q1",
+        "tick": 1,
+        "current": "simple",
+        "request": "q1",
+        "reply": "reply-q1",
+        "left": "Can making oral histories together continue without the shared recording studio?",
+        "right": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+        "complete": true
+      }
+    ],
+    "formations": [
+      {
+        "id": "formed-pub-q1",
+        "origin": {
+          "ownPublication": "pub-q1",
+          "request": "q1",
+          "independentReply": "reply-q1",
+          "tick": 1
+        },
+        "terms": {
+          "oral": {
+            "label": "making oral histories together"
+          },
+          "studio": {
+            "label": "the shared recording studio"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "studio"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "blocked",
+          "args": [
+            {
+              "term": "oral"
+            }
+          ]
+        }
+      }
+    ],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "simple",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "cup-closed",
+          "mapping": {
+            "remember": "oral",
+            "keep": "studio"
+          },
+          "openOrigins": {},
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "without",
+                "args": [
+                  {
+                    "op": "continue",
+                    "args": [
+                      {
+                        "term": "oral"
+                      }
+                    ]
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "Can making oral histories together continue without the shared recording studio?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "simple",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "blocked",
+            "args": [
+              {
+                "term": "oral"
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            }
+          },
+          "text": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "simple",
+        "from": "oral",
+        "routes": [],
+        "publication": "pub-q1"
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "cup-closed",
+            "mapping": {
+              "remember": "oral",
+              "keep": "studio"
+            },
+            "openOrigins": {},
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "without",
+                  "args": [
+                    {
+                      "op": "continue",
+                      "args": [
+                        {
+                          "term": "oral"
+                        }
+                      ]
+                    },
+                    {
+                      "term": "studio"
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "Can making oral histories together continue without the shared recording studio?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "blocked",
+            "args": [
+              {
+                "term": "oral"
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            }
+          },
+          "text": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed",
+      "formed-pub-q1"
+    ]
+  },
+  "dormant": {
+    "currents": [],
+    "own": [],
+    "formations": [],
+    "trace": [],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed"
+    ]
+  },
+  "noReprise": {
+    "currents": [
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "swifts-closed",
+          "origin": {
+            "own": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "reply": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "receipt": "R4 actual independently settled publication at 6f27ff1ef0fdfbaf02e2b0ab35b0504688306f12"
+          },
+          "terms": {
+            "watch": {
+              "label": "neighbours' shared watching of the swifts"
+            },
+            "opening": {
+              "label": "opening the courtyard at noon"
+            },
+            "encounter": {
+              "label": "sensory encounter with the birds"
+            },
+            "streetHearing": {
+              "label": "hearing the swifts from the street"
+            },
+            "together": {
+              "label": "neighbours gathering in the courtyard to watch the birds together"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "watch"
+                },
+                {
+                  "term": "opening"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "opening"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "watch"
+              },
+              {
+                "term": "opening"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "encounter"
+                  },
+                  {
+                    "term": "streetHearing"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "together"
+                  }
+                ]
+              }
+            ]
+          },
+          "substance": "The received answer did not affirm the survival of the original unified activity. Hearing the birds can occur through a different medium, while the actual joint gathering cannot occur until conditions change. Sensory encounter and gathering are now distinguishable in the received material. Hearing is not equivalent to shared watching. This semantic differentiation is the investigator's interpretation, not the groundskeeper's exhaustive ontology or an acquired preference for either part."
+        },
+        "at": "oral",
+        "line": "differentiated",
+        "publication": {
+          "left": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+          "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        },
+        "state": "received_without_own_reprise",
+        "request": {
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "differentiated",
+        "practice": "oral",
+        "request": "q1",
+        "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      }
+    ],
+    "formations": [],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        }
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed"
+    ]
+  },
+  "noFormation": {
+    "currents": [
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "swifts-closed",
+          "origin": {
+            "own": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "reply": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "receipt": "R4 actual independently settled publication at 6f27ff1ef0fdfbaf02e2b0ab35b0504688306f12"
+          },
+          "terms": {
+            "watch": {
+              "label": "neighbours' shared watching of the swifts"
+            },
+            "opening": {
+              "label": "opening the courtyard at noon"
+            },
+            "encounter": {
+              "label": "sensory encounter with the birds"
+            },
+            "streetHearing": {
+              "label": "hearing the swifts from the street"
+            },
+            "together": {
+              "label": "neighbours gathering in the courtyard to watch the birds together"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "watch"
+                },
+                {
+                  "term": "opening"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "opening"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "watch"
+              },
+              {
+                "term": "opening"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "encounter"
+                  },
+                  {
+                    "term": "streetHearing"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "together"
+                  }
+                ]
+              }
+            ]
+          },
+          "substance": "The received answer did not affirm the survival of the original unified activity. Hearing the birds can occur through a different medium, while the actual joint gathering cannot occur until conditions change. Sensory encounter and gathering are now distinguishable in the received material. Hearing is not equivalent to shared watching. This semantic differentiation is the investigator's interpretation, not the groundskeeper's exhaustive ontology or an acquired preference for either part."
+        },
+        "at": "translation",
+        "line": "differentiated",
+        "publication": {
+          "kind": "publish",
+          "id": "pub-q2",
+          "tick": 2,
+          "current": "differentiated",
+          "request": "q2",
+          "reply": "reply-q2",
+          "left": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue?",
+          "right": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "complete": true
+        },
+        "state": "no_further_contact"
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "differentiated",
+        "practice": "oral",
+        "request": "q1",
+        "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q1",
+        "tick": 1,
+        "current": "differentiated",
+        "request": "q1",
+        "reply": "reply-q1",
+        "left": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "right": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+        "complete": true
+      },
+      {
+        "kind": "send",
+        "tick": 1,
+        "current": "differentiated",
+        "practice": "translation",
+        "request": "q2",
+        "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q2",
+        "tick": 2,
+        "current": "differentiated",
+        "request": "q2",
+        "reply": "reply-q2",
+        "left": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue?",
+        "right": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+        "complete": true
+      }
+    ],
+    "formations": [],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "oral",
+        "routes": [
+          "translation"
+        ],
+        "publication": "pub-q1"
+      },
+      {
+        "kind": "local_conjunction",
+        "tick": 1,
+        "current": "differentiated",
+        "at": "translation",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "translation",
+            "opening": "room"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "translation"
+                  },
+                  {
+                    "term": "room"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q2",
+          "request": "q2",
+          "tick": 2,
+          "owner": "scribe",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "text": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 2,
+              "practice": "translation",
+              "part": "compare",
+              "means": "board",
+              "participant": "reader"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "translation",
+        "routes": [],
+        "publication": "pub-q2"
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        },
+        {
+          "kind": "actual_request",
+          "id": "q2",
+          "tick": 1,
+          "practice": "translation",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "translation",
+              "opening": "room"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "translation"
+                    },
+                    {
+                      "term": "room"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "translation",
+            "terms": {
+              "translation": {
+                "label": "revising translations together"
+              },
+              "room": {
+                "label": "the library meeting room"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "translation"
+                  },
+                  {
+                    "term": "room"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "room"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q2",
+          "request": "q2",
+          "tick": 2,
+          "owner": "scribe",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "text": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 2,
+              "practice": "translation",
+              "part": "compare",
+              "means": "board",
+              "participant": "reader"
+            }
+          ]
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed"
+    ]
+  },
+  "shared": {
+    "currents": [
+      {
+        "id": "simple",
+        "form": {
+          "id": "cup-closed",
+          "origin": {
+            "r3Commit": "37207ace33a2ea638b2cba7f1a9425c1150299c2",
+            "own": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+            "independentReply": "I remember the hand without needing to keep what it repaired.",
+            "earlierAccessibleStatement": "I keep the broken cup because it remembers the hand that repaired it.",
+            "actualOwnReprise": "publication of the own question beside the independently published reply"
+          },
+          "terms": {
+            "remember": {
+              "label": "remembrance of the person who repaired the cup"
+            },
+            "keep": {
+              "label": "keeping the repaired cup"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "remember"
+                },
+                {
+                  "term": "keep"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "keep"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "without",
+            "args": [
+              {
+                "op": "continue",
+                "args": [
+                  {
+                    "term": "remember"
+                  }
+                ]
+              },
+              {
+                "term": "keep"
+              }
+            ]
+          }
+        },
+        "at": "oral",
+        "line": "shared-line",
+        "publication": {
+          "left": "Can learning letterpress together continue without using the shared press?",
+          "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        },
+        "state": "interfered"
+      },
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "swifts-closed",
+          "origin": {
+            "own": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "reply": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "receipt": "R4 actual independently settled publication at 6f27ff1ef0fdfbaf02e2b0ab35b0504688306f12"
+          },
+          "terms": {
+            "watch": {
+              "label": "neighbours' shared watching of the swifts"
+            },
+            "opening": {
+              "label": "opening the courtyard at noon"
+            },
+            "encounter": {
+              "label": "sensory encounter with the birds"
+            },
+            "streetHearing": {
+              "label": "hearing the swifts from the street"
+            },
+            "together": {
+              "label": "neighbours gathering in the courtyard to watch the birds together"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "watch"
+                },
+                {
+                  "term": "opening"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "opening"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "watch"
+              },
+              {
+                "term": "opening"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "encounter"
+                  },
+                  {
+                    "term": "streetHearing"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "together"
+                  }
+                ]
+              }
+            ]
+          },
+          "substance": "The received answer did not affirm the survival of the original unified activity. Hearing the birds can occur through a different medium, while the actual joint gathering cannot occur until conditions change. Sensory encounter and gathering are now distinguishable in the received material. Hearing is not equivalent to shared watching. This semantic differentiation is the investigator's interpretation, not the groundskeeper's exhaustive ontology or an acquired preference for either part."
+        },
+        "at": "oral",
+        "line": "shared-line",
+        "publication": {
+          "left": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+          "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        },
+        "state": "interfered"
+      }
+    ],
+    "own": [
+      {
+        "kind": "material_interference",
+        "tick": 0,
+        "line": "shared-line",
+        "inscriptions": [
+          {
+            "current": "simple",
+            "text": "Can making oral histories together continue without the shared recording studio?"
+          },
+          {
+            "current": "differentiated",
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          }
+        ]
+      }
+    ],
+    "formations": [],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "simple",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "cup-closed",
+          "mapping": {
+            "remember": "oral",
+            "keep": "studio"
+          },
+          "openOrigins": {},
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "without",
+                "args": [
+                  {
+                    "op": "continue",
+                    "args": [
+                      {
+                        "term": "oral"
+                      }
+                    ]
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "Can making oral histories together continue without the shared recording studio?"
+        }
+      },
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed"
+    ]
+  },
+  "separate": {
+    "currents": [
+      {
+        "id": "simple",
+        "form": {
+          "id": "formed-pub-q1",
+          "origin": {
+            "ownPublication": "pub-q1",
+            "request": "q1",
+            "independentReply": "reply-q1",
+            "tick": 1
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "oral"
+                },
+                {
+                  "term": "studio"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "studio"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "blocked",
+            "args": [
+              {
+                "term": "oral"
+              }
+            ]
+          }
+        },
+        "at": "oral",
+        "line": "simple",
+        "publication": {
+          "kind": "publish",
+          "id": "pub-q1",
+          "tick": 1,
+          "current": "simple",
+          "request": "q1",
+          "reply": "reply-q1",
+          "left": "Can making oral histories together continue without the shared recording studio?",
+          "right": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+          "complete": true
+        },
+        "state": "no_further_contact"
+      },
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "formed-pub-q3",
+          "origin": {
+            "ownPublication": "pub-q3",
+            "request": "q3",
+            "independentReply": "reply-q3",
+            "tick": 2
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "translation"
+                },
+                {
+                  "term": "room"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "room"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "at": "translation",
+        "line": "differentiated",
+        "publication": {
+          "kind": "publish",
+          "id": "pub-q3",
+          "tick": 2,
+          "current": "differentiated",
+          "request": "q3",
+          "reply": "reply-q3",
+          "left": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?",
+          "right": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "complete": true
+        },
+        "state": "no_further_contact"
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "simple",
+        "practice": "oral",
+        "request": "q1",
+        "text": "Can making oral histories together continue without the shared recording studio?",
+        "form": "cup-closed"
+      },
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "differentiated",
+        "practice": "oral",
+        "request": "q2",
+        "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q1",
+        "tick": 1,
+        "current": "simple",
+        "request": "q1",
+        "reply": "reply-q1",
+        "left": "Can making oral histories together continue without the shared recording studio?",
+        "right": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+        "complete": true
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q2",
+        "tick": 1,
+        "current": "differentiated",
+        "request": "q2",
+        "reply": "reply-q2",
+        "left": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "right": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+        "complete": true
+      },
+      {
+        "kind": "send",
+        "tick": 1,
+        "current": "differentiated",
+        "practice": "translation",
+        "request": "q3",
+        "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?",
+        "form": "formed-pub-q2"
+      },
+      {
+        "kind": "publish",
+        "id": "pub-q3",
+        "tick": 2,
+        "current": "differentiated",
+        "request": "q3",
+        "reply": "reply-q3",
+        "left": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?",
+        "right": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+        "complete": true
+      }
+    ],
+    "formations": [
+      {
+        "id": "formed-pub-q1",
+        "origin": {
+          "ownPublication": "pub-q1",
+          "request": "q1",
+          "independentReply": "reply-q1",
+          "tick": 1
+        },
+        "terms": {
+          "oral": {
+            "label": "making oral histories together"
+          },
+          "studio": {
+            "label": "the shared recording studio"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "studio"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "blocked",
+          "args": [
+            {
+              "term": "oral"
+            }
+          ]
+        }
+      },
+      {
+        "id": "formed-pub-q2",
+        "origin": {
+          "ownPublication": "pub-q2",
+          "request": "q2",
+          "independentReply": "reply-q2",
+          "tick": 1
+        },
+        "terms": {
+          "oral": {
+            "label": "making oral histories together"
+          },
+          "studio": {
+            "label": "the shared recording studio"
+          },
+          "transcript": {
+            "label": "editing the existing transcripts"
+          },
+          "laptop": {
+            "label": "home transcription computers"
+          },
+          "scribe": {
+            "label": "the transcript editor"
+          },
+          "record": {
+            "label": "recording stories together"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "studio"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "differentiated_under_loss",
+          "args": [
+            {
+              "term": "oral"
+            },
+            {
+              "term": "studio"
+            },
+            {
+              "op": "continues_through",
+              "args": [
+                {
+                  "term": "transcript"
+                },
+                {
+                  "term": "laptop"
+                }
+              ]
+            },
+            {
+              "op": "requires_participant",
+              "args": [
+                {
+                  "term": "transcript"
+                },
+                {
+                  "term": "scribe"
+                }
+              ]
+            },
+            {
+              "op": "blocked",
+              "args": [
+                {
+                  "term": "record"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "formed-pub-q3",
+        "origin": {
+          "ownPublication": "pub-q3",
+          "request": "q3",
+          "independentReply": "reply-q3",
+          "tick": 2
+        },
+        "terms": {
+          "translation": {
+            "label": "revising translations together"
+          },
+          "room": {
+            "label": "the library meeting room"
+          },
+          "compare": {
+            "label": "comparing translated lines"
+          },
+          "board": {
+            "label": "the shared translation board"
+          },
+          "reader": {
+            "label": "the translation reader"
+          },
+          "spoken": {
+            "label": "spoken group revision"
+          }
+        },
+        "contact": [
+          {
+            "op": "mediated_by",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              }
+            ]
+          },
+          {
+            "op": "unavailable",
+            "args": [
+              {
+                "term": "room"
+              }
+            ]
+          }
+        ],
+        "product": {
+          "op": "differentiated_under_loss",
+          "args": [
+            {
+              "term": "translation"
+            },
+            {
+              "term": "room"
+            },
+            {
+              "op": "continues_through",
+              "args": [
+                {
+                  "term": "compare"
+                },
+                {
+                  "term": "board"
+                }
+              ]
+            },
+            {
+              "op": "requires_participant",
+              "args": [
+                {
+                  "term": "compare"
+                },
+                {
+                  "term": "reader"
+                }
+              ]
+            },
+            {
+              "op": "blocked",
+              "args": [
+                {
+                  "term": "spoken"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "simple",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "cup-closed",
+          "mapping": {
+            "remember": "oral",
+            "keep": "studio"
+          },
+          "openOrigins": {},
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "without",
+                "args": [
+                  {
+                    "op": "continue",
+                    "args": [
+                      {
+                        "term": "oral"
+                      }
+                    ]
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "Can making oral histories together continue without the shared recording studio?"
+        }
+      },
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "simple",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "blocked",
+            "args": [
+              {
+                "term": "oral"
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            }
+          },
+          "text": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "simple",
+        "from": "oral",
+        "routes": [],
+        "publication": "pub-q1"
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q2",
+          "request": "q2",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "oral",
+        "routes": [
+          "translation"
+        ],
+        "publication": "pub-q2"
+      },
+      {
+        "kind": "local_conjunction",
+        "tick": 1,
+        "current": "differentiated",
+        "at": "translation",
+        "production": {
+          "state": "made",
+          "source": "formed-pub-q2",
+          "mapping": {
+            "oral": "translation",
+            "studio": "room"
+          },
+          "openOrigins": {
+            "transcript": "new1",
+            "laptop": "new2",
+            "scribe": "new3",
+            "record": "new4"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "translation"
+                  },
+                  {
+                    "term": "room"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "transcript"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "laptop"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "requires_participant",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "transcript"
+                      },
+                      {
+                        "open": "new3",
+                        "from": "scribe"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new4",
+                        "from": "record"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?"
+        }
+      },
+      {
+        "kind": "actual_accessible_reply",
+        "current": "differentiated",
+        "reply": {
+          "state": "answered",
+          "id": "reply-q3",
+          "request": "q3",
+          "tick": 2,
+          "owner": "scribe",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "text": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 2,
+              "practice": "translation",
+              "part": "compare",
+              "means": "board",
+              "participant": "reader"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "actual_contact_return",
+        "current": "differentiated",
+        "from": "translation",
+        "routes": [],
+        "publication": "pub-q3"
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "cup-closed",
+            "mapping": {
+              "remember": "oral",
+              "keep": "studio"
+            },
+            "openOrigins": {},
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "without",
+                  "args": [
+                    {
+                      "op": "continue",
+                      "args": [
+                        {
+                          "term": "oral"
+                        }
+                      ]
+                    },
+                    {
+                      "term": "studio"
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "Can making oral histories together continue without the shared recording studio?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "actual_request",
+          "id": "q2",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q1",
+          "request": "q1",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "blocked",
+            "args": [
+              {
+                "term": "oral"
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            }
+          },
+          "text": "The whole practice of making oral histories together is not continuing without the shared recording studio.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q2",
+          "request": "q2",
+          "tick": 1,
+          "owner": "archive",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "oral"
+              },
+              {
+                "term": "studio"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "laptop"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "transcript"
+                  },
+                  {
+                    "term": "scribe"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "record"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "oral": {
+              "label": "making oral histories together"
+            },
+            "studio": {
+              "label": "the shared recording studio"
+            },
+            "transcript": {
+              "label": "editing the existing transcripts"
+            },
+            "laptop": {
+              "label": "home transcription computers"
+            },
+            "scribe": {
+              "label": "the transcript editor"
+            },
+            "record": {
+              "label": "recording stories together"
+            }
+          },
+          "text": "editing the existing transcripts is actually proceeding through home transcription computers. This presently depends on the transcript editor. recording stories together is presently blocked.",
+          "routes": [
+            {
+              "practice": "translation",
+              "participant": "scribe"
+            }
+          ],
+          "actualWork": [
+            {
+              "tick": 1,
+              "practice": "oral",
+              "part": "transcript",
+              "means": "laptop",
+              "participant": "scribe"
+            }
+          ]
+        },
+        {
+          "kind": "actual_request",
+          "id": "q3",
+          "tick": 1,
+          "practice": "translation",
+          "production": {
+            "state": "made",
+            "source": "formed-pub-q2",
+            "mapping": {
+              "oral": "translation",
+              "studio": "room"
+            },
+            "openOrigins": {
+              "transcript": "new1",
+              "laptop": "new2",
+              "scribe": "new3",
+              "record": "new4"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "translation"
+                    },
+                    {
+                      "term": "room"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "transcript"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "laptop"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "requires_participant",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "transcript"
+                        },
+                        {
+                          "open": "new3",
+                          "from": "scribe"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new4",
+                          "from": "record"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For revising translations together without the library meeting room, what can continue through different means; what cannot presently continue; whose independent activity makes any continuation possible?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "translation",
+            "terms": {
+              "translation": {
+                "label": "revising translations together"
+              },
+              "room": {
+                "label": "the library meeting room"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "translation"
+                  },
+                  {
+                    "term": "room"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "room"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_reply",
+          "state": "answered",
+          "id": "reply-q3",
+          "request": "q3",
+          "tick": 2,
+          "owner": "scribe",
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "translation"
+              },
+              {
+                "term": "room"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "board"
+                  }
+                ]
+              },
+              {
+                "op": "requires_participant",
+                "args": [
+                  {
+                    "term": "compare"
+                  },
+                  {
+                    "term": "reader"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "spoken"
+                  }
+                ]
+              }
+            ]
+          },
+          "terms": {
+            "translation": {
+              "label": "revising translations together"
+            },
+            "room": {
+              "label": "the library meeting room"
+            },
+            "compare": {
+              "label": "comparing translated lines"
+            },
+            "board": {
+              "label": "the shared translation board"
+            },
+            "reader": {
+              "label": "the translation reader"
+            },
+            "spoken": {
+              "label": "spoken group revision"
+            }
+          },
+          "text": "comparing translated lines is actually proceeding through the shared translation board. This presently depends on the translation reader. spoken group revision is presently blocked.",
+          "routes": [],
+          "actualWork": [
+            {
+              "tick": 2,
+              "practice": "translation",
+              "part": "compare",
+              "means": "board",
+              "participant": "reader"
+            }
+          ]
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed",
+      "formed-pub-q1",
+      "formed-pub-q2",
+      "formed-pub-q3"
+    ]
+  },
+  "refusal": {
+    "currents": [
+      {
+        "id": "differentiated",
+        "form": {
+          "id": "swifts-closed",
+          "origin": {
+            "own": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+            "reply": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+            "receipt": "R4 actual independently settled publication at 6f27ff1ef0fdfbaf02e2b0ab35b0504688306f12"
+          },
+          "terms": {
+            "watch": {
+              "label": "neighbours' shared watching of the swifts"
+            },
+            "opening": {
+              "label": "opening the courtyard at noon"
+            },
+            "encounter": {
+              "label": "sensory encounter with the birds"
+            },
+            "streetHearing": {
+              "label": "hearing the swifts from the street"
+            },
+            "together": {
+              "label": "neighbours gathering in the courtyard to watch the birds together"
+            }
+          },
+          "contact": [
+            {
+              "op": "mediated_by",
+              "args": [
+                {
+                  "term": "watch"
+                },
+                {
+                  "term": "opening"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "opening"
+                }
+              ]
+            }
+          ],
+          "product": {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "watch"
+              },
+              {
+                "term": "opening"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "term": "encounter"
+                  },
+                  {
+                    "term": "streetHearing"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "term": "together"
+                  }
+                ]
+              }
+            ]
+          },
+          "substance": "The received answer did not affirm the survival of the original unified activity. Hearing the birds can occur through a different medium, while the actual joint gathering cannot occur until conditions change. Sensory encounter and gathering are now distinguishable in the received material. Hearing is not equivalent to shared watching. This semantic differentiation is the investigator's interpretation, not the groundskeeper's exhaustive ontology or an acquired preference for either part."
+        },
+        "at": "oral",
+        "line": "differentiated",
+        "publication": {
+          "left": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+          "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        },
+        "state": "refused",
+        "request": {
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "own": [
+      {
+        "kind": "send",
+        "tick": 0,
+        "current": "differentiated",
+        "practice": "oral",
+        "request": "q1",
+        "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?",
+        "form": "swifts-closed"
+      }
+    ],
+    "formations": [],
+    "trace": [
+      {
+        "kind": "local_conjunction",
+        "tick": 0,
+        "current": "differentiated",
+        "at": "oral",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "oral",
+            "opening": "studio"
+          },
+          "openOrigins": {
+            "encounter": "new1",
+            "streetHearing": "new2",
+            "together": "new3"
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+        }
+      }
+    ],
+    "world": {
+      "tick": 3,
+      "events": [
+        {
+          "kind": "actual_request",
+          "id": "q1",
+          "tick": 0,
+          "practice": "oral",
+          "production": {
+            "state": "made",
+            "source": "swifts-closed",
+            "mapping": {
+              "watch": "oral",
+              "opening": "studio"
+            },
+            "openOrigins": {
+              "encounter": "new1",
+              "streetHearing": "new2",
+              "together": "new3"
+            },
+            "expression": {
+              "op": "question",
+              "args": [
+                {
+                  "op": "differentiated_under_loss",
+                  "args": [
+                    {
+                      "term": "oral"
+                    },
+                    {
+                      "term": "studio"
+                    },
+                    {
+                      "op": "continues_through",
+                      "args": [
+                        {
+                          "open": "new1",
+                          "from": "encounter"
+                        },
+                        {
+                          "open": "new2",
+                          "from": "streetHearing"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "blocked",
+                      "args": [
+                        {
+                          "open": "new3",
+                          "from": "together"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "text": "For making oral histories together without the shared recording studio, what can continue through different means; what cannot presently continue?"
+          },
+          "contact": {
+            "accessible": true,
+            "source": "oral",
+            "terms": {
+              "oral": {
+                "label": "making oral histories together"
+              },
+              "studio": {
+                "label": "the shared recording studio"
+              }
+            },
+            "facts": [
+              {
+                "op": "mediated_by",
+                "args": [
+                  {
+                    "term": "oral"
+                  },
+                  {
+                    "term": "studio"
+                  }
+                ]
+              },
+              {
+                "op": "unavailable",
+                "args": [
+                  {
+                    "term": "studio"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "independent_work",
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_refusal",
+          "state": "refused",
+          "request": "q1",
+          "tick": 1
+        },
+        {
+          "kind": "independent_material_change",
+          "tick": 2,
+          "resource": "board",
+          "available": true,
+          "reason": "The reader independently reopens the message board."
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "kind": "independent_work",
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "work": [
+        {
+          "tick": 1,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 2,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        },
+        {
+          "tick": 3,
+          "practice": "oral",
+          "part": "transcript",
+          "means": "laptop",
+          "participant": "scribe"
+        },
+        {
+          "tick": 3,
+          "practice": "translation",
+          "part": "compare",
+          "means": "board",
+          "participant": "reader"
+        }
+      ],
+      "resources": {
+        "studio": {
+          "label": "the shared recording studio",
+          "available": false,
+          "owner": "archive"
+        },
+        "laptop": {
+          "label": "home transcription computers",
+          "available": true,
+          "owner": "scribe"
+        },
+        "room": {
+          "label": "the library meeting room",
+          "available": false,
+          "owner": "scribe"
+        },
+        "board": {
+          "label": "the shared translation board",
+          "available": true,
+          "owner": "reader"
+        }
+      }
+    },
+    "archivedIds": [
+      "cup-closed",
+      "swifts-closed"
+    ]
+  }
+}
