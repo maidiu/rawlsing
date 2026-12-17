@@ -1,0 +1,1072 @@
+{
+  "access_absent": {
+    "after": "66665eeed70d5997e63f6b93a8adbbcab5fa6cef467949dd165b279815fc711f",
+    "before": "66665eeed70d5997e63f6b93a8adbbcab5fa6cef467949dd165b279815fc711f",
+    "event": 12,
+    "incoming": 4
+  },
+  "aperture": {
+    "earlier_span": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        -1,
+        1,
+        0
+      ],
+      [
+        1,
+        -1,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ]
+    ],
+    "engaged": {
+      "body_shift": [
+        4,
+        4,
+        0
+      ],
+      "else_return": {
+        "delta": 6,
+        "maker": 0,
+        "origin": "external",
+        "via": [],
+        "words": [
+          "red"
+        ]
+      },
+      "own_act": {
+        "delta": 3,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "Place",
+          "red",
+          "bricks",
+          "along",
+          "the",
+          "low",
+          "wall",
+          "now"
+        ]
+      },
+      "recoil": 0,
+      "ref": 14,
+      "resumed": {
+        "delta": 3,
+        "maker": 0,
+        "origin": "carry",
+        "via": [],
+        "words": [
+          "red"
+        ]
+      },
+      "view": {
+        "lines": [
+          [
+            "Place",
+            "red",
+            "bricks",
+            "along",
+            "the",
+            "low",
+            "wall",
+            "now"
+          ],
+          [
+            "Place",
+            "blue",
+            "bricks",
+            "along",
+            "the",
+            "low",
+            "wall",
+            "now"
+          ]
+        ],
+        "milieu": [
+          "play"
+        ],
+        "thread": "",
+        "x": [
+          10,
+          13,
+          16,
+          13,
+          10,
+          13
+        ],
+        "y": [
+          -8,
+          -6,
+          -8,
+          -10,
+          -12,
+          -14
+        ]
+      }
+    },
+    "idle": {
+      "body_shift": [
+        4,
+        4,
+        0
+      ],
+      "else_return": {
+        "delta": 6,
+        "maker": 0,
+        "origin": "external",
+        "via": [],
+        "words": [
+          "red"
+        ]
+      },
+      "own_act": null,
+      "recoil": 0,
+      "ref": 14,
+      "resumed": null,
+      "view": {
+        "lines": [
+          [
+            "Place",
+            "red",
+            "bricks",
+            "along",
+            "the",
+            "low",
+            "wall",
+            "now"
+          ],
+          [
+            "Place",
+            "blue",
+            "bricks",
+            "along",
+            "the",
+            "low",
+            "wall",
+            "now"
+          ]
+        ],
+        "milieu": [
+          "play"
+        ],
+        "thread": "",
+        "x": [
+          10,
+          13,
+          16,
+          13,
+          10,
+          13
+        ],
+        "y": [
+          -8,
+          -6,
+          -8,
+          -10,
+          -12,
+          -14
+        ]
+      }
+    },
+    "later_idle": {
+      "first": {
+        "delta": 4,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "we",
+          "set",
+          "hold",
+          "red",
+          "now",
+          "today"
+        ]
+      },
+      "links": [],
+      "response": {
+        "delta": 8,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "blue"
+        ]
+      },
+      "resumed": {
+        "delta": 4,
+        "maker": 0,
+        "origin": "carry",
+        "via": [],
+        "words": [
+          "blue"
+        ]
+      }
+    },
+    "narrower": {
+      "body_shift": [
+        4,
+        4,
+        0
+      ],
+      "else_return": {
+        "delta": 6,
+        "maker": 0,
+        "origin": "external",
+        "via": [],
+        "words": [
+          "red"
+        ]
+      },
+      "own_act": null,
+      "recoil": 0,
+      "ref": 14,
+      "resumed": null,
+      "view": {
+        "lines": [
+          [
+            "Place",
+            "red",
+            "bricks",
+            "along",
+            "the",
+            "low",
+            "wall",
+            "now"
+          ],
+          [
+            "Place",
+            "blue",
+            "bricks",
+            "along",
+            "the",
+            "low",
+            "wall",
+            "now"
+          ]
+        ],
+        "milieu": [
+          "play"
+        ],
+        "thread": "",
+        "x": [
+          10,
+          13,
+          16,
+          13,
+          10,
+          13
+        ],
+        "y": [
+          -8,
+          -6,
+          -8,
+          -10,
+          -12,
+          -14
+        ]
+      }
+    }
+  },
+  "closure": {
+    "acts": {
+      "Noor": null
+    },
+    "filled": false,
+    "key": "print-1",
+    "kind": "fill",
+    "parties": [
+      "Noor",
+      "print-1"
+    ],
+    "read": null,
+    "received": {
+      "Noor": null
+    },
+    "tick": 24
+  },
+  "compression": {
+    "body_shift": [
+      0,
+      25,
+      23
+    ],
+    "else_return": {
+      "delta": 2,
+      "maker": 0,
+      "origin": "external",
+      "via": [],
+      "words": []
+    },
+    "own_act": {
+      "delta": 2,
+      "maker": 0,
+      "origin": "trace",
+      "via": [
+        1
+      ],
+      "words": []
+    },
+    "recoil": -2,
+    "ref": 8,
+    "resumed": null,
+    "view": {
+      "lines": [],
+      "milieu": [
+        "brass"
+      ],
+      "thread": "",
+      "x": [
+        1,
+        3,
+        5,
+        3,
+        1
+      ],
+      "y": [
+        0,
+        2,
+        0,
+        -2,
+        -4
+      ]
+    }
+  },
+  "crossing": {
+    "after": "15525e248226f21c12707d33c429b679f21469f38ab2a73a91d6b877c6273af2",
+    "before": "e2f160f094dc618d2996dc5a817ff237b810b306f965db3ac1c157b0184e527b",
+    "cut": {
+      "registered": [],
+      "returned_to_peer": false,
+      "stroke": null
+    },
+    "cut_after": "2cd900aa26c31c406b2aa8537756e8dc6d2d061b2d346b46467093bd92ee2a04",
+    "restored_after": "15525e248226f21c12707d33c429b679f21469f38ab2a73a91d6b877c6273af2",
+    "whole": {
+      "registered": [
+        1
+      ],
+      "returned_to_peer": true,
+      "stroke": {
+        "delta": -3,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": []
+      }
+    }
+  },
+  "distal": {
+    "body_shift": [
+      12,
+      12,
+      8
+    ],
+    "else_return": {
+      "delta": 4,
+      "maker": 0,
+      "origin": "external",
+      "via": [],
+      "words": []
+    },
+    "own_act": null,
+    "recoil": 0,
+    "ref": 12,
+    "resumed": null,
+    "view": {
+      "lines": [],
+      "milieu": [
+        "brass",
+        "across"
+      ],
+      "thread": "",
+      "x": [
+        0,
+        2,
+        4,
+        2,
+        0
+      ],
+      "y": [
+        3,
+        5,
+        3,
+        1,
+        -1
+      ]
+    }
+  },
+  "distinction": {
+    "after": "ef7c50e78d94bcea6f82284c25b20f4d40e5253305ffc6b96a9df35f585da9be",
+    "before": "b50341fd17867231222b6742fce12aec82e3a1f92b92474046201f5acb66d011",
+    "cut": {
+      "registered": [],
+      "returned_to_peer": true,
+      "stroke": {
+        "delta": -2,
+        "maker": 0,
+        "origin": "deviation",
+        "via": [
+          8
+        ],
+        "words": []
+      }
+    },
+    "cut_after": "44859710ab2a1d7d9379a85af4ddaa747f29fd742d724ff431acffc1b6a07613",
+    "restored_after": "ef7c50e78d94bcea6f82284c25b20f4d40e5253305ffc6b96a9df35f585da9be",
+    "whole": {
+      "registered": [
+        1
+      ],
+      "returned_to_peer": true,
+      "stroke": {
+        "delta": 2,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": []
+      }
+    }
+  },
+  "expression": {
+    "generic": {
+      "answer": [
+        "steady"
+      ],
+      "line": [
+        "hold",
+        "fast",
+        "now"
+      ],
+      "remaining": 8,
+      "source": "external"
+    },
+    "proposed": {
+      "answer": [
+        "steady"
+      ],
+      "line": [
+        "hold",
+        "fast",
+        "now"
+      ],
+      "remaining": 8,
+      "source": "proposal"
+    },
+    "unassisted": {
+      "answer": null,
+      "line": [
+        "lift",
+        "fast",
+        "now"
+      ],
+      "remaining": 9,
+      "source": "trace"
+    }
+  },
+  "final": "7761ac96be5bbc59bf2b24ffa2c35283c0b8abe2160a5d27b16ce9e5be4ee9aa",
+  "gate": {
+    "after": "49fd043d12822a19c74b9cea49d9cdd8c22245aaff0327d54559755b519e910c",
+    "before": "c3856c9e9a7f253d7eef76c2876744ae379ee58db51368e22f444dce9454bd09",
+    "cut": {
+      "registered": [
+        1
+      ],
+      "returned_to_peer": true,
+      "stroke": {
+        "delta": 2,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": []
+      }
+    },
+    "cut_after": "aae1814bc6f3cd5c5573c90e7f79c397cda283b3312223d916291a4d66160bc8",
+    "restored_after": "49fd043d12822a19c74b9cea49d9cdd8c22245aaff0327d54559755b519e910c",
+    "whole": {
+      "registered": [],
+      "returned_to_peer": true,
+      "stroke": {
+        "delta": -2,
+        "maker": 0,
+        "origin": "deviation",
+        "via": [
+          8
+        ],
+        "words": []
+      }
+    }
+  },
+  "history": {
+    "members": [
+      1,
+      2,
+      6,
+      7
+    ],
+    "same_input": {
+      "Jad": [],
+      "Salma": [
+        1
+      ]
+    },
+    "span": [
+      [
+        1,
+        0,
+        null
+      ],
+      [
+        -1,
+        1,
+        null
+      ],
+      [
+        1,
+        -1,
+        null
+      ],
+      [
+        1,
+        1,
+        null
+      ]
+    ]
+  },
+  "joint": {
+    "first": {
+      "delta": 4,
+      "maker": 1,
+      "origin": "trace",
+      "via": [
+        1
+      ],
+      "words": [
+        "hold",
+        "red",
+        "now"
+      ]
+    },
+    "links": [
+      22
+    ],
+    "response": {
+      "delta": 8,
+      "maker": 1,
+      "origin": "trace",
+      "via": [
+        1
+      ],
+      "words": [
+        "blue"
+      ]
+    },
+    "resumed": {
+      "delta": 4,
+      "maker": 1,
+      "origin": "reprise",
+      "via": [
+        1
+      ],
+      "words": [
+        "hold",
+        "red",
+        "now",
+        "blue"
+      ]
+    }
+  },
+  "means": {
+    "after": "29bc70c3e5adace5b2fe1638ffb805f5fd49a768b482521cae033eb3bcfca3af",
+    "before": "fc0ce06508c51351e994afa25fe1286b13f686348ce2d2bc68a161124c3c3de4",
+    "cut": {
+      "first": {
+        "delta": 4,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "we",
+          "set",
+          "hold",
+          "red",
+          "now",
+          "today"
+        ]
+      },
+      "links": [],
+      "response": {
+        "delta": 8,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "blue"
+        ]
+      },
+      "resumed": {
+        "delta": 4,
+        "maker": 0,
+        "origin": "carry",
+        "via": [],
+        "words": [
+          "blue"
+        ]
+      }
+    },
+    "cut_after": "b13a17861ac975453b9febef4ecb0c17359ce4887469f1033971b8328952e8d9",
+    "restored_after": "29bc70c3e5adace5b2fe1638ffb805f5fd49a768b482521cae033eb3bcfca3af",
+    "whole": {
+      "first": {
+        "delta": 4,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "red",
+          "now"
+        ]
+      },
+      "links": [
+        22
+      ],
+      "response": {
+        "delta": 8,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "blue"
+        ]
+      },
+      "resumed": {
+        "delta": 4,
+        "maker": 1,
+        "origin": "reprise",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "red",
+          "now",
+          "blue"
+        ]
+      }
+    }
+  },
+  "other": {
+    "after": "29bc70c3e5adace5b2fe1638ffb805f5fd49a768b482521cae033eb3bcfca3af",
+    "before": "fc0ce06508c51351e994afa25fe1286b13f686348ce2d2bc68a161124c3c3de4",
+    "cut": {
+      "first": {
+        "delta": 4,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "red",
+          "now"
+        ]
+      },
+      "links": [
+        22
+      ],
+      "response": {
+        "delta": 8,
+        "maker": 0,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "blue",
+          "now"
+        ]
+      },
+      "resumed": {
+        "delta": 4,
+        "maker": 1,
+        "origin": "reprise",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "red",
+          "now",
+          "hold",
+          "blue",
+          "now"
+        ]
+      }
+    },
+    "cut_after": "6f95bdc36ce0cc8e0415a4c8d875b3d1fa7fc9142c6bfcf2eeed4cfa6bb58be3",
+    "restored_after": "29bc70c3e5adace5b2fe1638ffb805f5fd49a768b482521cae033eb3bcfca3af",
+    "whole": {
+      "first": {
+        "delta": 4,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "red",
+          "now"
+        ]
+      },
+      "links": [
+        22
+      ],
+      "response": {
+        "delta": 8,
+        "maker": 1,
+        "origin": "trace",
+        "via": [
+          1
+        ],
+        "words": [
+          "blue"
+        ]
+      },
+      "resumed": {
+        "delta": 4,
+        "maker": 1,
+        "origin": "reprise",
+        "via": [
+          1
+        ],
+        "words": [
+          "hold",
+          "red",
+          "now",
+          "blue"
+        ]
+      }
+    }
+  },
+  "packet": {
+    "at": 27,
+    "sources": [
+      {
+        "acted": [
+          "pale"
+        ],
+        "body": [
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          "hold",
+          "red",
+          "now",
+          "pale",
+          "blue",
+          "hold",
+          "red",
+          "now",
+          "blue"
+        ],
+        "milieu": [
+          "print"
+        ],
+        "receipt": "641b153cab6f747d8ebc74b21dbcc8d7878d0c55d8c0cb1bf7b5b0decc0d1a14",
+        "ref": 26,
+        "returned": []
+      },
+      {
+        "acted": [
+          "hold",
+          "red",
+          "now"
+        ],
+        "body": [
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          "we",
+          "set",
+          "hold",
+          "red",
+          "now",
+          "today",
+          "we",
+          "set",
+          "wait",
+          "today"
+        ],
+        "milieu": [
+          "print"
+        ],
+        "receipt": "dfa188ec862edaafaf0573f694561296c00992c181dfee4034147ab8d1337fb0",
+        "ref": 22,
+        "returned": [
+          "blue"
+        ]
+      },
+      {
+        "acted": [
+          "lift",
+          "fast",
+          "now"
+        ],
+        "body": [
+          0,
+          0,
+          0
+        ],
+        "marks": [
+          "lift",
+          "fast",
+          "now"
+        ],
+        "milieu": [
+          "song"
+        ],
+        "receipt": "53b16c28e2dcd74570764432021aa3c46186aa3bfea1b8ae2377bd88f76a43a5",
+        "ref": 27,
+        "returned": []
+      }
+    ],
+    "span": [
+      [
+        1,
+        0,
+        null
+      ],
+      [
+        -1,
+        1,
+        null
+      ],
+      [
+        1,
+        -1,
+        null
+      ],
+      [
+        1,
+        1,
+        null
+      ]
+    ],
+    "version": 18
+  },
+  "pitch": {
+    "registered": [
+      1
+    ],
+    "returned_to_peer": true,
+    "stroke": {
+      "delta": -3,
+      "maker": 0,
+      "origin": "trace",
+      "via": [
+        1
+      ],
+      "words": []
+    }
+  },
+  "printing": {
+    "cost": 2,
+    "early": false,
+    "late": true,
+    "link": 22,
+    "pending": [
+      "hold",
+      "red",
+      "now"
+    ],
+    "reprise": [
+      "pale"
+    ],
+    "visible": [
+      "hold",
+      "red",
+      "now",
+      "blue"
+    ]
+  },
+  "prospective": {
+    "after": "932979d2d15d430d03b077e41b3c30728f2adf50c93f05afb0383af9b43e96c6",
+    "before": "29bc70c3e5adace5b2fe1638ffb805f5fd49a768b482521cae033eb3bcfca3af",
+    "cut": {
+      "cost": 1,
+      "early": false,
+      "late": false,
+      "link": null,
+      "pending": [
+        "hold",
+        "red",
+        "now"
+      ],
+      "reprise": null,
+      "visible": [
+        "hold",
+        "red",
+        "now"
+      ]
+    },
+    "cut_after": "8cd0716893729640523a2f9b8a3b45f2b71759ada9f5fdb48f82dbea22e7d85b",
+    "restored_after": "932979d2d15d430d03b077e41b3c30728f2adf50c93f05afb0383af9b43e96c6",
+    "whole": {
+      "cost": 2,
+      "early": false,
+      "late": true,
+      "link": 22,
+      "pending": [
+        "hold",
+        "red",
+        "now"
+      ],
+      "reprise": [
+        "pale"
+      ],
+      "visible": [
+        "hold",
+        "red",
+        "now",
+        "blue"
+      ]
+    }
+  },
+  "redirect": {
+    "registered": [],
+    "returned_to_peer": true,
+    "stroke": {
+      "delta": -2,
+      "maker": 0,
+      "origin": "deviation",
+      "via": [
+        8
+      ],
+      "words": []
+    }
+  },
+  "replay": {
+    "Jad": {
+      "cold": "848c42a0f2938416b6b75ca164df4e7fc3b2b2ac58670d4823f35e5f96c41fb2",
+      "live": "848c42a0f2938416b6b75ca164df4e7fc3b2b2ac58670d4823f35e5f96c41fb2",
+      "source": "fa900fab54aa49fe280ae7163816580949414cf7d0fbc728f96678b84291cf17"
+    },
+    "Noor": {
+      "cold": "403c01e9244ad6da7d8ccb3ee04a99be93ea6c2141e7acc009cfa7e228a223eb",
+      "live": "403c01e9244ad6da7d8ccb3ee04a99be93ea6c2141e7acc009cfa7e228a223eb",
+      "source": "d252fb360cb993ae442744dfa12b57cb1f3ec611cfff047f081b52265743c870"
+    },
+    "Rana": {
+      "cold": "476ce9c9da2f785470173f4cef8b3b881e163597254e799d841a64e6f7c632a9",
+      "live": "476ce9c9da2f785470173f4cef8b3b881e163597254e799d841a64e6f7c632a9",
+      "source": "562b1503308189cf0f77e8ab2b99a54e6bd3578c90f56401a352cb0499419835"
+    },
+    "Salma": {
+      "cold": "c54fa664ee42d406dd2a5cd1ad69258ba1d0862452ee6f9453597f1559406904",
+      "live": "c54fa664ee42d406dd2a5cd1ad69258ba1d0862452ee6f9453597f1559406904",
+      "source": "dd23d4883f10aaea7536eca6e4807a5c55467f6157c8631779e9f5f346211367"
+    }
+  },
+  "scrambled": {
+    "registered": [],
+    "returned_to_peer": false,
+    "stroke": null
+  },
+  "sensing_absent": {
+    "after": "66665eeed70d5997e63f6b93a8adbbcab5fa6cef467949dd165b279815fc711f",
+    "before": "66665eeed70d5997e63f6b93a8adbbcab5fa6cef467949dd165b279815fc711f",
+    "event": 12,
+    "incoming": 4
+  },
+  "sheets": [
+    {
+      "accepted": true,
+      "actor": "Salma",
+      "id": "print-1",
+      "own_sheet": "sheet-1",
+      "reason": null,
+      "refusal": null,
+      "reserve_for": "Noor",
+      "reserve_sheet": "sheet-2",
+      "sheet_ids": [
+        "sheet-1",
+        "sheet-2"
+      ],
+      "sheets": [
+        "sheet-1",
+        "sheet-2"
+      ],
+      "source": "print",
+      "spent": 2,
+      "spent_units": 2,
+      "status": "pending",
+      "tick": 23,
+      "words": [
+        "hold",
+        "red",
+        "now"
+      ]
+    },
+    {
+      "accepted": true,
+      "actor": "Noor",
+      "key": "print-1",
+      "opening_tick": 23,
+      "print_id": "print-1",
+      "reason": null,
+      "refusal": null,
+      "sheet_ids": [
+        "sheet-2"
+      ],
+      "sheets": [
+        "sheet-2"
+      ],
+      "source": "fill",
+      "spent": 0,
+      "spent_units": 0,
+      "tick": 25,
+      "words": [
+        "blue"
+      ]
+    }
+  ]
+}
