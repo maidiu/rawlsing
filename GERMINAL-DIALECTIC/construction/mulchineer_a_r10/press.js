@@ -46,23 +46,37 @@ class Press {
   for(let i=0;i<count;i++){const e=this.log("material_sheet",{supply:frame.supply.id,state:"allocated"});const sheet={id:e.id,state:"allocated",supply:frame.supply.id};this.sheets.push(sheet);ids.push(sheet.id);}
   return ids;
  }
+ receiveNotice(frame){
+  if(!frame.notice)return null;
+  need(this.current===frame&&this.events.some(e=>e.id===frame.notice.id&&e.kind==="accessible_independent_statement"),"no actual accessible statement");
+  // Granted ordinary reading and inscription of the accessible words;
+  // this is not proof of a belief or a normative judgement.
+  frame.noticeReceipt=this.log("own_statement_receipt",{source:frame.notice.id,person:frame.notice.person,text:frame.notice.text});
+  return frame.noticeReceipt;
+ }
  open(frame,binding,consumer=null){
   need(this.current===frame&&frame.channel.available&&binding.own===frame.own&&binding.record===frame.record&&binding.other===frame.other&&binding.slot===frame.slot&&binding.stock===frame.stock,"unbound present material");
   const [own,reserve]=this.consume(frame,2);
   this.sheets.find(s=>s.id===own).state="own_inscribed";this.sheets.find(s=>s.id===reserve).state="reserved_for_independent_inscription";
-  const a=this.log("own_prospective_print",{recording:frame.record,notes:frame.song.recording.notes,ownSheet:own,independentSheet:reserve,person:frame.other,actualInputs:{own:frame.song.rec.id,record:frame.song.recording.id,supply:frame.supply.id,channel:frame.channel.id},binding:cp(binding),contact:cp(frame.facts),consumer,accessibleStatement:frame.notice?.id??null});
+  const a=this.log("own_prospective_print",{recording:frame.record,notes:frame.song.recording.notes,ownSheet:own,independentSheet:reserve,person:frame.other,actualInputs:{own:frame.song.rec.id,record:frame.song.recording.id,supply:frame.supply.id,channel:frame.channel.id,...(frame.noticeReceipt?{statement:frame.noticeReceipt.id}:{})},binding:cp(binding),contact:cp(frame.facts),consumer,accessibleStatement:frame.notice?.id??null,...(frame.noticeReceipt?{ownInscriptionOfStatement:frame.noticeReceipt.text}:{})});
   const j={id:a.id,person:frame.other,own,reserve,ownNotes:cp(a.notes),state:"open",opening:a,independent:null};
   this.joints.push(j);frame.ownActs.push(a.id);return j;
  }
  ordinary(frame){
   while(frame.remaining>0){
    const [sheet]=this.consume(frame,1);this.sheets.find(s=>s.id===sheet).state="ordinary_inscribed";
-   const e=this.log("ordinary_own_print",{sheet,recording:frame.record,notes:frame.song.recording.notes});frame.ownActs.push(e.id);this.prints.push(e);
+   const e=this.log("ordinary_own_print",{sheet,recording:frame.record,notes:frame.song.recording.notes,...(frame.noticeReceipt?{statementReceipt:frame.noticeReceipt.id,ownInscriptionOfStatement:frame.noticeReceipt.text}:{})});frame.ownActs.push(e.id);this.prints.push(e);
   }
  }
  publish(j){
   need(j.state==="filled"&&this.events.some(e=>e.id===j.independent.id&&e.kind==="independent_inscription"),"unqualified own reprise");
-  const p=this.log("own_joint_publication",{joint:j.id,own:j.own,reserve:j.reserve,parts:[j.ownNotes,j.independent.notes],inputs:[j.opening.id,j.independent.id]});
+  const consumer=j.opening.consumer;
+  if(consumer){
+   const body=consumer.expression;
+   need(body.op==="joint_publication"&&body.args[0].op==="own_prospective_print"&&body.args[1].op==="independent_inscription","unknown completion expression");
+   need(body.args[1].args[0].term===j.independent.person&&body.args[1].args[1].term===j.opening.binding.slot&&j.independent.sheet===j.reserve&&j.independent.joint===j.id,"actual independent contribution does not fill the retained relation");
+  }
+  const p=this.log("own_joint_publication",{joint:j.id,own:j.own,reserve:j.reserve,parts:[j.ownNotes,j.independent.notes],inputs:[j.opening.id,j.independent.id],...(consumer?{consumer:cp(consumer)}:{})});
   j.state="published";j.publication=p;this.sheets.find(s=>s.id===j.reserve).state="joint_publication";return p;
  }
  snapshot(){
@@ -98,12 +112,19 @@ function recruit(deps,p,frame){
   const node=p.medium.state.nodes[id],v=node.versions.at(-1);
   if(!node.children.every(id=>frame.song.rec.consumers.some(x=>x.id===id)))continue;
   for(const m of deps.sem.align(v.closed,frame)){
-   const binding=Object.fromEntries(Object.entries(v.closed.bindings).map(([k,val])=>[k,m[val]]));
-   candidates.push({binding,id,version:v.version});
+   const expression=deps.sem.transport(v.closed.product,m,{});
+   if(expression.op!=="joint_publication"||expression.args.length!==2)continue;
+   const [own,independent]=expression.args;
+   // Finite expression interpreter: the actual product, not merely the
+   // matched contact or node kind, determines the operation and operands.
+   if(own.op!=="own_prospective_print"||independent.op!=="independent_inscription"||own.args.length!==3||independent.args.length!==2)continue;
+   const binding={own:own.args[0].term,record:own.args[1].term,stock:own.args[2].term,other:independent.args[0].term,slot:independent.args[1].term};
+   if(Object.values(binding).some(x=>!x))continue;
+   candidates.push({binding,id,version:v.version,expression});
   }
  }
  if(candidates.length===1){
-  const c=candidates[0];return p.open(frame,c.binding,{id:c.id,version:c.version});
+  const c=candidates[0];return p.open(frame,c.binding,{id:c.id,version:c.version,expression:c.expression});
  }
  if(candidates.length>1)p.log("material_interference",{candidates});
  return null;
@@ -114,6 +135,7 @@ function continueHistory(deps,seed,prior,field,patch,cut=false){
  const formed=p.medium.snapshot();
  for(let tick=9;tick<=11;tick++){
   const frame=p.advance();
+  p.receiveNotice(frame);
   // Actual independently filled continuations are available for own reprise.
   for(const j of p.joints.filter(x=>x.state==="filled"))p.publish(j);
   // Exercise all actually available prospective compositions against present material, no forecast input.
@@ -126,7 +148,9 @@ function continueHistory(deps,seed,prior,field,patch,cut=false){
 function exercise(deps,seed,prior,field,patch){
  const a=continueHistory(deps,seed,prior,field,patch),b=continueHistory(deps,seed,prior,field,patch,true);
  const at=(z,t)=>z.final.events.filter(e=>e.tick===t),open=z=>at(z,9).find(e=>e.kind==="own_prospective_print");
- const pa=open(a);need(pa&&pa.consumer.id===a.node&&pa.accessibleStatement,"no actual historically acquired expenditure under disclosed refusal");
+ const pa=open(a);need(pa&&pa.consumer.id===a.node&&pa.accessibleStatement&&pa.actualInputs.statement&&pa.ownInscriptionOfStatement,"no actual historically acquired expenditure with actual own statement receipt");
+ need(eq(a.final.frames.find(x=>x.tick===9).noticeReceipt,b.final.frames.find(x=>x.tick===9).noticeReceipt),"different own receipt of refusal");
+ need(a.final.joints.find(j=>j.id===pa.id).publication?.consumer.id===a.node,"stored expression did not reach actual completion");
  need(at(a,9).filter(e=>e.kind==="ordinary_own_print").length===0&&at(b,9).filter(e=>e.kind==="ordinary_own_print").length===2,"no opportunity cost");
  need(eq(a.first,b.first),"changed prior receipt");
  need(eq(a.final.frames.find(x=>x.tick===9).facts,b.final.frames.find(x=>x.tick===9).facts),"changed actual contact");

@@ -30372,16 +30372,24 @@
           "kind": "accessible_independent_statement"
         },
         {
+          "source": "p16",
+          "person": "companion",
+          "text": "I will not make a second part today. I am using my time for another work.",
+          "id": "p17",
+          "tick": 9,
+          "kind": "own_statement_receipt"
+        },
+        {
           "supply": "p14",
           "state": "allocated",
-          "id": "p17",
+          "id": "p18",
           "tick": 9,
           "kind": "material_sheet"
         },
         {
           "supply": "p14",
           "state": "allocated",
-          "id": "p18",
+          "id": "p19",
           "tick": 9,
           "kind": "material_sheet"
         },
@@ -30392,21 +30400,22 @@
             52,
             50
           ],
-          "ownSheet": "p17",
-          "independentSheet": "p18",
+          "ownSheet": "p18",
+          "independentSheet": "p19",
           "person": "companion",
           "actualInputs": {
             "own": "w126",
             "record": "w128",
             "supply": "p14",
-            "channel": "p15"
+            "channel": "p15",
+            "statement": "p17"
           },
           "binding": {
             "own": "own-9",
             "record": "w128",
+            "stock": "stock-9",
             "other": "companion",
-            "slot": "slot-9",
-            "stock": "stock-9"
+            "slot": "slot-9"
           },
           "contact": [
             {
@@ -30442,63 +30451,83 @@
           ],
           "consumer": {
             "id": "u13",
-            "version": 0
+            "version": 0,
+            "expression": {
+              "op": "joint_publication",
+              "args": [
+                {
+                  "op": "own_prospective_print",
+                  "args": [
+                    {
+                      "term": "own-9"
+                    },
+                    {
+                      "term": "w128"
+                    },
+                    {
+                      "term": "stock-9"
+                    }
+                  ]
+                },
+                {
+                  "op": "independent_inscription",
+                  "args": [
+                    {
+                      "term": "companion"
+                    },
+                    {
+                      "term": "slot-9"
+                    }
+                  ]
+                }
+              ]
+            }
           },
           "accessibleStatement": "p16",
-          "id": "p19",
+          "ownInscriptionOfStatement": "I will not make a second part today. I am using my time for another work.",
+          "id": "p20",
           "tick": 9,
           "kind": "own_prospective_print"
         },
         {
           "provider": "street",
           "units": 2,
-          "id": "p20",
+          "id": "p21",
           "tick": 10,
           "kind": "independent_paper_supply"
         },
         {
           "person": "companion",
           "available": true,
-          "id": "p21",
+          "id": "p22",
           "tick": 10,
           "kind": "independent_writing_access"
         },
         {
           "person": "companion",
           "text": "I am still not making the part.",
-          "id": "p22",
+          "id": "p23",
           "tick": 10,
           "kind": "accessible_independent_statement"
         },
         {
-          "joint": "p19",
-          "statement": "p22",
+          "joint": "p20",
+          "statement": "p23",
           "person": "companion",
-          "id": "p23",
+          "id": "p24",
           "tick": 10,
           "kind": "independent_nonparticipation"
         },
         {
-          "supply": "p20",
-          "state": "allocated",
-          "id": "p24",
-          "tick": 10,
-          "kind": "material_sheet"
-        },
-        {
-          "sheet": "p24",
-          "recording": "w142",
-          "notes": [
-            54,
-            52,
-            50
-          ],
+          "source": "p23",
+          "person": "companion",
+          "text": "I am still not making the part.",
           "id": "p25",
           "tick": 10,
-          "kind": "ordinary_own_print"
+          "kind": "own_statement_receipt"
         },
         {
-          "supply": "p20",
+          "supply": "p21",
           "state": "allocated",
           "id": "p26",
           "tick": 10,
@@ -30512,42 +30541,65 @@
             52,
             50
           ],
+          "statementReceipt": "p25",
+          "ownInscriptionOfStatement": "I am still not making the part.",
           "id": "p27",
+          "tick": 10,
+          "kind": "ordinary_own_print"
+        },
+        {
+          "supply": "p21",
+          "state": "allocated",
+          "id": "p28",
+          "tick": 10,
+          "kind": "material_sheet"
+        },
+        {
+          "sheet": "p28",
+          "recording": "w142",
+          "notes": [
+            54,
+            52,
+            50
+          ],
+          "statementReceipt": "p25",
+          "ownInscriptionOfStatement": "I am still not making the part.",
+          "id": "p29",
           "tick": 10,
           "kind": "ordinary_own_print"
         },
         {
           "provider": "street",
           "units": 2,
-          "id": "p28",
+          "id": "p30",
           "tick": 11,
           "kind": "independent_paper_supply"
         },
         {
           "person": "companion",
           "available": true,
-          "id": "p29",
+          "id": "p31",
           "tick": 11,
           "kind": "independent_writing_access"
         },
         {
           "person": "companion",
-          "joint": "p19",
-          "sheet": "p18",
+          "joint": "p20",
+          "sheet": "p19",
           "notes": [
             63,
             61,
             59
           ],
-          "access": "p29",
-          "id": "p30",
+          "access": "p31",
+          "id": "p32",
           "tick": 11,
           "kind": "independent_inscription"
         },
         {
-          "joint": "p19",
-          "own": "p17",
-          "reserve": "p18",
+          "joint": "p20",
+          "own": "p18",
+          "reserve": "p19",
           "parts": [
             [
               54,
@@ -30561,24 +30613,58 @@
             ]
           ],
           "inputs": [
-            "p19",
-            "p30"
+            "p20",
+            "p32"
           ],
-          "id": "p31",
+          "consumer": {
+            "id": "u13",
+            "version": 0,
+            "expression": {
+              "op": "joint_publication",
+              "args": [
+                {
+                  "op": "own_prospective_print",
+                  "args": [
+                    {
+                      "term": "own-9"
+                    },
+                    {
+                      "term": "w128"
+                    },
+                    {
+                      "term": "stock-9"
+                    }
+                  ]
+                },
+                {
+                  "op": "independent_inscription",
+                  "args": [
+                    {
+                      "term": "companion"
+                    },
+                    {
+                      "term": "slot-9"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "id": "p33",
           "tick": 11,
           "kind": "own_joint_publication"
         },
         {
-          "supply": "p28",
+          "supply": "p30",
           "state": "allocated",
-          "id": "p32",
+          "id": "p34",
           "tick": 11,
           "kind": "material_sheet"
         },
         {
-          "supply": "p28",
+          "supply": "p30",
           "state": "allocated",
-          "id": "p33",
+          "id": "p35",
           "tick": 11,
           "kind": "material_sheet"
         },
@@ -30589,21 +30675,21 @@
             52,
             50
           ],
-          "ownSheet": "p32",
-          "independentSheet": "p33",
+          "ownSheet": "p34",
+          "independentSheet": "p35",
           "person": "companion",
           "actualInputs": {
             "own": "w154",
             "record": "w156",
-            "supply": "p28",
-            "channel": "p29"
+            "supply": "p30",
+            "channel": "p31"
           },
           "binding": {
             "own": "own-11",
             "record": "w156",
+            "stock": "stock-11",
             "other": "companion",
-            "slot": "slot-11",
-            "stock": "stock-11"
+            "slot": "slot-11"
           },
           "contact": [
             {
@@ -30639,10 +30725,40 @@
           ],
           "consumer": {
             "id": "u13",
-            "version": 0
+            "version": 0,
+            "expression": {
+              "op": "joint_publication",
+              "args": [
+                {
+                  "op": "own_prospective_print",
+                  "args": [
+                    {
+                      "term": "own-11"
+                    },
+                    {
+                      "term": "w156"
+                    },
+                    {
+                      "term": "stock-11"
+                    }
+                  ]
+                },
+                {
+                  "op": "independent_inscription",
+                  "args": [
+                    {
+                      "term": "companion"
+                    },
+                    {
+                      "term": "slot-11"
+                    }
+                  ]
+                }
+              ]
+            }
           },
           "accessibleStatement": null,
-          "id": "p34",
+          "id": "p36",
           "tick": 11,
           "kind": "own_prospective_print"
         }
@@ -30669,34 +30785,34 @@
           "supply": "p6"
         },
         {
-          "id": "p17",
+          "id": "p18",
           "state": "own_inscribed",
           "supply": "p14"
         },
         {
-          "id": "p18",
+          "id": "p19",
           "state": "joint_publication",
           "supply": "p14"
         },
         {
-          "id": "p24",
-          "state": "ordinary_inscribed",
-          "supply": "p20"
-        },
-        {
           "id": "p26",
           "state": "ordinary_inscribed",
-          "supply": "p20"
+          "supply": "p21"
         },
         {
-          "id": "p32",
+          "id": "p28",
+          "state": "ordinary_inscribed",
+          "supply": "p21"
+        },
+        {
+          "id": "p34",
           "state": "own_inscribed",
-          "supply": "p28"
+          "supply": "p30"
         },
         {
-          "id": "p33",
+          "id": "p35",
           "state": "reserved_for_independent_inscription",
-          "supply": "p28"
+          "supply": "p30"
         }
       ],
       "joints": [
@@ -30812,10 +30928,10 @@
           }
         },
         {
-          "id": "p19",
+          "id": "p20",
           "person": "companion",
-          "own": "p17",
-          "reserve": "p18",
+          "own": "p18",
+          "reserve": "p19",
           "ownNotes": [
             54,
             52,
@@ -30829,21 +30945,22 @@
               52,
               50
             ],
-            "ownSheet": "p17",
-            "independentSheet": "p18",
+            "ownSheet": "p18",
+            "independentSheet": "p19",
             "person": "companion",
             "actualInputs": {
               "own": "w126",
               "record": "w128",
               "supply": "p14",
-              "channel": "p15"
+              "channel": "p15",
+              "statement": "p17"
             },
             "binding": {
               "own": "own-9",
               "record": "w128",
+              "stock": "stock-9",
               "other": "companion",
-              "slot": "slot-9",
-              "stock": "stock-9"
+              "slot": "slot-9"
             },
             "contact": [
               {
@@ -30879,31 +30996,62 @@
             ],
             "consumer": {
               "id": "u13",
-              "version": 0
+              "version": 0,
+              "expression": {
+                "op": "joint_publication",
+                "args": [
+                  {
+                    "op": "own_prospective_print",
+                    "args": [
+                      {
+                        "term": "own-9"
+                      },
+                      {
+                        "term": "w128"
+                      },
+                      {
+                        "term": "stock-9"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "independent_inscription",
+                    "args": [
+                      {
+                        "term": "companion"
+                      },
+                      {
+                        "term": "slot-9"
+                      }
+                    ]
+                  }
+                ]
+              }
             },
             "accessibleStatement": "p16",
-            "id": "p19",
+            "ownInscriptionOfStatement": "I will not make a second part today. I am using my time for another work.",
+            "id": "p20",
             "tick": 9,
             "kind": "own_prospective_print"
           },
           "independent": {
             "person": "companion",
-            "joint": "p19",
-            "sheet": "p18",
+            "joint": "p20",
+            "sheet": "p19",
             "notes": [
               63,
               61,
               59
             ],
-            "access": "p29",
-            "id": "p30",
+            "access": "p31",
+            "id": "p32",
             "tick": 11,
             "kind": "independent_inscription"
           },
           "publication": {
-            "joint": "p19",
-            "own": "p17",
-            "reserve": "p18",
+            "joint": "p20",
+            "own": "p18",
+            "reserve": "p19",
             "parts": [
               [
                 54,
@@ -30917,19 +31065,53 @@
               ]
             ],
             "inputs": [
-              "p19",
-              "p30"
+              "p20",
+              "p32"
             ],
-            "id": "p31",
+            "consumer": {
+              "id": "u13",
+              "version": 0,
+              "expression": {
+                "op": "joint_publication",
+                "args": [
+                  {
+                    "op": "own_prospective_print",
+                    "args": [
+                      {
+                        "term": "own-9"
+                      },
+                      {
+                        "term": "w128"
+                      },
+                      {
+                        "term": "stock-9"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "independent_inscription",
+                    "args": [
+                      {
+                        "term": "companion"
+                      },
+                      {
+                        "term": "slot-9"
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            "id": "p33",
             "tick": 11,
             "kind": "own_joint_publication"
           }
         },
         {
-          "id": "p34",
+          "id": "p36",
           "person": "companion",
-          "own": "p32",
-          "reserve": "p33",
+          "own": "p34",
+          "reserve": "p35",
           "ownNotes": [
             54,
             52,
@@ -30943,21 +31125,21 @@
               52,
               50
             ],
-            "ownSheet": "p32",
-            "independentSheet": "p33",
+            "ownSheet": "p34",
+            "independentSheet": "p35",
             "person": "companion",
             "actualInputs": {
               "own": "w154",
               "record": "w156",
-              "supply": "p28",
-              "channel": "p29"
+              "supply": "p30",
+              "channel": "p31"
             },
             "binding": {
               "own": "own-11",
               "record": "w156",
+              "stock": "stock-11",
               "other": "companion",
-              "slot": "slot-11",
-              "stock": "stock-11"
+              "slot": "slot-11"
             },
             "contact": [
               {
@@ -30993,10 +31175,40 @@
             ],
             "consumer": {
               "id": "u13",
-              "version": 0
+              "version": 0,
+              "expression": {
+                "op": "joint_publication",
+                "args": [
+                  {
+                    "op": "own_prospective_print",
+                    "args": [
+                      {
+                        "term": "own-11"
+                      },
+                      {
+                        "term": "w156"
+                      },
+                      {
+                        "term": "stock-11"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "independent_inscription",
+                    "args": [
+                      {
+                        "term": "companion"
+                      },
+                      {
+                        "term": "slot-11"
+                      }
+                    ]
+                  }
+                ]
+              }
             },
             "accessibleStatement": null,
-            "id": "p34",
+            "id": "p36",
             "tick": 11,
             "kind": "own_prospective_print"
           },
@@ -31029,18 +31241,6 @@
           "kind": "ordinary_own_print"
         },
         {
-          "sheet": "p24",
-          "recording": "w142",
-          "notes": [
-            54,
-            52,
-            50
-          ],
-          "id": "p25",
-          "tick": 10,
-          "kind": "ordinary_own_print"
-        },
-        {
           "sheet": "p26",
           "recording": "w142",
           "notes": [
@@ -31048,7 +31248,23 @@
             52,
             50
           ],
+          "statementReceipt": "p25",
+          "ownInscriptionOfStatement": "I am still not making the part.",
           "id": "p27",
+          "tick": 10,
+          "kind": "ordinary_own_print"
+        },
+        {
+          "sheet": "p28",
+          "recording": "w142",
+          "notes": [
+            54,
+            52,
+            50
+          ],
+          "statementReceipt": "p25",
+          "ownInscriptionOfStatement": "I am still not making the part.",
+          "id": "p29",
           "tick": 10,
           "kind": "ordinary_own_print"
         }
@@ -32750,8 +32966,16 @@
           },
           "remaining": 0,
           "ownActs": [
-            "p19"
-          ]
+            "p20"
+          ],
+          "noticeReceipt": {
+            "source": "p16",
+            "person": "companion",
+            "text": "I will not make a second part today. I am using my time for another work.",
+            "id": "p17",
+            "tick": 9,
+            "kind": "own_statement_receipt"
+          }
         },
         {
           "tick": 10,
@@ -32796,21 +33020,21 @@
           "supply": {
             "provider": "street",
             "units": 2,
-            "id": "p20",
+            "id": "p21",
             "tick": 10,
             "kind": "independent_paper_supply"
           },
           "channel": {
             "person": "companion",
             "available": true,
-            "id": "p21",
+            "id": "p22",
             "tick": 10,
             "kind": "independent_writing_access"
           },
           "notice": {
             "person": "companion",
             "text": "I am still not making the part.",
-            "id": "p22",
+            "id": "p23",
             "tick": 10,
             "kind": "accessible_independent_statement"
           },
@@ -33320,9 +33544,17 @@
           },
           "remaining": 0,
           "ownActs": [
-            "p25",
-            "p27"
-          ]
+            "p27",
+            "p29"
+          ],
+          "noticeReceipt": {
+            "source": "p23",
+            "person": "companion",
+            "text": "I am still not making the part.",
+            "id": "p25",
+            "tick": 10,
+            "kind": "own_statement_receipt"
+          }
         },
         {
           "tick": 11,
@@ -33367,14 +33599,14 @@
           "supply": {
             "provider": "street",
             "units": 2,
-            "id": "p28",
+            "id": "p30",
             "tick": 11,
             "kind": "independent_paper_supply"
           },
           "channel": {
             "person": "companion",
             "available": true,
-            "id": "p29",
+            "id": "p31",
             "tick": 11,
             "kind": "independent_writing_access"
           },
@@ -33885,7 +34117,7 @@
           },
           "remaining": 0,
           "ownActs": [
-            "p34"
+            "p36"
           ]
         }
       ]
@@ -33916,85 +34148,86 @@
         "kind": "accessible_independent_statement"
       },
       {
+        "source": "p16",
+        "person": "companion",
+        "text": "I will not make a second part today. I am using my time for another work.",
+        "id": "p17",
+        "tick": 9,
+        "kind": "own_statement_receipt"
+      },
+      {
         "supply": "p14",
         "state": "allocated",
-        "id": "p17",
+        "id": "p18",
         "tick": 9,
         "kind": "material_sheet"
       },
       {
-        "sheet": "p17",
+        "sheet": "p18",
         "recording": "w128",
         "notes": [
           54,
           52,
           50
         ],
-        "id": "p18",
+        "statementReceipt": "p17",
+        "ownInscriptionOfStatement": "I will not make a second part today. I am using my time for another work.",
+        "id": "p19",
         "tick": 9,
         "kind": "ordinary_own_print"
       },
       {
         "supply": "p14",
         "state": "allocated",
-        "id": "p19",
+        "id": "p20",
         "tick": 9,
         "kind": "material_sheet"
       },
       {
-        "sheet": "p19",
+        "sheet": "p20",
         "recording": "w128",
         "notes": [
           54,
           52,
           50
         ],
-        "id": "p20",
+        "statementReceipt": "p17",
+        "ownInscriptionOfStatement": "I will not make a second part today. I am using my time for another work.",
+        "id": "p21",
         "tick": 9,
         "kind": "ordinary_own_print"
       },
       {
         "provider": "street",
         "units": 2,
-        "id": "p21",
+        "id": "p22",
         "tick": 10,
         "kind": "independent_paper_supply"
       },
       {
         "person": "companion",
         "available": true,
-        "id": "p22",
+        "id": "p23",
         "tick": 10,
         "kind": "independent_writing_access"
       },
       {
         "person": "companion",
         "text": "I am still not making the part.",
-        "id": "p23",
+        "id": "p24",
         "tick": 10,
         "kind": "accessible_independent_statement"
       },
       {
-        "supply": "p21",
-        "state": "allocated",
-        "id": "p24",
-        "tick": 10,
-        "kind": "material_sheet"
-      },
-      {
-        "sheet": "p24",
-        "recording": "w142",
-        "notes": [
-          54,
-          52,
-          50
-        ],
+        "source": "p24",
+        "person": "companion",
+        "text": "I am still not making the part.",
         "id": "p25",
         "tick": 10,
-        "kind": "ordinary_own_print"
+        "kind": "own_statement_receipt"
       },
       {
-        "supply": "p21",
+        "supply": "p22",
         "state": "allocated",
         "id": "p26",
         "tick": 10,
@@ -34008,45 +34241,49 @@
           52,
           50
         ],
+        "statementReceipt": "p25",
+        "ownInscriptionOfStatement": "I am still not making the part.",
         "id": "p27",
+        "tick": 10,
+        "kind": "ordinary_own_print"
+      },
+      {
+        "supply": "p22",
+        "state": "allocated",
+        "id": "p28",
+        "tick": 10,
+        "kind": "material_sheet"
+      },
+      {
+        "sheet": "p28",
+        "recording": "w142",
+        "notes": [
+          54,
+          52,
+          50
+        ],
+        "statementReceipt": "p25",
+        "ownInscriptionOfStatement": "I am still not making the part.",
+        "id": "p29",
         "tick": 10,
         "kind": "ordinary_own_print"
       },
       {
         "provider": "street",
         "units": 2,
-        "id": "p28",
+        "id": "p30",
         "tick": 11,
         "kind": "independent_paper_supply"
       },
       {
         "person": "companion",
         "available": true,
-        "id": "p29",
+        "id": "p31",
         "tick": 11,
         "kind": "independent_writing_access"
       },
       {
-        "supply": "p28",
-        "state": "allocated",
-        "id": "p30",
-        "tick": 11,
-        "kind": "material_sheet"
-      },
-      {
-        "sheet": "p30",
-        "recording": "w156",
-        "notes": [
-          54,
-          52,
-          50
-        ],
-        "id": "p31",
-        "tick": 11,
-        "kind": "ordinary_own_print"
-      },
-      {
-        "supply": "p28",
+        "supply": "p30",
         "state": "allocated",
         "id": "p32",
         "tick": 11,
@@ -34061,6 +34298,25 @@
           50
         ],
         "id": "p33",
+        "tick": 11,
+        "kind": "ordinary_own_print"
+      },
+      {
+        "supply": "p30",
+        "state": "allocated",
+        "id": "p34",
+        "tick": 11,
+        "kind": "material_sheet"
+      },
+      {
+        "sheet": "p34",
+        "recording": "w156",
+        "notes": [
+          54,
+          52,
+          50
+        ],
+        "id": "p35",
         "tick": 11,
         "kind": "ordinary_own_print"
       }
@@ -34109,8 +34365,8 @@
         },
         "remaining": 0,
         "ownActs": [
-          "p18",
-          "p20"
+          "p19",
+          "p21"
         ]
       },
       {
@@ -34150,14 +34406,14 @@
         "notice": {
           "person": "companion",
           "text": "I am still not making the part.",
-          "id": "p23",
+          "id": "p24",
           "tick": 10,
           "kind": "accessible_independent_statement"
         },
         "remaining": 0,
         "ownActs": [
-          "p25",
-          "p27"
+          "p27",
+          "p29"
         ]
       },
       {
@@ -34197,8 +34453,8 @@
         "notice": null,
         "remaining": 0,
         "ownActs": [
-          "p31",
-          "p33"
+          "p33",
+          "p35"
         ]
       }
     ],
@@ -34337,34 +34593,34 @@
         "supply": "p6"
       },
       {
-        "id": "p17",
+        "id": "p18",
         "state": "ordinary_inscribed",
         "supply": "p14"
       },
       {
-        "id": "p19",
+        "id": "p20",
         "state": "ordinary_inscribed",
         "supply": "p14"
-      },
-      {
-        "id": "p24",
-        "state": "ordinary_inscribed",
-        "supply": "p21"
       },
       {
         "id": "p26",
         "state": "ordinary_inscribed",
-        "supply": "p21"
+        "supply": "p22"
       },
       {
-        "id": "p30",
+        "id": "p28",
         "state": "ordinary_inscribed",
-        "supply": "p28"
+        "supply": "p22"
       },
       {
         "id": "p32",
         "state": "ordinary_inscribed",
-        "supply": "p28"
+        "supply": "p30"
+      },
+      {
+        "id": "p34",
+        "state": "ordinary_inscribed",
+        "supply": "p30"
       }
     ]
   }
