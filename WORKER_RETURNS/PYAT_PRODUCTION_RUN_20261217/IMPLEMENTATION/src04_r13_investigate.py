@@ -42,7 +42,7 @@ PROFILE_SHA = "49f153aab25362444b78a2ddaa97664f88819e9b4f1185ed4d0b66b08d368bd4"
 PLAN = P / "owner-derived-plans/reopen-1e7aed3a9891a68145b52250b8e465540b4632efa99b675a14e0098aede6ad02.json"
 PLAN_SHA = "1e7aed3a9891a68145b52250b8e465540b4632efa99b675a14e0098aede6ad02"
 PROVIDER = P / "provider/SRC04_owner_provider.py"
-PROVIDER_SHA = "f017827ae3015998eefd6668bf94f3acf7542bd8a2b1091d44d77b0b48e743d7"
+PROVIDER_SHA = "5090e37e9a1715cb9d1316e9152d57565a96d438118d7a54ebde83bfacacd50f"
 COUNTRY_KEYS = {
     1: '{"bits":"3ff0000000000000","t":"float64_finite"}',
     2: '{"bits":"4000000000000000","t":"float64_finite"}',
