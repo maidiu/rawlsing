@@ -257,29 +257,44 @@ def compile_field(parent, field, proposal, *, admitted):
         verify_needs(parent,claims,emerged,retired,departures)
     else:
         require(set(prior_claims)<=set(claims),'unaccounted continuing need; preserve empty alternatives for no provision')
-    # Relations are not class labels: their effect is anchored in the specific
-    # activities, controllers, resource flows or participation channels they name.
+    relations=compile_relations(p['relations'],activities,actors,stock)
+    lineage=compile_lineage(parent.relations,relations,p['lineage'])
+    edition='modeled:'+key((proposal.parent_id,p))
+    return Field(field.scope[0],edition,start,stock,tuple(activities)),claims,tuple(relations),lineage
+
+def relation_kind(value):
+    return (type(value) is str and 0<len(value)<=200
+            and value==value.strip() and value.isprintable())
+
+def compile_relations(raw, activities, actors, stock):
+    """Compile open historical vocabulary to existing operative relations.
+
+    A kind is a locally proposed semantic name, not an operation, class
+    assignment or warrant. No name may substitute for bound practices,
+    bearers, control channels or resource flows. The six earlier names
+    retain exactly their tuple representation; no taxonomy is privileged.
+    """
+    names={a.key for a in activities}
+    by_name={a.key:a for a in activities}
     relations=[]
-    require(type(p['relations']) is list and len(p['relations'])<=32,'bounded relations')
-    for rel in p['relations']:
+    require(type(raw) is list and len(raw)<=32,'bounded relations')
+    for rel in raw:
         exact(rel,'key kind bearers controllers activities resources')
-        require(type(rel['key']) is str and rel['key'] and rel['kind'] in
-                ('employment','care','provision','association','symbolic','control')
+        kind=rel['kind']
+        require(type(rel['key']) is str and rel['key'] and relation_kind(kind)
                 and all(strings(rel[k]) for k in ('bearers','controllers','activities','resources'))
                 and rel['bearers'] and rel['activities'] and set(rel['activities'])<=names
                 and set(rel['bearers']+rel['controllers'])<=actors
                 and set(rel['resources'])<=set(stock), 'unbound relational constitution')
-        acts=[a for a in activities if a.key in rel['activities']]
+        acts=[by_name[a] for a in rel['activities']]
         require(set(rel['bearers'])<=set(v for a in acts for v in a.parties)
                 and set(rel['controllers'])<=set(v for a in acts for v in a.veto)
                 and set(rel['resources'])<=set(v for a in acts for m in (a.uses,a.yields,a.requires) for v in m),
                 'relation has no matching operative activity, control or flow')
-        relations.append((rel['key'],rel['kind'],tuple(rel['bearers']),tuple(rel['controllers']),
+        relations.append((rel['key'],kind,tuple(rel['bearers']),tuple(rel['controllers']),
                           tuple(rel['activities']),tuple(rel['resources'])))
     require(len({r[0] for r in relations})==len(relations),'duplicate relation identity')
-    lineage=compile_lineage(parent.relations,relations,p['lineage'])
-    edition='modeled:'+key((proposal.parent_id,p))
-    return Field(field.scope[0],edition,start,stock,tuple(activities)),claims,tuple(relations),lineage
+    return tuple(relations)
 
 def compile_lineage(before,after,rows):
     """Exhaustive relation identity accounting; proposed changes are not actual history."""
@@ -323,6 +338,124 @@ def exposure(episode,field,*,withdrawn=(),route_budget=128):
              gross=tuple((r,uses[r],yields[r]) for r in resources),
              options=options,unresolved=tuple(k for k in chosen if k in episode.unresolved)))
     return tuple(result)
+
+def relation_inquiry(episode,field,*,max_order=3,query_budget=64,route_budget=128,
+                     cut_budget=2048,withdrawn=(),forbidden=()):
+    """Discover co-possibility of open named relations using the actual Field.
+
+    Relation kinds are local names. The same physical activity is counted
+    once in a conjunction. Complete infeasibility is not inferred from a
+    partial/held search; a positive witness can survive an incomplete search.
+    A distinct logical relation bundle is retained even when its physical
+    demand is shared. Budgets charge logical inquiries, not cache misses.
+    """
+    from mastra.families import Held
+    from itertools import combinations
+    from copy import deepcopy
+    require(type(episode) is Episode and episode.scope==field.scope,
+            'changed relation inquiry scope')
+    require(type(max_order) is int and 1<=max_order<=32 and
+            all(type(n) is int and n>0 for n in (query_budget,route_budget,cut_budget)),
+            'bounded relational inquiry')
+    controllers={v for a in field.rules.values() for v in a.veto}
+    require(type(withdrawn) is tuple and type(forbidden) is tuple and
+            strings(list(withdrawn)) and strings(list(forbidden)) and
+            set(withdrawn)<=controllers and set(forbidden)<=set(field.rules) and
+            not set(forbidden)&set(field.committed),'unbound relation intervention')
+    # Replay all relational anchors against the same current material field.
+    raw=[dict(zip(('key','kind','bearers','controllers','activities','resources'),
+                  (k,kind,list(b),list(c),list(a),list(r)))) for k,kind,b,c,a,r in episode.relations]
+    actors={v for a in field.rules.values() for v in (*a.parties,*a.veto,*a.burdens)}|set(episode.roster)
+    require(compile_relations(raw,tuple(field.rules.values()),actors,dict(episode.stock))==episode.relations,
+            'changed modeled relation anchors')
+    relations={r[0]:r for r in episode.relations};keys=tuple(sorted(relations))
+    chosen=set(episode.schedule)
+    require(chosen<=set(field.rules) and len(chosen)==len(episode.schedule),
+            'unbound modeled schedule')
+    rows=[];cache={};single={};visited=0;owner_calls=0;held=0
+    from math import comb
+    total=sum(comb(len(keys),n) for n in range(1,min(max_order,len(keys))+1))
+    for n in range(1,min(max_order,len(keys))+1):
+        for ids in combinations(keys,n):
+            if visited>=query_budget:
+                break
+            visited+=1
+            demand=tuple(sorted({a for k in ids for a in relations[k][4]}))
+            if demand not in cache:
+                owner_calls+=1
+                try:
+                    opt=field.options(demand,withdrawn=withdrawn,forbidden=forbidden,
+                                      budget=route_budget,cut_budget=cut_budget)
+                except Held:
+                    value=dict(state='OWNER_HOLD',exhaustive=False,known=False,possible=False,
+                               routes=(),veto_cuts=None)
+                else:
+                    require(opt.scope==field.scope,'changed relation option scope')
+                    # Owner Options supports exact minimal histories. Canonicalize
+                    # sets for JSON and preserve complete route/hold distinctions.
+                    routes=tuple(dict(activities=tuple(sorted(r.activities)),
+                        burdens=tuple(sorted(r.burdens.items())),vetoes=tuple(sorted(r.vetoes)),
+                        unresolved=tuple(sorted(r.unresolved)),dependencies=r.dependencies) for r in opt.routes)
+                    require(all(set(demand)<=set(r['activities']) for r in routes),
+                            'relation route omits demanded activity')
+                    known=any(not r['unresolved'] for r in routes)
+                    possible=bool(routes)
+                    value=dict(state=opt.state,exhaustive=opt.exhaustive,known=known,possible=possible,
+                        routes=routes,veto_cuts=None if opt.cuts is None else
+                        tuple(sorted(tuple(sorted(x)) for x in opt.cuts)))
+                cache[demand]=value
+            value=cache[demand]
+            if value['state']=='OWNER_HOLD':held+=1
+            if n==1:single[ids[0]]=value
+            contradiction=bool(n>1 and value['state']=='BLOCKED_IN_MODEL' and value['exhaustive'] and
+                               all(single[k]['possible'] for k in ids))
+            shared=tuple(a for a in demand if sum(a in relations[k][4] for k in ids)>1)
+            rows.append(dict(relations=ids,kinds=tuple(relations[k][1] for k in ids),
+                activities=demand,shared_activities=shared,supplied_episode_exercises=set(demand)<=chosen,
+                individually_possible_jointly_blocked=contradiction,options=deepcopy(value)))
+        if visited>=query_budget:break
+    return dict(scope=field.scope,grade='MODELED_RELATIONAL_CO_POSSIBILITY__NOT_OCCURRENCE_OR_AUTHORITY',
+        max_order=max_order,within_order_total=total,visited=visited,unsearched=total-visited,
+        higher_order_bundles_unsearched=sum(comb(len(keys),n) for n in range(max_order+1,len(keys)+1)),owner_calls=owner_calls,owner_holds=held,
+        state='COMPLETE_BOUNDED_RELATION_INQUIRY' if visited==total and not held and
+            all(r['options']['exhaustive'] for r in rows) else 'PARTIAL_OR_HELD_RELATION_INQUIRY',
+        rows=tuple(rows),selected=None,probability=None)
+
+
+def relation_prompt_context(episode,field,*,max_order=3,query_budget=64,
+                            row_budget=24,route_preview=2):
+    """Bounded semantic recruitment of actual relation-inquiry results.
+
+    Prioritize genuine contradictions and shared practices, never convert an
+    unsearched bundle to absence. Every omission is counted, and the full
+    computed inquiry remains exactly identifiable. No external model call.
+    """
+    require(type(row_budget) is int and 1<=row_budget<=128 and
+            type(route_preview) is int and 0<=route_preview<=8,
+            'bounded relation context projection')
+    report=relation_inquiry(episode,field,max_order=max_order,query_budget=query_budget)
+    def priority(r):
+        o=r['options']
+        return (0 if r['individually_possible_jointly_blocked'] else
+                1 if r['shared_activities'] else
+                2 if o['state']=='OWNER_HOLD' or not o['exhaustive'] else
+                3 if len(r['relations'])>1 else 4,
+                len(r['relations']),r['relations'])
+    rows=[]
+    for r in sorted(report['rows'],key=priority)[:row_budget]:
+        o=r['options'];routes=o['routes']
+        summary=dict(state=o['state'],exhaustive=o['exhaustive'],known=o['known'],possible=o['possible'],
+                     route_count=len(routes),routes_omitted=len(routes)-min(len(routes),route_preview),
+                     routes=routes[:route_preview],
+                     veto_cut_count=None if o['veto_cuts'] is None else len(o['veto_cuts']),
+                     veto_cuts_omitted=None if o['veto_cuts'] is None else max(0,len(o['veto_cuts'])-route_preview),
+                     veto_cuts=None if o['veto_cuts'] is None else o['veto_cuts'][:route_preview])
+        rows.append(dict({k:v for k,v in r.items() if k!='options'},options=summary))
+    return dict({k:v for k,v in report.items() if k!='rows'},
+                inquiry_digest=key(report),row_budget=row_budget,route_preview=route_preview,
+                rows=tuple(rows),rows_omitted=len(report['rows'])-len(rows),
+                projection_grade='EXACT_BOUNDED_MODELED_CONTEXT__NOT_ACTUAL_HISTORY')
+
 
 def need_positions(episode,field,*,withdrawn=(),route_budget=128):
     """Differentiated need attainment, dependency and joint feasible provision.

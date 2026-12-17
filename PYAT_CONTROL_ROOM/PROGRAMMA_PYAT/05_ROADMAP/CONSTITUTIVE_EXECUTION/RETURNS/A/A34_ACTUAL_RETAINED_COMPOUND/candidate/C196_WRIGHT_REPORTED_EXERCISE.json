@@ -1,0 +1,15 @@
+{
+  "source": "Erik Olin Wright, Classes (1985; Verso 2023 edition), chapter 6, prose accompanying table 6.1",
+  "source_sha256": "2459af5eeb8f23a0d85571fa9ee4946c55a19a4bfe65f9e58d451971743fe217",
+  "locator": "supplied TXT line 2611; denominator line 2605; context lines 2584–2586",
+  "grade": "PUBLISHED_REPORTED_POINT_ESTIMATES_NOT_MICRODATA_OR_NATIVE_AUTHORITY",
+  "records": [
+    {"case": "United States", "supervisors": 17.4, "nonexpert_supervisors": 13.7},
+    {"case": "Sweden", "supervisors": 10.1, "nonexpert_supervisors": 6.3}
+  ],
+  "unit": "percentage points of working labour force",
+  "radius": [1, 20],
+  "radius_warrant": "Exercise assumption: closed half-width of 0.05 percentage points around each one-decimal reported estimate; not author-confirmed rounding method or sampling interval.",
+  "partition_warrant": "Nonexpert supervisors are treated as a subset of all supervisors within the author's operational classification; residual is other supervisors, not a new empirical category.",
+  "scope_note": "The author uses nationally specific credential criteria. This local comparison does not establish equivalence of underlying credential assets or identify causes. No survey weights, uncertainty, microdata or historical trajectories inferred."
+}

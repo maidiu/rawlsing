@@ -42,8 +42,6 @@ def test_named_multi_claim_roundtrip_and_forged_metadata_refusal():
             recompile(bad,DOMAINS,SIGNALS)
 
 def test_current_diagnostic_not_historical_payload_and_additive_read(monkeypatch):
-    import B125_SEMANTIC_ORIGINATION as origin_module
-    monkeypatch.setattr(origin_module,'read_cut',lambda study:study.cut)
     compiled=compile_rivals(packet(),DOMAINS,SIGNALS)
     historical=dict(proposal=dict(compiled,conceptual_diagnostics=[{'status':'FORGED_HISTORICAL'}]))
     frozen=active_packet([historical],compiled['rivals'],DOMAINS,SIGNALS)

@@ -23,6 +23,16 @@ def canonical(value: Any) -> str:
         raise ValueError('canonical JSON-compatible evidence value required') from exc
 
 
+@dataclass(frozen=True)
+class CanonicalValue:
+    """Explicit canonical JSON carrier for cross-layer values."""
+    text: str
+
+    def __post_init__(self):
+        if type(self.text) is not str or canonical(loads(self.text)) != self.text:
+            raise ValueError('canonical evidence JSON required')
+
+
 def digest(value: Any) -> str:
     return sha256(canonical(value).encode('utf-8')).hexdigest()
 

@@ -3,7 +3,8 @@ Independent material challenge is a second evidential channel, never a survey pr
 """
 from dataclasses import dataclass
 from C115_BECOMING_FORMATIONS import (
-    Proposal, episode_id, view, canonical, decode, key, exact, require, integer, advance)
+    Proposal, episode_id, view, canonical, decode, key, exact, require, integer, advance,
+    strings, relation_kind)
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
 
 @dataclass(frozen=True)
@@ -24,7 +25,9 @@ class JointProposal:
     associations: tuple = ()   # independent proposed Association rows, never admission
     conceptual: bool = False   # fresh optional B144 grammar
     conceptual_context: str = ''  # exact current local definition/diagnostic, not material warrant
-    model_response: str = ''  # exact bounded concept-bearing response, never a grant
+    model_response: str = ''  # exact bounded response, never a grant
+    open_relations: bool = False  # legacy default for old proposals; fresh origin uses True
+    joint_relations: bool = False  # preserve prior prompt bytes; fresh origin uses True
 
 @dataclass(frozen=True)
 class ScopedAssociation:
@@ -55,7 +58,7 @@ def _relation(joint,empirical,proposals,accepted,admitted):
 
 
 def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,normalized=False,
-            conceptual=False,concept_context=None):
+            conceptual=False,concept_context=None,open_relations=False,joint_relations=False):
     """One exact model request construction for origination and reception."""
     from B125_SEMANTIC_ORIGINATION import encode
     payload=dict(task='Propose genuinely distinct material formations and measurable rival predictions. '
@@ -109,6 +112,14 @@ def _prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_conte
         material_context=encode(_material_context)
         payload['material']['historical_challenges']=_material_context
         payload['task']+=' Retain earlier independent material challenge provenance. A contradiction or unresolved correspondence challenges the modeled path, not observed occurrence. Propose distinct future organizations responsive to those limits; do not rewrite or erase earlier challenges.'
+    require(type(open_relations) is bool,'explicit relation grammar required')
+    if open_relations:
+        payload['contract']['relation_kind']='An open, bounded local semantic name, not a fixed taxonomy. Every kind must be anchored in actual proposed activities, bearers, veto channels and resource flows. Alternative labels alone do not make distinct material formations; preserve different semantic accounts as accounts. Do not infer or grant access from a name.'
+    require(type(joint_relations) is bool and (not joint_relations or open_relations),'invalid relation inquiry grammar')
+    if joint_relations:
+        from C115_BECOMING_FORMATIONS import relation_prompt_context
+        payload['material']['relation_inquiry']=relation_prompt_context(parent,field)
+        payload['task']+=' Consider the actual bounded co-possibility, shared practice, control and contradiction evidence in material.relation_inquiry when proposing reorganization. A complete blocked conjunction is conditional on the supplied model. Unsearched, omitted or held alternatives are not absent. Do not treat a supported route as an actual event.'
     payload['output_contract']=payload['contract']
     return encode(payload),material_context
 
@@ -154,7 +165,8 @@ def _verify_concept_response(joint,parent,empirical,domains,signals,*,frozen):
                  (' associations' if joint.normalized else ''))
     compiled=empirical if frozen else compile_rivals(packet['empirical'],domains,signals)
     require(compiled==empirical,'changed concept-bearing scientific response')
-    rows=_compile_formations(parent,packet,compiled,normalized=joint.normalized,frozen=frozen)
+    rows=_compile_formations(parent,packet,compiled,normalized=joint.normalized,frozen=frozen,
+                             **({'open_relations':True} if joint.open_relations else {}))
     require(rows==(joint.rivals,joint.formations,joint.associations),
             'changed concept-bearing material response')
 
@@ -177,7 +189,34 @@ def _formation_rows(joint):
     return tuple((name,p) for name,_,p in joint.rivals)
 
 
-def _compile_formations(parent,packet,compiled,*,normalized,frozen):
+def formation_signature(edit, *, open_relations=False):
+    """Retain legacy identity; new vocabulary is not physical multiplicity.
+
+    The exact proposal still carries its original relation kind and account.
+    Only the distinct-material-alternative check forgets names of kinds.
+    Relation IDs and all operative anchors remain; no inferred homology.
+    """
+    require(type(open_relations) is bool,'explicit relation grammar required')
+    operational={k:v for k,v in edit.items() if k!='account'}
+    operational['lineage']=[{k:v for k,v in x.items() if k!='account'} for x in edit['lineage']]
+    if open_relations:
+        relations=[]
+        require(type(edit['relations']) is list and len(edit['relations'])<=32,'bounded relations')
+        for row in edit['relations']:
+            exact(row,'key kind bearers controllers activities resources')
+            require(relation_kind(row['kind']) and all(strings(row[k]) for k in
+                ('bearers','controllers','activities','resources')),'invalid relational proposal')
+            relations.append(dict(key=row['key'],**{k:sorted(row[k]) for k in
+                ('bearers','controllers','activities','resources')}))
+        operational['relations']=relations
+    for k in ('carry','retire','additions','new_resources','relations','lineage'):
+        operational[k]=sorted(operational[k],key=canonical)
+    if 'lifecycle' in operational:
+        operational['lifecycle']=sorted(({k:v for k,v in x.items() if k!='account'} for x in operational['lifecycle']),key=canonical)
+    return key(operational)
+
+
+def _compile_formations(parent,packet,compiled,*,normalized,frozen,open_relations=False):
     """Reuse one operational distinctness court, independent of association count."""
     rows=packet['formations'];require(type(rows) is list and 2<=len(rows)<=8,'plural formations required')
     edits={}
@@ -193,13 +232,7 @@ def _compile_formations(parent,packet,compiled,*,normalized,frozen):
     for name in order:
         e=edits[name]
         exact(e,'account carry retire additions new_resources claims trigger relations lineage'+(' lifecycle' if 'lifecycle' in e else ''))
-        operational={k:v for k,v in e.items() if k!='account'}
-        operational['lineage']=[{k:v for k,v in x.items() if k!='account'} for x in e['lineage']]
-        for k in ('carry','retire','additions','new_resources','relations','lineage'):
-            operational[k]=sorted(operational[k],key=canonical)
-        if 'lifecycle' in operational:
-            operational['lifecycle']=sorted(({k:v for k,v in x.items() if k!='account'} for x in operational['lifecycle']),key=canonical)
-        sig=key(operational)
+        sig=formation_signature(e,open_relations=open_relations)
         require(sig not in signatures,'semantic relabeling without distinct material edit')
         signatures.add(sig)
         formations.append((name,Proposal(episode_id(parent),canonical(e),'')))
@@ -254,7 +287,7 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
     if not signals:
         raise DiscoveryHold('no qualifying retained empirical configuration')
     prompt,material_context=_prompt(cut,parent,field,discovery,signals,frozen,assessment,_material_context,
-                                     normalized,conceptual,concept_context)
+                                     normalized,conceptual,concept_context,True,True)
     raw=_guarded_callback(study,proposer,prompt)
     model_receipt=receipt_for(proposer,prompt,raw)
     packet=decode(raw)
@@ -268,11 +301,11 @@ def _originate(study,parent,field,proposer,*,scan_budget=24,max_signals=12,bridg
         require(reopen(study,history,expected_cut=cut['cut'])==(discovery,frozen),
                 'changed scientific lineage during material conjecture')
         compiled=frozen
-    rivals,formations,associations=_compile_formations(parent,packet,compiled,normalized=normalized,frozen=frozen is not None)
+    rivals,formations,associations=_compile_formations(parent,packet,compiled,normalized=normalized,frozen=frozen is not None,open_relations=True)
     require(read_cut(study)['cut']==cut['cut'],'changed empirical source during joint origination')
     joint=JointProposal(episode_id(parent),cut['cut'],canonical(compiled),canonical(discovery),tuple(rivals),scan_budget,max_signals,bridge_budget=bridge_budget,model_receipt=canonical(model_receipt),material_context=material_context,normalized=normalized,formations=formations,associations=associations,
                         conceptual=conceptual,conceptual_context=encode(concept_context) if concept_context is not None else '',
-                        model_response=raw if conceptual or concept_context is not None else '')
+                        model_response=raw,open_relations=True,joint_relations=True)
     if material_context or joint.model_response:
         _verify_context_receipt(joint,prompt,allow_unattributed=not bool(material_context))
     if joint.model_response:
@@ -324,6 +357,25 @@ def validate_material_observations(parent_id,observations,admitted):
                 and o.source and o.correspondence and (o.kind not in ('occurrence','relation_exercised','need_attained') or o.hi<=1),
                 'unadmitted or invalid independent material observation')
     return observations
+
+def material_challenge_rows(material, formation_rows, proposals, recipes, observations):
+    """The material court, shared by compound and non-survey entrances."""
+    require(len(formation_rows)==len(proposals)==len(recipes),'incomplete material challenge rows')
+    formations=[]
+    for (name,_),p,recipe in zip(formation_rows,proposals,recipes):
+        pid=key(p.packet)
+        witnesses=tuple((episode_id(e),evaluate_material(e,f,observations))
+                        for e,f in material.episodes if e.assumption_ids[-1]==pid)
+        labels={v[0] for _,v in witnesses}
+        status=('UNSEARCHED' if material.state!='COMPLETE_BOUNDED_MODELED_SUCCESSORS'
+                else 'TRIGGER_NOT_SATISFIED' if (pid,'TRIGGER_NOT_SATISFIED') in material.held
+                else 'NO_FEASIBLE_SUCCESSOR_IN_BOUNDED_MODEL' if not witnesses
+                else 'COMPATIBLE_WITNESS' if 'COMPATIBLE' in labels and observations
+                else 'NO_INDEPENDENT_MATERIAL_CHALLENGE' if not observations
+                else 'UNRESOLVED_MATERIAL_CORRESPONDENCE' if 'UNRESOLVED' in labels
+                else 'MATERIAL_PREDICTION_CONTRADICTED')
+        formations.append(dict(name=name,material_id=pid,material=status,recipe=recipe,witnesses=witnesses))
+    return tuple(formations)
 
 def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
            schedule_budget=4096,authorized_offers=(),cell_budget=8192,timeout_ms=2000,
@@ -386,7 +438,9 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
             'changed local conceptual definition or diagnostic context')
     a=adjudicate(study,empirical['rivals'],authorized_offers=authorized_offers,
                  cell_budget=cell_budget,timeout_ms=timeout_ms)
-    response_required=joint.conceptual or concept_context is not None
+    require(type(joint.open_relations) is bool and type(joint.joint_relations) is bool
+            and (not joint.joint_relations or joint.open_relations),'explicit relation grammar required')
+    response_required=joint.open_relations or joint.conceptual or concept_context is not None
     require(type(joint.model_response) is str and bool(joint.model_response)==response_required,
             'missing or unexpected concept-bearing response')
     if _material_context is not None or response_required:
@@ -398,7 +452,7 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
                     cell_budget=cell_budget,timeout_ms=timeout_ms)) if frozen_origin else None
         prompt,context=_prompt(cut,parent,field,origin,signals,empirical if frozen_origin else None,
                                assessment,_material_context,joint.normalized,joint.conceptual,
-                               concept_context if frozen_origin else None)
+                               concept_context if frozen_origin else None,joint.open_relations,joint.joint_relations)
         require(context==joint.material_context,'changed historical material prompt context')
         _verify_context_receipt(joint,prompt,allow_unattributed=_material_context is None)
     if response_required:
@@ -415,23 +469,9 @@ def screen(study,parent,field,joint,proposals,*,admitted,observations=(),
         from C123_FORMATION_RECIPES import read as recipe_read
         require(type(recipe_plans) is tuple and len(recipe_plans)==len(proposals),'incomplete gross recipe challenge')
         recipes=tuple(recipe_read(parent,field,p,plan,admitted=admitted) for p,plan in zip(proposals,recipe_plans))
-    formations=[]
     scientific={r['id']:r for r in a['rivals']}
     require(set(scientific)=={r['id'] for r in empirical['rivals']},'changed scientific account family')
-    for (name,_),p,recipe in zip(formation_rows,proposals,recipes):
-        pid=key(p.packet)
-        witnesses=tuple((episode_id(e),evaluate_material(e,f,observations))
-                        for e,f in material.episodes if e.assumption_ids[-1]==pid)
-        labels={v[0] for _,v in witnesses}
-        status=('UNSEARCHED' if material.state!='COMPLETE_BOUNDED_MODELED_SUCCESSORS'
-                else 'TRIGGER_NOT_SATISFIED' if (pid,'TRIGGER_NOT_SATISFIED') in material.held
-                else 'NO_FEASIBLE_SUCCESSOR_IN_BOUNDED_MODEL' if not witnesses
-                else 'COMPATIBLE_WITNESS' if 'COMPATIBLE' in labels and observations
-                else 'NO_INDEPENDENT_MATERIAL_CHALLENGE' if not observations
-                else 'UNRESOLVED_MATERIAL_CORRESPONDENCE' if 'UNRESOLVED' in labels
-                else 'MATERIAL_PREDICTION_CONTRADICTED')
-        formations.append(dict(name=name,material_id=pid,material=status,recipe=recipe,witnesses=witnesses))
-    formations=tuple(formations)
+    formations=material_challenge_rows(material,formation_rows,proposals,recipes,observations)
     if relation is None:
         # Historical exact one-to-one return shape retained.
         report=tuple(dict(row,empirical_id=rid,empirical=scientific[rid],
