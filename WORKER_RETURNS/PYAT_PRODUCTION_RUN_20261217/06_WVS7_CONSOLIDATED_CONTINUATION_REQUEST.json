@@ -1,0 +1,194 @@
+{
+  "completed_vs_canceled": {
+    "canceled_handling": "The 47 canceled reopens remain canceled and are NOT automatically reauthorized by this or any SRC04 principal decision. Any future continuation of any canceled reopen requires explicit new owner authorization naming exact countries/operations.",
+    "canceled_reopens": 47,
+    "completed_reopen_receipts": 19,
+    "completed_sample_verified": "Andorra sidecar/carrier/pin/prepare/reopen hashes verified (no local sidecar copy yet).",
+    "pins": 66,
+    "retained_preparations": 66
+  },
+  "first_executable_path": "After current permissions and sidecar/read-only path exist, apply the same R13 issuance-request and src04_r13_investigate/persistence machinery to an exact WVS7 completed release (Andorra first), with explicit recorded-response/asked-eligibility distinctions preserved; no WVS7-specific engine.",
+  "historical_r13_estate": {
+    "archive_manifest_local": "/Users/matthewsmith/Desktop/Rawlsing_Worktrees/WVS7_DRIVE_PRESERVATION.9NADCj/WVS7_R13_Archive_Manifest.json",
+    "archive_manifest_sha256": "014566a41109231ab69a621277bbc8c0df13a8ab435f6b427d00cc01ce7cf8c9",
+    "counts": {
+      "canceled_reopens": 47,
+      "countries": 66,
+      "pins": 66,
+      "prepare_receipts": 66,
+      "reopen_receipts": 19,
+      "retained_preparations": 66
+    },
+    "drive_archive_checks": {
+      "all_required_hash_matches": true,
+      "drive_root": "/Users/matthewsmith/Library/CloudStorage/GoogleDrive-bayleyasher@gmail.com/My Drive/RAWLSING-SHARED/GOLDDUST/WVS7 (SRC35) \u2014 Historical R13 MainMac estate",
+      "files": [
+        {
+          "bytes": 5781213,
+          "expected_sha256": "f7131d9f0da6cbefe7f43af34c573e4df8b61b26e92eaeb0f851e990b96bbfc5",
+          "hash_ok": true,
+          "name": "WVS7_R13_00_Consumed_Inputs_Receipts_Execution.zip",
+          "seconds": 2.94,
+          "sha256": "f7131d9f0da6cbefe7f43af34c573e4df8b61b26e92eaeb0f851e990b96bbfc5",
+          "size_ok": true
+        },
+        {
+          "bytes": 2800241,
+          "expected_sha256": "261704ff5f6c96c6cde66f581febf59d984cdf1fad2f1ca3c911650232a3f8c2",
+          "hash_ok": true,
+          "name": "WVS7_R13_Original_Physical_Configuration_Lineage.zip",
+          "seconds": 0.93,
+          "sha256": "261704ff5f6c96c6cde66f581febf59d984cdf1fad2f1ca3c911650232a3f8c2",
+          "size_ok": true
+        },
+        {
+          "bytes": 17412095,
+          "expected_sha256": "40ec128a6212c4f2deb39c19518d93232f126b01e9f9d14b7e82265fd00d6ba5",
+          "hash_ok": true,
+          "name": "countries/Andorra/preparation.headers.gz",
+          "seconds": 3.61,
+          "sha256": "40ec128a6212c4f2deb39c19518d93232f126b01e9f9d14b7e82265fd00d6ba5",
+          "size_ok": true
+        },
+        {
+          "bytes": 3244032,
+          "expected_sha256": "a37bf6cb3b6efcdae5469c0538cd06f0656aa502cd3651b27de6b1f47c5d14ad",
+          "hash_ok": true,
+          "name": "countries/Andorra/carrier.sqlite",
+          "seconds": 1.15,
+          "sha256": "a37bf6cb3b6efcdae5469c0538cd06f0656aa502cd3651b27de6b1f47c5d14ad",
+          "size_ok": true
+        },
+        {
+          "bytes": 1385,
+          "expected_sha256": null,
+          "hash_ok": true,
+          "name": "countries/Andorra/preparation.pin.json",
+          "seconds": 0.3,
+          "sha256": "580ff42ac483a93e6e0d10dccb7ac332c5ccb431f5e445866abcfeba41abc6be",
+          "size_ok": true
+        },
+        {
+          "bytes": 1462,
+          "expected_sha256": null,
+          "hash_ok": true,
+          "name": "countries/Andorra/prepare.receipt.json",
+          "seconds": 0.24,
+          "sha256": "6cfa803ae14462e1bb7ac80d9efdfbf1030c07fbce3655d5e371ace136d431e5",
+          "size_ok": true
+        },
+        {
+          "bytes": 1469,
+          "expected_sha256": null,
+          "hash_ok": true,
+          "name": "countries/Andorra/reopen.receipt.json",
+          "seconds": 0.29,
+          "sha256": "b41566cd8bed76afea83b74644811fb4cea2c13b90136b7a7b6ac72291c44fc0",
+          "size_ok": true
+        }
+      ],
+      "schema": "PYAT_SRC35_DRIVE_RECOVERY_VERIFY@1"
+    },
+    "drive_root": "/Users/matthewsmith/Library/CloudStorage/GoogleDrive-bayleyasher@gmail.com/My Drive/RAWLSING-SHARED/GOLDDUST/WVS7 (SRC35) \u2014 Historical R13 MainMac estate",
+    "recoverability": "All 66 historical preparation sidecars, pins and receipts are present on RAWLSING-SHARED/WVS7 (SRC35) \u2014 Historical R13 MainMac estate. Andorra sidecar/carrier/pin/prepare/reopen were hash-verified against the local pin and archive manifest. Full 1.69GB sidecar set is not copied locally because free disk was ~1.8GiB and the user stopped the 47 canceled reopens."
+  },
+  "local_country_receipts_sha256": "03a3eac5a93c5fadbf719ef1e9144863c5a3d05d4fb085042f5bca59ef54ff0b",
+  "local_physical_estate": {
+    "carrier_bytes": 326856704,
+    "carrier_count": 66,
+    "carrier_custody_receipts_sha256": "03a3eac5a93c5fadbf719ef1e9144863c5a3d05d4fb085042f5bca59ef54ff0b",
+    "carrier_directory": "/Users/matthewsmith/Desktop/ANVIL_WVS7_C11_PRIVATE_20261129/estate/countries",
+    "carrier_rows": 97220,
+    "carriers_hash_or_size_mismatch": 0,
+    "carriers_missing": 0,
+    "missing_inputs": [
+      "local copy of 1.69GB WVS7 preparation sidecars (Drive read timing out at execution time)",
+      "current independent original investigative workload/decision for I03/I05/Batch",
+      "original durable S2F retention/serving authority",
+      "scope-validated successor FORGE workload/schema"
+    ],
+    "preparation_pins_count": 66,
+    "preparation_pins_zip_sha256": "925b2439846598ce9ecc43bdbcf1c932050af04f543c3d71c0d9632e83ce5b5d",
+    "readers_not_run": [
+      "I03",
+      "I05",
+      "Batch",
+      "S04",
+      "DHIKR",
+      "Field Forge",
+      "N9",
+      "N10E",
+      "N10W",
+      "SEAM"
+    ],
+    "reopen_receipts_canceled_by_user_stop": 47,
+    "reopen_receipts_completed_in_historical_drive_estate": 19,
+    "reopen_receipts_note": "Per COUNTRY_INDEX.csv and README_FIRST.md in the historical Drive estate; do not resume canceled reopens.",
+    "schema": "PYAT_PRODUCTION_SRC35_PHYSICAL_ESTATE_VERIFY@1",
+    "source_bytes": 185163494,
+    "source_columns": 613,
+    "source_id": "SRC35",
+    "source_rows": 97220,
+    "source_sha256": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d",
+    "verified_at_utc": "2026-12-17T17:05:48Z"
+  },
+  "local_pins_zip_sha256": "925b2439846598ce9ecc43bdbcf1c932050af04f543c3d71c0d9632e83ce5b5d",
+  "no_new_decision_claimed": true,
+  "recovery_status_receipt_path": "receipts/SRC35_recovery_status.json",
+  "recovery_status_receipt_sha256": "c4340da72471e0399182c4ed8c74d2ee50e8888b5c7944192cad2c713c24b4b8",
+  "requests": [
+    {
+      "holds": [
+        "no new construction grant",
+        "no adoption of canceled operations as current",
+        "no local sidecar copy until disk/read-only path decision"
+      ],
+      "id": "SRC35_R13_CURRENT_SOURCE_RETENTION_SELECTION_PERMISSION",
+      "owner": "SRC35 source/retention/selection owners via #1002/#1444 channels",
+      "requested": "Current source/retention permission to use the 66 preserved carriers and existing retained preparations for local scientific investigation, limited to exact source SHA and existing estate; no re-preparation unless separately authorized."
+    },
+    {
+      "id": "SRC35_ANDORRA_READONLY_REOPEN_FIRST",
+      "owner": "SRC35 source owner + CEI-A/runtime owner",
+      "prerequisite": "Disk headroom for sidecar set (1.69GB) or qualified read-only Drive access; current retention/source callback.",
+      "requested": "Authorize one currently feasible read-only reopen of the already completed Andorra preparation (not a canceled reopen) using exact R13 owner/digests, either via a qualified read-only Drive path or after local materialization of its sidecar, without rebuilding physical carriers."
+    },
+    {
+      "holds": [
+        "all 47 remain canceled"
+      ],
+      "id": "SRC35_CANCELED_47_REOPENS",
+      "owner": "principal/source owner",
+      "requested": "Explicitly decide whether the 47 canceled reopens are permanently retired or require individually reissued exact continuation operations. Until then leave them canceled."
+    },
+    {
+      "holds": [
+        "no WVS7-specific engine",
+        "no unqualified mappings",
+        "no survey distribution substitute for objective institutions/relations"
+      ],
+      "id": "SRC35_INVESTIGATIVE_ISSUANCE_AND_SEMANTICS",
+      "owner": "source/scientific issuer + FIELD-AUTHORITY/HARMONIZER custodians",
+      "requested": "Current independent WVS7 investigative issuance (IssuedWorkloadRecord/NativeWorkload/export_owner_packet) for the first qualified WVS7 recorded-response recipe(s), using the same general R13 machinery as SRC04; scoped FIELD-AUTHORITY/HARMONIZER qualification for WVS7 axes; hold unresolved mappings/discovery grammars."
+    },
+    {
+      "id": "SRC35_ORIGINAL_RESULT_USE",
+      "owner": "principal/result-use owner",
+      "requested": "If and when a qualified WVS7 product is produced, decide current PYAT_ORIGINAL_COUNTRY_RESULT_USE@1 for LOCAL_RESULT_RETAIN/LOCAL_RESULT_SERVE within the authorized private estate, with export DENY and source_access DENY."
+    }
+  ],
+  "schema": "SRC35_WVS7_R13_CONSOLIDATED_CONTINUATION_REQUEST@1",
+  "source_bytes": 185163494,
+  "source_columns": 613,
+  "source_id": "SRC35",
+  "source_rows": 97220,
+  "source_sha256": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d",
+  "status": "REQUEST_ONLY__NO_DECISION__NO_NEW_AUTHORITY__NO_OPERATION_STARTED",
+  "what_we_are_not_asking_to_repeat": [
+    "Do not repeat physical construction of the 66 carriers; local carriers are preserved and hash-verified.",
+    "Do not regenerate historical preparation sidecars.",
+    "Do not treat historical construction permission as current scientific or result-use permission.",
+    "Do not resume the 47 canceled reopens on the basis of this request."
+  ],
+  "worked_example_source": "WVS Wave 7.sav"
+}
