@@ -123,16 +123,28 @@ def _query_facts(executed):
     return outputs
 
 
+def default_paths(root: pathlib.Path, country: int, condition_subset: bool) -> dict[str, pathlib.Path]:
+    suffix = "q103_subset" if condition_subset else "q103"
+    return {
+        "record_dir": root / f"records/c{country}_{suffix}_001",
+        "root_dir": root / f"durable/SRC04_c{country}_q103_001",
+        "out_receipt": root / f"receipts/SRC04_c{country}_{suffix}_persistence_001.json",
+    }
+
+
 def main():
     global r5
     ap = argparse.ArgumentParser()
-    ap.add_argument("--country", type=int, default=8)
-    ap.add_argument("--record-dir", type=pathlib.Path, default=R / "records/c8_q103_001")
-    ap.add_argument("--root-dir", type=pathlib.Path, default=R / "durable/SRC04_c8_q103_001")
-    ap.add_argument("--out-receipt", type=pathlib.Path, default=R / "receipts/SRC04_c8_q103_persistence_001.json")
+    ap.add_argument("--country", type=int, choices=(1, 2, 3, 4, 6, 7, 8), default=8)
+    ap.add_argument("--record-dir", type=pathlib.Path, default=None)
+    ap.add_argument("--root-dir", type=pathlib.Path, default=None)
+    ap.add_argument("--out-receipt", type=pathlib.Path, default=None)
+    ap.add_argument("--condition-subset", action="store_true",
+                    help="second workload: condition on substantive recorded q103 codes 1-4")
     args = ap.parse_args()
-    if args.country != 8:
-        raise SystemExit("FIRST_PERSISTENCE_IS_COUNTRY_8_ONLY")
+    record_dir_arg, root_dir_arg, out_receipt_arg = args.record_dir, args.root_dir, args.out_receipt
+    if args.record_dir is None:
+        args.record_dir = default_paths(R, args.country, args.condition_subset)["record_dir"]
     # Load the R5 durable closure implementation before the R5 delivery seam.
     dc_spec = importlib.util.spec_from_file_location(
         "rawlsing_next.pre553_durable_empirical_closure",
@@ -190,7 +202,15 @@ def main():
     plan = rr.plan_from_workload(workload)
     if plan is None:
         raise SystemExit("RECORDED_PLAN_MISSING_FROM_WORKLOAD")
-    if plan.get("condition_raw_codes"):
+    condition_subset = bool(plan.get("condition_raw_codes"))
+    if int(plan.get("country", -1)) != args.country:
+        raise SystemExit("ISSUED_PLAN_COUNTRY_MISMATCH")
+    defaults = default_paths(R, args.country, condition_subset)
+    if root_dir_arg is None:
+        args.root_dir = defaults["root_dir"]
+    if out_receipt_arg is None:
+        args.out_receipt = defaults["out_receipt"]
+    if condition_subset:
         recipe_id = f"SRC04_R13_C{args.country}_Q103_RECORDED_RESPONSE_CONDITIONAL_SUBSET_1_4@1"
     else:
         recipe_id = f"SRC04_R13_C{args.country}_Q103_RECORDED_RESPONSE_UNARY@1"
@@ -306,7 +326,7 @@ def main():
             "source_opened": False,
         },
         "s04_consumer": s04,
-        "runtime_only_prior_receipt": "receipts/SRC04_c8_q103_investigation_001.json",
+        "runtime_only_prior_receipt": f"receipts/SRC04_c{args.country}_q103_investigation_001.json",
     }
     _private_write(args.out_receipt, json.dumps(out, indent=2, sort_keys=True) + "\n")
     print(json.dumps({

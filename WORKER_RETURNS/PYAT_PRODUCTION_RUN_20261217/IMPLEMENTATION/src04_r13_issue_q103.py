@@ -77,15 +77,20 @@ def _write_private(path: pathlib.Path, data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def default_record_dir(root: pathlib.Path, country: int, condition_subset: bool) -> pathlib.Path:
+    suffix = "q103_subset" if condition_subset else "q103"
+    return root / f"records/c{country}_{suffix}_001"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--country", type=int, choices=sorted(COUNTRY_KEYS), default=8)
-    ap.add_argument("--output-dir", type=pathlib.Path, default=R / "records/c8_q103_001")
+    ap.add_argument("--output-dir", type=pathlib.Path, default=None)
     ap.add_argument("--condition-subset", action="store_true",
                     help="second workload: condition on substantive recorded q103 codes 1-4")
     args = ap.parse_args()
-    if args.country != 8:
-        raise SystemExit("FIRST_SCOPED_Q103_ISSUANCE_IS_COUNTRY_8_ONLY")
+    if args.output_dir is None:
+        args.output_dir = default_record_dir(R, args.country, args.condition_subset)
     cip = _load("tools.pyat_country_issued_packet", R / "operator/pyat_country_issued_packet_r5.py")
     if g.digest(PROVIDER) != PROVIDER_SHA:
         raise SystemExit("SRC04_PROVIDER_SHA_MISMATCH")
