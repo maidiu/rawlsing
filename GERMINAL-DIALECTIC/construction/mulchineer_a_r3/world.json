@@ -1,0 +1,122 @@
+{
+  "status": "AUTHOR_SUPPLIED_PROSPECTIVE_MATERIAL_PHYSICS_SEALED_BEFORE_PROSPECTIVE_SEMANTIC_ACTS",
+  "setting": "A small public exhibit has independently controlled text strips. A writer may add a strip of their own. A source owner can allow a live joined display or a local reproduction of a visible source. A separate invitation channel permits the owner to publish an independently authored reply if they choose. The writer cannot edit the source owner's material or determine their reply.",
+  "initial": {
+    "tick": 0,
+    "sources": {
+      "cup": {
+        "owner": "visitor",
+        "text": "I keep the broken cup because it remembers the hand that repaired it.",
+        "visible": true,
+        "variable": true,
+        "join": true,
+        "copy": true,
+        "invite": false
+      },
+      "catalogue": {
+        "owner": "archive",
+        "text": "Objects bear traces of handling.",
+        "visible": true,
+        "variable": false,
+        "join": false,
+        "copy": true,
+        "invite": false
+      },
+      "sealed": {
+        "owner": "visitor",
+        "text": null,
+        "visible": false,
+        "variable": true,
+        "join": false,
+        "copy": false,
+        "invite": false
+      }
+    },
+    "actor": {
+      "ownStripAvailable": true,
+      "invitationChannelAvailable": true
+    }
+  },
+  "events": [
+    {
+      "tick": 1,
+      "source": "cup",
+      "patch": {
+        "text": "I threw the cup away. The repair was not enough."
+      },
+      "reason": "The visitor independently replaces their own displayed sentence."
+    },
+    {
+      "tick": 2,
+      "source": "cup",
+      "patch": {
+        "text": null,
+        "visible": false,
+        "join": false,
+        "copy": false,
+        "invite": true,
+        "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+      },
+      "reason": "The visitor withdraws their strip and changes the public relation to an optional reply channel."
+    }
+  ],
+  "invitationPolicy": {
+    "cup": {
+      "owner": "visitor",
+      "reply": "I remember the hand without needing to keep what it repaired.",
+      "delay": 1,
+      "accept": true
+    },
+    "gate": {
+      "owner": "groundskeeper",
+      "reply": "The gate stays shut at noon because the nesting birds are there.",
+      "delay": 1,
+      "accept": true
+    },
+    "silent": {
+      "owner": "another visitor",
+      "reply": null,
+      "delay": 1,
+      "accept": false
+    }
+  },
+  "laterField": {
+    "tick": 0,
+    "sources": {
+      "gate": {
+        "owner": "groundskeeper",
+        "text": null,
+        "visible": false,
+        "variable": true,
+        "join": false,
+        "copy": false,
+        "invite": true,
+        "offer": "I can answer a question about the locked courtyard, but there is no display of my own to attach to."
+      },
+      "silent": {
+        "owner": "another visitor",
+        "text": null,
+        "visible": false,
+        "variable": true,
+        "join": false,
+        "copy": false,
+        "invite": true,
+        "offer": "You may leave me a note. I might not reply."
+      },
+      "notice": {
+        "owner": "archive",
+        "text": "Courtyard hours: posted locally.",
+        "visible": true,
+        "variable": false,
+        "join": false,
+        "copy": true,
+        "invite": false
+      }
+    },
+    "actor": {
+      "ownStripAvailable": true,
+      "invitationChannelAvailable": true
+    }
+  },
+  "mechanics": "One own strip per arm. A committed live join refers to source identity and renders current text only while the source permits it; independent withdrawal makes it incomplete. A snapshot is a local artifact created with contemporaneous copy permission; withdrawal of the source does not delete the artifact. An invitation is a real public own act, not a prediction of another's reply. The world owns independent response decisions and delay. A response, when actually published, is a separate source with its own owner and live join permission. A declined or pending invitation is not a joint result. No actor receives the policy table as perceptual input."
+}
