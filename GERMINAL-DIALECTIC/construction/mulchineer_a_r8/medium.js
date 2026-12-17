@@ -67,7 +67,7 @@ class Encounter{
  couple(acts){
   // A further material act actually consumes both own settled products.
   // This is inherited compositional material physics, not a psychological trait.
-  if(!this.spec.coupled||!this.spec.body&&this.spec.body===false)return {state:"blocked",reason:"no coupled material surface"};
+  if(!this.spec.coupled||this.spec.body===false)return {state:"blocked",reason:"no coupled material surface"};
   const actual=acts.map(a=>this.acts.find(x=>x.id===a.id));
   if(actual.some(x=>!x))return {state:"blocked",reason:"no actual own products"};
   const hand=actual.find(x=>["reach","reach_waiting"].includes(x.operation.op)&&x.effect.independent==="object passed back");
@@ -130,7 +130,7 @@ class Medium{
    need(actualCombined.inputs.every(actId=>leaves.some(id=>this.state.nodes[id].occurrences.some(o=>o.receipt===receipt.id&&o.act===actId))),"combined product did not actually consume the constituent acts");
    product={op:actualCombined.operation.op,origin:actualCombined.id,inputs:clone(actualCombined.inputs),effect:clone(actualCombined.effect)};
   }
-  const id=this.addNode({kind:"composition",children,person:receipt.person,origin:receipt.id,meaning,product});
+  const id=this.addNode({kind:"composition",children,person:receipt.person,origin:receipt.id,meaning,...(product?{product}:{})});
   this.state.roots.push(id);return id;
  }
  leaves(id){const n=this.state.nodes[id];need(n,"unknown node "+id);return n.kind==="constituent"?[id]:n.children.flatMap(x=>this.leaves(x));}
