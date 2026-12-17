@@ -1,0 +1,969 @@
+{
+  "initialSurface": {
+    "tick": 0,
+    "actor": {
+      "ownStripAvailable": true,
+      "invitationChannelAvailable": true
+    },
+    "sources": {
+      "cup": {
+        "owner": "visitor",
+        "text": "I keep the broken cup because it remembers the hand that repaired it.",
+        "visible": true,
+        "variable": true,
+        "join": true,
+        "copy": true,
+        "invite": false
+      },
+      "catalogue": {
+        "owner": "archive",
+        "text": "Objects bear traces of handling.",
+        "visible": true,
+        "variable": false,
+        "join": false,
+        "copy": true,
+        "invite": false
+      },
+      "sealed": {
+        "owner": "visitor",
+        "text": null,
+        "visible": false,
+        "variable": true,
+        "join": false,
+        "copy": false,
+        "invite": false
+      }
+    }
+  },
+  "j0": {
+    "construction": {
+      "form": "J",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "Some of the things we keep carry another person's work:",
+          "right": "I keep the broken cup because it remembers the hand that repaired it.",
+          "complete": true,
+          "kind": "reference",
+          "source": "cup"
+        }
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.left",
+          "kind": "made",
+          "text": "Some of the things we keep carry another person's work:",
+          "input": "I keep the broken cup because it remembers the hand that repaired it.",
+          "source": "cup"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "Some of the things we keep carry another person's work:",
+              "right": "I keep the broken cup because it remembers the hand that repaired it.",
+              "complete": true,
+              "kind": "reference",
+              "source": "cup"
+            }
+          }
+        }
+      ],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I keep the broken cup because it remembers the hand that repaired it.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "Some of the things we keep carry another person's work:",
+        "right": "I keep the broken cup because it remembers the hand that repaired it.",
+        "complete": true,
+        "kind": "reference",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Some of the things we keep carry another person's work:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "e0": {
+    "construction": {
+      "form": "E",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "An example of a repaired object carrying a memory:",
+          "right": "I keep the broken cup because it remembers the hand that repaired it.",
+          "complete": true,
+          "kind": "snapshot",
+          "source": "cup"
+        }
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.left",
+          "kind": "made",
+          "text": "An example of a repaired object carrying a memory:",
+          "input": "I keep the broken cup because it remembers the hand that repaired it.",
+          "source": "cup"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "An example of a repaired object carrying a memory:",
+              "right": "I keep the broken cup because it remembers the hand that repaired it.",
+              "complete": true,
+              "kind": "snapshot",
+              "source": "cup"
+            }
+          }
+        }
+      ],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I keep the broken cup because it remembers the hand that repaired it.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "An example of a repaired object carrying a memory:",
+        "right": "I keep the broken cup because it remembers the hand that repaired it.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "An example of a repaired object carrying a memory:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "snapshot",
+              "id": "cup",
+              "text": "I keep the broken cup because it remembers the hand that repaired it."
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "staticJ": {
+    "construction": {
+      "form": "J",
+      "result": {
+        "state": "blocked",
+        "reason": "reference unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I keep the broken cup because it remembers the hand that repaired it.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": null,
+      "acts": [],
+      "pending": []
+    }
+  },
+  "staticE": {
+    "construction": {
+      "form": "E",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "A label to retain for the collection:",
+          "right": "Objects bear traces of handling.",
+          "complete": true,
+          "kind": "snapshot",
+          "source": "catalogue"
+        }
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.left",
+          "kind": "made",
+          "text": "A label to retain for the collection:",
+          "input": "Objects bear traces of handling.",
+          "source": "catalogue"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "A label to retain for the collection:",
+              "right": "Objects bear traces of handling.",
+              "complete": true,
+              "kind": "snapshot",
+              "source": "catalogue"
+            }
+          }
+        }
+      ],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I keep the broken cup because it remembers the hand that repaired it.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "A label to retain for the collection:",
+        "right": "Objects bear traces of handling.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "catalogue"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "A label to retain for the collection:",
+              "input": "Objects bear traces of handling.",
+              "source": "catalogue"
+            },
+            "right": {
+              "kind": "snapshot",
+              "id": "catalogue",
+              "text": "Objects bear traces of handling."
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "changedBeforeOwnReprise": {
+    "j": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I threw the cup away. The repair was not enough.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "Some of the things we keep carry another person's work:",
+        "right": "I threw the cup away. The repair was not enough.",
+        "complete": true,
+        "kind": "reference",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Some of the things we keep carry another person's work:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        }
+      ],
+      "pending": []
+    },
+    "e": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I threw the cup away. The repair was not enough.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "An example of a repaired object carrying a memory:",
+        "right": "I keep the broken cup because it remembers the hand that repaired it.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "An example of a repaired object carrying a memory:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "snapshot",
+              "id": "cup",
+              "text": "I keep the broken cup because it remembers the hand that repaired it."
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "j1": {
+    "construction": {
+      "form": "J",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "What happens when keeping the thing is no longer enough?",
+          "right": "I threw the cup away. The repair was not enough.",
+          "complete": true,
+          "kind": "reference",
+          "source": "cup"
+        }
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.left",
+          "kind": "made",
+          "text": "What happens when keeping the thing is no longer enough?",
+          "input": "I threw the cup away. The repair was not enough.",
+          "source": "cup"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "What happens when keeping the thing is no longer enough?",
+              "right": "I threw the cup away. The repair was not enough.",
+              "complete": true,
+              "kind": "reference",
+              "source": "cup"
+            }
+          }
+        }
+      ],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": "I threw the cup away. The repair was not enough.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": false
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "What happens when keeping the thing is no longer enough?",
+        "right": "I threw the cup away. The repair was not enough.",
+        "complete": true,
+        "kind": "reference",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Some of the things we keep carry another person's work:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "What happens when keeping the thing is no longer enough?",
+              "input": "I threw the cup away. The repair was not enough.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "withdrawn": {
+    "j": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "What happens when keeping the thing is no longer enough?",
+        "right": null,
+        "complete": false,
+        "kind": "reference",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Some of the things we keep carry another person's work:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "What happens when keeping the thing is no longer enough?",
+              "input": "I threw the cup away. The repair was not enough.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        }
+      ],
+      "pending": []
+    },
+    "e": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "An example of a repaired object carrying a memory:",
+        "right": "I keep the broken cup because it remembers the hand that repaired it.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "An example of a repaired object carrying a memory:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "snapshot",
+              "id": "cup",
+              "text": "I keep the broken cup because it remembers the hand that repaired it."
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "oldJOnWithdrawal": {
+    "construction": {
+      "form": "J",
+      "result": {
+        "state": "blocked",
+        "reason": "reference unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "What happens when keeping the thing is no longer enough?",
+        "right": null,
+        "complete": false,
+        "kind": "reference",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Some of the things we keep carry another person's work:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "What happens when keeping the thing is no longer enough?",
+              "input": "I threw the cup away. The repair was not enough.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "cup"
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  },
+  "oldEOnWithdrawal": {
+    "construction": {
+      "form": "E",
+      "result": {
+        "state": "blocked",
+        "reason": "snapshot unavailable: x"
+      },
+      "trace": [],
+      "session": {}
+    },
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "cup": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+          },
+          "catalogue": {
+            "owner": "archive",
+            "text": "Objects bear traces of handling.",
+            "visible": true,
+            "variable": false,
+            "join": false,
+            "copy": true,
+            "invite": false
+          },
+          "sealed": {
+            "owner": "visitor",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "An example of a repaired object carrying a memory:",
+        "right": "I keep the broken cup because it remembers the hand that repaired it.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "cup"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "An example of a repaired object carrying a memory:",
+              "input": "I keep the broken cup because it remembers the hand that repaired it.",
+              "source": "cup"
+            },
+            "right": {
+              "kind": "snapshot",
+              "id": "cup",
+              "text": "I keep the broken cup because it remembers the hand that repaired it."
+            }
+          }
+        }
+      ],
+      "pending": []
+    }
+  }
+}

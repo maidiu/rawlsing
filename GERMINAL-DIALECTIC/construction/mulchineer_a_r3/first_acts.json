@@ -1,0 +1,63 @@
+{
+  "j0": {
+    "bindings": {
+      "x": "cup"
+    },
+    "made": {
+      "root.left": {
+        "input": "I keep the broken cup because it remembers the hand that repaired it.",
+        "text": "Some of the things we keep carry another person's work:"
+      }
+    }
+  },
+  "e0": {
+    "bindings": {
+      "x": "cup"
+    },
+    "made": {
+      "root.left": {
+        "input": "I keep the broken cup because it remembers the hand that repaired it.",
+        "text": "An example of a repaired object carrying a memory:"
+      }
+    }
+  },
+  "staticJ": {
+    "bindings": {
+      "x": "catalogue"
+    },
+    "made": {
+      "root.left": {
+        "input": "Objects bear traces of handling.",
+        "text": "An object can also carry the history of its handling:"
+      }
+    }
+  },
+  "staticE": {
+    "bindings": {
+      "x": "catalogue"
+    },
+    "made": {
+      "root.left": {
+        "input": "Objects bear traces of handling.",
+        "text": "A label to retain for the collection:"
+      }
+    }
+  },
+  "j1": {
+    "bindings": {
+      "x": "cup"
+    },
+    "made": {
+      "root.left": {
+        "input": "I threw the cup away. The repair was not enough.",
+        "text": "What happens when keeping the thing is no longer enough?"
+      }
+    }
+  },
+  "afterWithdrawal": {
+    "bindings": {
+      "x": "cup"
+    },
+    "made": {}
+  }
+}
