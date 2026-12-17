@@ -403,17 +403,33 @@ def investigate_prepared(path, receipt, preparation, pin, identity, cases, *, ho
     _rt(bool(cases) and callable(on_result), "ISSUED_INVESTIGATION_REQUIRED")
     wave = cases[0][2]
     _rt(all(w == wave for _, _, w in cases), "ISSUED_WAVE_DRIFT")
+    from PYAT_RECORDED_RESPONSE_PLAN import plan_from_workload, inject_recorded_index
     with CountryWorkloadSession(
         path, receipt, require_current=source_current,
         preparation_path=preparation, preparation_pin=pin, original_wave=wave,
         require_preparation_retention=retention_current,
         omit_preparation_group_plane=True, omit_preparation_occurrence_plane=True,
     ) as session:
+        original_repository = session._repository
         for index, (workload, resolver, _) in enumerate(cases):
             if before_case is not None and before_case(index, workload, resolver):
                 continue
+            plan = plan_from_workload(workload)
+            if plan is not None:
+                def patched_repository(source, projection, authorities, _plan=plan,
+                                       _orig=original_repository, _workload=workload):
+                    repo, release = _orig(source, projection, authorities)
+                    inject_recorded_index(repo, release, projection, _plan,
+                                          catalog_authorities=_workload.catalog.authorities)
+                    return repo, release
+                session._repository = patched_repository
+            else:
+                session._repository = original_repository
             t = time.monotonic()
-            executed = session.execute(workload, resolver, host=host, purpose=purpose)
+            try:
+                executed = session.execute(workload, resolver, host=host, purpose=purpose)
+            finally:
+                session._repository = original_repository
             _rt(executed.release_identity == identity and session.preparation_pin == pin,
                 "INVESTIGATIVE_RESTORE_IDENTITY_DRIFT")
             _rt(retention_current() is True and source_current() is True,

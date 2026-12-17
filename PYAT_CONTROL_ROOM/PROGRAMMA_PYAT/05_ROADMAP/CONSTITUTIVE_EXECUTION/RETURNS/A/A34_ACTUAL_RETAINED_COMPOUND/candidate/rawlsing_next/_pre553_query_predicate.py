@@ -367,6 +367,8 @@ def _leaf_match(
             if operator == "STATE_EQ":
                 result = result or coordinate.typed_state == node.get("typed_state")
             else:
+                if coordinate.typed_state != "OBSERVED_COORDINATE":
+                    raise UnresolvedConditionMember("non-observed coordinate state leaves value membership unresolved")
                 semantic = canonicalize(_semantic_value(coordinate))
                 result = result or semantic in values
         return result
