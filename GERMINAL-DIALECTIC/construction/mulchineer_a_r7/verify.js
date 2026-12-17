@@ -1,0 +1,11 @@
+"use strict";
+const fs=require("fs"),path=require("path");
+const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
+const json=n=>JSON.parse(read(n));
+const body=n=>new Function(read(n))();
+const sem=body("../mulchineer_a_r5/conjunction.js"),stock=json("../mulchineer_a_r5/closed_products.json"),r6=body("../mulchineer_a_r6/current.js");
+const a=body("../mulchineer_a_r6/exercise.js").exercise(r6,sem,{simple:stock.simple,differentiated:stock.differentiated},json("../mulchineer_a_r6/seed.json"),json("../mulchineer_a_r6/world.json"));
+if(JSON.stringify(a)!==JSON.stringify(json("../mulchineer_a_r6/result.json")))throw Error("R6 exact replay mismatch");
+const b=body("recruitment.js").exercise(body("../mulchineer_a_r3/runtime.js"),sem,stock,json("occasion.json"),json("world.json"));
+if(JSON.stringify(b)!==JSON.stringify(json("result.json")))throw Error("R7 exact replay mismatch");
+console.log("R6/R7 exact replay verified; supplied operative contact and current remain.");
