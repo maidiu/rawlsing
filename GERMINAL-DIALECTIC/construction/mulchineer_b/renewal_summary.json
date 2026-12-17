@@ -1,0 +1,492 @@
+{
+  "checks": [
+    {
+      "name": "prior frozen surface entrance",
+      "match": true
+    },
+    {
+      "name": "normal vs reversed matching own acts",
+      "match": true
+    },
+    {
+      "name": "normal vs reversed token exposure",
+      "match": true
+    },
+    {
+      "name": "equal physical support counts",
+      "match": true
+    },
+    {
+      "name": "opposite renewal operators",
+      "match": true
+    },
+    {
+      "name": "reversed renewal operators",
+      "match": true
+    },
+    {
+      "name": "same actor-visible replay state",
+      "match": true
+    },
+    {
+      "name": "passive matched exposures no operative renewal",
+      "match": true
+    },
+    {
+      "name": "proper conjunction renews",
+      "match": true
+    },
+    {
+      "name": "wrong conjunction does not renew",
+      "match": true
+    },
+    {
+      "name": "reverse history changes actual renewal",
+      "match": true
+    },
+    {
+      "name": "cold cue not start",
+      "match": true
+    },
+    {
+      "name": "late cue not resurrect dead activity",
+      "match": true
+    },
+    {
+      "name": "bodily block prevents renewal",
+      "match": true
+    },
+    {
+      "name": "cut learned operator",
+      "match": true
+    },
+    {
+      "name": "mutual renewal without new starts",
+      "match": true
+    },
+    {
+      "name": "mutual renewal persists local activity",
+      "match": true
+    },
+    {
+      "name": "cut one productive route collapses both",
+      "match": true
+    },
+    {
+      "name": "capture of material product collapses both",
+      "match": true
+    },
+    {
+      "name": "independent refusal collapses both",
+      "match": true
+    },
+    {
+      "name": "different acquired context can obstruct cycle",
+      "match": true
+    },
+    {
+      "name": "different current can obstruct cycle",
+      "match": true
+    },
+    {
+      "name": "finite expenditure bounds reproduction",
+      "match": true
+    },
+    {
+      "name": "exact replay sustains despite severed live route",
+      "match": true
+    },
+    {
+      "name": "all resource balances",
+      "match": true
+    }
+  ],
+  "gain": [
+    [
+      0.66666667,
+      0
+    ],
+    [
+      0,
+      0.66666667
+    ]
+  ],
+  "revGain": [
+    [
+      0,
+      0.66666667
+    ],
+    [
+      0.66666667,
+      0
+    ]
+  ],
+  "balancedGain": [
+    [
+      0.33333334,
+      0.33333334
+    ],
+    [
+      0.33333334,
+      0.33333334
+    ]
+  ],
+  "probes": {
+    "correct": [
+      100,
+      0
+    ],
+    "wrong": [
+      60,
+      0
+    ],
+    "reversed": [
+      60,
+      0
+    ],
+    "cold": [
+      0,
+      0
+    ],
+    "delayed": [
+      36,
+      0
+    ],
+    "blocked": [
+      60,
+      0
+    ],
+    "balanced": [
+      80.0000001,
+      0
+    ],
+    "cut": [
+      60,
+      0
+    ]
+  },
+  "arms": {
+    "live": {
+      "emissions": [
+        12,
+        12
+      ],
+      "final": [
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 22.2,
+          "spent": {
+            "start": 1,
+            "emit": 12,
+            "physical": 0,
+            "learned": 4.8
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 22.2,
+          "spent": {
+            "start": 1,
+            "emit": 12,
+            "physical": 0,
+            "learned": 4.8
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "cutA": {
+      "emissions": [
+        8,
+        6
+      ],
+      "final": [
+        [
+          4.6656,
+          0
+        ],
+        [
+          1.679616,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 28.6,
+          "spent": {
+            "start": 1,
+            "emit": 8,
+            "physical": 0,
+            "learned": 2.4
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 31.4,
+          "spent": {
+            "start": 1,
+            "emit": 6,
+            "physical": 0,
+            "learned": 1.6
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "captureB": {
+      "emissions": [
+        6,
+        8
+      ],
+      "final": [
+        [
+          1.679616,
+          0
+        ],
+        [
+          4.6656,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 31.4,
+          "spent": {
+            "start": 1,
+            "emit": 6,
+            "physical": 0,
+            "learned": 1.6
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 28.6,
+          "spent": {
+            "start": 1,
+            "emit": 8,
+            "physical": 0,
+            "learned": 2.4
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "refusal": {
+      "emissions": [
+        6,
+        4
+      ],
+      "final": [
+        [
+          1.679616,
+          0
+        ],
+        [
+          4.6656,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 31.4,
+          "spent": {
+            "start": 1,
+            "emit": 6,
+            "physical": 0,
+            "learned": 1.6
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 32.6,
+          "spent": {
+            "start": 1,
+            "emit": 4,
+            "physical": 0,
+            "learned": 2.4
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "reversedB": {
+      "emissions": [
+        4,
+        2
+      ],
+      "final": [
+        [
+          0.60466176,
+          0
+        ],
+        [
+          0.21767824,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 34.2,
+          "spent": {
+            "start": 1,
+            "emit": 4,
+            "physical": 0,
+            "learned": 0.8
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 37,
+          "spent": {
+            "start": 1,
+            "emit": 2,
+            "physical": 0,
+            "learned": 0
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "differentCurrent": {
+      "emissions": [
+        2,
+        2
+      ],
+      "final": [
+        [
+          0.21767824,
+          0
+        ],
+        [
+          0,
+          0.21767824
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 37,
+          "spent": {
+            "start": 1,
+            "emit": 2,
+            "physical": 0,
+            "learned": 0
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 37,
+          "spent": {
+            "start": 1,
+            "emit": 2,
+            "physical": 0,
+            "learned": 0
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "resourceLimit": {
+      "emissions": [
+        3,
+        3
+      ],
+      "final": [
+        [
+          1.0077696,
+          0
+        ],
+        [
+          1.0077696,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 6,
+          "remaining": 0.8,
+          "spent": {
+            "start": 1,
+            "emit": 3,
+            "physical": 0,
+            "learned": 1.2
+          },
+          "residual": 0
+        },
+        {
+          "initial": 6,
+          "remaining": 0.8,
+          "spent": {
+            "start": 1,
+            "emit": 3,
+            "physical": 0,
+            "learned": 1.2
+          },
+          "residual": 0
+        }
+      ]
+    },
+    "replayAfterCut": {
+      "emissions": [
+        12,
+        12
+      ],
+      "final": [
+        [
+          100,
+          0
+        ],
+        [
+          100,
+          0
+        ]
+      ],
+      "accounts": [
+        {
+          "initial": 40,
+          "remaining": 22.2,
+          "spent": {
+            "start": 1,
+            "emit": 12,
+            "physical": 0,
+            "learned": 4.8
+          },
+          "residual": 0
+        },
+        {
+          "initial": 40,
+          "remaining": 22.2,
+          "spent": {
+            "start": 1,
+            "emit": 12,
+            "physical": 0,
+            "learned": 4.8
+          },
+          "residual": 0
+        }
+      ]
+    }
+  },
+  "deterministic": true,
+  "seedBlob": "88ff7ee0e8cb8ed31ad82287dcc1ae3a7aa57182"
+}
