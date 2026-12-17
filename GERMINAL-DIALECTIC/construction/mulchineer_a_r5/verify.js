@@ -1,0 +1,13 @@
+"use strict";
+const fs=require("fs"),path=require("path");
+const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
+const json=n=>JSON.parse(read(n));
+const body=n=>new Function(read(n))();
+const api=body("../mulchineer_a_r3/runtime.js"),prior=json("../mulchineer_a_r3/reconstituted.json");
+const sem4=body("../mulchineer_a_r4/semantic.js"),f4=json("../mulchineer_a_r4/formation.json"),m4=json("../mulchineer_a_r4/material.json");
+const out4=body("../mulchineer_a_r4/exercise.js").exercise(sem4,api,f4,m4,prior);
+api.requireThat(JSON.stringify(out4)===JSON.stringify(json("../mulchineer_a_r4/result.json")),"R4 replay");
+const sem5=body("conjunction.js"),f5=json("closed_products.json"),m5=json("material.json");
+const out5=body("exercise.js").exercise(sem5,api,f5,m5,prior);
+api.requireThat(JSON.stringify(out5)===JSON.stringify(json("result.json")),"R5 replay");
+console.log("R4/R5 exact replay verified.");

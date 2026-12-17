@@ -1,0 +1,508 @@
+{
+  "simple": {
+    "production": {
+      "state": "made",
+      "source": "cup-closed",
+      "mapping": {
+        "remember": "practice",
+        "keep": "press"
+      },
+      "openOrigins": {},
+      "expression": {
+        "op": "question",
+        "args": [
+          {
+            "op": "without",
+            "args": [
+              {
+                "op": "continue",
+                "args": [
+                  {
+                    "term": "practice"
+                  }
+                ]
+              },
+              {
+                "term": "press"
+              }
+            ]
+          }
+        ]
+      },
+      "text": "Can learning letterpress together continue without using the shared press?"
+    },
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "Can learning letterpress together continue without using the shared press?",
+          "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop.",
+          "source": "press"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "press",
+              "text": "Can learning letterpress together continue without using the shared press?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "press",
+            "text": "Can learning letterpress together continue without using the shared press?",
+            "tick": 0,
+            "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "press": {
+            "owner": "workshop caretaker",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "press",
+            "text": "Can learning letterpress together continue without using the shared press?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "Can learning letterpress together continue without using the shared press?",
+          "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "Can learning letterpress together continue without using the shared press?",
+              "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "press",
+            "text": "Can learning letterpress together continue without using the shared press?",
+            "tick": 0,
+            "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "press": {
+            "owner": "workshop caretaker",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          },
+          "reply-q1": {
+            "owner": "workshop caretaker",
+            "text": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "Can learning letterpress together continue without using the shared press?",
+        "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "press",
+            "text": "Can learning letterpress together continue without using the shared press?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Can learning letterpress together continue without using the shared press?",
+              "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop.",
+              "source": "press"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  },
+  "differentiated": {
+    "production": {
+      "state": "made",
+      "source": "swifts-closed",
+      "mapping": {
+        "watch": "practice",
+        "opening": "press"
+      },
+      "openOrigins": {
+        "new1": {
+          "sourceTerm": "encounter",
+          "label": "sensory encounter with the birds"
+        },
+        "new2": {
+          "sourceTerm": "streetHearing",
+          "label": "hearing the swifts from the street"
+        },
+        "new3": {
+          "sourceTerm": "together",
+          "label": "neighbours gathering in the courtyard to watch the birds together"
+        }
+      },
+      "expression": {
+        "op": "question",
+        "args": [
+          {
+            "op": "differentiated_under_loss",
+            "args": [
+              {
+                "term": "practice"
+              },
+              {
+                "term": "press"
+              },
+              {
+                "op": "continues_through",
+                "args": [
+                  {
+                    "open": "new1",
+                    "from": "encounter"
+                  },
+                  {
+                    "open": "new2",
+                    "from": "streetHearing"
+                  }
+                ]
+              },
+              {
+                "op": "blocked",
+                "args": [
+                  {
+                    "open": "new3",
+                    "from": "together"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?"
+    },
+    "first": {
+      "form": "J2",
+      "result": {
+        "state": "waiting",
+        "request": "q1"
+      },
+      "trace": [
+        {
+          "op": "make",
+          "path": "root.0.input",
+          "kind": "made",
+          "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+          "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop.",
+          "source": "press"
+        },
+        {
+          "op": "request",
+          "sent": {
+            "state": "sent",
+            "request": {
+              "id": "q1",
+              "target": "press",
+              "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+              "tick": 0
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "press",
+            "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+            "tick": 0,
+            "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          }
+        }
+      }
+    },
+    "before": {
+      "surface": {
+        "tick": 0,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "press": {
+            "owner": "workshop caretaker",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          }
+        }
+      },
+      "display": null,
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "press",
+            "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+            "tick": 0
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "pending",
+          "replyId": null
+        }
+      ]
+    },
+    "second": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+          "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+              "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "press",
+            "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+            "tick": 0,
+            "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          }
+        }
+      }
+    },
+    "after": {
+      "surface": {
+        "tick": 1,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "press": {
+            "owner": "workshop caretaker",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+          },
+          "reply-q1": {
+            "owner": "workshop caretaker",
+            "text": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+        "right": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "press",
+            "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+            "tick": 0
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 1,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "While using the shared press is unavailable, what of learning letterpress together could continue through a different means, and what part cannot presently continue?",
+              "input": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop.",
+              "source": "press"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    }
+  },
+  "noConnection": {
+    "state": "unbound",
+    "mappings": []
+  }
+}
