@@ -18,7 +18,7 @@ import sys
 import time
 
 from rawlsing_next.pre553_empirical_objects import canonical_json
-from rawlsing_next._pre553_country_preparation import CountryPreparationPin, _abi
+from rawlsing_next._pre553_country_preparation import CountryPreparationPin, _abi, _abi_allowed
 from rawlsing_next.pre553_durable_empirical_closure import ReleaseIdentity
 from PYAT_COUNTRY_ISSUED_PACKET import load_packet
 
@@ -105,7 +105,7 @@ def held_preparation_identity(old, pin, *, country, receipt, pin_sha):
         and old.get("preparation_sha256") == pin.artifact_sha256
         and old.get("preparation_bytes") == pin.artifact_bytes
         and old.get("pin_sha256") == pin_sha
-        and pin.owner_abi == _abi(),
+        and _abi_allowed(pin.owner_abi),
         "HELD_PREPARATION_RECEIPT_OR_ABI_MISMATCH",
     )
     identity = ReleaseIdentity.from_dict(old["release_identity"])

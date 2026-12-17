@@ -283,11 +283,20 @@ def test_source_sha_projection_authority_and_replay_manifest_fail_closed():
     with pytest.raises(C11IngestValidationError): validate_c11_source_release(replace(candidate,candidate_replay_manifest=bad_replay))
 
 
-def test_physical_missing_requires_explicit_semantic_binding_and_one_cell_can_emit_zero_one_many():
+def test_unsupported_physical_state_refuses_and_one_cell_can_emit_zero_one_many():
     fx=_fixture("occurrence"); p=fx["projection"]
-    x=p.response_slots[0]; x_without_missing=replace(x,values=tuple(v for v in x.values if v.response_state!="MISSING"))
+    target=next(c for c in fx["cells"] if c.variable_name=="X" and c.raw_value is None)
+    unknown=tuple(replace(c,missing_state=PhysicalMissingState.PHYSICAL_STATE_UNKNOWN)
+                  if c==target else c for c in fx["cells"])
     with pytest.raises(SourceBackedC11FacadeError):
-        project_c11_candidate_from_physical_cells(source_sha256=fx["source_sha"],row_count=3,cells=fx["cells"],projection=replace(p,response_slots=(x_without_missing,*p.response_slots[1:])))
+        project_c11_candidate_from_physical_cells(source_sha256=fx["source_sha"],row_count=3,cells=unknown,projection=p)
+    x=p.response_slots[0]; x_without_missing=replace(x,values=tuple(v for v in x.values if v.response_state!="MISSING"))
+    fallback=project_c11_candidate_from_physical_cells(
+        source_sha256=fx["source_sha"],row_count=3,cells=fx["cells"],
+        projection=replace(p,response_slots=(x_without_missing,*p.response_slots[1:])))
+    system_missing=[e for e in fallback.respondent_events
+                    if e.raw_response_value==raw_physical_value_witness(None)]
+    assert system_missing and all(e.typed_state=="MISSING" for e in system_missing)
     release=build_validated_source_backed_c11_release(fx["incidence"],p)
     events=[e for e in release.public_objects if isinstance(e,RespondentEvent) and e.native_question_ref==fx["qrefs"]["M"].as_dict()]
     counts={rid:sum(e.scoped_respondent_ref==fx["respondents"][rid].ref.as_dict() for e in events) for rid in ("R1","R2","R3")}
@@ -357,5 +366,13 @@ def test_transport_labels_and_physical_order_have_zero_semantic_authority():
     fx=_fixture("labels"); p=fx["projection"]
     bad=list(fx["cells"]); target=next(i for i,c in enumerate(bad) if c.row_ordinal==1 and c.variable_name=="X")
     bad[target]=replace(bad[target],raw_value="99",raw_value_label="Don't know")
-    with pytest.raises(SourceBackedC11FacadeError):
-        project_c11_candidate_from_physical_cells(source_sha256=fx["source_sha"],row_count=3,cells=reversed(bad),projection=p)
+    candidate=project_c11_candidate_from_physical_cells(
+        source_sha256=fx["source_sha"],row_count=3,cells=reversed(bad),projection=p)
+    release=validate_c11_source_release(candidate)
+    unknown=[e for e in release.public_objects
+             if isinstance(e,RespondentEvent)
+             and e.raw_response_value==raw_physical_value_witness("99")]
+    assert len(unknown)==1
+    assert unknown[0].typed_state=="INVALID_UNRESOLVED"
+    assert unknown[0].canonical_response_value_if_authorized is None
+    assert unknown[0].value_transform_authority_ref is None

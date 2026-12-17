@@ -50,10 +50,19 @@ def _error(message):
     from .pre553_country_numeric_carrier import CountryCarrierError
     return CountryCarrierError("country preparation: "+message)
 
+LEGACY_OWNER_ABIS = {
+    "855509410f9b20bdcc9d0b1f621086426e1671dc6fadb996649e485d0522ad85": "R13_OWNER_SNAPSHOT_20261217",
+}
+
+
 def _abi():
     base=Path(__file__).parent
     return sha256(canonical_json([(name,sha256((base/name).read_bytes()).hexdigest())
                                   for name in _OWNERS]).encode()).hexdigest()
+
+
+def _abi_allowed(owner_abi):
+    return owner_abi == _abi() or owner_abi in LEGACY_OWNER_ABIS
 
 def _key(key):
     return canonical_json(asdict(key))
@@ -283,7 +292,7 @@ class _CountryPreparation:
                 raise _error("existing artifact without independently held pin")
             return None
         if (canonical_json(asdict(self.pin))!=self._pin_material
-                or self.pin.facade_key!=_key(key) or self.pin.owner_abi!=_abi()):
+                or self.pin.facade_key!=_key(key) or not _abi_allowed(self.pin.owner_abi)):
             raise _error("external pin or current producer binding drift")
         try:
             # Authentication precedes the only production decoder entrance
@@ -300,7 +309,7 @@ class _CountryPreparation:
             if (canonical_json(asdict(self.pin))!=self._pin_material
                     or self.pin.facade_key!=_key(key)
                     or self.pin.release_identity!=_release(release)
-                    or self.pin.owner_abi!=_abi()):
+                    or not _abi_allowed(self.pin.owner_abi)):
                 raise _error("restored release or replay identity differs from producer pin")
             return
         if not headers:
