@@ -18,13 +18,25 @@ from types import MappingProxyType
 from typing import Any, Iterable, Mapping, Sequence
 
 from rawlsing_next.pre553_c11_repository import C11Repository
-from rawlsing_next.pre553_empirical_authority import (
-    AuthorityRegistry,
-    Pre553AuthorityError,
-    require_positive_authority,
-    require_positive_authority_for_sources,
-    validate_authority_snapshot,
-)
+try:
+    from rawlsing_next.pre553_empirical_authority import (
+        AuthorityRegistry,
+        Pre553AuthorityError,
+        require_positive_authority,
+        require_positive_authority_for_sources,
+        validate_authority_snapshot,
+    )
+except ImportError:
+    from rawlsing_next.pre553_empirical_authority import (
+        AuthorityRegistry,
+        Pre553AuthorityError,
+        require_positive_authority,
+        validate_authority_snapshot,
+    )
+    from rawlsing_next.r13_authority_compat import require_positive_authority_for_sources
+    from rawlsing_next import pre553_empirical_authority as _authority_owner
+    if not hasattr(_authority_owner, "require_positive_authority_for_sources"):
+        _authority_owner.require_positive_authority_for_sources = require_positive_authority_for_sources
 from rawlsing_next.pre553_empirical_objects import (
     AuthorityRef,
     AuthoritySnapshot,
