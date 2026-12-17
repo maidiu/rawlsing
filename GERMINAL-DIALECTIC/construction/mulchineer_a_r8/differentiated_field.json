@@ -1,0 +1,68 @@
+{
+  "scope": "Same physical field in before/after forks of the persistent medium; probes do not enter formative history. Mara provided the positive formative receipt; Jon and father did not. Neither is named in the new branch as an exception or target of recovery.",
+  "scenes": [
+    {
+      "id": "different-jon",
+      "person": "Jon",
+      "object": "cloth-ball",
+      "place": "hall",
+      "hand": {
+        "incoming": true,
+        "wait": true,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "plain-jon",
+      "person": "Jon",
+      "object": "cloth-ball",
+      "place": "hall",
+      "hand": {
+        "incoming": true,
+        "wait": false,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "different-home",
+      "person": "father",
+      "object": "rubber-ring",
+      "place": "home-floor",
+      "hand": {
+        "incoming": true,
+        "wait": true,
+        "response": "exchange"
+      },
+      "voice": {
+        "motif": "low-two-note-call",
+        "accept": true
+      },
+      "coupled": {
+        "accept": true
+      }
+    },
+    {
+      "id": "different-mara",
+      "person": "Mara",
+      "object": "blue-block",
+      "place": "garden",
+      "hand": {
+        "incoming": true,
+        "wait": true,
+        "response": "exchange"
+      }
+    },
+    {
+      "id": "different-unfamiliar",
+      "person": "unfamiliar-Y",
+      "object": "spool",
+      "place": "street",
+      "hand": {
+        "incoming": true,
+        "wait": true,
+        "response": "grip",
+        "release": false
+      }
+    }
+  ]
+}
