@@ -1,0 +1,199 @@
+{
+  "checks": [
+    {
+      "name": "punctate failed reproduction",
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "continuity second generation",
+      "actual": [
+        0,
+        1
+      ],
+      "expected": [
+        0,
+        1
+      ],
+      "match": true
+    },
+    {
+      "name": "long gap blocks acquisition",
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "blocked exercise",
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "withheld",
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "refused",
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "alias",
+      "actual": [
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "same actor-visible cue from external source",
+      "actual": [
+        0,
+        1,
+        null
+      ],
+      "expected": [
+        0,
+        1,
+        null
+      ],
+      "match": true
+    },
+    {
+      "name": "cut entrance",
+      "actual": 0,
+      "expected": 0,
+      "match": true
+    },
+    {
+      "name": "finite local carry fades",
+      "actual": null,
+      "expected": null,
+      "match": true
+    }
+  ],
+  "arms": {
+    "punctate": {
+      "settled": 16,
+      "continued": 2,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    },
+    "continuing": {
+      "settled": 16,
+      "continued": 16,
+      "probes": [
+        0,
+        1,
+        null
+      ]
+    },
+    "long_gap": {
+      "settled": 16,
+      "continued": 2,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    },
+    "motor_block": {
+      "settled": 16,
+      "continued": 0,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    },
+    "refusal": {
+      "settled": 0,
+      "continued": 16,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    },
+    "withheld": {
+      "settled": 16,
+      "continued": 16,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    },
+    "aliased": {
+      "settled": 16,
+      "continued": 16,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    },
+    "external_same": {
+      "settled": 16,
+      "continued": 16,
+      "probes": [
+        0,
+        1,
+        null
+      ]
+    },
+    "cut_tone": {
+      "settled": 0,
+      "continued": 0,
+      "probes": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  "deterministic": true,
+  "seedPin": "e5854d1beb154c549e34dee0b8ddd3d453c37cd4"
+}
