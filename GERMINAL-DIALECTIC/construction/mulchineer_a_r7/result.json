@@ -1,0 +1,1386 @@
+{
+  "live": {
+    "initialAct": {
+      "state": "settled",
+      "visible": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      }
+    },
+    "sheets": [
+      {
+        "id": "sheet-0",
+        "tick": 0,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      },
+      {
+        "id": "sheet-1",
+        "tick": 1,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "tick": 0,
+        "kind": "actual_contact",
+        "printed": "sheet-0",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-0"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      },
+      {
+        "tick": 1,
+        "kind": "actual_contact",
+        "printed": "sheet-1",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-1"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [
+          {
+            "prior-own-publication": "sheet-1",
+            "cup": "radio"
+          }
+        ],
+        "fullHistoryMatch": []
+      }
+    ],
+    "inscriptions": [
+      {
+        "kind": "actual_opening",
+        "tick": 1,
+        "occasion": "J2",
+        "semanticSource": "swifts-closed",
+        "target": "radio",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "rehearsal",
+            "opening": "booth"
+          },
+          "openOrigins": {
+            "new1": {
+              "sourceTerm": "encounter",
+              "label": "sensory encounter with the birds"
+            },
+            "new2": {
+              "sourceTerm": "streetHearing",
+              "label": "hearing the swifts from the street"
+            },
+            "new3": {
+              "sourceTerm": "together",
+              "label": "neighbours gathering in the courtyard to watch the birds together"
+            }
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "rehearsal"
+                  },
+                  {
+                    "term": "booth"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?"
+        },
+        "first": {
+          "form": "J2",
+          "result": {
+            "state": "waiting",
+            "request": "q1"
+          },
+          "trace": [
+            {
+              "op": "make",
+              "path": "root.0.input",
+              "kind": "made",
+              "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+              "source": "radio"
+            },
+            {
+              "op": "request",
+              "sent": {
+                "state": "sent",
+                "request": {
+                  "id": "q1",
+                  "target": "radio",
+                  "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+                  "tick": 1
+                }
+              }
+            }
+          ],
+          "session": {
+            "requests": {
+              "q": {
+                "id": "q1",
+                "target": "radio",
+                "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+                "tick": 1,
+                "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+              }
+            }
+          }
+        }
+      }
+    ],
+    "resumed": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+          "right": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+              "right": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "radio",
+            "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+            "tick": 1,
+            "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          }
+        }
+      }
+    },
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "radio": {
+            "owner": "radio coordinator",
+            "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          },
+          "other": {
+            "owner": "another maker",
+            "text": "I can answer questions about a different practice.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "I can answer questions about a different practice."
+          },
+          "reply-q1": {
+            "owner": "radio coordinator",
+            "text": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+        "right": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Notes on the community radio theatre:",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "radio"
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "radio",
+            "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+            "tick": 1
+          }
+        },
+        {
+          "tick": 2,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 2,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    },
+    "availableHistory": [
+      "J2",
+      "swifts-closed"
+    ]
+  },
+  "snapshot": {
+    "initialAct": {
+      "state": "settled",
+      "visible": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "radio"
+      }
+    },
+    "sheets": [
+      {
+        "id": "sheet-0",
+        "tick": 0,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "snapshot",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "snapshot",
+          "id": "radio",
+          "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected."
+        }
+      },
+      {
+        "id": "sheet-1",
+        "tick": 1,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "snapshot",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "snapshot",
+          "id": "radio",
+          "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected."
+        }
+      }
+    ],
+    "trace": [
+      {
+        "tick": 0,
+        "kind": "actual_contact",
+        "printed": "sheet-0",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      },
+      {
+        "tick": 1,
+        "kind": "actual_contact",
+        "printed": "sheet-1",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      }
+    ],
+    "inscriptions": [],
+    "resumed": null,
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "radio": {
+            "owner": "radio coordinator",
+            "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          },
+          "other": {
+            "owner": "another maker",
+            "text": "I can answer questions about a different practice.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "I can answer questions about a different practice."
+          }
+        }
+      },
+      "display": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "snapshot",
+        "source": "radio"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Notes on the community radio theatre:",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "snapshot",
+              "id": "radio",
+              "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected."
+            }
+          }
+        }
+      ],
+      "pending": []
+    },
+    "availableHistory": [
+      "J2",
+      "swifts-closed"
+    ]
+  },
+  "withdrawn": {
+    "initialAct": {
+      "state": "settled",
+      "visible": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      }
+    },
+    "sheets": [
+      {
+        "id": "sheet-0",
+        "tick": 0,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      },
+      {
+        "id": "sheet-1",
+        "tick": 1,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": null,
+          "complete": false,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "tick": 0,
+        "kind": "actual_contact",
+        "printed": "sheet-0",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-0"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      },
+      {
+        "tick": 1,
+        "kind": "actual_contact",
+        "printed": "sheet-1",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-1"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "unavailable",
+              "args": [
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "incomplete",
+              "args": [
+                {
+                  "term": "sheet-1"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [
+          {
+            "prior-own-publication": "sheet-1",
+            "cup": "radio"
+          }
+        ],
+        "fullHistoryMatch": [
+          {
+            "prior-own-publication": "sheet-1",
+            "cup": "radio"
+          }
+        ]
+      }
+    ],
+    "inscriptions": [
+      {
+        "kind": "actual_opening",
+        "tick": 1,
+        "occasion": "J2",
+        "semanticSource": "swifts-closed",
+        "target": "radio",
+        "production": {
+          "state": "made",
+          "source": "swifts-closed",
+          "mapping": {
+            "watch": "rehearsal",
+            "opening": "booth"
+          },
+          "openOrigins": {
+            "new1": {
+              "sourceTerm": "encounter",
+              "label": "sensory encounter with the birds"
+            },
+            "new2": {
+              "sourceTerm": "streetHearing",
+              "label": "hearing the swifts from the street"
+            },
+            "new3": {
+              "sourceTerm": "together",
+              "label": "neighbours gathering in the courtyard to watch the birds together"
+            }
+          },
+          "expression": {
+            "op": "question",
+            "args": [
+              {
+                "op": "differentiated_under_loss",
+                "args": [
+                  {
+                    "term": "rehearsal"
+                  },
+                  {
+                    "term": "booth"
+                  },
+                  {
+                    "op": "continues_through",
+                    "args": [
+                      {
+                        "open": "new1",
+                        "from": "encounter"
+                      },
+                      {
+                        "open": "new2",
+                        "from": "streetHearing"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "blocked",
+                    "args": [
+                      {
+                        "open": "new3",
+                        "from": "together"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?"
+        },
+        "first": {
+          "form": "J2",
+          "result": {
+            "state": "waiting",
+            "request": "q1"
+          },
+          "trace": [
+            {
+              "op": "make",
+              "path": "root.0.input",
+              "kind": "made",
+              "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+              "source": "radio"
+            },
+            {
+              "op": "request",
+              "sent": {
+                "state": "sent",
+                "request": {
+                  "id": "q1",
+                  "target": "radio",
+                  "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+                  "tick": 1
+                }
+              }
+            }
+          ],
+          "session": {
+            "requests": {
+              "q": {
+                "id": "q1",
+                "target": "radio",
+                "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+                "tick": 1,
+                "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+              }
+            }
+          }
+        }
+      }
+    ],
+    "resumed": {
+      "form": "J2",
+      "result": {
+        "state": "settled",
+        "visible": {
+          "left": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+          "right": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+          "complete": true,
+          "kind": "reference",
+          "source": "reply-q1"
+        }
+      },
+      "trace": [
+        {
+          "op": "receive",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "op": "compose",
+          "settled": {
+            "state": "settled",
+            "visible": {
+              "left": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+              "right": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+              "complete": true,
+              "kind": "reference",
+              "source": "reply-q1"
+            }
+          }
+        }
+      ],
+      "session": {
+        "requests": {
+          "q": {
+            "id": "q1",
+            "target": "radio",
+            "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+            "tick": 1,
+            "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          }
+        }
+      }
+    },
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "radio": {
+            "owner": "radio coordinator",
+            "text": null,
+            "visible": false,
+            "variable": true,
+            "join": false,
+            "copy": false,
+            "invite": true,
+            "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          },
+          "other": {
+            "owner": "another maker",
+            "text": "I can answer questions about a different practice.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "I can answer questions about a different practice."
+          },
+          "reply-q1": {
+            "owner": "radio coordinator",
+            "text": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": false,
+            "invite": false
+          }
+        }
+      },
+      "display": {
+        "left": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+        "right": "Some members still annotate scripts separately, but collective timing practice has stopped until the booth opens.",
+        "complete": true,
+        "kind": "reference",
+        "source": "reply-q1"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Notes on the community radio theatre:",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "radio"
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "kind": "send",
+          "request": {
+            "id": "q1",
+            "target": "radio",
+            "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+            "tick": 1
+          }
+        },
+        {
+          "tick": 2,
+          "kind": "independent_reply",
+          "request": "q1",
+          "source": "reply-q1"
+        },
+        {
+          "tick": 2,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "reply-q1"
+            }
+          }
+        }
+      ],
+      "pending": [
+        {
+          "id": "q1",
+          "state": "answered",
+          "replyId": "reply-q1"
+        }
+      ]
+    },
+    "availableHistory": [
+      "J2",
+      "swifts-closed"
+    ]
+  },
+  "bodyCut": {
+    "initialAct": {
+      "state": "settled",
+      "visible": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      }
+    },
+    "sheets": [
+      {
+        "id": "sheet-0",
+        "tick": 0,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "tick": 0,
+        "kind": "actual_contact",
+        "printed": "sheet-0",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-0"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      },
+      {
+        "tick": 1,
+        "kind": "actual_contact",
+        "printed": null,
+        "present": {
+          "accessible": false,
+          "facts": []
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      }
+    ],
+    "inscriptions": [],
+    "resumed": null,
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": false,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "radio": {
+            "owner": "radio coordinator",
+            "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          },
+          "other": {
+            "owner": "another maker",
+            "text": "I can answer questions about a different practice.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "I can answer questions about a different practice."
+          }
+        }
+      },
+      "display": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Notes on the community radio theatre:",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "radio"
+            }
+          }
+        }
+      ],
+      "pending": []
+    },
+    "availableHistory": [
+      "J2",
+      "swifts-closed"
+    ]
+  },
+  "occasionCut": {
+    "initialAct": {
+      "state": "settled",
+      "visible": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      }
+    },
+    "sheets": [
+      {
+        "id": "sheet-0",
+        "tick": 0,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      },
+      {
+        "id": "sheet-1",
+        "tick": 1,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      }
+    ],
+    "trace": [],
+    "inscriptions": [],
+    "resumed": null,
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "radio": {
+            "owner": "radio coordinator",
+            "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          },
+          "other": {
+            "owner": "another maker",
+            "text": "I can answer questions about a different practice.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "I can answer questions about a different practice."
+          }
+        }
+      },
+      "display": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Notes on the community radio theatre:",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "radio"
+            }
+          }
+        }
+      ],
+      "pending": []
+    },
+    "availableHistory": [
+      "swifts-closed"
+    ]
+  },
+  "coactive": {
+    "initialAct": {
+      "state": "settled",
+      "visible": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      }
+    },
+    "sheets": [
+      {
+        "id": "sheet-0",
+        "tick": 0,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      },
+      {
+        "id": "sheet-1",
+        "tick": 1,
+        "display": {
+          "left": "Notes on the community radio theatre:",
+          "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+          "complete": true,
+          "kind": "reference",
+          "source": "radio"
+        },
+        "operand": {
+          "kind": "reference",
+          "id": "radio"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "tick": 0,
+        "kind": "actual_contact",
+        "printed": "sheet-0",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-0"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [],
+        "fullHistoryMatch": []
+      },
+      {
+        "tick": 1,
+        "kind": "actual_contact",
+        "printed": "sheet-1",
+        "present": {
+          "accessible": true,
+          "facts": [
+            {
+              "op": "live_mediation",
+              "args": [
+                {
+                  "term": "sheet-1"
+                },
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "radio"
+                }
+              ]
+            },
+            {
+              "op": "reply_channel",
+              "args": [
+                {
+                  "term": "other"
+                }
+              ]
+            }
+          ]
+        },
+        "mapping": [
+          {
+            "prior-own-publication": "sheet-1",
+            "cup": "radio"
+          }
+        ],
+        "fullHistoryMatch": []
+      }
+    ],
+    "inscriptions": [
+      {
+        "kind": "material_interference",
+        "tick": 1,
+        "texts": [
+          "Can rehearsing radio scripts together continue without using the station booth?",
+          "While using the station booth is unavailable, what of rehearsing radio scripts together could continue through a different means, and what part cannot presently continue?"
+        ]
+      }
+    ],
+    "resumed": null,
+    "world": {
+      "surface": {
+        "tick": 2,
+        "actor": {
+          "ownStripAvailable": true,
+          "invitationChannelAvailable": true
+        },
+        "sources": {
+          "radio": {
+            "owner": "radio coordinator",
+            "text": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding."
+          },
+          "other": {
+            "owner": "another maker",
+            "text": "I can answer questions about a different practice.",
+            "visible": true,
+            "variable": true,
+            "join": true,
+            "copy": true,
+            "invite": true,
+            "offer": "I can answer questions about a different practice."
+          }
+        }
+      },
+      "display": {
+        "left": "Notes on the community radio theatre:",
+        "right": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected. I can answer a question about how the group is proceeding.",
+        "complete": true,
+        "kind": "reference",
+        "source": "radio"
+      },
+      "acts": [
+        {
+          "tick": 0,
+          "kind": "publish",
+          "product": {
+            "left": {
+              "kind": "made",
+              "text": "Notes on the community radio theatre:",
+              "input": "The community radio theatre used to rehearse scripts together in the station booth. The booth is unavailable while its electrical supply is inspected.",
+              "source": "radio"
+            },
+            "right": {
+              "kind": "reference",
+              "id": "radio"
+            }
+          }
+        }
+      ],
+      "pending": []
+    },
+    "availableHistory": [
+      "J2",
+      "cup-closed",
+      "swifts-closed"
+    ]
+  }
+}
