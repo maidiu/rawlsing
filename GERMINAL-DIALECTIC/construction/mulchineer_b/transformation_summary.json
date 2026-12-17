@@ -1,0 +1,592 @@
+{
+  "checks": [
+    {
+      "name": "matched historical motor acts",
+      "match": true
+    },
+    {
+      "name": "matched historical token sequence",
+      "match": true
+    },
+    {
+      "name": "matched marginal physical adapter exposures",
+      "match": true
+    },
+    {
+      "name": "same exact visible replay state",
+      "match": true
+    },
+    {
+      "name": "historically earned transformation produces other current",
+      "match": true
+    },
+    {
+      "name": "same receipt different history preserves original current",
+      "match": true
+    },
+    {
+      "name": "crossed current recruits prior distinct means without new start",
+      "match": true
+    },
+    {
+      "name": "preserved current recruits different means",
+      "match": true
+    },
+    {
+      "name": "opposite direction uses same learned vector mechanism",
+      "match": true
+    },
+    {
+      "name": "historically acquired dissolution not growth",
+      "match": true
+    },
+    {
+      "name": "cut learned relation blocks transformation",
+      "match": true
+    },
+    {
+      "name": "motor blockade prevents transformation",
+      "match": true
+    },
+    {
+      "name": "blocked formation lacks earned transform",
+      "match": true
+    },
+    {
+      "name": "no current no transformation",
+      "match": true
+    },
+    {
+      "name": "late receipt no viable active transform",
+      "match": true
+    },
+    {
+      "name": "unseen material not assigned a transformation",
+      "match": true
+    },
+    {
+      "name": "averaging contradictory transformations invents simultaneous state",
+      "match": false,
+      "actual": [
+        50.0000001,
+        50.0000001
+      ],
+      "expected": [
+        50,
+        50
+      ]
+    },
+    {
+      "name": "invented simultaneous state cannot recruit a determinate precursor",
+      "match": true
+    },
+    {
+      "name": "strict conservation of contradiction abstains",
+      "match": true
+    },
+    {
+      "name": "resource cost constrains otherwise possible transformation",
+      "match": true
+    },
+    {
+      "name": "all resource balances",
+      "match": true
+    }
+  ],
+  "learned": {
+    "main": {
+      "0:r": [
+        [
+          -1,
+          1.66666667
+        ]
+      ],
+      "0:s": [
+        [
+          0.66666667,
+          0
+        ]
+      ],
+      "1:r": [
+        [
+          1.66666667,
+          -1
+        ]
+      ],
+      "1:s": [
+        [
+          0,
+          0.66666667
+        ]
+      ]
+    },
+    "reverse": {
+      "0:r": [
+        [
+          0.66666667,
+          0
+        ]
+      ],
+      "0:s": [
+        [
+          -1,
+          1.66666667
+        ]
+      ],
+      "1:r": [
+        [
+          0,
+          0.66666667
+        ]
+      ],
+      "1:s": [
+        [
+          1.66666667,
+          -1
+        ]
+      ]
+    },
+    "ambiguous": {
+      "0:r": [
+        [
+          0.66666667,
+          0
+        ],
+        [
+          -1,
+          1.66666667
+        ]
+      ],
+      "0:s": [
+        [
+          0.66666667,
+          0
+        ]
+      ],
+      "1:r": [
+        [
+          0,
+          0.66666667
+        ],
+        [
+          1.66666667,
+          -1
+        ]
+      ],
+      "1:s": [
+        [
+          0,
+          0.66666667
+        ]
+      ]
+    },
+    "extinguish": {
+      "0:r": [
+        [
+          -1,
+          0
+        ]
+      ],
+      "0:s": [
+        [
+          0.66666667,
+          0
+        ]
+      ],
+      "1:r": [
+        [
+          0,
+          -1
+        ]
+      ],
+      "1:s": [
+        [
+          0,
+          0.66666667
+        ]
+      ]
+    },
+    "replay": {
+      "0:r": [
+        [
+          -1,
+          1.66666667
+        ]
+      ],
+      "0:s": [
+        [
+          0.66666667,
+          0
+        ]
+      ],
+      "1:r": [
+        [
+          1.66666667,
+          -1
+        ]
+      ],
+      "1:s": [
+        [
+          0,
+          0.66666667
+        ]
+      ]
+    },
+    "blocked": {}
+  },
+  "arms": {
+    "cross": {
+      "first": [
+        0,
+        100
+      ],
+      "next": 1,
+      "acts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "final": [
+        0,
+        100
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 32.4,
+        "cost": {
+          "start": 1,
+          "act": 4,
+          "positive": 2.6
+        },
+        "residual": 0
+      }
+    },
+    "preserve": {
+      "first": [
+        100,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "final": [
+        100,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 33,
+        "cost": {
+          "start": 1,
+          "act": 4,
+          "positive": 2
+        },
+        "residual": 0
+      }
+    },
+    "otherDirection": {
+      "first": [
+        100,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "final": [
+        100,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 32.4,
+        "cost": {
+          "start": 1,
+          "act": 4,
+          "positive": 2.6
+        },
+        "residual": 0
+      }
+    },
+    "extinguish": {
+      "first": [
+        0,
+        0
+      ],
+      "next": null,
+      "acts": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        0,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 39,
+        "cost": {
+          "start": 1,
+          "act": 0,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "ambiguousAverage": {
+      "first": [
+        50.0000001,
+        50.0000001
+      ],
+      "next": null,
+      "acts": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        6.48000001,
+        6.48000001
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 38.5,
+        "cost": {
+          "start": 1,
+          "act": 0,
+          "positive": 0.5
+        },
+        "residual": 0
+      }
+    },
+    "ambiguousStrict": {
+      "first": [
+        60,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        7.776,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 38,
+        "cost": {
+          "start": 1,
+          "act": 1,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "blockedFormation": {
+      "first": [
+        60,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        7.776,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 38,
+        "cost": {
+          "start": 1,
+          "act": 1,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "motorBlock": {
+      "first": [
+        60,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        7.776,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 38,
+        "cost": {
+          "start": 1,
+          "act": 1,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "cut": {
+      "first": [
+        60,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        7.776,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 38,
+        "cost": {
+          "start": 1,
+          "act": 1,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "late": {
+      "first": [
+        36,
+        0
+      ],
+      "next": null,
+      "acts": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        4.6656,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 39,
+        "cost": {
+          "start": 1,
+          "act": 0,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "cold": {
+      "first": [
+        0,
+        0
+      ],
+      "next": null,
+      "acts": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        0,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 40,
+        "cost": {
+          "start": 0,
+          "act": 0,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "unseen": {
+      "first": [
+        60,
+        0
+      ],
+      "next": 0,
+      "acts": [
+        0,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        7.776,
+        0
+      ],
+      "account": {
+        "initial": 40,
+        "remaining": 38,
+        "cost": {
+          "start": 1,
+          "act": 1,
+          "positive": 0
+        },
+        "residual": 0
+      }
+    },
+    "limitedResource": {
+      "first": [
+        0,
+        50
+      ],
+      "next": 1,
+      "acts": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "final": [
+        0,
+        6.48
+      ],
+      "account": {
+        "initial": 1.5,
+        "remaining": 0,
+        "cost": {
+          "start": 1,
+          "act": 0,
+          "positive": 0.5
+        },
+        "residual": 0
+      }
+    }
+  },
+  "deterministic": true,
+  "seedBlob": "17114b1692d635b56b1ce9e3931fca4803bb77f0"
+}
