@@ -305,6 +305,7 @@ def main():
                 } for r in selected_reads.reads
             ],
         }
+    prior_receipt_path = R / f"receipts/SRC04_c{args.country}_q103_investigation_001.json"
     out = {
         "schema": "SRC04_R13_Q103_PERSISTED_PRODUCT@1",
         "country": args.country,
@@ -326,8 +327,9 @@ def main():
             "source_opened": False,
         },
         "s04_consumer": s04,
-        "runtime_only_prior_receipt": f"receipts/SRC04_c{args.country}_q103_investigation_001.json",
     }
+    if prior_receipt_path.exists():
+        out["runtime_only_prior_receipt"] = str(prior_receipt_path.relative_to(R))
     _private_write(args.out_receipt, json.dumps(out, indent=2, sort_keys=True) + "\n")
     print(json.dumps({
         "status": "FRESH_PRODUCT_PERSISTED_REOPENED_AND_S04_CONSUMED",
