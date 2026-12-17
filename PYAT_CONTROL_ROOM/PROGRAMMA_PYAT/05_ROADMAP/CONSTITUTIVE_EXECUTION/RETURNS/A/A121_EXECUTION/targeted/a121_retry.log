@@ -1,0 +1,94 @@
+..........FFF..................                                          [100%]
+=================================== FAILURES ===================================
+_______ test_frozen_current_named_definition_and_fresh_diagnostic[False] _______
+
+full = False
+
+    @pytest.mark.parametrize('full',[False,True])
+    def test_frozen_current_named_definition_and_fresh_diagnostic(full):
+        a=proposal();b=proposal('different','Different meaning');assert a['rivals']==b['rivals']
+        a['conceptual_diagnostics']=[dict(status='fabricated previous observation')]
+>       o=Owner(full);x,p=reopen(o,history(a),expected_cut='c');y,q=reopen(o,history(b),expected_cut='c')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_B147_FROZEN_CONCEPTS.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+B135_FROZEN_RESEARCH.py:20: in reopen
+    rivals, signals = _reopen(study, history[-1], cut)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+study = <test_B147_FROZEN_CONCEPTS.Owner object at 0x10d5ca410>
+previous = {'parent': '89620fc2fef8b21343ac21a636549fbd1c68ec9e3ffd8ae78f0572055cefac28', 'proposal': {'rivals': [], 'reason': 'n..., 'hi': '1', ...}], ...}], 'active_signals': [{'id': 'g', 'scope': ['X', 'Y']}, {'id': 'h', 'scope': ['W', 'X']}], ...}
+cut = {'cut': 'c', 'domains': {'X': ('kin', 'wage', 'coop'), 'Y': ('a', 'b'), 'W': ('r', 'u')}}
+
+    def _reopen(study, previous, cut):
+        if previous is None:
+            return [],[]
+>       if previous["basis"]!=digest(cut["basis"]) or any(
+           ^^^^^^^^^^^^^^^^^
+            cut["meanings"].get(a)!=pin for a,pin in previous["meanings"].items()):
+E           KeyError: 'basis'
+
+B126_SEMANTIC_CONTINUATION.py:211: KeyError
+_______ test_frozen_current_named_definition_and_fresh_diagnostic[True] ________
+
+full = True
+
+    @pytest.mark.parametrize('full',[False,True])
+    def test_frozen_current_named_definition_and_fresh_diagnostic(full):
+        a=proposal();b=proposal('different','Different meaning');assert a['rivals']==b['rivals']
+        a['conceptual_diagnostics']=[dict(status='fabricated previous observation')]
+>       o=Owner(full);x,p=reopen(o,history(a),expected_cut='c');y,q=reopen(o,history(b),expected_cut='c')
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_B147_FROZEN_CONCEPTS.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+B135_FROZEN_RESEARCH.py:20: in reopen
+    rivals, signals = _reopen(study, history[-1], cut)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+study = <test_B147_FROZEN_CONCEPTS.Owner object at 0x10d5e0410>
+previous = {'parent': '89620fc2fef8b21343ac21a636549fbd1c68ec9e3ffd8ae78f0572055cefac28', 'proposal': {'rivals': [], 'reason': 'n..., 'hi': '1', ...}], ...}], 'active_signals': [{'id': 'g', 'scope': ['X', 'Y']}, {'id': 'h', 'scope': ['W', 'X']}], ...}
+cut = {'cut': 'c', 'domains': {'X': ('kin', 'wage', 'coop'), 'Y': ('a', 'b'), 'W': ('r', 'u')}}
+
+    def _reopen(study, previous, cut):
+        if previous is None:
+            return [],[]
+>       if previous["basis"]!=digest(cut["basis"]) or any(
+           ^^^^^^^^^^^^^^^^^
+            cut["meanings"].get(a)!=pin for a,pin in previous["meanings"].items()):
+E           KeyError: 'basis'
+
+B126_SEMANTIC_CONTINUATION.py:211: KeyError
+_______________ test_current_cut_and_incomplete_history_refused ________________
+
+    def test_current_cut_and_incomplete_history_refused():
+        p=proposal();o=Owner(False)
+        with pytest.raises(Held):reopen(o,history(p),expected_cut='other')
+        p.pop('concept_uses')
+>       with pytest.raises(Held):reopen(o,history(p),expected_cut='c')
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+test_B147_FROZEN_CONCEPTS.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+B135_FROZEN_RESEARCH.py:20: in reopen
+    rivals, signals = _reopen(study, history[-1], cut)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+study = <test_B147_FROZEN_CONCEPTS.Owner object at 0x10d428e50>
+previous = {'parent': '00240ef34afb0bd05a04d455a85b64eb624607526a5ac4f64fffae2fa3539616', 'proposal': {'rivals': [], 'reason': 'n..., 'hi': '1', ...}], ...}], 'active_signals': [{'id': 'g', 'scope': ['X', 'Y']}, {'id': 'h', 'scope': ['W', 'X']}], ...}
+cut = {'cut': 'c', 'domains': {'X': ('kin', 'wage', 'coop'), 'Y': ('a', 'b'), 'W': ('r', 'u')}}
+
+    def _reopen(study, previous, cut):
+        if previous is None:
+            return [],[]
+>       if previous["basis"]!=digest(cut["basis"]) or any(
+           ^^^^^^^^^^^^^^^^^
+            cut["meanings"].get(a)!=pin for a,pin in previous["meanings"].items()):
+E           KeyError: 'basis'
+
+B126_SEMANTIC_CONTINUATION.py:211: KeyError
+3 failed, 28 passed in 7.03s

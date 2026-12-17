@@ -1,0 +1,77 @@
+{
+  "schema": "A121_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "0597114a3aad1a311033226ebff5b4bf3a819403",
+  "candidate_tree": "6d8fc92f88ed0abf6384ead16b656741128e39e4",
+  "manifest_blob": "906d40d9f665b00359960a59c539b684ee85d5f3",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "d744b41d06644fc00fa08a1dbfd603d03859bb90",
+  "overlay_tree": "b05f5cbc62fb376df7157efe23131f4512e42544",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 647,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 690,
+    "package_data": 27,
+    "detached_python": 379,
+    "preserved_native_python": 311,
+    "total": 717
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "401a8cad94fdd0ff1ffc5d7488f81d370df7d40c",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.120-py3-none-any.whl",
+    "wheel_bytes": 3514245,
+    "wheel_sha256": "cede74bfe5c55c13479ab72318578216e8ebb7b864ef1d4bbf6ccf93a3a262c6",
+    "wheel_entries": 721,
+    "python": 690,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a121_final_wheel /private/tmp/native_union_a121_final",
+    "native_source": "git archive d744b41d06644fc00fa08a1dbfd603d03859bb90"
+  },
+  "source_execution": {
+    "candidate_commit": "0597114a3aad1a311033226ebff5b4bf3a819403",
+    "candidate_tree": "6d8fc92f88ed0abf6384ead16b656741128e39e4",
+    "manifest_blob": "906d40d9f665b00359960a59c539b684ee85d5f3",
+    "pins": 723,
+    "passed": 1719,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1721,
+    "wall_seconds": 923.301,
+    "batch_count": 13,
+    "note": "raw_world isolated bin0 18 passed; clean full suite",
+    "skips": [
+      "B133 detached endpoint provider absent",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "installed_execution": {
+    "registered_courts": 195,
+    "passed": 780,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 780,
+    "wall_seconds": 861.515,
+    "batch_count": 8,
+    "environment": "fresh copy of official Python3.11.3 env, wheel installed, neutral staged tests only; installed imports verified"
+  },
+  "targeted_integration": {
+    "new_B_C_tests": "227 passed 87.14s",
+    "note": "initial first faults (12) fixed: _evaluate canonical exogenous vs raw bridge interventions; test fixture integrity/read_cut/loop repairs; final retry 3+ etc all pass"
+  },
+  "repairs": [
+    "UNIVERSAL_STRUCTURAL_EXPLANATION._evaluate preserves canonical exogenous assignments while normalizing raw typed bridge interventions from B180/B181/B183; numeric regression U04 passes",
+    "B147 test lineage fixture digest and controlled _reopen; B151 actual loop variable shadow; C157 read_cut controlled fixture"
+  ],
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

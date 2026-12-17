@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A120_B179_NUMERIC_DOMAIN_DEFECT_REPAIRED__STRUCTURAL_ACCOUNTS_CANONICAL_IDEMPOTENT__FULL_CLEAN_1492_PASS_2_SKIP__UNION_681_PAYLOAD",
+  "status": "A121_LIVE_B146_B184_C155_C163_D116_D119_INTEGRATED__FULL_1719_PASS_2_SKIP__ALL_195_INSTALLED_COURTS_780_PASS__UNION_717_PAYLOAD",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A120_B179_NUMERIC_DOMAIN_DEFECT_REPAIRED__STRUCTURAL_ACCOUNTS_CANONICAL_IDEMPOTENT__FULL_CLEAN_1492_PASS_2_SKIP__UNION_681_PAYLOAD",
+      "state": "A121_LIVE_B146_B184_C155_C163_D116_D119_INTEGRATED__FULL_1719_PASS_2_SKIP__ALL_195_INSTALLED_COURTS_780_PASS__UNION_717_PAYLOAD",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_SOLE_COMMON_WRITER__EXPECTED_HEAD_CAS__NO_NATIVE_PROTECTED_SOURCE_ACTOR_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A120_STRUCTURAL_DOMAIN_FIX.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A121_B146_B184_C155_C163_D116_D119_INTAKE.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "e7913349e5d5c0b93a6444bc923f80604d4cdce0",
+      "current_increment_code": "0597114a3aad1a311033226ebff5b4bf3a819403",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -1482,6 +1482,22 @@
         "universal_test": "U01-U06 28 passed source and installed",
         "repair": "B179-reported non-string canonical domain failure fixed in _evaluate; numeric regression added",
         "warnings": "all-113 installed/D86 re-profile not rerun; live peers B146-B180/C155-C163/D116-D119 observed not intaken; generated tests not original-source rights"
+      },
+      "a121_native_current": {
+        "code_commit": "0597114a3aad1a311033226ebff5b4bf3a819403",
+        "version": "0.0.120",
+        "pins": 723,
+        "candidate_tree": "6d8fc92f88ed0abf6384ead16b656741128e39e4",
+        "manifest_blob": "906d40d9f665b00359960a59c539b684ee85d5f3",
+        "overlay": "RETURNS/A/A121_NATIVE_UNION_OVERLAY_PROPOSAL.json",
+        "source_lock": "RETURNS/A/A121_NATIVE_UNION_SOURCE_LOCK.json",
+        "paired_proposal": "RETURNS/A/A121_PAIRED_RECEIVING_PROPOSAL.json",
+        "prospective_tree": "d744b41d06644fc00fa08a1dbfd603d03859bb90",
+        "full_source": "1719 passed, 2 skipped, 0 failed/error, 1721 unique nodes, 923.301s",
+        "installed_union": "all 195 registered courts: 780 passed, 0 skipped, 0 failed/error, 780 nodes, 861.515s",
+        "targeted_new": "227 passed 87.14s",
+        "repairs": "evaluate canonical/raw intervention bridge; B147/B151/C157 test fixtures",
+        "warnings": "D86 re-profile not rerun; B/C/D live successors after B184/C163/D119 not intaken; generated tests not original-source rights"
       }
     },
     "B": {
