@@ -3,9 +3,9 @@ const copy=x=>JSON.parse(JSON.stringify(x)),need=(x,m)=>{if(!x)throw Error(m);};
 const t=term=>({term}),op=(op,...args)=>({op,args}),eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 class Court{
  constructor(spec){
-  this.spec=copy(spec);this.s=copy(spec.initial);this.tick=-1;this.events=[];this.songs=[];this.uses=[];this.works=[];this.questions=[];this.pending=[];this.answers={};this.publications=[];this.offers=[];this.openRecords=[];this.next=1;
+  this.spec=copy(spec);this.s=copy(spec.initial);this.tick=-1;this.events=[];this.songs=[];this.uses=[];this.works=[];this.questions=[];this.pending=[];this.answers={};this.publications=[];this.offers=[];this.openRecords=[];this.carriedRecords=[];this.next=1;
  }
- log(kind,p){const e={id:"w"+(this.events.length+1),tick:this.tick,kind,...copy(p)};this.events.push(e);return e;}
+ log(kind,p){const e={...copy(p),id:"w"+(this.events.length+1),tick:this.tick,kind};this.events.push(e);return e;}
  advance(){
   this.tick++;
   for(const e of this.spec.events)if(e.tick===this.tick){
@@ -18,7 +18,9 @@ class Court{
    const people=place==="hall"?["lead","companion"]:this.s.yardWork?["street","companion"]:[];
    for(const person of people){
     if(place==="hall"&&!this.s.admissions.includes(person)){this.log("denied_entry",{place,person});continue;}
-    const w=this.log("independent_music",{place,person,supply:supply.id});this.works.push(w);
+    const carried=place==="yard"?this.carriedRecords.at(-1):null;
+    const uptake=carried?this.log("independent_recording_exercise",{person,record:carried.id,source:carried.recording,notes:carried.notes}):null;
+    const w=this.log("independent_music",{place,person,supply:supply.id,...(uptake?{recordingExercise:uptake.id,notes:uptake.notes}:{})});this.works.push(w);
    }
   }
  }
@@ -28,7 +30,7 @@ class Court{
   const lead=place==="hall"?"lead":"street",ind=this.currentWork(place,lead);
   if(!ind)return null;
   const motif=this.spec.material.phrase;
-  const w=new r8.Encounter({id:"song-"+this.tick+"-"+place,person:lead,object:"phrase",place,music:{phrase:"phrase",pulse:"pulse",notes:motif.notes,beats:motif.beats,accept:true}});
+  const w=new r8.Encounter({id:"song-"+this.tick+"-"+place,person:lead,object:"phrase",place,music:{phrase:"phrase",pulse:"pulse",notes:ind.notes??motif.notes,beats:motif.beats,accept:true}});
   const realized=medium.realize(w),own=w.acts.find(a=>a.operation.op==="phrase_answer");
   need(own&&realized.settlements.some(x=>x.actual.id===own.id&&x.production.consumers.some(c=>c.id==="u7")),"missing actual musical constituent");
   const rec=this.log("own_music",{place,source:ind.id,act:own,consumers:realized.settlements.find(x=>x.actual.id===own.id).production.consumers});
@@ -42,11 +44,13 @@ class Court{
     const use=this.log("exclusive_archive_use",{recording:recording.id,consumer:"keeper",archive:this.s.archive,access:[...this.s.admissions],admitted:this.s.admissions.includes(this.spec.actor)});
     this.uses.push(use);
    }else{
-    const use=this.log("public_archive_use",{recording:recording.id,consumer:"community-record",archive:this.s.archive,access:"public",actualListeners:joined.filter(x=>x!==this.spec.actor)});
+    const listeners=joined.filter(x=>x!==this.spec.actor).map(person=>this.log("independent_recording_receipt",{person,recording:recording.id,notes:recording.notes}).id);
+    const use=this.log("public_archive_use",{recording:recording.id,consumer:"community-record",archive:this.s.archive,access:"public",receipts:listeners});
     this.uses.push(use);
    }
   }else{
-   const use=this.log("public_courtyard_use",{recording:recording.id,consumer:"outside-circle",actualListeners:joined.filter(x=>x!==this.spec.actor)});
+   const listeners=joined.filter(x=>x!==this.spec.actor).map(person=>this.log("independent_recording_receipt",{person,recording:recording.id,notes:recording.notes}).id);
+   const use=this.log("public_courtyard_use",{recording:recording.id,consumer:"outside-circle",receipts:listeners});
    this.uses.push(use);this.openRecords.push(recording.id);
   }
   return this.songs.at(-1);
@@ -60,7 +64,7 @@ class Court{
   if(!denial)return null;
   const witness=this.log("accessible_contradiction",{priorAssembly:origin.assembly.id,actualOwn:song.rec.id,denial:denial.id,independentSource:"companion",room:"hall"});
   const activity="joint-song-"+song.tick,means="joint-hall-"+song.tick;
-  return {accessible:true,witness:witness.id,source:"companion",current:song.rec.id,terms:{[activity]:{label:"singing together with the circle"},[means]:{label:"access to the common room together"}},facts:[op("mediated_by",t(activity),t(means)),op("unavailable",t(means))]};
+  return {accessible:true,witness:witness.id,source:"companion",current:song.rec.id,terms:{[activity]:{label:song.place==="yard"?"reconstituting singing together across the courtyard and room":"singing together with the circle"},[means]:{label:"access to the common room together"}},facts:[op("mediated_by",t(activity),t(means)),op("unavailable",t(means))]};
  }
  // R3 interpreter port. The contact and actual own request establish one
  // continuing local relation; a world reply does not exist until settlement.
@@ -101,6 +105,11 @@ class Court{
     terms[provider]={label:this.spec.people[supply.provider].label};
     relations.push(op("requires_participant",t(part),t(provider)));
     inputs.push(supply.id);lines.push("This activity presently depends on "+terms[provider].label+"'s provision of the courtyard.");
+    const uses=actual.filter(w=>w.recordingExercise).map(w=>this.events.find(e=>e.id===w.recordingExercise));
+    if(uses.length){
+     inputs.push(...uses.map(u=>u.id));
+     lines.push("The returned public recording is now actually being used in the outside musicians' sounding activity.");
+    }
    }
    if(!jointStill){terms[blocked]={label:"the earlier whole circle assembling in the common room"};relations.push(op("blocked",t(blocked)));lines.push("The earlier whole circle cannot assemble in the common room.");}
    const answer={id:"reply-"+q.id,state:"answered",request:q.id,text:lines.join(" "),product:op("differentiated_under_loss",whole,means,...relations),terms,actualInputs:inputs,settledTick:this.tick};
@@ -122,10 +131,19 @@ class Court{
   const act=this.log("own_open_submission",{recording:song.recording.id,offer:offer.id,ownReceipt:receipt.id,terms:"retain common access; do not grant exclusivity"});
   // This is a new actual act against an actual offer, not an inferred private refusal.
   const response=this.log("independent_submission_refusal",{owner:"keeper",submission:act.id,reason:"exclusive terms not granted"});
-  this.log("return_recording",{recording:song.recording.id,source:response.id,recipient:this.spec.actor});
-  return {state:"settled",act,response};
+  const returned=this.log("return_recording",{recording:song.recording.id,source:response.id,recipient:this.spec.actor,notes:song.recording.notes});
+  return {state:"settled",act,response,returned};
  }
- snapshot(){return copy({tick:this.tick,state:this.s,events:this.events,songs:this.songs,uses:this.uses,works:this.works,questions:this.questions,answers:this.answers,publications:this.publications,offers:this.offers,openRecords:this.openRecords});}
+ carryPublic(returned){
+  const source=this.events.find(e=>e.kind==="return_recording"&&e.id===returned.id&&e.recipient===this.spec.actor);
+  const recipient=this.currentWork("yard","companion");
+  if(!source||!recipient)return {state:"blocked"};
+  const carried=this.log("own_public_reproduction",{source:source.id,recording:source.recording,notes:source.notes,terms:"common access",place:"yard"});
+  const receipt=this.log("independent_public_receipt",{person:"companion",record:carried.id,notes:carried.notes,actualIndependentActivity:recipient.id});
+  this.carriedRecords.push({...carried,receipt:receipt.id});
+  return {state:"settled",carried,receipt};
+ }
+ snapshot(){return copy({tick:this.tick,state:this.s,events:this.events,songs:this.songs,uses:this.uses,works:this.works,questions:this.questions,answers:this.answers,publications:this.publications,offers:this.offers,openRecords:this.openRecords,carriedRecords:this.carriedRecords});}
 }
 function make(sem,closed,present,rich){
  return rich?rich.makeQuestion(sem,closed,present):sem.conjoin(closed,present);

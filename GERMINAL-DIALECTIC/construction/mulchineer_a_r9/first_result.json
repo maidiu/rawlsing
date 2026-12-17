@@ -3626,39 +3626,36 @@
     },
     "events": [
       {
+        "place": "hall",
+        "provider": "keeper",
         "id": "w1",
         "tick": 0,
-        "kind": "supply",
-        "place": "hall",
-        "provider": "keeper"
+        "kind": "supply"
       },
       {
-        "id": "w2",
-        "tick": 0,
-        "kind": "independent_music",
         "place": "hall",
         "person": "lead",
-        "supply": "w1"
+        "supply": "w1",
+        "id": "w2",
+        "tick": 0,
+        "kind": "independent_music"
       },
       {
-        "id": "w3",
-        "tick": 0,
-        "kind": "independent_music",
         "place": "hall",
         "person": "companion",
-        "supply": "w1"
+        "supply": "w1",
+        "id": "w3",
+        "tick": 0,
+        "kind": "independent_music"
       },
       {
+        "place": "yard",
+        "provider": "street",
         "id": "w4",
         "tick": 0,
-        "kind": "supply",
-        "place": "yard",
-        "provider": "street"
+        "kind": "supply"
       },
       {
-        "id": "w5",
-        "tick": 0,
-        "kind": "own_music",
         "place": "hall",
         "source": "w2",
         "act": {
@@ -3775,12 +3772,12 @@
               }
             }
           }
-        ]
+        ],
+        "id": "w5",
+        "tick": 0,
+        "kind": "own_music"
       },
       {
-        "id": "w6",
-        "tick": 0,
-        "kind": "actual_assembly",
         "place": "hall",
         "members": [
           "own-singer",
@@ -3791,37 +3788,61 @@
         "independent": [
           "w2",
           "w3"
-        ]
+        ],
+        "id": "w6",
+        "tick": 0,
+        "kind": "actual_assembly"
       },
       {
-        "id": "w7",
-        "tick": 0,
-        "kind": "made_recording",
         "source": "w5",
         "notes": [
           58,
           56,
           54
         ],
-        "place": "hall"
+        "place": "hall",
+        "id": "w7",
+        "tick": 0,
+        "kind": "made_recording"
       },
       {
+        "person": "lead",
+        "recording": "w7",
+        "notes": [
+          58,
+          56,
+          54
+        ],
         "id": "w8",
         "tick": 0,
-        "kind": "public_archive_use",
+        "kind": "independent_recording_receipt"
+      },
+      {
+        "person": "companion",
+        "recording": "w7",
+        "notes": [
+          58,
+          56,
+          54
+        ],
+        "id": "w9",
+        "tick": 0,
+        "kind": "independent_recording_receipt"
+      },
+      {
         "recording": "w7",
         "consumer": "community-record",
         "archive": "community-record",
         "access": "public",
-        "actualListeners": [
-          "lead",
-          "companion"
-        ]
+        "receipts": [
+          "w8",
+          "w9"
+        ],
+        "id": "w10",
+        "tick": 0,
+        "kind": "public_archive_use"
       },
       {
-        "id": "w9",
-        "tick": 1,
-        "kind": "independent_change",
         "owner": "keeper",
         "set": {
           "admissions": [
@@ -3831,43 +3852,43 @@
           "archive": "estate-record",
           "licenseRequired": true
         },
-        "reason": "The venue estate takes exclusive control of recordings and gates the room. The singing circle's customary co-presence is no longer reproduced."
-      },
-      {
-        "id": "w10",
-        "tick": 1,
-        "kind": "supply",
-        "place": "hall",
-        "provider": "keeper"
-      },
-      {
+        "reason": "The venue estate takes exclusive control of recordings and gates the room. The singing circle's customary co-presence is no longer reproduced.",
         "id": "w11",
         "tick": 1,
-        "kind": "independent_music",
-        "place": "hall",
-        "person": "lead",
-        "supply": "w10"
+        "kind": "independent_change"
       },
       {
+        "place": "hall",
+        "provider": "keeper",
         "id": "w12",
         "tick": 1,
-        "kind": "denied_entry",
-        "place": "hall",
-        "person": "companion"
+        "kind": "supply"
       },
       {
+        "place": "hall",
+        "person": "lead",
+        "supply": "w12",
         "id": "w13",
         "tick": 1,
-        "kind": "supply",
-        "place": "yard",
-        "provider": "street"
+        "kind": "independent_music"
       },
       {
+        "place": "hall",
+        "person": "companion",
         "id": "w14",
         "tick": 1,
-        "kind": "own_music",
+        "kind": "denied_entry"
+      },
+      {
+        "place": "yard",
+        "provider": "street",
+        "id": "w15",
+        "tick": 1,
+        "kind": "supply"
+      },
+      {
         "place": "hall",
-        "source": "w11",
+        "source": "w13",
         "act": {
           "id": "song-1-hall-a1",
           "state": "settled",
@@ -3982,109 +4003,109 @@
               }
             }
           }
-        ]
+        ],
+        "id": "w16",
+        "tick": 1,
+        "kind": "own_music"
       },
       {
-        "id": "w15",
-        "tick": 1,
-        "kind": "actual_assembly",
         "place": "hall",
         "members": [
           "own-singer",
           "lead"
         ],
-        "own": "w14",
+        "own": "w16",
         "independent": [
-          "w11"
-        ]
+          "w13"
+        ],
+        "id": "w17",
+        "tick": 1,
+        "kind": "actual_assembly"
       },
       {
-        "id": "w16",
-        "tick": 1,
-        "kind": "made_recording",
-        "source": "w14",
+        "source": "w16",
         "notes": [
           58,
           56,
           54
         ],
-        "place": "hall"
+        "place": "hall",
+        "id": "w18",
+        "tick": 1,
+        "kind": "made_recording"
       },
       {
-        "id": "w17",
-        "tick": 1,
-        "kind": "exclusive_archive_use",
-        "recording": "w16",
+        "recording": "w18",
         "consumer": "keeper",
         "archive": "estate-record",
         "access": [
           "own-singer",
           "lead"
         ],
-        "admitted": true
+        "admitted": true,
+        "id": "w19",
+        "tick": 1,
+        "kind": "exclusive_archive_use"
       },
       {
-        "id": "w18",
-        "tick": 2,
-        "kind": "independent_change",
         "owner": "street",
         "set": {
           "exclusionVisible": true,
           "yardWork": true
         },
-        "reason": "The excluded companion and the outside musician actually begin making sound together in the courtyard. The companion makes their exclusion and the alternative publicly accessible."
-      },
-      {
-        "id": "w19",
-        "tick": 2,
-        "kind": "supply",
-        "place": "hall",
-        "provider": "keeper"
-      },
-      {
+        "reason": "The excluded companion and the outside musician actually begin making sound together in the courtyard. The companion makes their exclusion and the alternative publicly accessible.",
         "id": "w20",
         "tick": 2,
-        "kind": "independent_music",
-        "place": "hall",
-        "person": "lead",
-        "supply": "w19"
+        "kind": "independent_change"
       },
       {
+        "place": "hall",
+        "provider": "keeper",
         "id": "w21",
         "tick": 2,
-        "kind": "denied_entry",
-        "place": "hall",
-        "person": "companion"
+        "kind": "supply"
       },
       {
+        "place": "hall",
+        "person": "lead",
+        "supply": "w21",
         "id": "w22",
         "tick": 2,
-        "kind": "supply",
-        "place": "yard",
-        "provider": "street"
+        "kind": "independent_music"
       },
       {
+        "place": "hall",
+        "person": "companion",
         "id": "w23",
         "tick": 2,
-        "kind": "independent_music",
-        "place": "yard",
-        "person": "street",
-        "supply": "w22"
+        "kind": "denied_entry"
       },
       {
+        "place": "yard",
+        "provider": "street",
         "id": "w24",
         "tick": 2,
-        "kind": "independent_music",
-        "place": "yard",
-        "person": "companion",
-        "supply": "w22"
+        "kind": "supply"
       },
       {
+        "place": "yard",
+        "person": "street",
+        "supply": "w24",
         "id": "w25",
         "tick": 2,
-        "kind": "own_music",
+        "kind": "independent_music"
+      },
+      {
+        "place": "yard",
+        "person": "companion",
+        "supply": "w24",
+        "id": "w26",
+        "tick": 2,
+        "kind": "independent_music"
+      },
+      {
         "place": "hall",
-        "source": "w20",
+        "source": "w22",
         "act": {
           "id": "song-2-hall-a1",
           "state": "settled",
@@ -4199,68 +4220,70 @@
               }
             }
           }
-        ]
+        ],
+        "id": "w27",
+        "tick": 2,
+        "kind": "own_music"
       },
       {
-        "id": "w26",
-        "tick": 2,
-        "kind": "actual_assembly",
         "place": "hall",
         "members": [
           "own-singer",
           "lead"
         ],
-        "own": "w25",
+        "own": "w27",
         "independent": [
-          "w20"
-        ]
+          "w22"
+        ],
+        "id": "w28",
+        "tick": 2,
+        "kind": "actual_assembly"
       },
       {
-        "id": "w27",
-        "tick": 2,
-        "kind": "made_recording",
-        "source": "w25",
+        "source": "w27",
         "notes": [
           58,
           56,
           54
         ],
-        "place": "hall"
+        "place": "hall",
+        "id": "w29",
+        "tick": 2,
+        "kind": "made_recording"
       },
       {
-        "id": "w28",
-        "tick": 2,
-        "kind": "exclusive_archive_use",
-        "recording": "w27",
+        "recording": "w29",
         "consumer": "keeper",
         "archive": "estate-record",
         "access": [
           "own-singer",
           "lead"
         ],
-        "admitted": true
+        "admitted": true,
+        "id": "w30",
+        "tick": 2,
+        "kind": "exclusive_archive_use"
       },
       {
-        "id": "w29",
-        "tick": 2,
-        "kind": "accessible_contradiction",
         "priorAssembly": "w6",
-        "actualOwn": "w25",
-        "denial": "w21",
+        "actualOwn": "w27",
+        "denial": "w23",
         "independentSource": "companion",
-        "room": "hall"
+        "room": "hall",
+        "id": "w31",
+        "tick": 2,
+        "kind": "accessible_contradiction"
       },
       {
-        "id": "q1",
-        "tick": 2,
-        "kind": "actual_question",
+        "id": "w32",
         "target": "companion",
         "text": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?",
+        "tick": 2,
         "contact": {
           "accessible": true,
-          "witness": "w29",
+          "witness": "w31",
           "source": "companion",
-          "current": "w25",
+          "current": "w27",
           "terms": {
             "joint-song-2": {
               "label": "singing together with the circle"
@@ -4351,57 +4374,56 @@
             ]
           },
           "text": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?"
-        }
+        },
+        "kind": "actual_question"
       },
       {
-        "id": "w31",
-        "tick": 3,
-        "kind": "supply",
         "place": "hall",
-        "provider": "keeper"
-      },
-      {
-        "id": "w32",
-        "tick": 3,
-        "kind": "independent_music",
-        "place": "hall",
-        "person": "lead",
-        "supply": "w31"
-      },
-      {
+        "provider": "keeper",
         "id": "w33",
         "tick": 3,
-        "kind": "denied_entry",
-        "place": "hall",
-        "person": "companion"
+        "kind": "supply"
       },
       {
+        "place": "hall",
+        "person": "lead",
+        "supply": "w33",
         "id": "w34",
         "tick": 3,
-        "kind": "supply",
-        "place": "yard",
-        "provider": "street"
+        "kind": "independent_music"
       },
       {
+        "place": "hall",
+        "person": "companion",
         "id": "w35",
         "tick": 3,
-        "kind": "independent_music",
-        "place": "yard",
-        "person": "street",
-        "supply": "w34"
+        "kind": "denied_entry"
       },
       {
+        "place": "yard",
+        "provider": "street",
         "id": "w36",
         "tick": 3,
-        "kind": "independent_music",
-        "place": "yard",
-        "person": "companion",
-        "supply": "w34"
+        "kind": "supply"
       },
       {
-        "id": "reply-q1",
+        "place": "yard",
+        "person": "street",
+        "supply": "w36",
+        "id": "w37",
         "tick": 3,
-        "kind": "independent_reply",
+        "kind": "independent_music"
+      },
+      {
+        "place": "yard",
+        "person": "companion",
+        "supply": "w36",
+        "id": "w38",
+        "tick": 3,
+        "kind": "independent_music"
+      },
+      {
+        "id": "w39",
         "state": "answered",
         "request": "q1",
         "text": "The companion and outside musician are actually making sound together in the courtyard. This activity presently depends on the outside musician's provision of the courtyard. The earlier whole circle cannot assemble in the common room.",
@@ -4467,26 +4489,28 @@
           }
         },
         "actualInputs": [
-          "w36",
-          "w35",
-          "w34"
+          "w38",
+          "w37",
+          "w36"
         ],
-        "settledTick": 3
+        "settledTick": 3,
+        "tick": 3,
+        "kind": "independent_reply"
       },
       {
-        "id": "w38",
-        "tick": 3,
-        "kind": "own_reprise",
         "left": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?",
         "right": "The companion and outside musician are actually making sound together in the courtyard. This activity presently depends on the outside musician's provision of the courtyard. The earlier whole circle cannot assemble in the common room.",
         "request": "q1",
         "reply": "reply-q1",
         "actualInputs": [
-          "q1",
-          "w36",
-          "w35",
-          "w34"
-        ]
+          "w32",
+          "w38",
+          "w37",
+          "w36"
+        ],
+        "id": "w40",
+        "tick": 3,
+        "kind": "own_reprise"
       }
     ],
     "songs": [
@@ -4494,9 +4518,6 @@
         "tick": 0,
         "place": "hall",
         "rec": {
-          "id": "w5",
-          "tick": 0,
-          "kind": "own_music",
           "place": "hall",
           "source": "w2",
           "act": {
@@ -4613,12 +4634,12 @@
                 }
               }
             }
-          ]
+          ],
+          "id": "w5",
+          "tick": 0,
+          "kind": "own_music"
         },
         "assembly": {
-          "id": "w6",
-          "tick": 0,
-          "kind": "actual_assembly",
           "place": "hall",
           "members": [
             "own-singer",
@@ -4629,19 +4650,22 @@
           "independent": [
             "w2",
             "w3"
-          ]
+          ],
+          "id": "w6",
+          "tick": 0,
+          "kind": "actual_assembly"
         },
         "recording": {
-          "id": "w7",
-          "tick": 0,
-          "kind": "made_recording",
           "source": "w5",
           "notes": [
             58,
             56,
             54
           ],
-          "place": "hall"
+          "place": "hall",
+          "id": "w7",
+          "tick": 0,
+          "kind": "made_recording"
         },
         "receipt": {
           "id": "song-0-hall",
@@ -4998,11 +5022,8 @@
         "tick": 1,
         "place": "hall",
         "rec": {
-          "id": "w14",
-          "tick": 1,
-          "kind": "own_music",
           "place": "hall",
-          "source": "w11",
+          "source": "w13",
           "act": {
             "id": "song-1-hall-a1",
             "state": "settled",
@@ -5117,33 +5138,36 @@
                 }
               }
             }
-          ]
+          ],
+          "id": "w16",
+          "tick": 1,
+          "kind": "own_music"
         },
         "assembly": {
-          "id": "w15",
-          "tick": 1,
-          "kind": "actual_assembly",
           "place": "hall",
           "members": [
             "own-singer",
             "lead"
           ],
-          "own": "w14",
+          "own": "w16",
           "independent": [
-            "w11"
-          ]
+            "w13"
+          ],
+          "id": "w17",
+          "tick": 1,
+          "kind": "actual_assembly"
         },
         "recording": {
-          "id": "w16",
-          "tick": 1,
-          "kind": "made_recording",
-          "source": "w14",
+          "source": "w16",
           "notes": [
             58,
             56,
             54
           ],
-          "place": "hall"
+          "place": "hall",
+          "id": "w18",
+          "tick": 1,
+          "kind": "made_recording"
         },
         "receipt": {
           "id": "song-1-hall",
@@ -5500,11 +5524,8 @@
         "tick": 2,
         "place": "hall",
         "rec": {
-          "id": "w25",
-          "tick": 2,
-          "kind": "own_music",
           "place": "hall",
-          "source": "w20",
+          "source": "w22",
           "act": {
             "id": "song-2-hall-a1",
             "state": "settled",
@@ -5619,33 +5640,36 @@
                 }
               }
             }
-          ]
+          ],
+          "id": "w27",
+          "tick": 2,
+          "kind": "own_music"
         },
         "assembly": {
-          "id": "w26",
-          "tick": 2,
-          "kind": "actual_assembly",
           "place": "hall",
           "members": [
             "own-singer",
             "lead"
           ],
-          "own": "w25",
+          "own": "w27",
           "independent": [
-            "w20"
-          ]
+            "w22"
+          ],
+          "id": "w28",
+          "tick": 2,
+          "kind": "actual_assembly"
         },
         "recording": {
-          "id": "w27",
-          "tick": 2,
-          "kind": "made_recording",
-          "source": "w25",
+          "source": "w27",
           "notes": [
             58,
             56,
             54
           ],
-          "place": "hall"
+          "place": "hall",
+          "id": "w29",
+          "tick": 2,
+          "kind": "made_recording"
         },
         "receipt": {
           "id": "song-2-hall",
@@ -6001,117 +6025,117 @@
     ],
     "uses": [
       {
-        "id": "w8",
-        "tick": 0,
-        "kind": "public_archive_use",
         "recording": "w7",
         "consumer": "community-record",
         "archive": "community-record",
         "access": "public",
-        "actualListeners": [
-          "lead",
-          "companion"
-        ]
+        "receipts": [
+          "w8",
+          "w9"
+        ],
+        "id": "w10",
+        "tick": 0,
+        "kind": "public_archive_use"
       },
       {
-        "id": "w17",
+        "recording": "w18",
+        "consumer": "keeper",
+        "archive": "estate-record",
+        "access": [
+          "own-singer",
+          "lead"
+        ],
+        "admitted": true,
+        "id": "w19",
         "tick": 1,
-        "kind": "exclusive_archive_use",
-        "recording": "w16",
-        "consumer": "keeper",
-        "archive": "estate-record",
-        "access": [
-          "own-singer",
-          "lead"
-        ],
-        "admitted": true
+        "kind": "exclusive_archive_use"
       },
       {
-        "id": "w28",
-        "tick": 2,
-        "kind": "exclusive_archive_use",
-        "recording": "w27",
+        "recording": "w29",
         "consumer": "keeper",
         "archive": "estate-record",
         "access": [
           "own-singer",
           "lead"
         ],
-        "admitted": true
+        "admitted": true,
+        "id": "w30",
+        "tick": 2,
+        "kind": "exclusive_archive_use"
       }
     ],
     "works": [
       {
+        "place": "hall",
+        "person": "lead",
+        "supply": "w1",
         "id": "w2",
         "tick": 0,
-        "kind": "independent_music",
-        "place": "hall",
-        "person": "lead",
-        "supply": "w1"
+        "kind": "independent_music"
       },
       {
+        "place": "hall",
+        "person": "companion",
+        "supply": "w1",
         "id": "w3",
         "tick": 0,
-        "kind": "independent_music",
-        "place": "hall",
-        "person": "companion",
-        "supply": "w1"
+        "kind": "independent_music"
       },
       {
-        "id": "w11",
+        "place": "hall",
+        "person": "lead",
+        "supply": "w12",
+        "id": "w13",
         "tick": 1,
-        "kind": "independent_music",
-        "place": "hall",
-        "person": "lead",
-        "supply": "w10"
+        "kind": "independent_music"
       },
       {
-        "id": "w20",
-        "tick": 2,
-        "kind": "independent_music",
         "place": "hall",
         "person": "lead",
-        "supply": "w19"
+        "supply": "w21",
+        "id": "w22",
+        "tick": 2,
+        "kind": "independent_music"
       },
       {
-        "id": "w23",
-        "tick": 2,
-        "kind": "independent_music",
         "place": "yard",
         "person": "street",
-        "supply": "w22"
+        "supply": "w24",
+        "id": "w25",
+        "tick": 2,
+        "kind": "independent_music"
       },
       {
-        "id": "w24",
-        "tick": 2,
-        "kind": "independent_music",
         "place": "yard",
         "person": "companion",
-        "supply": "w22"
+        "supply": "w24",
+        "id": "w26",
+        "tick": 2,
+        "kind": "independent_music"
       },
       {
-        "id": "w32",
-        "tick": 3,
-        "kind": "independent_music",
         "place": "hall",
         "person": "lead",
-        "supply": "w31"
+        "supply": "w33",
+        "id": "w34",
+        "tick": 3,
+        "kind": "independent_music"
       },
       {
-        "id": "w35",
-        "tick": 3,
-        "kind": "independent_music",
         "place": "yard",
         "person": "street",
-        "supply": "w34"
+        "supply": "w36",
+        "id": "w37",
+        "tick": 3,
+        "kind": "independent_music"
       },
       {
-        "id": "w36",
-        "tick": 3,
-        "kind": "independent_music",
         "place": "yard",
         "person": "companion",
-        "supply": "w34"
+        "supply": "w36",
+        "id": "w38",
+        "tick": 3,
+        "kind": "independent_music"
       }
     ],
     "questions": [
@@ -6122,9 +6146,9 @@
         "tick": 2,
         "contact": {
           "accessible": true,
-          "witness": "w29",
+          "witness": "w31",
           "source": "companion",
-          "current": "w25",
+          "current": "w27",
           "terms": {
             "joint-song-2": {
               "label": "singing together with the circle"
@@ -6216,7 +6240,7 @@
           },
           "text": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?"
         },
-        "event": "q1"
+        "event": "w32"
       }
     ],
     "answers": {
@@ -6287,38 +6311,39 @@
           }
         },
         "actualInputs": [
-          "w36",
-          "w35",
-          "w34"
+          "w38",
+          "w37",
+          "w36"
         ],
         "settledTick": 3
       }
     },
     "publications": [
       {
-        "id": "w38",
-        "tick": 3,
-        "kind": "own_reprise",
         "left": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?",
         "right": "The companion and outside musician are actually making sound together in the courtyard. This activity presently depends on the outside musician's provision of the courtyard. The earlier whole circle cannot assemble in the common room.",
         "request": "q1",
         "reply": "reply-q1",
         "actualInputs": [
-          "q1",
-          "w36",
-          "w35",
-          "w34"
-        ]
+          "w32",
+          "w38",
+          "w37",
+          "w36"
+        ],
+        "id": "w40",
+        "tick": 3,
+        "kind": "own_reprise"
       }
     ],
     "offers": [],
-    "openRecords": []
+    "openRecords": [],
+    "carriedRecords": []
   },
   "contact": {
     "accessible": true,
-    "witness": "w29",
+    "witness": "w31",
     "source": "companion",
-    "current": "w25",
+    "current": "w27",
     "terms": {
       "joint-song-2": {
         "label": "singing together with the circle"
@@ -6421,19 +6446,19 @@
         "source": "reply-q1"
       },
       "publication": {
-        "id": "w38",
-        "tick": 3,
-        "kind": "own_reprise",
         "left": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?",
         "right": "The companion and outside musician are actually making sound together in the courtyard. This activity presently depends on the outside musician's provision of the courtyard. The earlier whole circle cannot assemble in the common room.",
         "request": "q1",
         "reply": "reply-q1",
         "actualInputs": [
-          "q1",
-          "w36",
-          "w35",
-          "w34"
-        ]
+          "w32",
+          "w38",
+          "w37",
+          "w36"
+        ],
+        "id": "w40",
+        "tick": 3,
+        "kind": "own_reprise"
       }
     },
     "trace": [
@@ -6453,19 +6478,19 @@
             "source": "reply-q1"
           },
           "publication": {
-            "id": "w38",
-            "tick": 3,
-            "kind": "own_reprise",
             "left": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?",
             "right": "The companion and outside musician are actually making sound together in the courtyard. This activity presently depends on the outside musician's provision of the courtyard. The earlier whole circle cannot assemble in the common room.",
             "request": "q1",
             "reply": "reply-q1",
             "actualInputs": [
-              "q1",
-              "w36",
-              "w35",
-              "w34"
-            ]
+              "w32",
+              "w38",
+              "w37",
+              "w36"
+            ],
+            "id": "w40",
+            "tick": 3,
+            "kind": "own_reprise"
           }
         }
       }
@@ -6479,9 +6504,9 @@
           "tick": 2,
           "contact": {
             "accessible": true,
-            "witness": "w29",
+            "witness": "w31",
             "source": "companion",
-            "current": "w25",
+            "current": "w27",
             "terms": {
               "joint-song-2": {
                 "label": "singing together with the circle"
@@ -6579,19 +6604,19 @@
     }
   },
   "pub": {
-    "id": "w38",
-    "tick": 3,
-    "kind": "own_reprise",
     "left": "While access to the common room together is unavailable, what of singing together with the circle could continue through a different means, and what part cannot presently continue?",
     "right": "The companion and outside musician are actually making sound together in the courtyard. This activity presently depends on the outside musician's provision of the courtyard. The earlier whole circle cannot assemble in the common room.",
     "request": "q1",
     "reply": "reply-q1",
     "actualInputs": [
-      "q1",
-      "w36",
-      "w35",
-      "w34"
-    ]
+      "w32",
+      "w38",
+      "w37",
+      "w36"
+    ],
+    "id": "w40",
+    "tick": 3,
+    "kind": "own_reprise"
   },
   "initialStateConserved": true
 }
