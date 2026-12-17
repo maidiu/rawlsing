@@ -1,0 +1,132 @@
+{
+  "scope": "One synthetic particularity continues from R8's actual musical receipt. The R5 and R3 artifacts are imported as already produced research capital, in an explicitly composite experimental seed, not retroactive claims that these formative episodes happened in R8's history. All future world events here are owner-set material physics, not predictions or an authored psychic outcome. Time advances independently of own exercise.",
+  "actor": "own-singer",
+  "people": {
+    "lead": {
+      "label": "the lead singer"
+    },
+    "companion": {
+      "label": "the other participant"
+    },
+    "keeper": {
+      "label": "the room keeper"
+    },
+    "street": {
+      "label": "the outside musician"
+    }
+  },
+  "places": {
+    "hall": {
+      "label": "the common room",
+      "capacity": 3
+    },
+    "yard": {
+      "label": "the courtyard",
+      "capacity": 3
+    }
+  },
+  "means": {
+    "hall": {
+      "provider": "keeper",
+      "available": true
+    },
+    "yard": {
+      "provider": "street",
+      "available": true
+    }
+  },
+  "fields": {
+    "circle": {
+      "label": "the singing circle",
+      "members": [
+        "own-singer",
+        "lead",
+        "companion"
+      ]
+    },
+    "estate": {
+      "label": "the venue estate",
+      "controls": [
+        "hall"
+      ],
+      "members": [
+        "keeper"
+      ]
+    },
+    "outdoors": {
+      "label": "the outside circle",
+      "members": [
+        "street",
+        "companion"
+      ]
+    }
+  },
+  "material": {
+    "phrase": {
+      "notes": [
+        53,
+        55,
+        58
+      ],
+      "beats": 3
+    },
+    "room": "hall",
+    "publicArchive": "community-record",
+    "estateArchive": "estate-record"
+  },
+  "initial": {
+    "admissions": [
+      "own-singer",
+      "lead",
+      "companion"
+    ],
+    "archive": "community-record",
+    "licenseRequired": false,
+    "exclusionVisible": false,
+    "yardWork": false,
+    "entryOffer": false
+  },
+  "events": [
+    {
+      "tick": 1,
+      "owner": "keeper",
+      "set": {
+        "admissions": [
+          "own-singer",
+          "lead"
+        ],
+        "archive": "estate-record",
+        "licenseRequired": true
+      },
+      "reason": "The venue estate takes exclusive control of recordings and gates the room. The singing circle's customary co-presence is no longer reproduced."
+    },
+    {
+      "tick": 2,
+      "owner": "street",
+      "set": {
+        "exclusionVisible": true,
+        "yardWork": true
+      },
+      "reason": "The excluded companion and the outside musician actually begin making sound together in the courtyard. The companion makes their exclusion and the alternative publicly accessible."
+    },
+    {
+      "tick": 4,
+      "owner": "keeper",
+      "set": {
+        "entryOffer": true
+      },
+      "reason": "The keeper offers the singer continued room access on exclusive recording terms."
+    },
+    {
+      "tick": 5,
+      "owner": "keeper",
+      "set": {
+        "admissions": [
+          "lead"
+        ]
+      },
+      "reason": "Without the accepted exclusive submission, the singer no longer has room entry. This event does not depend on the actor's private interpretation."
+    }
+  ],
+  "semantics": "The room's joint availability is a relation among concrete participants, not an attribute of a room. The same performed notes can enter different independently controlled circuits. The court can disclose an actual work dependency only when its independently supplied means and work have actually settled. One own act may alter shared public material, but not the keeper's authority."
+}
