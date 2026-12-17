@@ -1,0 +1,148 @@
+{
+  "scope": "Actual resumed making, after seeing independent reply. The own question becomes the left part of the new display. No new semantic formation was used to select this act. This is a granted exploratory continuation.",
+  "ownReprise": {
+    "kind": "made",
+    "text": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+    "input": "I no longer want the old strip displayed. I am willing to answer a new question in my own words.",
+    "source": "cup"
+  },
+  "replySource": "reply-q1",
+  "result": {
+    "state": "settled",
+    "visible": {
+      "left": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "right": "I remember the hand without needing to keep what it repaired.",
+      "complete": true,
+      "kind": "reference",
+      "source": "reply-q1"
+    }
+  },
+  "world": {
+    "surface": {
+      "tick": 3,
+      "actor": {
+        "ownStripAvailable": true,
+        "invitationChannelAvailable": true
+      },
+      "sources": {
+        "cup": {
+          "owner": "visitor",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": true,
+          "offer": "I no longer want the old strip displayed. I am willing to answer a new question in my own words."
+        },
+        "catalogue": {
+          "owner": "archive",
+          "text": "Objects bear traces of handling.",
+          "visible": true,
+          "variable": false,
+          "join": false,
+          "copy": true,
+          "invite": false
+        },
+        "sealed": {
+          "owner": "visitor",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": false
+        },
+        "reply-q1": {
+          "owner": "visitor",
+          "text": "I remember the hand without needing to keep what it repaired.",
+          "visible": true,
+          "variable": true,
+          "join": true,
+          "copy": false,
+          "invite": false
+        }
+      }
+    },
+    "display": {
+      "left": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "right": "I remember the hand without needing to keep what it repaired.",
+      "complete": true,
+      "kind": "reference",
+      "source": "reply-q1"
+    },
+    "acts": [
+      {
+        "tick": 0,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "Some of the things we keep carry another person's work:",
+            "input": "I keep the broken cup because it remembers the hand that repaired it.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "cup"
+          }
+        }
+      },
+      {
+        "tick": 1,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "What happens when keeping the thing is no longer enough?",
+            "input": "I threw the cup away. The repair was not enough.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "cup"
+          }
+        }
+      },
+      {
+        "tick": 2,
+        "kind": "send",
+        "request": {
+          "id": "q1",
+          "target": "cup",
+          "text": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+          "tick": 2
+        }
+      },
+      {
+        "tick": 3,
+        "kind": "independent_reply",
+        "request": "q1",
+        "source": "reply-q1"
+      },
+      {
+        "tick": 3,
+        "kind": "publish",
+        "product": {
+          "left": {
+            "kind": "made",
+            "text": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+            "input": "I no longer want the old strip displayed. I am willing to answer a new question in my own words.",
+            "source": "cup"
+          },
+          "right": {
+            "kind": "reference",
+            "id": "reply-q1"
+          }
+        }
+      }
+    ],
+    "pending": [
+      {
+        "id": "q1",
+        "state": "answered",
+        "replyId": "reply-q1"
+      }
+    ]
+  }
+}
