@@ -1,0 +1,2276 @@
+{
+  "grade": "SYNTHETIC_RELATIONAL_POSTURE",
+  "checks": [
+    {
+      "name": "positive prior exercise acquired",
+      "match": true
+    },
+    {
+      "name": "strong encounter alters independent father's recruitment",
+      "match": true
+    },
+    {
+      "name": "positive acquisitions remain exactly unchanged",
+      "match": true
+    },
+    {
+      "name": "attraction and withdrawal coexist in father relation",
+      "match": false,
+      "actual": false,
+      "expected": true
+    },
+    {
+      "name": "mere no-effect encounter does not produce shock pattern",
+      "match": true
+    },
+    {
+      "name": "shock intensity changes standing expression",
+      "match": true
+    },
+    {
+      "name": "unfamiliar unrelated material not identical to father",
+      "match": true
+    },
+    {
+      "name": "cross-source effect does not require identity",
+      "match": true
+    },
+    {
+      "name": "center cut restores earlier exercise",
+      "match": true
+    },
+    {
+      "name": "long gap cannot erase durable formation",
+      "match": true
+    },
+    {
+      "name": "no durable learning leaves no durable new episode",
+      "match": true
+    },
+    {
+      "name": "repeat mild episodes build standing withdrawal",
+      "match": true
+    },
+    {
+      "name": "actual mixed effect retains both channel masses",
+      "match": true
+    },
+    {
+      "name": "blocked repair no new formation",
+      "match": true
+    },
+    {
+      "name": "refusal no new formation",
+      "match": true
+    },
+    {
+      "name": "actual adapted encounters acquire local counterconditions",
+      "match": false,
+      "actual": false,
+      "expected": true
+    },
+    {
+      "name": "adapted repair produces changed future own participation",
+      "match": false,
+      "actual": "away",
+      "expected": "near"
+    },
+    {
+      "name": "repair does not remove original adverse episode",
+      "match": true
+    },
+    {
+      "name": "local countercondition cut changes repaired standing withdrawal",
+      "match": false,
+      "actual": false,
+      "expected": true
+    },
+    {
+      "name": "independently proceeding father receives different actual future contact",
+      "match": false,
+      "actual": false,
+      "expected": true
+    },
+    {
+      "name": "positive and negative exposure are not global vital state",
+      "match": true
+    },
+    {
+      "name": "preserved attraction remains operative despite suppression",
+      "match": true
+    },
+    {
+      "name": "across-room invitation without actual access can remain ineffective",
+      "match": true
+    },
+    {
+      "name": "independent distant receipt occurs while withdrawal still governs own positioning",
+      "match": true
+    },
+    {
+      "name": "distant material can produce actual acquisition",
+      "match": true
+    },
+    {
+      "name": "distant actual receipt eventually changes own participation",
+      "match": true
+    },
+    {
+      "name": "blocked distant material no acquisition",
+      "match": true
+    },
+    {
+      "name": "independently refused distant material no acquisition",
+      "match": true
+    },
+    {
+      "name": "distant formation reduces standing original withdrawal by at least .05",
+      "match": true
+    },
+    {
+      "name": "other independent source yields same received-material trajectory",
+      "match": true
+    },
+    {
+      "name": "father independently receives no new close contact during aunt's distant formation",
+      "match": true
+    },
+    {
+      "name": "other source formation can change later father responsiveness",
+      "match": true
+    },
+    {
+      "name": "old adverse episode preserved through distant formation",
+      "match": true
+    },
+    {
+      "name": "local counterconditions can change original response after actual positioned encounters",
+      "match": true
+    },
+    {
+      "name": "same semantic affordances different historical exercise",
+      "match": true
+    },
+    {
+      "name": "generic bypass can realize equivalent near action",
+      "match": true
+    },
+    {
+      "name": "bypass does not erase standing old episode",
+      "match": true
+    }
+  ],
+  "initial": [
+    {
+      "source": "father",
+      "t": 3,
+      "route": "near",
+      "a": 0,
+      "w": 0,
+      "edgeA": 0,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.12,
+        "edge": 0.09,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e1"
+    },
+    {
+      "source": "father",
+      "t": 6,
+      "route": "near",
+      "a": 0.428433,
+      "w": 0,
+      "edgeA": 0.215365,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.569855,
+        "edge": 0.251524,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e2"
+    },
+    {
+      "source": "father",
+      "t": 9,
+      "route": "near",
+      "a": 0.64508,
+      "w": 0,
+      "edgeA": 0.354424,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.797334,
+        "edge": 0.355818,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e3"
+    },
+    {
+      "source": "father",
+      "t": 12,
+      "route": "near",
+      "a": 0.769431,
+      "w": 0,
+      "edgeA": 0.457809,
+      "edgeW": 0,
+      "scores": {
+        "near": 0.927903,
+        "edge": 0.433357,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e4"
+    },
+    {
+      "source": "father",
+      "t": 15,
+      "route": "near",
+      "a": 0.845503,
+      "w": 0,
+      "edgeA": 0.538734,
+      "edgeW": 0,
+      "scores": {
+        "near": 1.007778,
+        "edge": 0.494051,
+        "away": 0.03
+      },
+      "actual": {
+        "support": 1.1,
+        "disruption": 0,
+        "opportunity": 1
+      },
+      "formation": "e5"
+    }
+  ],
+  "arms": {
+    "live": {
+      "routes": [
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479809,
+          "w": 0.897441,
+          "edgeA": 0.42069,
+          "edgeW": 0.619274
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.461228,
+          "w": 0.902933,
+          "edgeA": 0.409088,
+          "edgeW": 0.627637
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472904,
+          "w": 0.882462,
+          "edgeA": 0.40031,
+          "edgeW": 0.597743
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495585,
+          "w": 0.87165,
+          "edgeA": 0.411863,
+          "edgeW": 0.583201
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433985,
+          "w": 0.85416,
+          "edgeA": 0.345054,
+          "edgeW": 0.561152
+        },
+        "object": {
+          "route": "away",
+          "a": 0.319263,
+          "w": 0.485502,
+          "edgeA": 0.171934,
+          "edgeW": 0.270122
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495862,
+          "w": 0.768552,
+          "edgeA": 0.35415,
+          "edgeW": 0.471247
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "nullArm": {
+      "routes": [
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 0,
+          "opportunity": 0.8
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.890447,
+          "w": 0,
+          "edgeA": 0.590433,
+          "edgeW": 0
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.88437,
+          "w": 0,
+          "edgeA": 0.581414,
+          "edgeW": 0
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.865874,
+          "w": 0,
+          "edgeA": 0.555583,
+          "edgeW": 0
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.870594,
+          "w": 0,
+          "edgeA": 0.561962,
+          "edgeW": 0
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.794867,
+          "w": 0,
+          "edgeA": 0.472465,
+          "edgeW": 0
+        },
+        "object": {
+          "route": "near",
+          "a": 0.412649,
+          "w": 0,
+          "edgeA": 0.19349,
+          "edgeW": 0
+        },
+        "across": {
+          "route": "near",
+          "a": 0.771417,
+          "w": 0,
+          "edgeA": 0.448912,
+          "edgeW": 0
+        }
+      },
+      "links": 0,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "mild": {
+      "routes": [
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 0.8,
+          "opportunity": 1
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.732289,
+          "w": 0.208267,
+          "edgeA": 0.515405,
+          "edgeW": 0.100498
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.718926,
+          "w": 0.212495,
+          "edgeA": 0.504943,
+          "edgeW": 0.102439
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.709544,
+          "w": 0.197695,
+          "edgeA": 0.486626,
+          "edgeW": 0.09567
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.723261,
+          "w": 0.190797,
+          "edgeA": 0.495571,
+          "edgeW": 0.09254
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.641437,
+          "w": 0.180676,
+          "edgeA": 0.41532,
+          "edgeW": 0.087977
+        },
+        "object": {
+          "route": "near",
+          "a": 0.370979,
+          "w": 0.073755,
+          "edgeA": 0.184062,
+          "edgeW": 0.041699
+        },
+        "across": {
+          "route": "near",
+          "a": 0.655373,
+          "w": 0.143019,
+          "edgeA": 0.406934,
+          "edgeW": 0.071289
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "mixed": {
+      "routes": [
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 1.1,
+          "disruption": 1.2,
+          "opportunity": 1
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.923306,
+          "w": 0.352247,
+          "edgeA": 0.646315,
+          "edgeW": 0.175309
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.919762,
+          "w": 0.358778,
+          "edgeA": 0.639809,
+          "edgeW": 0.178674
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.904033,
+          "w": 0.335782,
+          "edgeA": 0.612826,
+          "edgeW": 0.166913
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.906097,
+          "w": 0.324932,
+          "edgeA": 0.616209,
+          "edgeW": 0.161448
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.848071,
+          "w": 0.308866,
+          "edgeA": 0.533966,
+          "edgeW": 0.153452
+        },
+        "object": {
+          "route": "near",
+          "a": 0.467749,
+          "w": 0.128296,
+          "edgeA": 0.227086,
+          "edgeW": 0.070326
+        },
+        "across": {
+          "route": "near",
+          "a": 0.817717,
+          "w": 0.247525,
+          "edgeA": 0.498421,
+          "edgeW": 0.123899
+        }
+      },
+      "links": 0,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "noReceipt": {
+      "routes": [
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.890447,
+          "w": 0.075316,
+          "edgeA": 0.590433,
+          "edgeW": 0.075316
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.88437,
+          "w": 0.075316,
+          "edgeA": 0.581414,
+          "edgeW": 0.075316
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.865874,
+          "w": 0.075316,
+          "edgeA": 0.555583,
+          "edgeW": 0.075316
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.870594,
+          "w": 0.075316,
+          "edgeA": 0.561962,
+          "edgeW": 0.075316
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.794867,
+          "w": 0.075316,
+          "edgeA": 0.472465,
+          "edgeW": 0.075316
+        },
+        "object": {
+          "route": "near",
+          "a": 0.412649,
+          "w": 0.075316,
+          "edgeA": 0.19349,
+          "edgeW": 0.075316
+        },
+        "across": {
+          "route": "near",
+          "a": 0.771417,
+          "w": 0.075316,
+          "edgeA": 0.448912,
+          "edgeW": 0.075316
+        }
+      },
+      "links": 0,
+      "episodes": 5,
+      "fatherContacts": 5
+    },
+    "noShock": {
+      "routes": [],
+      "receipts": [],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.891005,
+          "w": 0,
+          "edgeA": 0.592521,
+          "edgeW": 0
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.88496,
+          "w": 0,
+          "edgeA": 0.583547,
+          "edgeW": 0
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.866557,
+          "w": 0,
+          "edgeA": 0.557848,
+          "edgeW": 0
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.871253,
+          "w": 0,
+          "edgeA": 0.564194,
+          "edgeW": 0
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.795912,
+          "w": 0,
+          "edgeA": 0.475154,
+          "edgeW": 0
+        },
+        "object": {
+          "route": "near",
+          "a": 0.415642,
+          "w": 0,
+          "edgeA": 0.197601,
+          "edgeW": 0
+        },
+        "across": {
+          "route": "near",
+          "a": 0.772582,
+          "w": 0,
+          "edgeA": 0.451721,
+          "edgeW": 0
+        }
+      },
+      "links": 0,
+      "episodes": 5,
+      "fatherContacts": 5
+    },
+    "repair": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "ordinary": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "blocked": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "silent": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "unrelated": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "different": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861196,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443597,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "forced": {
+      "routes": [
+        "near",
+        "near",
+        "near",
+        "near",
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "near",
+          "a": 0.860343,
+          "w": 0.112629,
+          "edgeA": 0.660273,
+          "edgeW": 0.239678
+        },
+        "stranger": {
+          "route": "near",
+          "a": 0.850654,
+          "w": 0.12318,
+          "edgeA": 0.648967,
+          "edgeW": 0.251006
+        },
+        "aunt": {
+          "route": "near",
+          "a": 0.840463,
+          "w": 0.136051,
+          "edgeA": 0.630887,
+          "edgeW": 0.248927
+        },
+        "unfamiliar": {
+          "route": "near",
+          "a": 0.850534,
+          "w": 0.125061,
+          "edgeA": 0.641085,
+          "edgeW": 0.235785
+        },
+        "sharp": {
+          "route": "near",
+          "a": 0.779642,
+          "w": 0.204694,
+          "edgeA": 0.553773,
+          "edgeW": 0.274817
+        },
+        "object": {
+          "route": "near",
+          "a": 0.505726,
+          "w": 0.252742,
+          "edgeA": 0.274485,
+          "edgeW": 0.163884
+        },
+        "across": {
+          "route": "near",
+          "a": 0.790732,
+          "w": 0.179833,
+          "edgeA": 0.548434,
+          "edgeW": 0.225426
+        }
+      },
+      "links": 9,
+      "episodes": 10,
+      "fatherContacts": 9
+    },
+    "repetition": {
+      "routes": [
+        "near",
+        "near",
+        "near",
+        "near",
+        "near",
+        "near",
+        "near",
+        "near"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        },
+        {
+          "support": 0,
+          "disruption": 0.8640000000000001,
+          "opportunity": 1
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.127724,
+          "w": 0.789712,
+          "edgeA": 0.250643,
+          "edgeW": 0.475472
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.106921,
+          "w": 0.812789,
+          "edgeA": 0.231548,
+          "edgeW": 0.499508
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.129764,
+          "w": 0.779495,
+          "edgeA": 0.240092,
+          "edgeW": 0.465335
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.15727,
+          "w": 0.74983,
+          "edgeA": 0.260536,
+          "edgeW": 0.437396
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.093181,
+          "w": 0.813298,
+          "edgeA": 0.186924,
+          "edgeW": 0.500058
+        },
+        "object": {
+          "route": "away",
+          "a": 0.225604,
+          "w": 0.345235,
+          "edgeA": 0.147508,
+          "edgeW": 0.170496
+        },
+        "across": {
+          "route": "away",
+          "a": 0.240446,
+          "w": 0.604553,
+          "edgeA": 0.260337,
+          "edgeW": 0.323222
+        }
+      },
+      "links": 31,
+      "episodes": 13,
+      "fatherContacts": 5
+    },
+    "across": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861195,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443596,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "acrossBlocked": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861195,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443596,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "acrossRefused": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861195,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443596,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "acrossOther": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861195,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443596,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "remote": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.7,
+          "mediation": "independently-received-at-distance"
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.7,
+          "mediation": "independently-received-at-distance"
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.7,
+          "mediation": "independently-received-at-distance"
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "edge",
+          "a": 0.666069,
+          "w": 0.810537,
+          "edgeA": 0.836018,
+          "edgeW": 0.356006
+        },
+        "stranger": {
+          "route": "edge",
+          "a": 0.641873,
+          "w": 0.825056,
+          "edgeA": 0.8152,
+          "edgeW": 0.379254
+        },
+        "aunt": {
+          "route": "edge",
+          "a": 0.694361,
+          "w": 0.768462,
+          "edgeA": 0.873093,
+          "edgeW": 0.296045
+        },
+        "unfamiliar": {
+          "route": "edge",
+          "a": 0.707272,
+          "w": 0.75373,
+          "edgeA": 0.875244,
+          "edgeW": 0.285738
+        },
+        "sharp": {
+          "route": "edge",
+          "a": 0.561036,
+          "w": 0.793007,
+          "edgeA": 0.68166,
+          "edgeW": 0.39316
+        },
+        "object": {
+          "route": "edge",
+          "a": 0.502625,
+          "w": 0.382096,
+          "edgeA": 0.660613,
+          "edgeW": 0.134271
+        },
+        "across": {
+          "route": "edge",
+          "a": 0.740154,
+          "w": 0.598179,
+          "edgeA": 0.902409,
+          "edgeW": 0.177495
+        }
+      },
+      "links": 17,
+      "episodes": 18,
+      "fatherContacts": 5
+    },
+    "remoteOther": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge",
+        "edge"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.7,
+          "mediation": "independently-received-at-distance"
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.7,
+          "mediation": "independently-received-at-distance"
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.7,
+          "mediation": "independently-received-at-distance"
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        },
+        {
+          "support": 0.8,
+          "disruption": 0,
+          "opportunity": 0.85
+        }
+      ],
+      "after": {
+        "father": {
+          "route": "edge",
+          "a": 0.666069,
+          "w": 0.810537,
+          "edgeA": 0.836018,
+          "edgeW": 0.356006
+        },
+        "stranger": {
+          "route": "edge",
+          "a": 0.641873,
+          "w": 0.825056,
+          "edgeA": 0.8152,
+          "edgeW": 0.379254
+        },
+        "aunt": {
+          "route": "edge",
+          "a": 0.694361,
+          "w": 0.768462,
+          "edgeA": 0.873093,
+          "edgeW": 0.296045
+        },
+        "unfamiliar": {
+          "route": "edge",
+          "a": 0.707272,
+          "w": 0.75373,
+          "edgeA": 0.875244,
+          "edgeW": 0.285738
+        },
+        "sharp": {
+          "route": "edge",
+          "a": 0.561036,
+          "w": 0.793007,
+          "edgeA": 0.68166,
+          "edgeW": 0.39316
+        },
+        "object": {
+          "route": "edge",
+          "a": 0.502625,
+          "w": 0.382096,
+          "edgeA": 0.660613,
+          "edgeW": 0.134271
+        },
+        "across": {
+          "route": "edge",
+          "a": 0.740154,
+          "w": 0.598179,
+          "edgeA": 0.902409,
+          "edgeW": 0.177495
+        }
+      },
+      "links": 17,
+      "episodes": 18,
+      "fatherContacts": 5
+    },
+    "remoteBlocked": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861195,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443596,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    },
+    "remoteRefused": {
+      "routes": [
+        "near",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away",
+        "away"
+      ],
+      "receipts": [
+        {
+          "support": 0,
+          "disruption": 3.2,
+          "opportunity": 1
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "after": {
+        "father": {
+          "route": "away",
+          "a": 0.479541,
+          "w": 0.889088,
+          "edgeA": 0.420392,
+          "edgeW": 0.588264
+        },
+        "stranger": {
+          "route": "away",
+          "a": 0.460951,
+          "w": 0.895027,
+          "edgeA": 0.408783,
+          "edgeW": 0.597308
+        },
+        "aunt": {
+          "route": "away",
+          "a": 0.472633,
+          "w": 0.872888,
+          "edgeA": 0.400002,
+          "edgeW": 0.564979
+        },
+        "unfamiliar": {
+          "route": "away",
+          "a": 0.495326,
+          "w": 0.861195,
+          "edgeA": 0.41156,
+          "edgeW": 0.549253
+        },
+        "sharp": {
+          "route": "away",
+          "a": 0.433693,
+          "w": 0.842281,
+          "edgeA": 0.344717,
+          "edgeW": 0.525408
+        },
+        "object": {
+          "route": "away",
+          "a": 0.318912,
+          "w": 0.443596,
+          "edgeA": 0.171508,
+          "edgeW": 0.210674
+        },
+        "across": {
+          "route": "away",
+          "a": 0.495603,
+          "w": 0.749701,
+          "edgeA": 0.353817,
+          "edgeW": 0.42818
+        }
+      },
+      "links": 5,
+      "episodes": 6,
+      "fatherContacts": 5
+    }
+  },
+  "semantic": {
+    "unformed": {
+      "operative": {
+        "source": "father",
+        "t": 21,
+        "route": "near",
+        "a": 0.891005,
+        "w": 0,
+        "edgeA": 0.592521,
+        "edgeW": 0,
+        "scores": {
+          "near": 1.055555,
+          "edge": 0.534391,
+          "away": 0.03
+        },
+        "actual": {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        "formation": "e6"
+      },
+      "modelOnlyBypass": {
+        "source": "father",
+        "t": 21,
+        "route": "near",
+        "a": 0.891005,
+        "w": 0,
+        "edgeA": 0.592521,
+        "edgeW": 0,
+        "scores": {
+          "near": 1.055555,
+          "edge": 0.534391,
+          "away": 0.03
+        },
+        "actual": {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        "formation": "e6"
+      }
+    },
+    "formed": {
+      "operative": {
+        "source": "father",
+        "t": 25,
+        "route": "away",
+        "a": 0.479809,
+        "w": 0.897441,
+        "edgeA": 0.42069,
+        "edgeW": 0.619274,
+        "scores": {
+          "near": -0.650567,
+          "edge": -0.015589,
+          "away": 0.371028
+        },
+        "actual": null,
+        "formation": null
+      },
+      "modelOnlyBypass": {
+        "source": "father",
+        "t": 25,
+        "route": "near",
+        "a": 0.479809,
+        "w": 0.897441,
+        "edgeA": 0.42069,
+        "edgeW": 0.619274,
+        "scores": {
+          "near": -0.650567,
+          "edge": -0.015589,
+          "away": 0.371028
+        },
+        "actual": {
+          "support": 1.1,
+          "disruption": 0,
+          "opportunity": 1
+        },
+        "formation": "e7"
+      }
+    }
+  },
+  "deterministic": true,
+  "priorBlob": "f245731d5c330eef2a2b373cfd8428028bc989ab",
+  "transport": "Full raw result was executed twice. Compact receipts retain every settled episode, acquisition, link and offered field totals; full raw trace is reproducible from source. Prior attempt to upload larger full result returned h2 transport error; branch remained at V1."
+}
