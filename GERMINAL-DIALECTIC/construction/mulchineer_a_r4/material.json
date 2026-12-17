@@ -1,0 +1,176 @@
+{
+  "status": "AUTHOR_SUPPLIED_PROSPECTIVE_FIELD_AND_ACTOR_LOCAL_SEMANTIC_PROJECTION",
+  "note": "The same investigator wrote the prospective field after the prior semantic form was committed and articulated its accessible relation. Not blinded, not empirical. The relation graph is a model construction from the stated local material, not a claim to infer the groundskeeper's private motives.",
+  "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+  "projection": {
+    "accessible": true,
+    "source": "gate",
+    "sourceText": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change.",
+    "terms": {
+      "watch": {
+        "label": "the neighbours' shared watching of the swifts"
+      },
+      "opening": {
+        "label": "opening the courtyard at noon"
+      }
+    },
+    "facts": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "term": "watch"
+          },
+          {
+            "term": "opening"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "term": "opening"
+          }
+        ]
+      }
+    ]
+  },
+  "controls": {
+    "sameTermsNoMediation": {
+      "accessible": true,
+      "source": "gate",
+      "sourceText": "The courtyard is closed at noon. Neighbours gather elsewhere to watch swifts; their gathering was not furnished by opening this courtyard.",
+      "terms": {
+        "watch": {
+          "label": "the neighbours' shared watching of the swifts"
+        },
+        "opening": {
+          "label": "opening the courtyard at noon"
+        }
+      },
+      "facts": [
+        {
+          "op": "unavailable",
+          "args": [
+            {
+              "term": "opening"
+            }
+          ]
+        }
+      ]
+    },
+    "mediationNoWithdrawal": {
+      "accessible": true,
+      "source": "gate",
+      "sourceText": "The courtyard is open at noon so neighbours gather to watch swifts.",
+      "terms": {
+        "watch": {
+          "label": "the neighbours' shared watching of the swifts"
+        },
+        "opening": {
+          "label": "opening the courtyard at noon"
+        }
+      },
+      "facts": [
+        {
+          "op": "mediated_by",
+          "args": [
+            {
+              "term": "watch"
+            },
+            {
+              "term": "opening"
+            }
+          ]
+        }
+      ]
+    },
+    "ambiguous": {
+      "accessible": true,
+      "source": "gate",
+      "sourceText": "The courtyard opened at noon both for neighbours to watch swifts together and for children to sketch them; it is now closed.",
+      "terms": {
+        "watch": {
+          "label": "the neighbours' shared watching of the swifts"
+        },
+        "opening": {
+          "label": "opening the courtyard at noon"
+        },
+        "sketch": {
+          "label": "the children's shared sketching of the swifts"
+        }
+      },
+      "facts": [
+        {
+          "op": "mediated_by",
+          "args": [
+            {
+              "term": "watch"
+            },
+            {
+              "term": "opening"
+            }
+          ]
+        },
+        {
+          "op": "mediated_by",
+          "args": [
+            {
+              "term": "sketch"
+            },
+            {
+              "term": "opening"
+            }
+          ]
+        },
+        {
+          "op": "unavailable",
+          "args": [
+            {
+              "term": "opening"
+            }
+          ]
+        }
+      ]
+    },
+    "masked": {
+      "accessible": false,
+      "source": "gate",
+      "sourceText": null,
+      "terms": {},
+      "facts": []
+    }
+  },
+  "world": {
+    "initial": {
+      "tick": 0,
+      "sources": {
+        "gate": {
+          "owner": "groundskeeper",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": true,
+          "offer": "We used to open the courtyard at noon so neighbours could gather to watch the swifts. The gate is now closed at noon while the birds nest. I can answer a question about this change."
+        }
+      },
+      "actor": {
+        "ownStripAvailable": true,
+        "invitationChannelAvailable": true
+      }
+    },
+    "events": [],
+    "invitationPolicy": {
+      "gate": {
+        "owner": "groundskeeper",
+        "reply": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+        "delay": 1,
+        "accept": true
+      }
+    },
+    "scope": "Independent scripted policy supplies the stated reply to a permitted request regardless of wording. It is not a semantic evaluation of the question. The response's specific content is supplied as independent material, not as a generated proof of the actor's semantic form."
+  }
+}
