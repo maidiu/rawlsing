@@ -1,0 +1,68 @@
+{
+  "scope": "Author-supplied prospective field and actor-local semantic projection, authored after the closed products were sealed. No investigator blindness or independent LLM extraction. The current material describes the collective practice as a whole; it does not supply possible constituents of that practice or their separate fates.",
+  "projection": {
+    "accessible": true,
+    "source": "press",
+    "sourceText": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop.",
+    "terms": {
+      "practice": {
+        "label": "learning letterpress together"
+      },
+      "press": {
+        "label": "using the shared press"
+      }
+    },
+    "facts": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "term": "practice"
+          },
+          {
+            "term": "press"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "term": "press"
+          }
+        ]
+      }
+    ]
+  },
+  "world": {
+    "initial": {
+      "tick": 0,
+      "sources": {
+        "press": {
+          "owner": "workshop caretaker",
+          "text": null,
+          "visible": false,
+          "variable": true,
+          "join": false,
+          "copy": false,
+          "invite": true,
+          "offer": "The neighbourhood print workshop used to let people learn letterpress together by working on its shared press. That press is unavailable while its electrical supply is inspected. I can answer questions about the workshop."
+        }
+      },
+      "actor": {
+        "ownStripAvailable": true,
+        "invitationChannelAvailable": true
+      }
+    },
+    "events": [],
+    "invitationPolicy": {
+      "press": {
+        "owner": "workshop caretaker",
+        "reply": "People can still practise arranging type at home. But learning together how to adjust the pressure of the press must wait until the inspection is over.",
+        "delay": 1,
+        "accept": true
+      }
+    }
+  },
+  "limitation": "The fixed world reply is independent of the actor's form but not an autonomous semantic answer. It is not evidence that one question is better or causally elicits a different response."
+}
