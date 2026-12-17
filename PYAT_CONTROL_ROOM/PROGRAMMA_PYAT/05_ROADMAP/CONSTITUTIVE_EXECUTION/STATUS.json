@@ -1,17 +1,17 @@
 {
   "schema": "PYAT_CEI_APPARATUS_BOOTSTRAP@2",
-  "status": "A123_B186_B196_C164_C204_D70_D73_RECEIVED__FULL_1782_PASS_4_SKIP__ALL_234_INSTALLED_COURTS_843_PASS_2_SKIP__UNION_751_PAYLOAD",
+  "status": "A124_PRODUCTION_CONNECTIONS__SOROK_C174_C175_C189_3_PASS__B08_REPAIRED__R13_R5_OPERATOR_AND_PLAN_SEAM__ORIGINAL_PUBLICATION_REOPEN_STUDY__FULL_1795_PASS_2_SKIP__ALL_238_INSTALLED_856_PASS",
   "scope": "CEI apparatus and continuing orchestration only; no product selection or adoption",
   "selected_release": null,
   "candidate_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/00_START_HERE.md",
   "source_owner_lease": null,
   "roles": {
     "A": {
-      "state": "A123_B186_B196_C164_C204_D70_D73_RECEIVED__FULL_1782_PASS_4_SKIP__ALL_234_INSTALLED_COURTS_843_PASS_2_SKIP__UNION_751_PAYLOAD",
+      "state": "A124_PRODUCTION_CONNECTIONS__SOROK_C174_C175_C189_3_PASS__B08_REPAIRED__R13_R5_OPERATOR_AND_PLAN_SEAM__ORIGINAL_PUBLICATION_REOPEN_STUDY__FULL_1795_PASS_2_SKIP__ALL_238_INSTALLED_856_PASS",
       "lease": "OPENCODE_SUCCESSOR_ACTIVE_SOLE_COMMON_WRITER__EXPECTED_HEAD_CAS__NO_NATIVE_PROTECTED_SOURCE_ACTOR_OR_EXTERNAL_LEASE",
       "branch": "agent/pyat-cei-common-20261213-r1",
       "frontier_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/CURRENT_FRONTIER_A.md",
-      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A123_B186_B196_C164_C204_D70_D73_INTAKE.md",
+      "receipt_locator": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A124_PRODUCTION_CONNECTIONS_SOROK_B08_R13_MASTRA.md",
       "founding_head": "c411065827017942f167153e5536101a5ce0c260",
       "code_commit": "057a1299013f756baf77e7bf19ae332590715553",
       "pre_R4_state": {
@@ -21,7 +21,7 @@
       "evergreen": "https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/ROLES/A_EVERGREEN.md",
       "first_movement": "Start from A21/B21/C21/C22 and all 46 founding returns, not another accession campaign. Resolve actual live MASTRA (seed 6fa7bfa24012f7a991f3407c9104c99f61b32bdd), compare code to pre-MASTRA G4 and incumbent owners. In the first useful increment integrate at least one coherent acquired power into the existing CEI resource (INTENT/STATE/BUILD/FRONTIER/IMPACT/RECEIVE); determine exact native G4/paired-progress delta, current consumer, and what has changed from scientific discovery to integration. Receive B/C/D's independent work promptly. Prefer an actual executable joined construction over an inventory; coordinate disjoint owner patches and assemble a coherent detached candidate, with exact dependency pins and no loss of existing operation. First focus: shared empirical-law/participation/material-world correspondence, subject to stronger live evidence. Do not wait for exhaustive MASTRA assessment. Own common branch and common resource; native code incorporation only under incumbent scope and independent receiving.",
       "pre_R4_receipt_locator": "https://github.com/maidiu/rawlsing/blob/dfde8bf291b0fffc15484104ba1cee83a8b338f5/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/20261214_A21_FINAL_CONSTRUCTIONAL_INTERROGATION_FOR_ASTRA.md",
-      "current_increment_code": "232fefe6540fea96cd12f3b17c176ce6c8a87394",
+      "current_increment_code": "06fae4c46a6bff27429b016ea7f8211417ce981c",
       "first_compound_delivery": "ACTUAL_GENERATED_RETAINED_COMPOUND__A49_50_51_52_SCOPED_EXECUTION__OFFICIAL_NATIVE_OPEN",
       "receiving_proposals": [
         "A22_S04_3_PROPOSAL.json",
@@ -1484,19 +1484,19 @@
         "warnings": "all-113 installed/D86 re-profile not rerun; live peers B146-B180/C155-C163/D116-D119 observed not intaken; generated tests not original-source rights"
       },
       "a121_native_current": {
-        "code_commit": "232fefe6540fea96cd12f3b17c176ce6c8a87394",
-        "version": "0.0.122",
-        "pins": 797,
-        "candidate_tree": "e4252a752fed2a621ea131de4024e43848a6159a",
-        "manifest_blob": "13f008fa5ab99a4d8199a8c8da6409175d106cf2",
-        "overlay": "RETURNS/A/A123_NATIVE_UNION_OVERLAY_PROPOSAL.json",
-        "source_lock": "RETURNS/A/A123_NATIVE_UNION_SOURCE_LOCK.json",
-        "paired_proposal": "RETURNS/A/A123_PAIRED_RECEIVING_PROPOSAL.json",
-        "prospective_tree": "13301071fc7ad30b8752945eed6fbe577d5f9963",
-        "full_source": "1782 passed, 4 skipped, 0 failed/error, 1786 unique nodes, 1356.184s",
-        "installed_union": "all 234 registered courts: 843 passed, 2 skipped, 0 failed/error, 845 unique nodes, 1286.236s",
-        "targeted_new": "59 passed, 2 skipped new B/C; U01-U07 32 passed; D70/D73 smoke PASS",
-        "warnings": "C175/C189 actual SOROK owner tests skipped (missing pinned checkout); D bundled controlled tests not supplied; D86 re-profile not rerun; generated evidence only"
+        "code_commit": "06fae4c46a6bff27429b016ea7f8211417ce981c",
+        "version": "0.0.123",
+        "pins": 809,
+        "candidate_tree": "9db3608009aae742f2d39ee228e56cd3ab3c785f",
+        "manifest_blob": "53f584e42cc5ec5aa2c4f7a7fcafb570640b1b4d",
+        "overlay": "RETURNS/A/A124_NATIVE_UNION_OVERLAY_PROPOSAL.json",
+        "source_lock": "RETURNS/A/A124_NATIVE_UNION_SOURCE_LOCK.json",
+        "paired_proposal": "RETURNS/A/A124_PAIRED_RECEIVING_PROPOSAL.json",
+        "prospective_tree": "8c7491ed38f7a7947b93b55a356fba3ae1721c57",
+        "full_source": "1795 passed, 2 skipped, 0 failed/error, 1797 unique nodes, 1108.901s",
+        "installed_union": "all 238 registered courts: 856 passed, 0 skipped, 0 failed/error, 856 nodes, 1038.333s",
+        "targeted_new": "SOROK C174/C175/C189 3 pass; B08/neighbors 31 pass; C110/compound/C127 5 pass; recorded plan 6 pass; native adapter 2 pass; original bridge 1 pass",
+        "warnings": "production remaining-country actual blocked by host currentness; private outputs not copied; B197-B203 intake outstanding; D86 re-profile not rerun"
       }
     },
     "B": {

@@ -1,0 +1,30 @@
+{
+  "schema": "PYAT_PRODUCTION_OPERATOR_DEPENDENCIES@1",
+  "sorok": {
+    "expected_commit": "460f61c7013341f69d5a9e834fc3ed7d2cf3528a",
+    "env": "PYAT_SOROK_OWNER_ROOT",
+    "binding": {
+      "schema": "PYAT_SOROK_OWNER_DEPENDENCY_BINDING@1",
+      "root": "/Users/matthewsmith/Desktop/Rawlsing/m2_wt_20261215/SEAM/ORACLE/UM_SOROK_ORGANISM_R3",
+      "expected_commit": "460f61c7013341f69d5a9e834fc3ed7d2cf3528a",
+      "actual_commit": "460f61c7013341f69d5a9e834fc3ed7d2cf3528a",
+      "package_present": true,
+      "source": "default_home_binding",
+      "branch_expected": "agent/soracle-m2-fare-succession-20261215-r1"
+    }
+  },
+  "r13": {
+    "worktree": "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt",
+    "project": "/Users/matthewsmith/Desktop/ANVIL_C11_R13_OPERATION_20261128_DATA/SRC04/GOLDDUST-SRC04-R8-candidate-20261201",
+    "production_root": "/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217",
+    "country_keys": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8
+    ]
+  }
+}
