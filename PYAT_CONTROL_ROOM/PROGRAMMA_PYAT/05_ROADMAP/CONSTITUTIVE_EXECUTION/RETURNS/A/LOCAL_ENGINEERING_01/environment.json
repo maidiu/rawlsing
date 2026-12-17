@@ -1,0 +1,174 @@
+{
+  "candidate_distribution": "rawlsing-pyat-cei-candidate 0.0.92",
+  "cpu": "16 logical cores",
+  "dependency_runtime_versions": {
+    "cryptography": "51.0.1",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "pandas": "3.1.2",
+    "pyarrow": "26.0.1",
+    "pyreadr": "0.5.9",
+    "pyreadstat": "1.3.8",
+    "pytest": "9.2.0",
+    "z3-solver": "5.5.0.0",
+    "z3_string": "5.5.0"
+  },
+  "import_paths": {
+    "C101R_JOINT_DISTRIBUTION": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/C101R_JOINT_DISTRIBUTION.py",
+    "C102_COHORT_DISTRIBUTION": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/C102_COHORT_DISTRIBUTION.py",
+    "mastra.inquiry": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/mastra/inquiry.py",
+    "native_priority_readers": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/native_priority_readers.py",
+    "rawlsing_next.pre553_empirical_objects": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/rawlsing_next/pre553_empirical_objects.py",
+    "rawlsing_next.sourcefree_world.nonparent": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/rawlsing_next/sourcefree_world/nonparent.py",
+    "run_candidate": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/run_candidate.py",
+    "z3": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/z3/__init__.py"
+  },
+  "install_command": "python -m pip install --report le01_install_report.json '/Users/matthewsmith/Desktop/Rawlsing/le01_wheelhouse/rawlsing_pyat_cei_candidate-0.0.92-py3-none-any.whl[court,physical,priority]'",
+  "install_report": {
+    "environment": {
+      "implementation_name": "cpython",
+      "implementation_version": "3.11.3",
+      "os_name": "posix",
+      "platform_machine": "x86_64",
+      "platform_python_implementation": "CPython",
+      "platform_release": "22.6.0",
+      "platform_system": "Darwin",
+      "platform_version": "Darwin Kernel Version 22.6.0: Tue Jul 15 08:22:28 PDT 2025; root:xnu-8796.141.3.713.2~2/RELEASE_X86_64",
+      "python_full_version": "3.11.3",
+      "python_version": "3.11",
+      "sys_platform": "darwin"
+    },
+    "packages": [
+      {
+        "name": "cryptography",
+        "url": "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz",
+        "version": "51.0.1"
+      },
+      {
+        "name": "numpy",
+        "url": "https://files.pythonhosted.org/packages/b3/49/ec46835a70be8fa6446c495126ac84fdb28cb2558e1620ffb87a10c8b64c/numpy-2.4.6-cp311-cp311-macosx_10_9_x86_64.whl",
+        "version": "2.4.6"
+      },
+      {
+        "name": "openpyxl",
+        "url": "https://files.pythonhosted.org/packages/c0/da/977ded879c29cbd04de313843e76868e6e13408a94ed6b987245dc7c8506/openpyxl-3.1.5-py2.py3-none-any.whl",
+        "version": "3.1.5"
+      },
+      {
+        "name": "pandas",
+        "url": "https://files.pythonhosted.org/packages/61/ca/d4b9a632144a8162e13f3bb5839519412eeb9503a3ff9c500bbcf7655d05/pandas-3.1.2-cp311-cp311-macosx_10_9_x86_64.whl",
+        "version": "3.1.2"
+      },
+      {
+        "name": "pyarrow",
+        "url": "https://files.pythonhosted.org/packages/5f/ed/29218597cb38aa9058dffda7906749df9e9da02b4c4da4e88dd8bcfa85eb/pyarrow-26.0.1-cp311-cp311-macosx_12_0_x86_64.whl",
+        "version": "26.0.1"
+      },
+      {
+        "name": "pyreadr",
+        "url": "https://files.pythonhosted.org/packages/a6/8a/9dda60772b60469f9229dcbc81b2000e311983143e51f690db1e1331b353/pyreadr-0.5.9-cp311-cp311-macosx_10_9_x86_64.whl",
+        "version": "0.5.9"
+      },
+      {
+        "name": "pyreadstat",
+        "url": "https://files.pythonhosted.org/packages/09/a6/c49c380b295c082c8d2131ea79beeaf9e0ef42120424f462f7a0a7010c53/pyreadstat-1.3.8-cp311-cp311-macosx_10_9_x86_64.whl",
+        "version": "1.3.8"
+      },
+      {
+        "name": "pytest",
+        "url": "https://files.pythonhosted.org/packages/51/39/1f5d8c8877a0fa327db959c19341d4be61660de1ab6b7391f9eb805bcd67/pytest-9.2.0-py3-none-any.whl",
+        "version": "9.2.0"
+      },
+      {
+        "name": "rawlsing-pyat-cei-candidate",
+        "url": "file:///Users/matthewsmith/Desktop/Rawlsing/le01_wheelhouse/rawlsing_pyat_cei_candidate-0.0.92-py3-none-any.whl",
+        "version": "0.0.92"
+      },
+      {
+        "name": "z3-solver",
+        "url": "https://files.pythonhosted.org/packages/b3/f0/2995c99438e948678e293c97dfecc86680384e51e1d31af1fe6b34dc5d55/z3_solver-5.5.0.0-py3-none-macosx_13_0_x86_64.whl",
+        "version": "5.5.0.0"
+      },
+      {
+        "name": "cffi",
+        "url": "https://files.pythonhosted.org/packages/70/d2/16d99a0c4948febc0ebd133a13b2f688ff7f8cb04da971e1128872ce0c03/cffi-2.1.1-cp311-cp311-macosx_10_15_x86_64.whl",
+        "version": "2.1.1"
+      },
+      {
+        "name": "iniconfig",
+        "url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+        "version": "2.3.1"
+      },
+      {
+        "name": "narwhals",
+        "url": "https://files.pythonhosted.org/packages/c5/2f/297c88698964b0d8453bd95848228729418334c2754fdeecb0f1de3a4e44/narwhals-2.31.0-py3-none-any.whl",
+        "version": "2.31.0"
+      },
+      {
+        "name": "pluggy",
+        "url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+        "version": "1.7.0"
+      },
+      {
+        "name": "Pygments",
+        "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+        "version": "2.21.0"
+      },
+      {
+        "name": "python-dateutil",
+        "url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl",
+        "version": "4.0.0"
+      },
+      {
+        "name": "et_xmlfile",
+        "url": "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl",
+        "version": "2.0.0"
+      },
+      {
+        "name": "pycparser",
+        "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+        "version": "3.12"
+      },
+      {
+        "name": "tzdata",
+        "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+        "version": "2026.6"
+      }
+    ]
+  },
+  "installed_python_files_verified_by_verify_distribution": 257,
+  "memory": "16 GiB",
+  "note": "Candidate wheel zip hashes vary across rebuilds because zip entry timestamps/order differ; source inventory was byte-verified for each build.",
+  "official_entrypoint_command": "python run_candidate.py --official-install --installed-court",
+  "official_temp_wheel_sha256": "dff9d817226f7276e0edbd0c60691754c254b8bf971f74b035e9ec5597cc2ebd",
+  "os": "macOS 13.7.8 (Darwin 22.6.0 x86_64)",
+  "pip_check": "No broken requirements found.",
+  "pip_freeze": [
+    "cffi==2.1.1",
+    "cryptography==51.0.1",
+    "et_xmlfile==2.0.0",
+    "iniconfig==2.3.1",
+    "narwhals==2.31.0",
+    "numpy==2.4.6",
+    "openpyxl==3.1.5",
+    "packaging==26.4",
+    "pandas==3.1.2",
+    "pluggy==1.7.0",
+    "pyarrow==26.0.1",
+    "pycparser==3.12",
+    "Pygments==2.21.0",
+    "pyreadr==0.5.9",
+    "pyreadstat==1.3.8",
+    "pytest==9.2.0",
+    "python-dateutil==4.0.0",
+    "rawlsing-pyat-cei-candidate @ file:///Users/matthewsmith/Desktop/Rawlsing/le01_wheelhouse/rawlsing_pyat_cei_candidate-0.0.92-py3-none-any.whl",
+    "tzdata==2026.6",
+    "z3-solver==5.5.0.0"
+  ],
+  "python": "3.11.3",
+  "python_executable": "/Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/bin/python",
+  "wheel_build_command": "python -m pip wheel --no-deps -w /Users/matthewsmith/Desktop/Rawlsing/le01_wheelhouse /Users/matthewsmith/Desktop/Rawlsing/le01_build_src (clean copy of all 437 pinned files + manifest + README)",
+  "wheel_bytes": 1515400,
+  "wheel_path": "/Users/matthewsmith/Desktop/Rawlsing/le01_wheelhouse/rawlsing_pyat_cei_candidate-0.0.92-py3-none-any.whl",
+  "wheel_sha256": "5478e1abd0f1562c3725f8fb9480c4f33242e94bf1a81c0eec26c6ca8d44b659"
+}

@@ -1,0 +1,203 @@
+{
+  "schema": "PYAT_CEI_RELEASE_MANIFEST@2",
+  "release_id": "PYAT_CEI_R3_TRIPLE_WIRED_FOUNDING_20261213",
+  "release_kind": "BOOTSTRAP_BANK",
+  "tool_sha": null,
+  "source_locks": [
+    {
+      "locator": "https://github.com/maidiu/rawlsing/tree/a75b49ea80fbcd4c50654b982efce18009090687",
+      "cut": "a75b49ea80fbcd4c50654b982efce18009090687",
+      "selector": "designated PRE-MAIN, OATH/G4 and paired progress",
+      "grade": "SOURCE_STATIC_OBSERVED"
+    },
+    {
+      "locator": "https://github.com/maidiu/rawlsing/tree/f66d102ff09d76b6a125307e775669222b363b1a",
+      "cut": "f66d102ff09d76b6a125307e775669222b363b1a",
+      "selector": "#1446 candidate G4",
+      "grade": "SOURCE_STATIC_NOT_SELECTED"
+    },
+    {
+      "locator": "https://github.com/maidiu/rawlsing/tree/d11bf53dc6a4fd230b64c8eefc07904d3c63b9e7",
+      "cut": "d11bf53dc6a4fd230b64c8eefc07904d3c63b9e7",
+      "selector": "#1452 NEIGHBOR-MINE candidate source/hygiene",
+      "grade": "SOURCE_STATIC_NOT_FULL_NATIVE_REPLAY"
+    }
+  ],
+  "members": [
+    {
+      "path": "00_START_HERE.md",
+      "bytes": 8498,
+      "sha256": "cc8e49e9490db0fff46ac0cc349cd3e512f7cbfddbfbf6e5bed34679582d90a0"
+    },
+    {
+      "path": "01_CONSTITUTION.md",
+      "bytes": 9107,
+      "sha256": "22f0ef04f252369385f7fa75d6a8c3c7b8ac00041ebd0af1f7174ee951066227"
+    },
+    {
+      "path": "02_ORGANIZATION_AND_ROUTING.md",
+      "bytes": 10526,
+      "sha256": "f1b7a54993be0a918758f68d5365cdf41d8fc6d5e1ce1e3945a5966757bfff02"
+    },
+    {
+      "path": "03_RESOURCE_SPEC.md",
+      "bytes": 12134,
+      "sha256": "81f00ba57bacba6e52206254f4ef622ed413795ab6c8e93ef03c2f67f496b0f0"
+    },
+    {
+      "path": "04_CAMPAIGN.md",
+      "bytes": 10339,
+      "sha256": "64a73dbc0ba10886e47266411b53ed197fa348ec665a23b13c2febd430474458"
+    },
+    {
+      "path": "05_OPERATING_HYGIENE.md",
+      "bytes": 8154,
+      "sha256": "7fbbafe3cd7566ca2e18e766749cd1ace14bb42ac71cb41ea76f4a79ef05c0d7"
+    },
+    {
+      "path": "06_SOURCE_REGISTER.md",
+      "bytes": 13512,
+      "sha256": "eb9f09c8e03f7e27aff7d91855314528035410d193d32d6110d6fea891fd2dad"
+    },
+    {
+      "path": "07_ACCEPTANCE_COURT.md",
+      "bytes": 8741,
+      "sha256": "bcf562153c99f203132cee046fec7a08468c439b4ef4c2be8c80379b6a3da938"
+    },
+    {
+      "path": "08_ASTRA_AND_STRATEGY.md",
+      "bytes": 8750,
+      "sha256": "d24b7c6e30d72af210ad435fea4c589c065379538f10f35287dae9583c7e4dc7"
+    },
+    {
+      "path": "09_HANDOFF_AND_FIRST_USE.md",
+      "bytes": 5584,
+      "sha256": "4d57b3ba19addbc486abe6ea9d30bcaf4b1d8a5403b6417dcf179c05a96ded56"
+    },
+    {
+      "path": "10_CROSS_SURFACE_CUSTODY.md",
+      "bytes": 7753,
+      "sha256": "71ef433f83bc6b69646f689c569b413e2c4c2ddaac810bcbcfac50213aab716b"
+    },
+    {
+      "path": "CONTRACTS/BOOTSTRAP_STATUS.json",
+      "bytes": 2000,
+      "sha256": "75037a5957e8b9f76d506718c68f18e7fbe5f7688dce2e1a6be7c2d7c6c20ba6"
+    },
+    {
+      "path": "CONTRACTS/EXAMPLE_RETURN.json",
+      "bytes": 2816,
+      "sha256": "87a32e340fb9ddebfafd0e44d7475bb4d943391b4678fc0bfd93076756aad583"
+    },
+    {
+      "path": "CONTRACTS/LAUNCH_CONTRACT.json",
+      "bytes": 5553,
+      "sha256": "4c0d7f6abc121faa2810a188040faaaf20466f6f8e411517348f0756602d0c57"
+    },
+    {
+      "path": "CONTRACTS/RELEASE_MANIFEST.schema.json",
+      "bytes": 3119,
+      "sha256": "7afb46e122f1d44ca2eaf1fa1bdfeb4f096214c4aa096cfb3aa8c1cff5921f17"
+    },
+    {
+      "path": "CONTRACTS/RETURN_ENVELOPE.schema.json",
+      "bytes": 6368,
+      "sha256": "679581974e8ff12f4cd743390b009881eeab255d2535b3461acf7cc0b234b0ae"
+    },
+    {
+      "path": "CURRENT_FRONTIER_A.md",
+      "bytes": 982,
+      "sha256": "6ebc40efce198ae9e8f739fb1f491fe83351e6430b44955db94890ca65f029b6"
+    },
+    {
+      "path": "CURRENT_FRONTIER_B.md",
+      "bytes": 977,
+      "sha256": "7452b27147bb7c777af981db330d24b66b9ec05bdb9d8b983ac6e8848c9807e6"
+    },
+    {
+      "path": "CURRENT_FRONTIER_C.md",
+      "bytes": 977,
+      "sha256": "a8c4874b7667a7849189e6d60c2bf769f085a37794ffdbe82e91497fa99ec8a4"
+    },
+    {
+      "path": "CURRENT_FRONTIER_D.md",
+      "bytes": 977,
+      "sha256": "96fa56a0fa36a5933521aff47c05282b865f8bd38257c621a51bb0a132f61bef"
+    },
+    {
+      "path": "NEW_CHAT_PROMPTS.md",
+      "bytes": 5499,
+      "sha256": "57fc6ee0ca27ea145e789683fed12a73a587d7153306070d763e6bbb27bfaa31"
+    },
+    {
+      "path": "REFERENCE/VOZHD_ASTRA_MAP_R3.md",
+      "bytes": 75036,
+      "sha256": "041e1bc28939f6c57f2ce3d8a734719e00455fda776d77a09ac03dc0c69f9a82"
+    },
+    {
+      "path": "REFERENCE/VOZHD_CEI_R1.md",
+      "bytes": 56528,
+      "sha256": "93854b3867c86b3865bef2edbd3565a8f6033594106f76ef2c0f6097aa44bdcb"
+    },
+    {
+      "path": "RETURNS/A/README.md",
+      "bytes": 310,
+      "sha256": "42123429430b7aa18a7c109337a0c07d7e72c1bd202aaa22dd0f6c945f8f5684"
+    },
+    {
+      "path": "RETURNS/B/README.md",
+      "bytes": 305,
+      "sha256": "7cdb5ba91f589576cc0dfd2d22b42b46f9f1baa8eb91e1acac7be43b4a48e9af"
+    },
+    {
+      "path": "RETURNS/C/README.md",
+      "bytes": 305,
+      "sha256": "d4230bc0c69e07b9d8c2892bc3fa0c24231676db16aa329e8b3baf07adbbd68c"
+    },
+    {
+      "path": "RETURNS/D/README.md",
+      "bytes": 305,
+      "sha256": "e0eaa8a5992cd2520cf4551af60d0bc44e0b8c55195b6e824b12e747ded86e16"
+    },
+    {
+      "path": "ROLES/A_EVERGREEN.md",
+      "bytes": 15865,
+      "sha256": "cc2dc2cc49ccc438ff1e9e42dda40e9a410eb3655cf0f0f738b8a33ca7f70816"
+    },
+    {
+      "path": "ROLES/B_EVERGREEN.md",
+      "bytes": 15687,
+      "sha256": "526497e469195ffcba61cb5d9c5a6304a0a029fe3add66fc97907357fac3e428"
+    },
+    {
+      "path": "ROLES/C_EVERGREEN.md",
+      "bytes": 15673,
+      "sha256": "c50740fae80d315715b718d33d6eea9b2313b600a6e2306e0b19afe337d8c1a0"
+    },
+    {
+      "path": "ROLES/D_EVERGREEN.md",
+      "bytes": 15686,
+      "sha256": "039bb7aa6c78054dc4152c0975525fdde339647e23ce20e2ac9693f5a409dc36"
+    },
+    {
+      "path": "ROLES/INCUMBENT_OWNER_INTERFACE.md",
+      "bytes": 2066,
+      "sha256": "6866c89a96d1065f84c550f2a71ca938af98ca4565402b223e375bbc9b87a18a"
+    },
+    {
+      "path": "STATUS.json",
+      "bytes": 3453,
+      "sha256": "a8a9e5362b34f0d96207e91620443c5b5924ba8cc19d98eb441c4212c99cb41c"
+    },
+    {
+      "path": "validate_bank.py",
+      "bytes": 6612,
+      "sha256": "51712bdf644e02b5c9f4362bb50ffb0015444bf858903457b6d1e815529aaa96"
+    }
+  ],
+  "selection_receipt": null,
+  "independent_receipt": null,
+  "previous_selection": null,
+  "evidence_scope": "Documentary founding payload only; actual publication parity, independent review and native authority separate.",
+  "native_authority_granted": false
+}

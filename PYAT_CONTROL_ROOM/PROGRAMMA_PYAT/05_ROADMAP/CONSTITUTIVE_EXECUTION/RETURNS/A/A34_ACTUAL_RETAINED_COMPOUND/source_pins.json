@@ -1,0 +1,1640 @@
+{
+  "mastra_head": "6fa7bfa24012f7a991f3407c9104c99f61b32bdd",
+  "recipient_postimage": "d5a7a8df4680fc8c9d62b94e3b0c08c3c0d63a45",
+  "blobs": {
+    "B08_ECONOMY_FIXTURE.py": "c6102fd442b6547ae8417da6dd9a5b0e72a4b5c0",
+    "C26_INTERPENETRATION.py": "e43cec82fc9bb589537dbaad40e1a685ca823875",
+    "C27_JOINED_HISTORY.py": "0caeb318bc73dd00d8f796b6f5cc993204068e68",
+    "C28_JOINED_PARTICIPATION.py": "b5fb44a842937b19629a5421da3249e2b4192b21",
+    "C29_HYPOTHESIS_IDENTITY.py": "85cf30d2b2fc87644516d19f36b806f44f289d98",
+    "C30_JOINED_READER.py": "2f9c8229db912b2569138488ec90242aa43d42c0",
+    "authored_world_handoff.py": "2f1c53e4168037e3ad22f63dccaad14a30561438",
+    "c6_provision_replay.py": "a86af5864c2864d25c802c09375f2e75508b75b9",
+    "c6_provisions.py": "45f78e9407aa9214f8b1a5b2e681978612cfa2a9",
+    "compound_profile_recipient.py": "c0166b551fbffa262e008bab9cde51fc80cc6138",
+    "exposure.py": "6fc4f275eeca94f46c053c06f82d72778b27d87c",
+    "joined_entrance.py": "7d2c7d59f289a6371fd0a53007cdc06d235ee3a8",
+    "mastra/families.py": "95b351e88815fedfa3ff86cdfe4591ed52927c32",
+    "mastra/field.py": "1a213a8e7d26eb60669dfeab2e152aea051a1ac8",
+    "mastra/inquiry.py": "66203eb50e8dfd24c697702873b3d36359f955ef",
+    "mastra/participation.py": "1ff99ccb62b2b2922579bf7ff7482fd52ed8ff4d",
+    "mastra/predict.py": "f7489407f9b752f86db6671df0eec46d91e221bc",
+    "mastra/recipient.py": "12c2750498640c2b5dada43977c4594f64d716b1",
+    "mastra/test_cycle.py": "f9eb7b19142771cc97b2e2bfb9d8adc7aa02f12a",
+    "native_priority_readers.py": "9468d3ba72468db7d4b6d401e1a51ed0855f25e3",
+    "rawlsing_next/_pre553_c11_execution_view.py": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+    "rawlsing_next/_pre553_country_preparation.py": "99650d83322696b9d6f2fb4212d4ce5b175485de",
+    "rawlsing_next/_pre553_direct_i02_sourcefree.py": "451727511af7f727b082c518aae2f4a3dbe2ba3a",
+    "rawlsing_next/_pre553_external_i02_certificate.py": "2af16c6d9097333570a3417519995bd8dc7fcaa0",
+    "rawlsing_next/_pre553_query_common.py": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845",
+    "rawlsing_next/_pre553_query_eval.py": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+    "rawlsing_next/_pre553_query_predicate.py": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+    "rawlsing_next/_pre553_verified_semantic_range.py": "bd3b2bcc9cb244942d0257ede87c4a64a020af8b",
+    "rawlsing_next/field_forge_conditional_support.py": "a70decb20747d84cbcbe27d1280babc6de88ef33",
+    "rawlsing_next/field_forge_generic_empirical_ingress.py": "fef4c6ec13e0c764db0b542c86272bcfd616c485",
+    "rawlsing_next/field_forge_observed_research.py": "8d2d0673c51e93f603e3cdf0fb9d3e6914eabb8d",
+    "rawlsing_next/pre553_asked_eligible_raw_distribution.py": "2c9ab29aa3b7446132af87d3c4a3fe31a3ece757",
+    "rawlsing_next/pre553_batch_runner.py": "e72d892525112b2e4f040792c3cc474ea1447985",
+    "rawlsing_next/pre553_c11_ingest.py": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6",
+    "rawlsing_next/pre553_c11_integrity.py": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+    "rawlsing_next/pre553_c11_repository.py": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+    "rawlsing_next/pre553_c6_seam_contextual_entrances.py": "3ea6ce38165ce5fd20d7c706ba1eb1e4a06f4415",
+    "rawlsing_next/pre553_carrier_execution.py": "ad1164f21f5f7422a03a19b1b856636edb89cb03",
+    "rawlsing_next/pre553_country_numeric_carrier.py": "9293aec33100b981a448f519a5b4ced10a32fe2a",
+    "rawlsing_next/pre553_direct_estate_i03.py": "9fd39efb858be48c6883e0238266a4991ac6de49",
+    "rawlsing_next/pre553_discovery_adaptive.py": "58e32770381fa8d901701d6a2c676f28261aa3e3",
+    "rawlsing_next/pre553_discovery_exact.py": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+    "rawlsing_next/pre553_distinct_cold_i03_batch.py": "d9ce764deb47f32ae4ec30b8da0184c600a5eac8",
+    "rawlsing_next/pre553_distinct_cold_s04_batch.py": "5eb250313dad214c7a625e678b181ce95c928699",
+    "rawlsing_next/pre553_durable_empirical_closure.py": "968e85ea4a640d9230f3b5cd1ae5e814caec5fa3",
+    "rawlsing_next/pre553_durable_empirical_fragments.py": "b29ef20ba71ecb193ba39bbb5df33718ed3792c8",
+    "rawlsing_next/pre553_durable_learned_lifecycle.py": "3d4e8f5b04688c56b7dd13a7e60512c6cb7611d1",
+    "rawlsing_next/pre553_empirical_authority.py": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+    "rawlsing_next/pre553_empirical_objects.py": "87a030bf075d1ebd250d916021df4e1ed0557053",
+    "rawlsing_next/pre553_empirical_query.py": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+    "rawlsing_next/pre553_ff_prev3_possibility_navigation.py": "f5d042258008d9830bd9df28c601f2837ac65792",
+    "rawlsing_next/pre553_interpretation_qualification.py": "35bad900bca082e49e69485ebc101fcef805f3d6",
+    "rawlsing_next/pre553_issued_workload.py": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea",
+    "rawlsing_next/pre553_learned_empirical_adjudication.py": "761db5924639eacf1c7c8b78a209326c1c51e2c5",
+    "rawlsing_next/pre553_learned_product_lifecycle.py": "dadf2362f3195c28ebaf97655e28cdba72c04fb3",
+    "rawlsing_next/pre553_learned_product_release.py": "6cfb0c9d9de878333f32608ab7ce9d4f8f7266b3",
+    "rawlsing_next/pre553_learned_world_composition.py": "adbcc3316920c708580097dfe9f5aef4c9ca82fb",
+    "rawlsing_next/pre553_parquet_carrier.py": "9dad6713a3aae66717d4ab046e802a72c9b2aa90",
+    "rawlsing_next/pre553_physical_c11_bridge.py": "3e3497a6eb730524be33bb3d453f6cc63565052c",
+    "rawlsing_next/pre553_physical_decoder.py": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+    "rawlsing_next/pre553_prepared_saved_i03.py": "77c7468ff2ec86b286bbc55161ab404e18fc3c19",
+    "rawlsing_next/pre553_r5_codec.py": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7",
+    "rawlsing_next/pre553_recursive_handoff.py": "868f43bf9869af5501fd67c3de7a2703ba4cb1b4",
+    "rawlsing_next/pre553_route_b_production.py": "5b28d6c0c4f9bc032088cf660834ad574b8c8446",
+    "rawlsing_next/pre553_runtime_authority.py": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+    "rawlsing_next/pre553_runtime_context.py": "4fc50793871e176f164442c04ef2501eba9d5dfa",
+    "rawlsing_next/pre553_s04_cold_custody.py": "07cc583987a227e99135e95652589b162368bfe7",
+    "rawlsing_next/pre553_s04_dhikr_comparative.py": "4db55a5d82fbea630a0a8e9eeed29dcd84ca9748",
+    "rawlsing_next/pre553_s04_dynamic_research.py": "608dfc61683a753957a29f151102ebd7c0ae1242",
+    "rawlsing_next/pre553_s04_ff01_consumer.py": "527eecbd3d5c0e980fe63b95229565441c310ce8",
+    "rawlsing_next/pre553_s04_field_forge_v3_bridge.py": "c09141af8a89daf1979b662d6d40384cfbc3a8ef",
+    "rawlsing_next/pre553_s04_first_consumer.py": "1364521fdf9cf789ea107d2afd9199bd8c38929d",
+    "rawlsing_next/pre553_s04_general_joint_algebra.py": "fd45ff372783b7d4f787be1fb9aaed05563579c3",
+    "rawlsing_next/pre553_s04_i05_reception.py": "069f320782498fa4513e2a565954daa540d188d6",
+    "rawlsing_next/pre553_s04_observed_research.py": "dbec5d6f94ce627ee7fc327b6c1b7e0c6b536282",
+    "rawlsing_next/pre553_s04_research_batch.py": "6a0d2f5911f8d2939c95140c9c1b8ee6f1d6953c",
+    "rawlsing_next/pre553_s2e_exact_conservation.py": "b3fd84f6a3cc69aaa4f704d69f935ac67add8706",
+    "rawlsing_next/pre553_saved_c11_admission.py": "22749addc1fca5f0b90e12728847c390aafa7a84",
+    "rawlsing_next/pre553_saved_durable_delivery.py": "79b16534f40eec435c0b6b76ea2097f1a39e0755",
+    "rawlsing_next/pre553_source_backed_c11_facade.py": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988",
+    "rawlsing_next/pre553_source_direct_parquet_estate.py": "e8622ac6bf59c4d1ec052e21410e63aab7dd9aa1",
+    "rawlsing_next/pre553_world_conditioned_progressive_service.py": "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+    "rawlsing_next/sourcefree_world/nonparent.py": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+    "rawlsing_next/tests/test_pre553_discovery_adaptive.py": "fb7d00ad0ee2690dede339dd029476b64158824b",
+    "rawlsing_next/tests/test_pre553_empirical_query.py": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07",
+    "rawlsing_next/tests/test_pre553_source_backed_c11_facade.py": "daf9368a0c3ff277da0b46c4f27e4686c1de8b12",
+    "refine_many.py": "f49bd60b4b90b717ac41113f6de2219c72dff087",
+    "relational_context.py": "12d318b6eea82482b871e65a14aab24d4a3e21cc",
+    "test_compound_profile_recipient.py": "e698be2ad6123d8c80a6b38b59f8c90302cff640",
+    "test_joined_entrance.py": "276f9434a5599d0481d9bb574ae1e35a24840a3e",
+    "history_recipient.py": "858d715301fb91682ba0b81fe8b054e0fd81d82d",
+    "event_batch.py": "e6ecaf195405ee3154e0469af223880415987c21",
+    "contrast_profile.py": "7103e4e3e23d57f537e3049ae709ab4609592b80",
+    "prospective_quotient.py": "887f804aac67ec71d0be27f0436e719b5f6bc457",
+    "test_actual_history_recipient.py": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
+    "test_actual_shared_read.py": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
+    "test_refine_many.py": "e4f6bd2828719d9524efdc054d14622f58708ddc",
+    "pyproject.toml": "b7d3b81b67ed7094483d2ae1e342a1ffe2c46335",
+    "test_C65_NATIVE_PRIORITY_BYTES.py": "56059627d16a24c9a9bbb8896e1e1323395c4e01",
+    "test_C66_NATIVE_IDENTITY.py": "29a82998ba83067219ec74023f6f3159e0e029ed"
+  },
+  "common_head": "0d1c43cd4709e509eb212b4c7bece8f3167a879d",
+  "b_head": "ef4fb098e11d08a3b8932769374a39154fa0461c",
+  "policy_blobs": {
+    "C31_HORIZON_PARTICIPATION.py": "610697a9a4e7045084e7a45f0dc7e9d58464e451",
+    "C31_HORIZON_TEST_BRIDGE.py": "96cea4594929814e56bf4d2a1e7dc72f1aef4538",
+    "C32_PARTITIONED_PARTICIPATION.py": "080ae603c77aca3a193f8237ba049b19f2c797ab",
+    "C33_BLOCK_LAW.py": "525a8aeda76f415a8ef757cfbe042cd31b616b1b",
+    "C33_HORIZON_BLOCKS.py": "781fa4395df6260145dd8c550c2ab610751b10db",
+    "C35_TARGET_FAMILY.py": "eeb58f47292783a895bbbd2b3410e94c3531b0f4",
+    "test_C31_HORIZON_PARTICIPATION.py": "05391db90362a775ae0217e0fdbce3b564ce1d5c",
+    "test_C32_PARTITIONED_PARTICIPATION.py": "4fbed67563e55b9792a16ac557bc5d250066e7dc",
+    "test_C33_HORIZON_BLOCKS.py": "9bcfa15384f9f2b01c3f9fab5d40630dba534017",
+    "test_C35_TARGET_FAMILY.py": "27c904fe19e11c73c133a0d4b2cd1d8dbdc09e44",
+    "test_C30_JOINED_READER.py": "3c475e4f35f9030269ffb681f4e51d32ce257b3c",
+    "mastra/horizon.py": "869ff9296d22eda2d5fa939532cf6562ba6b5d8d",
+    "profile_policy.py": "dcfb6b65f36ece4eaa16cd48f27f9527022208ae",
+    "test_actual_profile_policy.py": "8afb1e63038ac60e9d1f189146533d2d1ad7a731",
+    "test_C37_ROBUST_POLICY.py": "48d097b823a8922a7906fcda46ab945d91e7f120",
+    "C36_PROFILE_CONDITIONS.py": "d3cfbfe27be187ed299d36c5ff1aabf98cc95a8f",
+    "test_C36_PROFILE_CONDITIONS.py": "dd3f9a32e0d7aa02495cf77daef64cd51432bb33",
+    "test_A38_native_target_family.py": "e82a96d5085f497e1428132a076e382cb2c929e9",
+    "rawlsing_next/pre553_source_relations.py": "5b67e3f98a5faf95a6c82700af2346fef6e306a5",
+    "rawlsing_next/tests/test_pre553_source_relations.py": "2487ed757c0254e7227cf43664abc6ae08f1dfb3",
+    "test_C38_POLICY_INFORMATION.py": "4f8b6289b8070badde2b2661ba45a14bdd3507c2",
+    "test_C40_NATIVE_TARGET_GUARD.py": "69d23ff46395e87aed9f234ded022709558bd796",
+    "test_D17_native_target_family.py": "a98416eec72d929fdb1324a3da0eedc2864f0167"
+  },
+  "policy_c_head": "fb2704cd5a28eca0efa7ba8d092d7522ad1eef39",
+  "economy_blobs": {
+    "inquiry_original.py": "66203eb50e8dfd24c697702873b3d36359f955ef",
+    "mastra/inquiry.py": "eb8ca893e36290f15f03a5e68c1fd81cde7a14f0",
+    "test_retained_batch_economy.py": "ae7c6999752d8f41c3fbfd80c073bc9ab165c915",
+    "test_B31_actual_retained_transfer.py": "004bd624e51f21d494c5e3aea61b9ccd52c14963",
+    "mastra_transfer_reader.py": "05bf18f20e26a2ced73b1ea735950864a5585913",
+    "historical_transfer.py": "02f6e4867665035187164b76dde512179c53c0f0",
+    "mastra/referrals.py": "8226fc770186bf7c309d6af83c7c9e355d6cb354",
+    "mastra/rivals.py": "aa5be59f1f8cf488310228c6ce5e5c115ca3cb48",
+    "mastra/motifs.py": "8392ccb6d889432127c071f0a6b26439ab51fa63",
+    "mastra/test_field.py": "9198168b3ab231e1471996336edc1b925e7ad853",
+    "test_B42_retained_owner_pin.py": "cd57910338dfd744ec0350eb2bf68e94a0b944a6"
+  },
+  "economy_d_head": "c8a8dbdcc2d94649afd85d1f0cca2861446f8a3c",
+  "transfer_b_head": "d09433fc7879d4d64141b8412d6db4dcbed7091f",
+  "owner_blobs": {
+    "mastra/check.py": "bfc29d445c5f400dcde79b164a381e552422f334",
+    "mastra/adjudication.py": "89d80f47177a6deac742faf8f234854cb07244d0",
+    "mastra/charters.py": "13884c3aca669219387172fd4a725267410400a0",
+    "mastra/continuation.py": "65bab2c53538ad25ec6abdcf114897ea3f4a9277",
+    "mastra/direct.py": "db4806688d0be8a75003cbdf2da404e8d6f0c391",
+    "mastra/formation.py": "c05e45a93a46558bdce2948d3c554dc943e09901",
+    "mastra/history.py": "4822368f1fb98b6eefa483d93b97c312676d29af",
+    "mastra/plans.py": "9a5bc1e41b7654f363b6e916fcfe6beed468af03",
+    "mastra/succession.py": "844753822a4ba60667c34b0e9ec504b1a6d8de05",
+    "mastra/test_adjudication.py": "2be5893d73b1ceebd4aec74b75c2e2d43b36a741",
+    "mastra/test_charters.py": "5818dd70d665ec4d8361f97e999c689878155e56",
+    "mastra/test_continuation.py": "46edbdb9822f7b91cf9aa832241f08a87dd2b4bd",
+    "mastra/test_direct.py": "14bd5a7e51d45d19090b8724240e05b6880a7b61",
+    "mastra/test_extension.py": "fb1a4218cb690cb09045c77ebf6b0a71fd65af5c",
+    "mastra/test_families.py": "3a59d24ad28971c84d51894f6bf3d58e3dcebdc6",
+    "mastra/test_formation.py": "b5d5a9ea512a46a9ef0dad64432f9a9aed8917d8",
+    "mastra/test_history.py": "acc70b4152a55567baf9b6913c37a53ab6a70e14",
+    "mastra/test_horizon.py": "fbedbd5b79e3a951e5dae9099ad61efe8e68e440",
+    "mastra/test_motifs.py": "27b1ea2b9ec7000e75c7c010cbd7b0e6fb1a1878",
+    "mastra/test_participation.py": "4f141279a3183888e75d1d4a27210c9d0482b446",
+    "mastra/test_patterns.py": "eee1f789a9e04bd4f5b16afe50847a5b303cb985",
+    "mastra/test_plans.py": "39dedbdf70d61f0af648ceacd4205e8145008ab6",
+    "mastra/test_predict.py": "f6d5a76ab859172d8b9d5ca9c38ad2b0177fde94",
+    "mastra/test_referrals.py": "f12c925cd1eb97ef65922608a53b6ef3187cf1ab",
+    "mastra/test_rivals.py": "964f7888703489706908f6030553c23a35e139c0",
+    "mastra/test_succession.py": "84e33a6e079b03399a160264a6ae276507c37219",
+    "temporal_method_candidate.py": "f93fc79c182b1962dc3b3a25915b8d93afe7e5c7",
+    "test_temporal_method_candidate.py": "dbcd2c626560776b70902c3f542b92bb997f2083",
+    "A20_TEMPORAL_JOINT_COURT.py": "d9b0c73056d516c9f40242eedba4a14376484b17",
+    "B08_ECONOMY_COURT.py": "a235629013cd18ec9f4a3a283e0bf7f70d3c5b13",
+    "B10_SELECTED_ROUTING_COURT.py": "feaf48996aed1cec87fec821db66f605b727932e",
+    "B14_DECISION_INQUIRY_COURT.py": "d503035d744fd914b83ce5bfbf481ca9644eafb8",
+    "B11_EVENT_CONSTRAINT_COURT.py": "c902784d28cbe03e51fa01297d4bd5dbb33cc2a5",
+    "B21_PRE_ASTRA_DISCRIMINANTS.py": "c6fa0cbda4f39609f55846aea60486290d6211ae",
+    "owner_context.patch": "abc44941781a9afc58a47f2902f0c1b8b8726b20",
+    "owner_temporal.patch": "97fecc863f70834ebcfe3c60cdde9c9a81391074",
+    "rawlsing_next/field_forge_i05_role_ingress.py": "ac30ca02a90b85a42afe1162dcdcc3007389aa33",
+    "rawlsing_next/pre553_analytical_composition.py": "2ba19979db9d346135e8c3c209b4f31ae79f1461",
+    "rawlsing_next/pre553_empirical_possibility_provider.py": "23167aa25291fb148b1e3cf210ac33fe7769b783",
+    "rawlsing_next/pre553_runtime_composition.py": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa",
+    "rawlsing_next/pre553_s04_partially_identified_repertoire.py": "58f493b46e5bd62beb29c94ec901bcea0010b7cd",
+    "rawlsing_next/pre553_s04_uncertain_repertoire.py": "73f1e7cec2e208597d5cdacd68541904ea90df0e",
+    "rawlsing_next/pre553_universal_empirical_extension.py": "37279fa82001d5853dadf4906efc904e8dc3b9bc",
+    "rawlsing_next/source_backed_positioned_subject_possibility.py": "878fd14791c2c1e9553d79455fae0ebcd58edbeb",
+    "rawlsing_next/tests/c1_at08_at13_fixture.py": "0393cc8c17a313b7944b2a5287d0406d6cbe3849",
+    "rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py": "8138c3f37846e5732ab0ba48cc561d3bf9b56fc5",
+    "rawlsing_next/tests/test_pre553_discovery_exact.py": "b53039aeb95e012993c5233a7575c1dad5a14929",
+    "rawlsing_next/tests/test_pre553_learned_empirical_adjudication.py": "74c31a6af5509b15ebdbd9de941c31fa85566ed8",
+    "rawlsing_next/tests/test_pre553_learned_world_composition.py": "3eb357382a8eda4e322cbdca28bbb6d44b75528a",
+    "rawlsing_next/tests/test_pre553_route_b_production.py": "d244eaaa48f878f83d77a305b54e6dcde37244c5",
+    "rawlsing_next/tests/test_pre553_s04_general_joint_algebra.py": "e7b984c183834e749b46463943e10b35325e22f4",
+    "rawlsing_next/tests/test_pre553_s04_observed_research.py": "175bc3cf9bdf4917c87ad9a95ca3fa0c1801c37d",
+    "rawlsing_next/tests/test_preff_c5_continuing_contextual_prev3.py": "4c6079ca35c26181c34e08e03c640a7bac53398d",
+    "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py": "b3e1d5988e589f4d4ba6cfc1d2850b1e67712d3e",
+    "rawlsing_next/tests/test_pyat1009_ff01_i05_role_ingress.py": "d350ff76e8bd24fb126c0238921ea596fa90494b"
+  },
+  "owner_postimages": {
+    "temporal_method_candidate.py": "cba9d06e3d0021bc953fd7951848b902f7da8683",
+    "relational_context.py": "5e80eb7c53a59fa311937543aaf4ee17023a6421",
+    "authored_world_handoff.py": "d827e5ec711cdeb496791b0bae7b8be707355480"
+  },
+  "owner_test_bridge": "c7f73497472ccc48c8ed0ade9180b325af0d4f33",
+  "owner_batches": {
+    "a": [
+      "mastra/test_charters.py",
+      "mastra/test_continuation.py",
+      "mastra/test_families.py",
+      "mastra/test_field.py",
+      "mastra/test_motifs.py",
+      "mastra/test_participation.py",
+      "mastra/test_plans.py"
+    ],
+    "b": [
+      "mastra/test_history.py",
+      "mastra/test_patterns.py",
+      "mastra/test_predict.py",
+      "mastra/test_rivals.py",
+      "mastra/test_succession.py"
+    ],
+    "c": [
+      "mastra/test_adjudication.py",
+      "mastra/test_cycle.py",
+      "mastra/test_direct.py",
+      "mastra/test_extension.py"
+    ],
+    "d": [
+      "mastra/test_horizon.py"
+    ],
+    "formation1": [
+      "mastra/test_formation.py",
+      "-k",
+      "joint_documentary_abduction or discovered_measurement or delivery_succession"
+    ],
+    "formation2": [
+      "mastra/test_formation.py",
+      "-k",
+      "not (joint_documentary_abduction or discovered_measurement or delivery_succession)"
+    ],
+    "referrals1": [
+      "mastra/test_referrals.py::test_discover_route_disjunction_and_revisit[False]",
+      "mastra/test_referrals.py::test_discover_route_disjunction_and_revisit[True]",
+      "mastra/test_referrals.py::test_no_implicit_reporting_or_route_authority",
+      "mastra/test_referrals.py::test_unavailable_and_wrong_risk_are_not_denials",
+      "mastra/test_referrals.py::test_union_route_can_save_one_position_without_a_new_survey",
+      "mastra/test_referrals.py::test_unnamed_local_failure_under_pooled_tolerance",
+      "mastra/test_referrals.py::test_hiring_after_succession[False]",
+      "mastra/test_referrals.py::test_hiring_after_succession[True]",
+      "mastra/test_referrals.py::test_successor_reports_across_archival_cases",
+      "mastra/test_referrals.py::test_successor_local_cover"
+    ],
+    "referrals2": [
+      "mastra/test_referrals.py::test_successor_measurement_economy[False]",
+      "mastra/test_referrals.py::test_successor_measurement_economy[True]",
+      "mastra/test_referrals.py::test_rejected_joint_spends_budget_and_preserves_fallback",
+      "mastra/test_referrals.py::test_budgeted_joint_portfolio",
+      "mastra/test_referrals.py::test_joint_margin",
+      "mastra/test_referrals.py::test_joint_margin_retained_actual_answer"
+    ],
+    "referrals3": [
+      "mastra/test_referrals.py::test_adaptive_screen[0]",
+      "mastra/test_referrals.py::test_adaptive_screen[1]",
+      "mastra/test_referrals.py::test_adaptive_screen[2]",
+      "mastra/test_referrals.py::test_adaptive_screen[3]",
+      "mastra/test_referrals.py::test_funding_news_changes_practical_security_without_rewriting_evidence"
+    ]
+  },
+  "peer_blobs": {
+    "comparative": {
+      "C41_PRACTICE_CHANGE.py": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4",
+      "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
+      "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
+      "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
+      "test_B41_actual_learned_candidates.py": "3d01d7e85fd2aeb5bdf735d1758d2e6578c1459c",
+      "test_guarded_target_information.py": "fece5a09fd72d9666c031b30a057265ac25c18b4",
+      "test_C43_LEARNED_REENTRY.py": "9009c88eb2fc29a70d81bb05564d3fd7d1bb4fa3",
+      "test_C44_RECIPROCAL_TRANSFER.py": "fda483ea32637c93d4a467a2738dc29b0b2120fb",
+      "test_A44_actual_reciprocal.py": "2712964d796c4f44443aadec84cd50b8a0ad853e",
+      "test_B42_retained_owner_pin.py": "cd57910338dfd744ec0350eb2bf68e94a0b944a6",
+      "test_C45_NATIVE_RECIPROCAL.py": "0576ef1b244002e7f7a18b6839b36df71c0dbe1f",
+      "test_C46_INDEPENDENT_RECORD_OFFERS.py": "5dbe14f009988cee631b575140c0f428b48ae310",
+      "test_B45_refinement_frontier.py": "19f5ac15175ff0769d315b7e2171d06c2e40567f",
+      "B08_ECONOMY_FIXTURE.py": "73f8877e160dd05d0df592370de9338f07ce0d37",
+      "test_actual_learned_comparison.py": "d2f583711c741a15ea5af885685d37e5bc715fc0",
+      "test_C47_INDEPENDENT_REVISION.py": "74b42d6fe68efaa7f5cdd388d4287414ac3f1274",
+      "test_C48_NATIVE_REVISION.py": "2d0a833934f19efcd846f3301c85a29a81de663a",
+      "test_C49_COURSE_CONTINUATION.py": "2623e5e78432e3df17c3b82a9bfbf8da78b4c1a9",
+      "test_C50_REFINEMENT_CONVERGENCE.py": "7663d01a9b7b7b444bef8c0895dea4fb89b963b3",
+      "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b",
+      "test_C52_CONTEXT_PROJECTION.py": "1e21be22c8efe4fa9535a39e5de8d86a70f96c60",
+      "test_C53_CHOICE_COVERAGE.py": "782b79eba285da6707f467093f0c4948b4d11eed",
+      "test_C54_CHOICE_INFORMATION.py": "b883bf9f35d2402990bcd060478499b49175528e",
+      "C55_MATERIAL_OVERLAY.py": "dcd1b6a7afa60ef540d8f0a1faec76709552fb6c",
+      "C56_WORLD_MATERIAL.py": "0409e0475586bbbf4d77cff12578c5f35ca96312",
+      "C57_SUCCESSOR_COURSE.py": "776c0d5d7e322ce431f73c7795710c7c1a951a8e",
+      "C58_OBSERVED_SUCCESSION.py": "6dc7e931b5d731b96019114960432a56f4720c84",
+      "test_C55_MATERIAL_OVERLAY.py": "4cae9690bf3b80751d0f9586414f5691b4744ee6",
+      "test_C56_WORLD_MATERIAL.py": "8d7c58c4b27290eb793ab2d586b0e9a99c5bc629",
+      "test_C57_SUCCESSOR_COURSE.py": "d7711693be78de8daa8c4d71cda6b056846f8ec8",
+      "test_C58_OBSERVED_SUCCESSION.py": "35ae9e113d98f045a28b7241805527cbd7f9bc24",
+      "study_reentry.py": "4ed6f7f5109b446abfd00380651c591427abf60c",
+      "test_study_reentry.py": "f2bd7f667795f41737286d47ede2c1c5f36aeb6c",
+      "test_semantic_reentry.py": "0be1e6f45e8f84c9eac14005ad984d0336b6ed2f",
+      "continuing_reentry.patch": "e96bb7332b22a1d6312107c0e616a7174cd54da7",
+      "test_continuing_reentry.py": "15ebbf65667d59c1848d0ea08e4da39f54abb119",
+      "test_d21_retained_future.py": "b2e7fa323bbf8bb76440fcf6e3811223ba075e00",
+      "test_C59_COVERAGE_ECONOMY.py": "4135a3631f249ab188da17ca09e835e89cec41d1",
+      "test_C60_LEARNED_SUCCESSOR.py": "2cb7afbd002397f8c3f3bd1d88f17aca112eeaf4",
+      "test_C60_NATIVE_OBSERVED_SUCCESSION.py": "334757eda35d099f51abc6be48a63dcb32664ef5",
+      "test_C61_HISTORICAL_ITINERARY.py": "9d0c4830a4a01577784902458feef2e847d68db0",
+      "test_C62_ITINERARY_COURSE.py": "addcee768e99e1cce666fef5c276697e85cbcf37",
+      "test_d22_retained_successor.py": "b351a61ce3f3cac5c10a4956ee0880b7805ee206",
+      "test_d23_retained_quotient.py": "f768876cbc4282c8d87337bb4d3068a2056d1371",
+      "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+      "test_C63_ITINERARY_CONVERGENCE.py": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e",
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py": "be04ce82510898ac1a29519045f05e7def5a7873",
+      "test_d25_c62_retained_compact.py": "481fa90610a1d9a283a58df45457dcc6048baa6b"
+    },
+    "world": {
+      "independent_world_context.py": "5213d1df0862917e07860e09387615bfcdcba360",
+      "test_independent_world_context.py": "fc5d82db4cf2118c7e423a62635d784b4cf7a9eb",
+      "nonparent_structural_split.patch": "84696e09c1de0652d318f1ddded6e21464cf6d6b",
+      "rawlsing_next/sourcefree_world/world.py": "06a74caebda69f7d1baa8719a99138ef57d9c07b",
+      "rawlsing_next/m1_temporal_v554_admission_dedup.py": "e8bd6376720a2de132b384e7771d71d8d39cf261",
+      "rawlsing_next/m2_v555_atomic_route.py": "deef8a60613635a10faf7d89cd8cdf0c3b8a0710",
+      "rawlsing_next/m3_v556_higher_order_structural.py": "9a4b26b214686364a43d108dabf0d57dac0ed3b2",
+      "rawlsing_next/m4_v557_v558_publication_repository.py": "8ec5c8e1c1a3cb7e998bb6cf0972ac87f396e360",
+      "rawlsing_next/m5_runtime_rsc_peer_prior.py": "18735bdb31a220aed032aa722574d685e2bdddf5",
+      "C41_PRACTICE_CHANGE.py": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4",
+      "test_C51_HISTORICAL_COVERAGE.py": "1f30d48c5e281969234d7282d6dc200ab25def0b",
+      "test_C41_PRACTICE_CHANGE.py": "4e52e652e0aaebb4f42dffc6980417107e451041",
+      "test_C42_RIVAL_CHANGE.py": "99c47922f6adb98eb7147fe87130c27e5d4a62c0",
+      "test_C49_COURSE_CONTINUATION.py": "2623e5e78432e3df17c3b82a9bfbf8da78b4c1a9",
+      "test_C52_NATIVE_CONTEXT.py": "d404585ce876e31f35434f706b07e9b4816a9e16",
+      "test_B46_live_world_prefix.py": "4933913acee3f7656eb98ebc0a020da1922567d5",
+      "rawlsing_next/pre553_world_conditioned_progressive_service.py": "fde42a48145a68a9287f134cae556acb06248fe4",
+      "rawlsing_next/_pre553_c11_execution_view.py": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+      "rawlsing_next/_pre553_country_preparation.py": "99650d83322696b9d6f2fb4212d4ce5b175485de",
+      "rawlsing_next/_pre553_direct_i02_sourcefree.py": "451727511af7f727b082c518aae2f4a3dbe2ba3a",
+      "rawlsing_next/_pre553_external_i02_certificate.py": "2af16c6d9097333570a3417519995bd8dc7fcaa0",
+      "rawlsing_next/_pre553_query_common.py": "cdc78e67abb6cf4491afe6b9d8a3bf3679db6845",
+      "rawlsing_next/_pre553_query_eval.py": "37a61bdaade6a75c345e3c65a16f7e14755272b9",
+      "rawlsing_next/_pre553_query_predicate.py": "f10484fd01d5cd61f50decbb97622f62b42361f6",
+      "rawlsing_next/_pre553_verified_semantic_range.py": "bd3b2bcc9cb244942d0257ede87c4a64a020af8b",
+      "rawlsing_next/field_forge_conditional_support.py": "a70decb20747d84cbcbe27d1280babc6de88ef33",
+      "rawlsing_next/field_forge_generic_empirical_ingress.py": "fef4c6ec13e0c764db0b542c86272bcfd616c485",
+      "rawlsing_next/pre553_analytical_composition.py": "2ba19979db9d346135e8c3c209b4f31ae79f1461",
+      "rawlsing_next/pre553_asked_eligible_raw_distribution.py": "2c9ab29aa3b7446132af87d3c4a3fe31a3ece757",
+      "rawlsing_next/pre553_batch_runner.py": "e72d892525112b2e4f040792c3cc474ea1447985",
+      "rawlsing_next/pre553_c11_ingest.py": "fcc4fc2a540d5592d8801afc85fca44e7f8e89d6",
+      "rawlsing_next/pre553_c11_integrity.py": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+      "rawlsing_next/pre553_c11_repository.py": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+      "rawlsing_next/pre553_carrier_execution.py": "ad1164f21f5f7422a03a19b1b856636edb89cb03",
+      "rawlsing_next/pre553_country_numeric_carrier.py": "9293aec33100b981a448f519a5b4ced10a32fe2a",
+      "rawlsing_next/pre553_direct_estate_i03.py": "9fd39efb858be48c6883e0238266a4991ac6de49",
+      "rawlsing_next/pre553_discovery_adaptive.py": "58e32770381fa8d901701d6a2c676f28261aa3e3",
+      "rawlsing_next/pre553_discovery_exact.py": "9727614ac3e898b5e74950ba4f7e85059384e2d3",
+      "rawlsing_next/pre553_durable_empirical_closure.py": "968e85ea4a640d9230f3b5cd1ae5e814caec5fa3",
+      "rawlsing_next/pre553_durable_empirical_fragments.py": "b29ef20ba71ecb193ba39bbb5df33718ed3792c8",
+      "rawlsing_next/pre553_durable_learned_lifecycle.py": "3d4e8f5b04688c56b7dd13a7e60512c6cb7611d1",
+      "rawlsing_next/pre553_empirical_authority.py": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "rawlsing_next/pre553_empirical_objects.py": "87a030bf075d1ebd250d916021df4e1ed0557053",
+      "rawlsing_next/pre553_empirical_possibility_provider.py": "23167aa25291fb148b1e3cf210ac33fe7769b783",
+      "rawlsing_next/pre553_empirical_query.py": "ca6bac37c2e9d40376f907a74cf849d3a3092fa6",
+      "rawlsing_next/pre553_evidence_world_consumer.py": "75ff3b9a73b1533c5fa6619e36577b69a4c65aed",
+      "rawlsing_next/pre553_interpretation_qualification.py": "35bad900bca082e49e69485ebc101fcef805f3d6",
+      "rawlsing_next/pre553_issued_workload.py": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea",
+      "rawlsing_next/pre553_learned_empirical_adjudication.py": "761db5924639eacf1c7c8b78a209326c1c51e2c5",
+      "rawlsing_next/pre553_learned_product_lifecycle.py": "dadf2362f3195c28ebaf97655e28cdba72c04fb3",
+      "rawlsing_next/pre553_learned_product_release.py": "6cfb0c9d9de878333f32608ab7ce9d4f8f7266b3",
+      "rawlsing_next/pre553_learned_world_composition.py": "adbcc3316920c708580097dfe9f5aef4c9ca82fb",
+      "rawlsing_next/pre553_native_workload_binding.py": "56919f78327ac4480de186004bb8f3c579db7659",
+      "rawlsing_next/pre553_parquet_carrier.py": "9dad6713a3aae66717d4ab046e802a72c9b2aa90",
+      "rawlsing_next/pre553_physical_c11_bridge.py": "3e3497a6eb730524be33bb3d453f6cc63565052c",
+      "rawlsing_next/pre553_physical_decoder.py": "ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545",
+      "rawlsing_next/pre553_prepared_saved_i03.py": "77c7468ff2ec86b286bbc55161ab404e18fc3c19",
+      "rawlsing_next/pre553_r5_codec.py": "f5f64d9b8b6c9af1d1b755f86b44fe43a8e741b7",
+      "rawlsing_next/pre553_recursive_handoff.py": "868f43bf9869af5501fd67c3de7a2703ba4cb1b4",
+      "rawlsing_next/pre553_route_b_production.py": "5b28d6c0c4f9bc032088cf660834ad574b8c8446",
+      "rawlsing_next/pre553_runtime_authority.py": "896c7094124a4aaea23eec550178e4bf8e73ac68",
+      "rawlsing_next/pre553_runtime_composition.py": "3753c183ddb25b1b0eb0ce84db1868f39f50d3fa",
+      "rawlsing_next/pre553_runtime_context.py": "4fc50793871e176f164442c04ef2501eba9d5dfa",
+      "rawlsing_next/pre553_s04_dhikr_comparative.py": "4db55a5d82fbea630a0a8e9eeed29dcd84ca9748",
+      "rawlsing_next/pre553_s04_ff01_consumer.py": "527eecbd3d5c0e980fe63b95229565441c310ce8",
+      "rawlsing_next/pre553_s04_first_consumer.py": "1364521fdf9cf789ea107d2afd9199bd8c38929d",
+      "rawlsing_next/pre553_s04_general_joint_algebra.py": "fd45ff372783b7d4f787be1fb9aaed05563579c3",
+      "rawlsing_next/pre553_s04_i05_reception.py": "069f320782498fa4513e2a565954daa540d188d6",
+      "rawlsing_next/pre553_s04_observed_research.py": "dbec5d6f94ce627ee7fc327b6c1b7e0c6b536282",
+      "rawlsing_next/pre553_s04_partially_identified_repertoire.py": "58f493b46e5bd62beb29c94ec901bcea0010b7cd",
+      "rawlsing_next/pre553_s04_research_batch.py": "6a0d2f5911f8d2939c95140c9c1b8ee6f1d6953c",
+      "rawlsing_next/pre553_s04_uncertain_repertoire.py": "73f1e7cec2e208597d5cdacd68541904ea90df0e",
+      "rawlsing_next/pre553_s2e_exact_conservation.py": "b3fd84f6a3cc69aaa4f704d69f935ac67add8706",
+      "rawlsing_next/pre553_saved_c11_admission.py": "22749addc1fca5f0b90e12728847c390aafa7a84",
+      "rawlsing_next/pre553_saved_durable_delivery.py": "79b16534f40eec435c0b6b76ea2097f1a39e0755",
+      "rawlsing_next/pre553_source_backed_c11_facade.py": "f5d22ea6d4efb0f5ef53e38c0924b7002ecae988",
+      "rawlsing_next/pre553_source_direct_parquet_estate.py": "e8622ac6bf59c4d1ec052e21410e63aab7dd9aa1",
+      "rawlsing_next/pre553_source_native_preimage_adapter.py": "452c9080e62d7322f7af3f13897b8572d97e47eb",
+      "rawlsing_next/pre553_universal_empirical_extension.py": "37279fa82001d5853dadf4906efc904e8dc3b9bc",
+      "rawlsing_next/pre553_universal_evidence_binding.py": "36f41c1d211ff44b77e6469ed544254ab5d148e4",
+      "rawlsing_next/pre553_universal_workload.py": "8e7fe00a3ed008361d9f3c501e7782b2de3a636e",
+      "rawlsing_next/pre553_universal_world_binding.py": "d6f6f2e936437bbca9446b74431e0910f5195511",
+      "rawlsing_next/source_backed_positioned_subject_possibility.py": "878fd14791c2c1e9553d79455fae0ebcd58edbeb",
+      "rawlsing_next/sourcefree_world/__init__.py": "1297f6b974c9819493f054ec23e2e1cb5dcfabf9",
+      "rawlsing_next/sourcefree_world/nonparent.py": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "rawlsing_next/sourcefree_world/p41_service.py": "7c13c013f44aa58a80eb72de88550c03ffea572d",
+      "rawlsing_next/tests/c1_at08_at13_fixture.py": "0393cc8c17a313b7944b2a5287d0406d6cbe3849",
+      "rawlsing_next/tests/c1_at08_at13_fresh_process_runner.py": "39ddca69e171143e2a539d5494bc2c94de6f9762",
+      "rawlsing_next/tests/l01_evidence_world_fixture.py": "b3282321176d6c58a86a9492e74c1d59cc6c04bf",
+      "rawlsing_next/tests/pre553_query_frontier_fixtures.py": "597b0189029d98535ecd3ee16d738cf43124d98e",
+      "rawlsing_next/tests/test_l01_evidence_world_consumer.py": "df6496597d96e82e285a88f395e7b8c8b550e715",
+      "rawlsing_next/tests/test_l01_reviewed_progressive_world.py": "1dcf17c2a80c7ef2ef597a5b32c54f481c59418c",
+      "rawlsing_next/tests/test_pre553_analytical_composition_higher_order.py": "7e1cf033baad52fc2d8b103ed8726b23df82fd95",
+      "rawlsing_next/tests/test_pre553_discovery_exact.py": "b53039aeb95e012993c5233a7575c1dad5a14929",
+      "rawlsing_next/tests/test_pre553_empirical_query.py": "11fffaaff13ee3fde6e9d0e537814d0cc1f1fd07",
+      "rawlsing_next/tests/test_pre553_learned_empirical_adjudication.py": "74c31a6af5509b15ebdbd9de941c31fa85566ed8",
+      "rawlsing_next/tests/test_pre553_learned_world_composition.py": "3eb357382a8eda4e322cbdca28bbb6d44b75528a",
+      "rawlsing_next/tests/test_pre553_route_b_production.py": "d244eaaa48f878f83d77a305b54e6dcde37244c5",
+      "rawlsing_next/tests/test_universal_grammar.py": "098aa99aaeb60c5c9f472e8369bb8a42a5597c85",
+      "rawlsing_next/tests/test_universal_learned_consumer.py": "b0114a82c8852faffc52686c69585a50ee89ba9f",
+      "rawlsing_next/tests/test_universal_source_projection.py": "be48c7d2dfa0cbdccda40e11c94b317d5860ad59",
+      "rawlsing_next/tests/test_universal_workload.py": "33c34a3bf4d14fa59a4f7a1f7f83a3c148a241f7",
+      "rawlsing_next/tests/test_universal_workload_custody.py": "074f5373ed28693aa75af44e28c8dff4c8bd46a0",
+      "rawlsing_next/tests/test_universal_world_binding.py": "de921044f19a7ad31d4c5b49a390b6153f590933",
+      "rawlsing_next/tests/test_world_conditioned_progressive_service.py": "671bab78cc767560b456828d3c60dcd4221573b3",
+      "rawlsing_next/universal_grammar/enumerate.py": "fd9203a0b272f98771c24070d01a9e5287c9b099",
+      "rawlsing_next/universal_grammar/native_map.py": "3db04a006802276f131442f299009b1402cb42c9",
+      "rawlsing_next/universal_grammar/types.py": "e7b196efe5b1f86134c27a80bfdd8f472be76e5d",
+      "test_B47_progressive_boundary.py": "3603f5b8ef6719acae3c601ef50cc8b55e4712bd",
+      "test_B48_signed_frontier.py": "bc2beeeb5b8cb2c97f2c21a5a9b09e1a3a148440",
+      "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py": "58f46d68ee61c8a4ee19f126e433eb62f497cb62",
+      "C55_MATERIAL_OVERLAY.py": "dcd1b6a7afa60ef540d8f0a1faec76709552fb6c",
+      "C56_WORLD_MATERIAL.py": "0409e0475586bbbf4d77cff12578c5f35ca96312",
+      "C57_SUCCESSOR_COURSE.py": "776c0d5d7e322ce431f73c7795710c7c1a951a8e",
+      "C58_OBSERVED_SUCCESSION.py": "6dc7e931b5d731b96019114960432a56f4720c84",
+      "test_C55_MATERIAL_OVERLAY.py": "4cae9690bf3b80751d0f9586414f5691b4744ee6",
+      "test_C56_WORLD_MATERIAL.py": "8d7c58c4b27290eb793ab2d586b0e9a99c5bc629",
+      "test_C57_SUCCESSOR_COURSE.py": "d7711693be78de8daa8c4d71cda6b056846f8ec8",
+      "test_C58_OBSERVED_SUCCESSION.py": "35ae9e113d98f045a28b7241805527cbd7f9bc24",
+      "C56_D19_WORLD_BINDING.patch": "4546b932aa238585e6e63d36057ab3f98e0acd12",
+      "test_C56_NATIVE_WORLD_MATERIAL.py": "4dd8c650179c7a9fb3d596dfca3760372fb71dfb",
+      "test_B40_linear_comparison.py": "83572b79bc39f99f3821974dbaeaa782313d4955",
+      "test_B41_actual_learned_candidates.py": "3d01d7e85fd2aeb5bdf735d1758d2e6578c1459c",
+      "test_guarded_target_information.py": "fece5a09fd72d9666c031b30a057265ac25c18b4",
+      "test_C43_LEARNED_REENTRY.py": "9009c88eb2fc29a70d81bb05564d3fd7d1bb4fa3",
+      "test_C44_RECIPROCAL_TRANSFER.py": "fda483ea32637c93d4a467a2738dc29b0b2120fb",
+      "test_A44_actual_reciprocal.py": "2712964d796c4f44443aadec84cd50b8a0ad853e",
+      "test_B42_retained_owner_pin.py": "cd57910338dfd744ec0350eb2bf68e94a0b944a6",
+      "test_C45_NATIVE_RECIPROCAL.py": "0576ef1b244002e7f7a18b6839b36df71c0dbe1f",
+      "test_C46_INDEPENDENT_RECORD_OFFERS.py": "5dbe14f009988cee631b575140c0f428b48ae310",
+      "test_B45_refinement_frontier.py": "19f5ac15175ff0769d315b7e2171d06c2e40567f",
+      "B08_ECONOMY_FIXTURE.py": "73f8877e160dd05d0df592370de9338f07ce0d37",
+      "test_actual_learned_comparison.py": "d2f583711c741a15ea5af885685d37e5bc715fc0",
+      "test_C47_INDEPENDENT_REVISION.py": "74b42d6fe68efaa7f5cdd388d4287414ac3f1274",
+      "test_C48_NATIVE_REVISION.py": "2d0a833934f19efcd846f3301c85a29a81de663a",
+      "test_C50_REFINEMENT_CONVERGENCE.py": "7663d01a9b7b7b444bef8c0895dea4fb89b963b3",
+      "test_C52_CONTEXT_PROJECTION.py": "1e21be22c8efe4fa9535a39e5de8d86a70f96c60",
+      "test_C53_CHOICE_COVERAGE.py": "782b79eba285da6707f467093f0c4948b4d11eed",
+      "test_C54_CHOICE_INFORMATION.py": "b883bf9f35d2402990bcd060478499b49175528e",
+      "study_reentry.py": "4ed6f7f5109b446abfd00380651c591427abf60c",
+      "test_study_reentry.py": "f2bd7f667795f41737286d47ede2c1c5f36aeb6c",
+      "test_semantic_reentry.py": "0be1e6f45e8f84c9eac14005ad984d0336b6ed2f",
+      "continuing_reentry.patch": "e96bb7332b22a1d6312107c0e616a7174cd54da7",
+      "test_continuing_reentry.py": "15ebbf65667d59c1848d0ea08e4da39f54abb119",
+      "test_d21_retained_future.py": "b2e7fa323bbf8bb76440fcf6e3811223ba075e00",
+      "test_C59_COVERAGE_ECONOMY.py": "4135a3631f249ab188da17ca09e835e89cec41d1",
+      "test_C60_LEARNED_SUCCESSOR.py": "2cb7afbd002397f8c3f3bd1d88f17aca112eeaf4",
+      "test_C60_NATIVE_OBSERVED_SUCCESSION.py": "334757eda35d099f51abc6be48a63dcb32664ef5",
+      "test_C61_HISTORICAL_ITINERARY.py": "9d0c4830a4a01577784902458feef2e847d68db0",
+      "test_C62_ITINERARY_COURSE.py": "addcee768e99e1cce666fef5c276697e85cbcf37",
+      "test_d22_retained_successor.py": "b351a61ce3f3cac5c10a4956ee0880b7805ee206",
+      "test_d23_retained_quotient.py": "f768876cbc4282c8d87337bb4d3068a2056d1371",
+      "test_A58_retained_itinerary_courses.py": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+      "test_C63_ITINERARY_CONVERGENCE.py": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e",
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py": "be04ce82510898ac1a29519045f05e7def5a7873",
+      "test_d25_c62_retained_compact.py": "481fa90610a1d9a283a58df45457dcc6048baa6b"
+    },
+    "reentry": {
+      "study_reentry.py": "4ed6f7f5109b446abfd00380651c591427abf60c",
+      "test_study_reentry.py": "f2bd7f667795f41737286d47ede2c1c5f36aeb6c",
+      "test_semantic_reentry.py": "0be1e6f45e8f84c9eac14005ad984d0336b6ed2f",
+      "continuing_reentry.patch": "e96bb7332b22a1d6312107c0e616a7174cd54da7",
+      "test_continuing_reentry.py": "15ebbf65667d59c1848d0ea08e4da39f54abb119"
+    }
+  },
+  "peer_batches": {
+    "comparative": [
+      "test_B41_actual_learned_candidates.py",
+      "test_B40_linear_comparison.py",
+      "test_C41_PRACTICE_CHANGE.py",
+      "test_C42_RIVAL_CHANGE.py",
+      "test_guarded_target_information.py",
+      "test_C43_LEARNED_REENTRY.py",
+      "test_C44_RECIPROCAL_TRANSFER.py",
+      "test_A44_actual_reciprocal.py",
+      "test_C45_NATIVE_RECIPROCAL.py",
+      "test_C46_INDEPENDENT_RECORD_OFFERS.py",
+      "test_B45_refinement_frontier.py",
+      "test_actual_learned_comparison.py",
+      "test_C47_INDEPENDENT_REVISION.py",
+      "test_C48_NATIVE_REVISION.py",
+      "test_C49_COURSE_CONTINUATION.py",
+      "test_C50_REFINEMENT_CONVERGENCE.py",
+      "test_C51_HISTORICAL_COVERAGE.py",
+      "test_C52_CONTEXT_PROJECTION.py",
+      "test_C53_CHOICE_COVERAGE.py",
+      "test_C54_CHOICE_INFORMATION.py",
+      "test_C55_MATERIAL_OVERLAY.py",
+      "test_C56_WORLD_MATERIAL.py",
+      "test_C57_SUCCESSOR_COURSE.py",
+      "test_C58_OBSERVED_SUCCESSION.py",
+      "test_d21_retained_future.py",
+      "test_C59_COVERAGE_ECONOMY.py",
+      "test_C60_LEARNED_SUCCESSOR.py",
+      "test_C60_NATIVE_OBSERVED_SUCCESSION.py",
+      "test_C61_HISTORICAL_ITINERARY.py",
+      "test_C62_ITINERARY_COURSE.py",
+      "test_d22_retained_successor.py",
+      "test_d23_retained_quotient.py",
+      "test_A58_retained_itinerary_courses.py",
+      "test_actual_history_recipient.py",
+      "test_actual_shared_read.py",
+      "test_refine_many.py",
+      "contrast_profile.py",
+      "prospective_quotient.py",
+      "test_C63_ITINERARY_CONVERGENCE.py",
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py",
+      "test_C65_NATIVE_PRIORITY_BYTES.py",
+      "test_C66_NATIVE_IDENTITY.py",
+      "test_d25_c62_retained_compact.py"
+    ],
+    "world": [
+      "test_independent_world_context.py",
+      "test_C52_NATIVE_CONTEXT.py",
+      "test_B46_live_world_prefix.py",
+      "test_B47_progressive_boundary.py",
+      "test_B48_signed_frontier.py",
+      "rawlsing_next/tests/test_world_conditioned_progressive_service.py",
+      "rawlsing_next/tests/test_l01_reviewed_progressive_world.py",
+      "rawlsing_next/tests/test_l01_evidence_world_consumer.py",
+      "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py",
+      "rawlsing_next/tests/test_preff_c5_continuing_contextual_prev3.py",
+      "rawlsing_next/tests/test_pre553_s04_observed_research.py",
+      "rawlsing_next/tests/test_pyat1009_ff01_i05_role_ingress.py",
+      "test_C56_NATIVE_WORLD_MATERIAL.py"
+    ],
+    "reentry": [
+      "test_study_reentry.py",
+      "test_semantic_reentry.py",
+      "test_continuing_reentry.py"
+    ]
+  },
+  "nonparent_postimage": "46f313cc1b4e603d74c8b81539e700e69cb5d135",
+  "continuing_postimages": {
+    "study_reentry.py": "8fb3c9014a767ec54b2a2fac0a5261ec0c1c79aa",
+    "independent_world_context.py": "418a0e0e65c0bfe0cfc5c80facf3a0e0eb268c7f"
+  },
+  "convergence_sources": {
+    "B50": "ba73863fa872cef454a5cab542665c93b1b5de05",
+    "C58": "756b5fe1d0e2089c7cb280988701c459b6ba36ac",
+    "D21": "42215b7febf7d8568adeb06fda799366b6cefb4e",
+    "A55": "4a6f1dcfb65a6bccd692f353f2144888ea2a118c",
+    "C62": "16aee6ec762e6597506905677f113270e02eaafd",
+    "D24": "e6c31d8714e1fc61ac648adfddc4cc7db86faae7",
+    "A57": "5d40bc63b02828252edd46cdc4209101a2f02bf4",
+    "A58": "411750bce682e3915409aea37a9bec5fa425ca22",
+    "C66": "01a49aae05042113b853de929cc0c49820377621",
+    "D26": "abceed12eb970d04f28daf04f7470e8553264e6d",
+    "A60": "0e4a7275e50285dce86d106a398bfc1f1af12949"
+  },
+  "unified_peer_supersessions": {
+    "B08_ECONOMY_FIXTURE.py": [
+      "c6102fd442b6547ae8417da6dd9a5b0e72a4b5c0",
+      "73f8877e160dd05d0df592370de9338f07ce0d37"
+    ],
+    "rawlsing_next/pre553_world_conditioned_progressive_service.py": [
+      "809a60c1cbfeb90af625c308a29bea46e3bfee9e",
+      "fde42a48145a68a9287f134cae556acb06248fe4"
+    ],
+    "rawlsing_next/tests/test_preff_c6_seam_contextual_entrances.py": [
+      "b3e1d5988e589f4d4ba6cfc1d2850b1e67712d3e",
+      "58f46d68ee61c8a4ee19f126e433eb62f497cb62"
+    ]
+  },
+  "a58_reconciliation": {
+    "C62_helper": "54a61fa1e963f42f2c8719282f116ec94b7d949c",
+    "D24_helper": "7407fbf7ff855274cfdca643dfe1d285f6c60bea",
+    "canonical_helper": "4a9ae5d53e7abac5ae9828bf280e422834468647",
+    "original_D24_test": "124ff87630b868554b902a085ec71f5db08054e6",
+    "adapted_D24_test": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+    "scope": "one C62 receiver, D24 exact historical equality when no additional independently admitted answers, D24 real retained court adapted, fresh execution NOT_RUN"
+  },
+  "a59_closure": {
+    "source_cut": "411750bce682e3915409aea37a9bec5fa425ca22",
+    "prior_manifest": "06b0143ee2521382d0b937a81fad054c645f7895",
+    "restored": {
+      "history_recipient.py": "858d715301fb91682ba0b81fe8b054e0fd81d82d",
+      "event_batch.py": "e6ecaf195405ee3154e0469af223880415987c21",
+      "contrast_profile.py": "7103e4e3e23d57f537e3049ae709ab4609592b80",
+      "prospective_quotient.py": "887f804aac67ec71d0be27f0436e719b5f6bc457",
+      "test_actual_history_recipient.py": "4a1527d73e9e288504870a64bf2d7dcd6d0f1b22",
+      "test_actual_shared_read.py": "e2f925e1e5b7345eb89cd04c483af9d518073ad8",
+      "test_refine_many.py": "e4f6bd2828719d9524efdc054d14622f58708ddc"
+    },
+    "packaging": "de1927637d4a9bba1fcb1547255d49d7701d56e9",
+    "scope": "Restores existing omitted historical reader, retained event query, common-support contrast and material suffix quotient; old source-static mocked test not reintroduced as executable evidence; packaging unbuilt"
+  },
+  "a61_receiving": {
+    "replaces": {
+      "C41_PRACTICE_CHANGE.py": {
+        "before": "8640ec171397aa7e99054c42f1f0388db566ac1d",
+        "after": "e4cb61aef2bb2b8ef464184f640ef5b9898eb5d4"
+      },
+      "C57_SUCCESSOR_COURSE.py": {
+        "before": "ac10c839cbc681927fb3e95643414a90e4f490e2",
+        "after": "776c0d5d7e322ce431f73c7795710c7c1a951a8e"
+      },
+      "C58_OBSERVED_SUCCESSION.py": {
+        "before": "4a9ae5d53e7abac5ae9828bf280e422834468647",
+        "after": "6dc7e931b5d731b96019114960432a56f4720c84"
+      },
+      "native_priority_readers.py": {
+        "before": "97168f879adaea2cffa35ca89ff6eed92ec70a37",
+        "after": "9468d3ba72468db7d4b6d401e1a51ed0855f25e3"
+      },
+      "test_C63_ITINERARY_CONVERGENCE.py": {
+        "before": null,
+        "after": "8a5df09ae44dfdf31fd37e7b5989baa75907c55e"
+      },
+      "test_C64_REPLAYED_PROSPECTIVE_SUCCESSION.py": {
+        "before": null,
+        "after": "be04ce82510898ac1a29519045f05e7def5a7873"
+      },
+      "test_C65_NATIVE_PRIORITY_BYTES.py": {
+        "before": null,
+        "after": "56059627d16a24c9a9bbb8896e1e1323395c4e01"
+      },
+      "test_C66_NATIVE_IDENTITY.py": {
+        "before": null,
+        "after": "29a82998ba83067219ec74023f6f3159e0e029ed"
+      },
+      "test_d25_c62_retained_compact.py": {
+        "before": null,
+        "after": "481fa90610a1d9a283a58df45457dcc6048baa6b"
+      },
+      "pyproject.toml": {
+        "before": "de1927637d4a9bba1fcb1547255d49d7701d56e9",
+        "after": "b7d3b81b67ed7094483d2ae1e342a1ffe2c46335"
+      }
+    },
+    "scope": "Exact C63–64 unified successor supersedes A58 local helper; C65–66 one existing native-priority reader; D25 exact test with D26 actual prior C62 receipt; no transferred runtime grade at changed source."
+  },
+  "a62_receiving": {
+    "replaces": {
+      "native_priority_readers.py": {
+        "before": "9468d3ba72468db7d4b6d401e1a51ed0855f25e3",
+        "after": "1da7d8f9d92f05b4a53ce16d1710686e222d7cd1"
+      },
+      "test_A62_NATIVE_LINKAGE.py": {
+        "before": null,
+        "after": "07d77199b5f5a73f094339f0523f0e93f9279458"
+      },
+      "pyproject.toml": {
+        "before": "b7d3b81b67ed7094483d2ae1e342a1ffe2c46335",
+        "after": "37e9f725ff4746e19fe90cf41f8b69ea0c113740"
+      }
+    },
+    "scope": "ACTUAL_4_RED_1_PASS_PREIMAGE__14_PASS_C65_C66_A62_GENERATED_NATIVE_READER__FULL_INSTALL_AND_COMMON_RUNTIME_NOT_RUN"
+  },
+  "a63_receiving": {
+    "role_head": "b8aadd3d5fc774f0552d8b18b1a89ad851973e01",
+    "receipt": "19a92356651b05e331793ba6e814304b407ce3ae",
+    "exact_inputs": {
+      "rawlsing_next/_pre553_c11_execution_view.py": "b6f41cb76cc70af21e196115d95796b401cdafc4",
+      "rawlsing_next/pre553_c11_integrity.py": "cfc244282afa628108d41b1f54c3c76ee98adb22",
+      "rawlsing_next/pre553_c11_repository.py": "10e16948793f7bdb6718311485ed49dd1900d7b4",
+      "rawlsing_next/pre553_empirical_authority.py": "ca65a7fd4d52f0c44447434559b1d09412e7aa39",
+      "rawlsing_next/pre553_empirical_objects.py": "87a030bf075d1ebd250d916021df4e1ed0557053",
+      "rawlsing_next/pre553_runtime_context.py": "4fc50793871e176f164442c04ef2501eba9d5dfa",
+      "rawlsing_next/pre553_source_relations.py": "5b67e3f98a5faf95a6c82700af2346fef6e306a5"
+    },
+    "postimages": {
+      "rawlsing_next/pre553_empirical_authority.py": "ef595ec0713e08cb01edb8b2f90132c8723b42a9",
+      "rawlsing_next/pre553_source_relations.py": "b92314048629d254f1be5b4f6818a5c2363bef68"
+    },
+    "court": "749a1c57359bbdfbad84e3372050f4f99af1bd42",
+    "scope": "D27 author actual red/green and measured bounded economy; A63 exact postimages only; combined not run"
+  },
+  "a64_receiving": {
+    "peer_head": "2b684cf77ab5489d24b0797c46ca5c1143b05f1a",
+    "peer_blobs": {
+      "B52_RELATION_DISCOVERY.py": "5fd44a9b98e7268f5b369434b994594d77ad8dc1",
+      "B53_MARGIN_INQUIRY.py": "cf02f21682bd1a80c2da99d84351eee975c24776",
+      "B54_BLOCK_PREDICTION.py": "07f8a01f1c3f598042b5742943e6c17194e85a0c",
+      "test_B52_RELATION_DISCOVERY.py": "a380b61605a6935bb96acddb1c872d976a219005",
+      "test_B53_MARGIN_INQUIRY.py": "a7a7d91a10b0724c5b9d12fc92c262cce5166681",
+      "test_B54_BLOCK_PREDICTION.py": "2a08923e0ac8c4a691dfaee3cc2f4eaf37b10350"
+    },
+    "inquiry_preimage": "eb8ca893e36290f15f03a5e68c1fd81cde7a14f0",
+    "inquiry_postimage": "da32998efce6011c6eb865d6e8cda59a470d7d63",
+    "new_court": "5028fa98cb71e02c06dce39b3954396f16b25b49",
+    "scope": "B52–54 exact source receive; Study owner gains bounded continuing contextual inquiry using incumbent _receive and exact externally offered scopes; native/generated combined court NOT_RUN",
+    "inquiry_initial_postimage": "c622832f972e002443f99397dea33cdfaff6047d",
+    "controlled_method": {
+      "before_fragment": "3ba153047134c93cd0070e15da374fe89c449d23",
+      "after_fragment": "405ceb12e1eb46288a5e1b14482efc00f6179039",
+      "receive_fragment": "a6989c5c8d35decef64e78ef7c2aae77e83dc4e1",
+      "red": 3,
+      "preimage_pass": 3,
+      "postimage_pass": 6,
+      "scope": "actual exact method and existing _receive under controlled ports, not actual native Study/solver"
+    }
+  },
+  "a65_receiving": {
+    "c_head": "242efa8b48c644bd307f944bdaef711fa8d4bdc6",
+    "b_head": "f96229b2930039a5faf854946c74b623a72a24b0",
+    "peer_files": {
+      "C67_MATERIAL_DISCOVERY.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "test_C67_MATERIAL_DISCOVERY.py": "d1741d0c129c8adb14ecf0e8590fd43bf6e35ea4",
+      "C68_CONSTITUTIVE_INQUIRY.py": "162a568bab81d7c803730ab547d0c593dac710d8",
+      "test_C68_CONSTITUTIVE_INQUIRY.py": "303e6eaebbca8d58a4d825322ec1ef1069f0f940",
+      "C69_CONTROL_CONSTITUTION.py": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+      "test_C69_CONTROL_CONSTITUTION.py": "f35071a1faa7cbfce2f7032f511dd0cadf34dbb9",
+      "C70_CONSTITUTIVE_RECIPIENT.py": "973ef2d0aa57793d08fa7cfb52950bcf6f8cec18",
+      "test_C70_CONSTITUTIVE_RECIPIENT.py": "50800d6e3d713f52bf65885c19ced1e8893f938c",
+      "test_C70_NATIVE_RETAINED_CONSTITUTION.py": "67c64334b5ce9ff3f6ddfd9201c67851bc321187",
+      "B55_CONCEPT_FRACTURES.py": "f81cf15ea9877d2b7abdccd7061f25c7894c060b",
+      "test_B55_CONCEPT_FRACTURES.py": "626ca37f4e7af6c506c1a1930282c244694ae4a4"
+    },
+    "study_preimage": "da32998efce6011c6eb865d6e8cda59a470d7d63",
+    "study_postimage": "f1e1629db1ff79d6e6b9427d04659a16e3adac1f",
+    "c70_reported_bounded_passes": 12,
+    "b55_reported_numerical_passes": 5,
+    "actual_common_runtime": "NOT_RUN",
+    "disposition": "Exact C67–70 unified learned material/control-to-incumbent recipient and B55 descriptive refinement; no competing implementation or authority."
+  },
+  "a66_context_reentry": {
+    "prior": "7ed258d6b7e85bb87d9d93c1e42d68893b10a0d1",
+    "study_preimage": "f1e1629db1ff79d6e6b9427d04659a16e3adac1f",
+    "study_postimage": "4f8724fe0adea885ba2c87b7cd02a7fff2174373",
+    "reentry_preimage": "8fb3c9014a767ec54b2a2fac0a5261ec0c1c79aa",
+    "reentry_postimage": "d2097626d4c597f361853be39d026a59314d7f0a",
+    "owner_receive_unchanged": "aa5be59f1f8cf488310228c6ce5e5c115ca3cb48",
+    "method_fragment": "b33e840615f899eed8c528f8b7cff0905c9e1877",
+    "record_fragment": "f9b420d335e22a9cfd704aa6921e1af330bb7d96",
+    "controlled_passes": 12,
+    "actual_native_join": "NOT_RUN",
+    "native_court": "a3db0ab5aae5494e2abd8dfeca0aab52c9a7cddd"
+  },
+  "a67_receiving": {
+    "sources": {
+      "C74": "62ab4b94453e473c85f188c1391e84e1feb45be6",
+      "D29": "034351718706d6202dcf111022e4e891b21dc2f1"
+    },
+    "replaces": {
+      "rawlsing_next/pre553_empirical_objects.py": {
+        "before": "87a030bf075d1ebd250d916021df4e1ed0557053",
+        "after": "b43d229d9e631bdbe98e9d5d311a8d84959c0c15"
+      },
+      "test_A58_retained_itinerary_courses.py": {
+        "before": "b7d941bae86c6929c7b2112ce5ab326666b1145b",
+        "after": "08a73b827417b2e4dd1603bf74931dfc58ce75af"
+      },
+      "test_d25_c62_retained_compact.py": {
+        "before": "481fa90610a1d9a283a58df45457dcc6048baa6b",
+        "after": "d3c9b8912e610fec96ef2e1202a7e0c18b5094f2"
+      },
+      "pyproject.toml": {
+        "before": "1d8355bc5ce3f72541c6ad1e2c0f1daa74feb54f",
+        "after": "c400dea392e94bc1abc2edd52f4ddb940bde4c5c"
+      }
+    },
+    "additions": {
+      "C71_CONSTITUTIVE_REVISION.py": "65616dbb05521630d59a96b574570a140acf003f",
+      "C72_HISTORICAL_FORMATION.py": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+      "C73_RELATIONAL_POSITIONS.py": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+      "C74_INTERPENETRATION.py": "342a1615eb4c815c8e6e1a653538c927efdc734d",
+      "test_C71_CONSTITUTIVE_REVISION.py": "3ddc9e7abf236bb68372832b88b4e3d2f4e3fa9a",
+      "test_C72_HISTORICAL_FORMATION.py": "e9182e90c8cb3a59b57d76cfafcd6b335dedbf13",
+      "test_C73_RELATIONAL_POSITIONS.py": "7ace7d7b6b9a86cb21918002e53d56d2ada92e5a",
+      "test_C74_INTERPENETRATION.py": "23351a28242c68aec13710fa6f6c7fc5878171b0",
+      "test_D29_FROZEN_SEMANTIC_ECONOMY.py": "04f2279398fea56e5d5bbaf2859be8a3bffe6f70"
+    },
+    "scope": "C71–74 exact source, D28 test-only red correction, D29 semantic owner exact postimage; own-cut execution not transferred"
+  },
+  "a68_receiving": {
+    "prior": "5875c5b7454deaaebb412c011913b7edad68bdcd",
+    "c_head": "92644b5383eb19a8c1a218a055e92908d0978de0",
+    "d_head": "c53129debf9a094bea348f73ea270caa1d357add",
+    "delta": {
+      "C67_MATERIAL_DISCOVERY.py": {
+        "before": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+        "after": "b085da689b488b4b5fa4f26c68391cd9b260e230"
+      },
+      "C69_CONTROL_CONSTITUTION.py": {
+        "before": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+        "after": "ddbdb176ee8a9d2e4b9be195f4433a398c19d665"
+      },
+      "C70_CONSTITUTIVE_RECIPIENT.py": {
+        "before": "973ef2d0aa57793d08fa7cfb52950bcf6f8cec18",
+        "after": "be887e56a2cc5a3709d7aa7873c6962ec167c46b"
+      },
+      "C72_HISTORICAL_FORMATION.py": {
+        "before": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+        "after": "ef4a8ea28c17c18e593f80acbc9481b7892694f3"
+      },
+      "C74_INTERPENETRATION.py": {
+        "before": "342a1615eb4c815c8e6e1a653538c927efdc734d",
+        "after": "264f4f9efdf6b3d828c8627ce06b701d4dbba02f"
+      },
+      "C75_PARTICIPATION_BRIDGE.py": {
+        "before": null,
+        "after": "0601aa582d2fb39b82d192b1a9e1c293a80d7f1d"
+      },
+      "C78_CONSTITUTIVE_HORIZON.py": {
+        "before": null,
+        "after": "fda1ddf7fc824fcd67160582200bd8cd9075d9c3"
+      },
+      "C79_COMMUNICATION_INQUIRY.py": {
+        "before": null,
+        "after": "38b9bd6aa1f63e8a639c69766a3be78c090b79ca"
+      },
+      "C80_COMMON_COHORT_CONTRAST.py": {
+        "before": null,
+        "after": "0aa38a60452a0da852ec8df6bc347d084d1fda59"
+      },
+      "C83_HISTORICAL_INQUIRY.py": {
+        "before": null,
+        "after": "e359a063b8ab9ad40a4280172ad3e2ba0d8cf058"
+      },
+      "C83_RATIONAL_TEST_BRIDGE.py": {
+        "before": null,
+        "after": "050ca6c7370e21d2df247ce753f929ef7496ae3b"
+      },
+      "C83_RETAINED_CONTINUATION.py": {
+        "before": null,
+        "after": "19bf49bee6da28e6a6ee51076d6f85381b3ca408"
+      },
+      "C84_HISTORICAL_REVISION.py": {
+        "before": null,
+        "after": "8cbb413afe343b5aaf01f5161a6500ccd63028f6"
+      },
+      "test_C75_PARTICIPATION_BRIDGE.py": {
+        "before": null,
+        "after": "f8901dd2e6b5791b66d52c1087cd2a934ea0084e"
+      },
+      "test_C76_SHARED_AUTHORITY.py": {
+        "before": null,
+        "after": "c1cf09d00ec57dc149acced04f6d8f2dae593a0a"
+      },
+      "test_C77_STABLE_FILINGS.py": {
+        "before": null,
+        "after": "ccb85ff2d4ac8eb397be45e19cee290e48c434e4"
+      },
+      "test_C78_CONSTITUTIVE_HORIZON.py": {
+        "before": null,
+        "after": "c0e660bf08edd15d9f4a9d4fb937a9895cd4dbc9"
+      },
+      "test_C79_COMMUNICATION_INQUIRY.py": {
+        "before": null,
+        "after": "406be70d7525f403392f7dbe310fd8254279d6f2"
+      },
+      "test_C80_COMMON_COHORT_CONTRAST.py": {
+        "before": null,
+        "after": "46224e528b866f65f1e3d274728e562c16bca403"
+      },
+      "test_C81_RECIPROCAL_ECONOMY.py": {
+        "before": null,
+        "after": "d750ead48c021700e210cd2c65c94306da26802d"
+      },
+      "test_C82_HISTORICAL_RECIPIENT.py": {
+        "before": null,
+        "after": "f8af9e888caa46408bc44b455411e1dc55c813f8"
+      },
+      "test_C82_NATIVE_HISTORICAL_RECIPIENT.py": {
+        "before": null,
+        "after": "58a6adfec91f0cf20635b32b00b231e08bb202d6"
+      },
+      "test_C83_HISTORICAL_INQUIRY.py": {
+        "before": null,
+        "after": "bdbf6bd7bf84060c7e36d7cd2662b58ff29fa1ac"
+      },
+      "test_C83_NATIVE_RETAINED_CONTINUATION.py": {
+        "before": null,
+        "after": "313f2d9ecd1be3b2499666904f98feb8d2748a5d"
+      },
+      "test_C83_RETAINED_CONTINUATION.py": {
+        "before": null,
+        "after": "42301256611d3974b1b90976926279d91c23ea5b"
+      },
+      "test_C84_HISTORICAL_REVISION.py": {
+        "before": null,
+        "after": "5186610ecaa767dc181db76ef52908e032219137"
+      },
+      "test_D43_ACTUAL_COHORT_CONTINUATION.py": {
+        "before": null,
+        "after": "70f8c54e9a004c82808784e6d0fb1811efe95cf7"
+      },
+      "pyproject.toml": {
+        "before": "c400dea392e94bc1abc2edd52f4ddb940bde4c5c",
+        "after": "a92a1764340d4efcb57af78199be58ed729dd428"
+      }
+    },
+    "scope": "Exact C75–84/C83R successor owners; D43 court; C81 receives D34–37; D32/D39/D42 separate exact patches pending; full A68 NOT_RUN"
+  },
+  "a69_receiving": {
+    "B": "8985ebca001e076511199e50c73265ad74fe0aa0",
+    "scope": "B56-68 exact modules/tests; incumbent Study delegates and pins complete retained frames; independent partial-response ingress remains HELD",
+    "files": {
+      "B56_CONCEPT_VALIDATION.py": "ed4ecda3ca27aaaf0ca0bd65f18072b601f11596",
+      "B57_PARTIAL_RESPONSE.py": "d3d18adf325040694067badb6574d24984476f6f",
+      "B58_ROBUST_INQUIRY.py": "810879fa017890f8aab01f0c82685d4bb964ce7b",
+      "B59_ADAPTIVE_INQUIRY.py": "cc10bfa2075fbd8b8f6d676f4d6843f86a38772c",
+      "B60_JOINT_PREDICTION.py": "a558a797f0a869a68b0380360e16aa670da473ae",
+      "B61_PARTITION_RIVALS.py": "d6e60103b0b7aa0c5be13905c30c3ce7f0234e73",
+      "B62_CONTEXTUAL_PARTITIONS.py": "0572d7f05dbd0205956e532607741921e678b725",
+      "B63_OVERLAPPING_RIVALS.py": "c818100d8ef23af1d2a591684dca13113b79627f",
+      "B64_SCOPE_DISCOVERY.py": "35082872b249007c6363557dd03ef241a2a58650",
+      "B65_MINORITY_HYPOTHESES.py": "55e58923bf42dfab0cbb2bdd9506266f2a9508dd",
+      "B66_FROZEN_TRANSFER.py": "e3ddcbd9acd7e75d115effeb2c28bdb68ba39709",
+      "B67_PARTIAL_TRANSFER.py": "3792fb122b02542ec3b7d78200912e607bd8869e",
+      "B68_JOINT_FALSIFICATION.py": "c47d06d664a609824fbadf11a009b37f9c3144e4",
+      "test_B56_CONCEPT_VALIDATION.py": "65260e0535346796ae5176b019132f85d372f13d",
+      "test_B57_PARTIAL_RESPONSE.py": "295a56f37bb4b79984b8b7d89f48cc8fbb74f11c",
+      "test_B58_ROBUST_INQUIRY.py": "7c53933d27d76003c3feb2184998f5f3ccac4d22",
+      "test_B59_ADAPTIVE_INQUIRY.py": "f09645c01394e6d0fb2fe3961baecace307ca952",
+      "test_B60_JOINT_PREDICTION.py": "1c74df92d7df28ee62b820ae62a86d32f89d2236",
+      "test_B61_PARTITION_RIVALS.py": "f0a575c1b3a5c09382077e336010d6ff6e1a1479",
+      "test_B62_CONTEXTUAL_PARTITIONS.py": "6096810f7126aa430db7206d42741e3427c4f312",
+      "test_B63_OVERLAPPING_RIVALS.py": "5919e2bb1da847f983b230a326ec2c75b2689d2a",
+      "test_B64_SCOPE_DISCOVERY.py": "62f51e44f5e2a5a467463d9fd2d1ffc937b629fc",
+      "test_B65_MINORITY_HYPOTHESES.py": "2efbbeea7134414ccd656a930ef7703aca3e2b5e",
+      "test_B66_FROZEN_TRANSFER.py": "2abe836b2ed33c8acdfd3817e2792b1387bbcbec",
+      "test_B67_PARTIAL_TRANSFER.py": "dbadddd76e393857c49fb742f0db26caf723983b",
+      "test_B68_JOINT_FALSIFICATION.py": "b06accc7a0c55d0998888fa2f89dbc2e7d5f3a9b"
+    },
+    "study": {
+      "preimage": "4f8724fe0adea885ba2c87b7cd02a7fff2174373",
+      "postimage": "0a97f358135bab02c564f81835b3d876fc5412cc"
+    },
+    "court": "0682dfa8a55eb9599a5e4acfeb2ec4b1986db824"
+  },
+  "a70_receiving": {
+    "D": "c53129debf9a094bea348f73ea270caa1d357add",
+    "scope": "exact D32/D39/D42 patch application; all three expected postimage blobs matched; courts imported, combined NOT_RUN",
+    "patches": [
+      {
+        "id": "D32",
+        "path": "rawlsing_next/pre553_issued_workload.py",
+        "preimage": "08a1540c260010e77c3b3b33ca8c175b7b2c8bea",
+        "postimage": "f592ebe3442d08c530cf67733e85fd819077f4c9",
+        "patch": "6f1c5586fbcd477f5904eed91d2f50c8e23b247d",
+        "test": "test_D32_TUPLE_ENVELOPE.py",
+        "test_blob": "2fb51ff308cbb5c767f76bfa045fafc84fee978e"
+      },
+      {
+        "id": "D39",
+        "path": "C73_RELATIONAL_POSITIONS.py",
+        "preimage": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+        "postimage": "8c11529422dce575ff93715d5aa34bfb76d244a7",
+        "patch": "9909e335dc676842ed3f24832df4caf42b2a6d39",
+        "test": "test_D39_TERMINAL_INDEX.py",
+        "test_blob": "9a73954d96b50771957ec011edcc1ea98a5d82d8"
+      },
+      {
+        "id": "D42",
+        "path": "C80_COMMON_COHORT_CONTRAST.py",
+        "preimage": "0aa38a60452a0da852ec8df6bc347d084d1fda59",
+        "postimage": "bda1e027abf45ce3393c86d286a9d96b13cea35c",
+        "patch": "dabbf85dfa05c37e805239f5b19e2c5d21d66437",
+        "test": "test_D42_COMMON_COHORT_ECONOMY.py",
+        "test_blob": "bc5e6399e3a8d840653eb89bb48b375256943547"
+      }
+    ]
+  },
+  "a71_receiving": {
+    "B": "f8c7daf98e024f3043877be2555e8a4d01ca53ab",
+    "C": "b935f1852b4d3612ea05c9515bd7838e331148ec",
+    "D": "cbd6107c4fe029b475da002ea1c7ce36d63207c8",
+    "changes": [
+      {
+        "path": "C72_HISTORICAL_FORMATION.py",
+        "preimage": "ef4a8ea28c17c18e593f80acbc9481b7892694f3",
+        "postimage": "488646febcd69bb3a068f7074e4146f05af35147",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C84_HISTORICAL_REVISION.py",
+        "preimage": "8cbb413afe343b5aaf01f5161a6500ccd63028f6",
+        "postimage": "fe36a91d4ae9bc065a54458a74e89a12021b1a95",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C70_CONSTITUTIVE_RECIPIENT.py",
+        "preimage": "be887e56a2cc5a3709d7aa7873c6962ec167c46b",
+        "postimage": "03d97270f39cfa8d604192aca20a0230adc1d63f",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C78_CONSTITUTIVE_HORIZON.py",
+        "preimage": "fda1ddf7fc824fcd67160582200bd8cd9075d9c3",
+        "postimage": "ad4d1869c765775a9f4231d8cb5219c6932a1a96",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C86_LINEAGE_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "bfed48813bdc55c2d4b1a7ed0af327a05415d1dd",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "test_C85_EVOLVING_IDENTITIES.py",
+        "preimage": null,
+        "postimage": "941a651eaaeef6d6400a1b2e729a19002248c6fe",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "test_C86_LINEAGE_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "cca7b4f0b6c6d9b935430279c2d2712499fff9d7",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "test_C87_LINEAGE_RECIPIENT.py",
+        "preimage": null,
+        "postimage": "94348f07a20e9c16dba583462ba82df22e8d3d89",
+        "source": "b935f1852b4d3612ea05c9515bd7838e331148ec"
+      },
+      {
+        "path": "C83_HISTORICAL_INQUIRY.py",
+        "preimage": "e359a063b8ab9ad40a4280172ad3e2ba0d8cf058",
+        "postimage": "187e53f0c86000b1d1cdb19d4239fc2f36bd5eec",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "C80_COMMON_COHORT_CONTRAST.py",
+        "preimage": "bda1e027abf45ce3393c86d286a9d96b13cea35c",
+        "postimage": "06ef6b95d2726b9bc2a96e34366b921b9211475a",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "B69_CONCLUSION_FEASIBILITY.py",
+        "preimage": null,
+        "postimage": "f5309c23e953dba7c5bec2562e0780696db7d98a",
+        "source": "f8c7daf98e024f3043877be2555e8a4d01ca53ab"
+      },
+      {
+        "path": "test_B69_CONCLUSION_FEASIBILITY.py",
+        "preimage": null,
+        "postimage": "4d6d8f2799bdd986e2ee727561296be8e427d3e3",
+        "source": "f8c7daf98e024f3043877be2555e8a4d01ca53ab"
+      },
+      {
+        "path": "test_D45_CONSEQUENCE_ACQUISITION.py",
+        "preimage": null,
+        "postimage": "0e760464139d3509d528015c6c5bff468492d9df",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "test_D49_HISTORICAL_DISCRIMINANT_ECONOMY.py",
+        "preimage": null,
+        "postimage": "e8bbaf2334c554ebcc7384ef60134ba21e7a0f9e",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "test_D50_HISTORICAL_ANSWER_RECIPIENT.py",
+        "preimage": null,
+        "postimage": "679ef9f45e3e2521a5b37d0f29b78b7e32dcbdd9",
+        "source": "cbd6107c4fe029b475da002ea1c7ce36d63207c8"
+      },
+      {
+        "path": "C73_RELATIONAL_POSITIONS.py",
+        "preimage": "8c11529422dce575ff93715d5aa34bfb76d244a7",
+        "postimage": "5b88a209494ecfa5eb28a43b7ee53d4d65d23128",
+        "source": "A71_RECONCILED_C87_D39"
+      },
+      {
+        "path": "pyproject.toml",
+        "preimage": "2645f18cd9580b00fbb0c737edfceb6f2dd5d935",
+        "postimage": "a12cad8d81d6c703ac266506eefa508e15016039",
+        "source": "A71"
+      }
+    ],
+    "C73_reconciliation": {
+      "C87": "1a5f2d850b1c87320a033395d0c1cc0cedaff25f",
+      "D39": "8c11529422dce575ff93715d5aa34bfb76d244a7",
+      "postimage": "5b88a209494ecfa5eb28a43b7ee53d4d65d23128",
+      "grade": "AUTHORED_UNEXECUTED_RECONCILIATION",
+      "preservation": "per-lineage index; exact state order and coverage, scan fallback"
+    },
+    "D49_preimage": "6fc99f9049926bbcf3ea32fa975feda31dc26aba",
+    "scope": "C85–87+B69+D45/D49/D50 source; no test transfer"
+  },
+  "a72_receiving": {
+    "D46": "cbd6107c4fe029b475da002ea1c7ce36d63207c8",
+    "fixtures": {
+      "court_baselines/D37_BASELINE_C67.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "court_baselines/D37_BASELINE_C69.py": "759d88fb7345f4d74bdca7db5a14b0f10f63ebc0",
+      "court_baselines/D39_BASELINE_C73.py": "2c628105fb523d3096f64bcd7eb1585c4a042488",
+      "court_baselines/D42_BASELINE_C80.py": "0aa38a60452a0da852ec8df6bc347d084d1fda59",
+      "court_baselines/D49_BASELINE_C83.py": "6fc99f9049926bbcf3ea32fa975feda31dc26aba",
+      "court_baselines/c81/C67_MATERIAL_DISCOVERY.py": "2a2749db8ceccc2c6f1f6d1db2c94169958d0a41",
+      "court_baselines/c81/C69_CONTROL_CONSTITUTION.py": "5e95e592912826d272d58762dc25f2eafbab30e1",
+      "court_baselines/c81/C72_HISTORICAL_FORMATION.py": "fd93aad850ce85d6aacacc57e26f20c97b043883",
+      "court_baselines/c81/C74_INTERPENETRATION.py": "37a87da42389f682493a866c62605d8edccbc227",
+      "test_D37_PROVENANCE_ECONOMY.py": "2b38f80d5a19dac15a3350c759e4151e75e00c75"
+    },
+    "conftest": "4bf0868929b6f4d35827a6ab91a17d9bf92c6f3f",
+    "runner": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
+    "scope": "test-only baseline closure; official runner uses actual candidate and official bindings; no alternate z3 in production; NOT_RUN",
+    "controlled_execution": {
+      "runner": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
+      "test": "5c26cb05008c71670cb6e930684693edf6982175",
+      "command": "pytest -q test_runner.py",
+      "passed": 6,
+      "failed": 0,
+      "seconds": 0.05,
+      "grade": "EXACT_RUNNER_CONTROLLED_LOCAL_FILES_ONLY",
+      "actual_output": "...... [100%]\\n6 passed in 0.05s"
+    }
+  },
+  "a73_receiving": {
+    "C": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d",
+    "D": "3b6f70169d90557520c1ca05713227a19efe47b8",
+    "changes": [
+      {
+        "path": "C74_INTERPENETRATION.py",
+        "preimage": "264f4f9efdf6b3d828c8627ce06b701d4dbba02f",
+        "postimage": "e736726ea2fdfae2833ae0bc28cc146ff9bad995",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "C70_CONSTITUTIVE_RECIPIENT.py",
+        "preimage": "03d97270f39cfa8d604192aca20a0230adc1d63f",
+        "postimage": "34b7c2c8c6560c199ebe186d98cf43ac17ad0d64",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "test_C88_JOINT_LINEAGE.py",
+        "preimage": null,
+        "postimage": "cebb22f394a90877e07256249398f3d3107adf75",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "C89_JOINT_HISTORY_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "e612a568ad6c2437deeca9395a162ca85c56d7bb",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "test_C89_JOINT_HISTORY_DISCOVERY.py",
+        "preimage": null,
+        "postimage": "2c555bb598b9d147e915c32b97024b65b7720d61",
+        "source": "218f2db57b6f78391f89245dd9a9dec9c7d6ac2d"
+      },
+      {
+        "path": "test_D53_ACTUAL_FROZEN_TRANSFER.py",
+        "preimage": null,
+        "postimage": "174a5378229f46213e8c3e45fb0e8a1ca8569526",
+        "source": "3b6f70169d90557520c1ca05713227a19efe47b8"
+      },
+      {
+        "path": "mastra/inquiry.py",
+        "preimage": "0a97f358135bab02c564f81835b3d876fc5412cc",
+        "postimage": "d60d4db9784c4db6cfcae8d512cb2a0101523a28",
+        "source": "A73_STUDY_FRAME_BOUND_FEASIBILITY"
+      },
+      {
+        "path": "test_A73_RETAINED_FROZEN_STUDY.py",
+        "preimage": null,
+        "postimage": "e7a13a28546d43109484749df0eb65cda06483b1",
+        "source": "A73"
+      },
+      {
+        "path": "pyproject.toml",
+        "preimage": "33526036bebbe65ee9557f2d6f4f7d0a438ff09b",
+        "postimage": "a31b6dd27dce9a732f24d7c49ba14428787e251f",
+        "source": "A73"
+      }
+    ],
+    "scope": "C88–89 exact successor source; D53 court; exact retained frame check and complete target B69 feasibility in same Study, authored unexecuted; D51–53 prior-cut actual"
+  },
+  "a74_receiving": {
+    "C": "73cdc5d7af1850ae16be74490f77ca7457f2ca67",
+    "D": "cae75a489f20053d432b595be4b0217fc80d8ffe",
+    "changes": {
+      "C74_INTERPENETRATION.py": {
+        "from": "e736726ea2fdfae2833ae0bc28cc146ff9bad995",
+        "to": "7bfdfdc2afd897f29c5d10f6994e77e1e81d01c3"
+      },
+      "C89_JOINT_HISTORY_DISCOVERY.py": {
+        "from": "e612a568ad6c2437deeca9395a162ca85c56d7bb",
+        "to": "0c9078581ef7003262892a46de8f48c522cfc9e2"
+      },
+      "C90_JOINT_TRAJECTORIES.py": {
+        "from": null,
+        "to": "ef34d41ec3c636c8b8e4c8439a7bc6b0e9594049"
+      },
+      "test_C90_JOINT_TRAJECTORIES.py": {
+        "from": null,
+        "to": "78e7f2bb39c8a0522c0817c2c0fe9524607d3a54"
+      },
+      "C91_JOINT_HISTORY_INQUIRY.py": {
+        "from": null,
+        "to": "6d9ebd0109f0422fa5ac25cd3bead57de8343d7c"
+      },
+      "test_C91_JOINT_HISTORY_INQUIRY.py": {
+        "from": null,
+        "to": "e8ad2f39fe03c728a680307ebbba03aacef4382f"
+      },
+      "test_D55_ACTUAL_LINEAGE_RECIPIENT.py": {
+        "from": null,
+        "to": "b4469bfacefe2b66f9c0023804a2eece8e99ce24"
+      },
+      "test_D55_ACTUAL_STUDY_TRANSFER.py": {
+        "from": null,
+        "to": "039bb94ca429760e6f777406b8e8c64b5f167d17"
+      },
+      "test_D56_FROZEN_BATCH.py": {
+        "from": null,
+        "to": "c289e86ec2a4c6cc61b57b67c854a15b392e0c08"
+      },
+      "mastra/inquiry.py": {
+        "from": "d60d4db9784c4db6cfcae8d512cb2a0101523a28",
+        "to": "de11ee0a9183b2ac7bad22a3dd46f6110fed5c2c"
+      },
+      "test_A74_BATCH_FRAME_FEASIBILITY.py": {
+        "from": null,
+        "to": "2d6ea697d836b7b41ba699481fc014f7bec17bb4"
+      },
+      "pyproject.toml": {
+        "from": "a31b6dd27dce9a732f24d7c49ba14428787e251f",
+        "to": "d1e33361a590327867b1a38003ab22c0c2f52743"
+      }
+    },
+    "D56_exact_preimage": "0a97f358135bab02c564f81835b3d876fc5412cc",
+    "D56_exact_postimage": "a71c626f483ca18012454926af8c5c869f8ced7d",
+    "scope": "A73-preserving rebase: one numerical training, exact per-target frames and separate conclusion claims, final live revalidation; C90–91 exact joint trajectory and archival inquiry; combined NOT_RUN"
+  },
+  "a75_receiving": {
+    "changes": {
+      "run_candidate.py": {
+        "from": "2dd13864bef66f085a1aa3b0fb35412b9892a34d",
+        "to": "4e64d8a4e6cac7a14de891a2fa0ce91dba15f03d"
+      },
+      "test_A75_INSTALLED_DISTRIBUTION.py": {
+        "from": null,
+        "to": "8a0267ebc1a357355c28648867006cf7f272926f"
+      },
+      "pyproject.toml": {
+        "from": "d1e33361a590327867b1a38003ab22c0c2f52743",
+        "to": "c156154277c886e254c1b6b0b60277eade442ee5"
+      },
+      "conftest.py": {
+        "from": "4bf0868929b6f4d35827a6ab91a17d9bf92c6f3f",
+        "to": "ff88717df89f480e6dbd7b3347779f81d6474d3c"
+      },
+      "court_baselines/D29_PREIMAGE.py": {
+        "from": null,
+        "to": "87a030bf075d1ebd250d916021df4e1ed0557053"
+      }
+    },
+    "D29_source": {
+      "commit": "7b5d2c0b98d044586042da8d452b64b235961338",
+      "path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate/rawlsing_next/pre553_empirical_objects.py",
+      "blob": "87a030bf075d1ebd250d916021df4e1ed0557053"
+    },
+    "actual_controlled": {
+      "command": "python -m pytest -q test_runner.py test_distribution.py",
+      "run_candidate": "4e64d8a4e6cac7a14de891a2fa0ce91dba15f03d",
+      "existing_court": "5c26cb05008c71670cb6e930684693edf6982175",
+      "new_court": "8a0267ebc1a357355c28648867006cf7f272926f",
+      "initial": "11 passed 2 failed; Python importlib.metadata.files omitted absent recorded paths",
+      "repair": "read raw installed RECORD using csv, then exact set and byte check",
+      "final": "13 passed in 0.05s"
+    },
+    "scope": "Controlled real metadata and filesystem; not a built candidate wheel, full suite or official dependency install"
+  },
+  "a77_receiving": {
+    "C": "26f79420716e5858f59380ecac0d0d37591f1253",
+    "D": "62ea2f1d7342b7ae91788c38aa9500d66c7c0005",
+    "changes": {
+      "C73_RELATIONAL_POSITIONS.py": {
+        "from": "5b88a209494ecfa5eb28a43b7ee53d4d65d23128",
+        "to": "751ebb2ca6c0ced67599654b632562a55fa45642"
+      },
+      "C93_SITUATED_OPPORTUNITIES.py": {
+        "from": null,
+        "to": "96013e30712cbf60215683c797d6eb40eabbdef6"
+      },
+      "test_A77_C95_COLLISION_ECONOMY.py": {
+        "from": null,
+        "to": "be8fa3a1993b0e6aa8420ebcc7bce1c7f9d943bf"
+      },
+      "conftest.py": {
+        "from": "ff88717df89f480e6dbd7b3347779f81d6474d3c",
+        "to": "f749bab01544184578d0861057c02d532c8528c3"
+      },
+      "pyproject.toml": {
+        "from": "c156154277c886e254c1b6b0b60277eade442ee5",
+        "to": "3b319a3029ac31ce909a2feb7694ff6884776000"
+      },
+      "C70_CONSTITUTIVE_RECIPIENT.py": {
+        "from": "34b7c2c8c6560c199ebe186d98cf43ac17ad0d64",
+        "to": "a512dcf954893a5c29ce1fa3206fd329426a53b8"
+      },
+      "C78_CONSTITUTIVE_HORIZON.py": {
+        "from": "ad4d1869c765775a9f4231d8cb5219c6932a1a96",
+        "to": "d51a54180667741aecdf8494637d19429cacc212"
+      },
+      "C89_JOINT_HISTORY_DISCOVERY.py": {
+        "from": "0c9078581ef7003262892a46de8f48c522cfc9e2",
+        "to": "a6cf8c6735414b6af58f336cd7096dd66687e1a8"
+      },
+      "C91_JOINT_HISTORY_INQUIRY.py": {
+        "from": "6d9ebd0109f0422fa5ac25cd3bead57de8343d7c",
+        "to": "2e69890368acb70c96fcd1f97387b03918074f23"
+      },
+      "C92_JOINT_HISTORY_REVISION.py": {
+        "from": null,
+        "to": "317ea9b0ad1aaa0017dffefa3071a6edfa8b9346"
+      },
+      "C94_SITUATED_REPRODUCTION.py": {
+        "from": null,
+        "to": "475a51208d762d3d0eb6b3b5fc1f37d248458147"
+      },
+      "C95_SITUATED_ACCESS_REVISION.py": {
+        "from": null,
+        "to": "364118472c5c850f49ec4143f72d5c25847bb1a7"
+      },
+      "test_C92_JOINT_HISTORY_REVISION.py": {
+        "from": null,
+        "to": "0426830abcf587182dde1534d6121789ad29c7f4"
+      },
+      "test_C93_SITUATED_OPPORTUNITIES.py": {
+        "from": null,
+        "to": "50e10f7427853fd4013fd06fa82868a0ecd4820a"
+      },
+      "test_C94_SITUATED_REPRODUCTION.py": {
+        "from": null,
+        "to": "4f9e606b2765135d031a42b8c5a913af3105ea06"
+      },
+      "test_C95_SITUATED_ACCESS_REVISION.py": {
+        "from": null,
+        "to": "15d41e5b010db0c2c789651784cb641bc2236709"
+      },
+      "test_D61_ACTUAL_SITUATED_RECIPIENT.py": {
+        "from": null,
+        "to": "b62ff052b4632a4a78925837daf73070ba1e8961"
+      },
+      "court_baselines/A77_C95_BASELINE_C93.py": {
+        "from": null,
+        "to": "6f0421beff9046858a8e74e0a98b549e759295b3"
+      }
+    },
+    "reconciliations": {
+      "C73": {
+        "peer": "90c5ab1d7b95d984141a3e4f4b832266a22b23e3",
+        "D39_preserving": "751ebb2ca6c0ced67599654b632562a55fa45642"
+      },
+      "C93": {
+        "C95": "6f0421beff9046858a8e74e0a98b549e759295b3",
+        "D62_patch": "d0da0746c6b26c95973b75f1d7eface043c9ae3c",
+        "postimage": "96013e30712cbf60215683c797d6eb40eabbdef6",
+        "baseline": "6f0421beff9046858a8e74e0a98b549e759295b3"
+      }
+    },
+    "execution": {
+      "selected": "9 passed, 7 failed at missing z3; 6 A77 C95 collision differential passes 0.94s, 800 assignments 319600 charged pairs, medians 0.08804129 and 0.055835246 seconds",
+      "grade": "ACTUAL_LOCAL_BOUNDED_NO_OFFICIAL_SOLVER"
+    },
+    "scope": "Exact C92–95 prospective and historical revision, preserve D39 and rebase D62 onto C95; D61 actual retained test carried but NOT_RUN in A77"
+  },
+  "a79_receiving": {
+    "cause": "actual mastra/test_formation.py::test_institution_rewrites_question[False] fails replay equality at A77/A78 because Options.routes order flips across same exhaustive set",
+    "changes": {
+      "mastra/field.py": {
+        "from": "1a213a8e7d26eb60669dfeab2e152aea051a1ac8",
+        "to": "b3d3f17d756155b5a646d196c1fd9c240e47ee42"
+      },
+      "mastra/test_field.py": {
+        "from": "9198168b3ab231e1471996336edc1b925e7ad853",
+        "to": "5330f0986f0958c4103783eee384cff863c17ecb"
+      },
+      "pyproject.toml": {
+        "from": "3b319a3029ac31ce909a2feb7694ff6884776000",
+        "to": "6d50a7a145706069f581261456b952a10dc2c607"
+      }
+    },
+    "repair": "Canonical order within guaranteed and contingent classes at Field._result; keep state, cuts, completeness and selected partial-set semantics unchanged; no replacement authority",
+    "tests": "5 passed 9 deselected each PYTHONHASHSEED=0,1,7 with exact upstream Z3 4.13.3 binding; 15 invocations, 5 distinct tests"
+  },
+  "a81_receiving": {
+    "B": "a0e86eb70a1caf3c5dacd703662e18f35e48f3f2",
+    "changes": {
+      "B70_EXCLUSION_CERTIFICATES.py": {
+        "from": null,
+        "to": "d5b2f80966963f65ea24ddabdb2f070a0feb4141"
+      },
+      "B71_JOINT_INQUIRY.py": {
+        "from": null,
+        "to": "d95504cfb3a44d23af882559de9fb088b5ce18d8"
+      },
+      "B72_MEASUREMENT_ORIGINATION.py": {
+        "from": null,
+        "to": "a838ead1694ebd83f18482f54da0361009cc510f"
+      },
+      "B73_ADAPTIVE_JOINT_POLICY.py": {
+        "from": null,
+        "to": "8971f46b99f85eab8db6ec87e752cea960c76711"
+      },
+      "B74_DISCOVERY_TO_INQUIRY.py": {
+        "from": null,
+        "to": "3915822ce40a4c2d759e14cbbc792bd6e18ca2a4"
+      },
+      "B75_POLICY_CERTIFICATES.py": {
+        "from": null,
+        "to": "a6933a5cf95368a0426e6900e77cf60ad408dc73"
+      },
+      "test_B70_EXCLUSION_CERTIFICATES.py": {
+        "from": null,
+        "to": "c77f1b979446a47583f9b820735e879490c779bb"
+      },
+      "test_B71_JOINT_INQUIRY.py": {
+        "from": null,
+        "to": "d241600f8df50e13a28566a27ce0569cfe148444"
+      },
+      "test_B72_MEASUREMENT_ORIGINATION.py": {
+        "from": null,
+        "to": "9a41deb63cd6b83ff7d6d7702836f8e3b1997a61"
+      },
+      "test_B73_ADAPTIVE_JOINT_POLICY.py": {
+        "from": null,
+        "to": "af10bacb530ad235fd3709cfb7a83158fe524fc7"
+      },
+      "test_B74_DISCOVERY_TO_INQUIRY.py": {
+        "from": null,
+        "to": "635a7a98a2ac3d37a4fcf3e2db88b8dbfb8c80ba"
+      },
+      "test_B75_POLICY_CERTIFICATES.py": {
+        "from": null,
+        "to": "d6082618e8bc0d15bc44ef10005ba9cebae05b29"
+      },
+      "mastra/inquiry.py": {
+        "from": "de11ee0a9183b2ac7bad22a3dd46f6110fed5c2c",
+        "to": "d2209e66dbc85f7bc3cdd34e29b73e4619664176"
+      },
+      "test_A81_RETAINED_POLICY.py": {
+        "from": null,
+        "to": "8f9ccce2a412ef94a1fec401f84c09767e7913d4"
+      },
+      "pyproject.toml": {
+        "from": "6d50a7a145706069f581261456b952a10dc2c607",
+        "to": "5fd6bca00702fcb002dffa07b67c9c2c95c42484"
+      }
+    },
+    "actual": {
+      "command": "PYTHONPATH=/tmp/cei_a75/z3up/src/api/python python -m pytest -q test_B7[0-5]*py test_A81_RETAINED_POLICY.py --tb=short",
+      "passed": 24,
+      "seconds": 2.92,
+      "scope": "exact new B70–75 + actual retained complete-case Study, upstream solver; combined full suite not run"
+    },
+    "limitations": "Partial-response acquisition remains separately qualified; no issuance, source or semantic authority."
+  },
+  "a82_receiving": {
+    "C": "4ab406eb65c50b6aa8c7d1376fb9e3517adff568",
+    "D": "b9077b1d715d0f33beee4d4dd31b70a476a2cd9a",
+    "changes": {
+      "C69_CONTROL_CONSTITUTION.py": {
+        "from": "ddbdb176ee8a9d2e4b9be195f4433a398c19d665",
+        "to": "ba0ed3a9cfc14413da05674eb32de9c3a1e1d345"
+      },
+      "C70_CONSTITUTIVE_RECIPIENT.py": {
+        "from": "a512dcf954893a5c29ce1fa3206fd329426a53b8",
+        "to": "e9a324677ba771397f1f019104140ea23ec99c6b"
+      },
+      "C74_INTERPENETRATION.py": {
+        "from": "7bfdfdc2afd897f29c5d10f6994e77e1e81d01c3",
+        "to": "8bfb19360225e63e64827790f165d55e83499137"
+      },
+      "C75_PARTICIPATION_BRIDGE.py": {
+        "from": "0601aa582d2fb39b82d192b1a9e1c293a80d7f1d",
+        "to": "93aacbb41a5fe90e8deb0ac53fa1bc780d90d646"
+      },
+      "C94_SITUATED_REPRODUCTION.py": {
+        "from": "475a51208d762d3d0eb6b3b5fc1f37d248458147",
+        "to": "fbc34f62f16ab4badfad58e7a7eff5f704b5076d"
+      },
+      "C95_SITUATED_ACCESS_REVISION.py": {
+        "from": "364118472c5c850f49ec4143f72d5c25847bb1a7",
+        "to": "95dddcde134d0ab277e0004d4e11cbdf310a9aeb"
+      },
+      "C96R_COLLECTIVE_FORMATION.py": {
+        "from": null,
+        "to": "327816bdd750f8def792deab3a69be13a900bede"
+      },
+      "C96_CONDITIONAL_REFORM.py": {
+        "from": null,
+        "to": "97063e2bd18fc1cd7a4b118e95c2ba86934c7f75"
+      },
+      "C97_SITUATED_PARTICIPATION.py": {
+        "from": null,
+        "to": "f8a45435acf1423016709ced47073bb9b1a84c77"
+      },
+      "C98_SITUATED_RETAINED_FAMILY.py": {
+        "from": null,
+        "to": "ddd6c23f99982980d156b49c0cb53e5831045c50"
+      },
+      "C99_INTERINSTITUTIONAL_REPRODUCTION.py": {
+        "from": null,
+        "to": "f7c53f12d3fa0d4de11525acd0b36095fa6792fc"
+      },
+      "test_C96R_COLLECTIVE_FORMATION.py": {
+        "from": null,
+        "to": "c4d45c36b32994862e3904c254e5052662ec69a5"
+      },
+      "test_C96_CONDITIONAL_REFORM.py": {
+        "from": null,
+        "to": "7cd75314f2733a4693bcfbff4b2060fc65a05a37"
+      },
+      "test_C97_SITUATED_PARTICIPATION.py": {
+        "from": null,
+        "to": "43f81f3afe0146216f78e6a21cd52c9b6e4697b9"
+      },
+      "test_C98_NATIVE_SITUATED_RETAINED_FAMILY.py": {
+        "from": null,
+        "to": "13aee00c1bf2a6f025514f56714cb488ab30a6fa"
+      },
+      "test_C98_SITUATED_RETAINED_FAMILY.py": {
+        "from": null,
+        "to": "86879be136adfcabc2e538a2f9dc73da11b8a65e"
+      },
+      "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py": {
+        "from": null,
+        "to": "0cac93a84891aae9ef6b718251c033c33579f6ad"
+      },
+      "C73_RELATIONAL_POSITIONS.py": {
+        "from": "751ebb2ca6c0ced67599654b632562a55fa45642",
+        "to": "9cfa5401dae499991183c25ed2abd40d352591be"
+      },
+      "C93_SITUATED_OPPORTUNITIES.py": {
+        "from": "96013e30712cbf60215683c797d6eb40eabbdef6",
+        "to": "f2b85f1c2efcfd8c8d64cd03c4a5d016c79481d3"
+      },
+      "test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py": {
+        "from": null,
+        "to": "ab5caebcccff1e7540d257f1a2f1ab07702b938a"
+      },
+      "pyproject.toml": {
+        "from": "5fd6bca00702fcb002dffa07b67c9c2c95c42484",
+        "to": "2ffa91bc54a97d06a8501e71506cf5e49b4afd83"
+      }
+    },
+    "C73": {
+      "C99_preimage": "69e78aec671f1164bf89238f018677789e9616f1",
+      "D39_preserved_from": "751ebb2ca6c0ced67599654b632562a55fa45642",
+      "postimage": "9cfa5401dae499991183c25ed2abd40d352591be"
+    },
+    "C93": {
+      "C99_preimage": "da188bffdfdb9920ac6bead11b24f10296a6e675",
+      "D65_patch": "33312a1057d6dcded22f4c017c0b7a8f89ab4835",
+      "postimage": "f2b85f1c2efcfd8c8d64cd03c4a5d016c79481d3"
+    },
+    "D65_court": "Existing A77 exact C95 baseline collision differential is functionally equivalent to D65; no duplicate baseline or court imported; D65 independent receipt retained",
+    "actual": {
+      "command": "PYTHONPATH=/tmp/cei_a75/z3up/src/api/python python -m pytest -q test_C96*.py test_C97*.py test_C98*.py test_C99*.py test_D66_ACTUAL_ACCESS_REVISION_RECIPIENT.py test_A77_C95_COLLISION_ECONOMY.py --tb=short",
+      "passed": 20,
+      "seconds": 12.28,
+      "scope": "C96–99 including actual native generated retained C98, D66 both entrances and existing A77 differential"
+    },
+    "limits": "No native world or actor issuance. Physical dependency/full suite/independent/paired/protected receiving held"
+  },
+  "a85_receiving": {
+    "B": "17f9610b5dfecdd02ef8fbebeb877ca667628955",
+    "C": "fd36e38d2ad6c31d38e2baedbfda16ae333216c7",
+    "changes": {
+      "B73_ADAPTIVE_JOINT_POLICY.py": {
+        "from": "8971f46b99f85eab8db6ec87e752cea960c76711",
+        "to": "09963c57c5e18f82345005efd41a5b79be1a8484"
+      },
+      "B76_RETAINED_RIVAL_RECEPTION.py": {
+        "from": null,
+        "to": "3ba8847d7e848f6c713a286bb9384ee6e62f01b8"
+      },
+      "test_B76_RETAINED_RIVAL_RECEPTION.py": {
+        "from": null,
+        "to": "8e2a6428b7e4170d0396208d8b1f2a083c396ae6"
+      },
+      "test_B77_ADAPTIVE_EXHAUSTION.py": {
+        "from": null,
+        "to": "e9a45902c1475a0ff4b7584f800c61360615b1dd"
+      },
+      "C101R_JOINT_DISTRIBUTION.py": {
+        "from": null,
+        "to": "d4ddd61fc5af7fec35410937835aec0f5535bdbb"
+      },
+      "C97_SITUATED_PARTICIPATION.py": {
+        "from": "f8a45435acf1423016709ced47073bb9b1a84c77",
+        "to": "9680962ec353c6f118371c25756397ce41ab0941"
+      },
+      "C99_INTERINSTITUTIONAL_REPRODUCTION.py": {
+        "from": "f7c53f12d3fa0d4de11525acd0b36095fa6792fc",
+        "to": "559a4a2847c1ca2409920078e02eb679d648a4ba"
+      },
+      "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py": {
+        "from": null,
+        "to": "b1aafa6e39c785c843e91785042e7bb25483271e"
+      },
+      "test_C101R_JOINT_DISTRIBUTION.py": {
+        "from": null,
+        "to": "bb73c858fea63d83de85ccbbf591e0c9f050eb3b"
+      },
+      "mastra/inquiry.py": {
+        "from": "d2209e66dbc85f7bc3cdd34e29b73e4619664176",
+        "to": "2b379ddb54418034f4a2287268eb7acd46320a5c"
+      },
+      "test_A85_COMPLETE_RIVAL_OWNER.py": {
+        "from": null,
+        "to": "e0da1fce6ccad602f132964faa5712a45ea6ddfe"
+      },
+      "pyproject.toml": {
+        "from": "2ffa91bc54a97d06a8501e71506cf5e49b4afd83",
+        "to": "f2b92b3fd145e39bfa4908e3fbf4da82ede0b109"
+      }
+    },
+    "actual": {
+      "command": "PYTHONPATH=/tmp/cei_a75/z3up/src/api/python python -m pytest -q test_B73_ADAPTIVE_JOINT_POLICY.py test_B74_DISCOVERY_TO_INQUIRY.py test_B75_POLICY_CERTIFICATES.py test_B76_RETAINED_RIVAL_RECEPTION.py test_B77_ADAPTIVE_EXHAUSTION.py test_A81_RETAINED_POLICY.py test_A85_COMPLETE_RIVAL_OWNER.py test_C100_INTERINSTITUTIONAL_PARTICIPATION.py test_C101R_JOINT_DISTRIBUTION.py --tb=short",
+      "passed": 23,
+      "seconds": 13.67
+    },
+    "scope": "B77 exhaustion correction, B76 complete retained direct classification and actual native generated test, C100 C101R incumbent material/scientific participation and joint schedule distribution. Previous D39/D45/D49/D65 indexes conserved. Full combined/new install not yet run."
+  }
+}

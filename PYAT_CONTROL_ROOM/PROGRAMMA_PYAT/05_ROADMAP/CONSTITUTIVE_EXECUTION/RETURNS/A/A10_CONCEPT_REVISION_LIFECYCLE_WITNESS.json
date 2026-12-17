@@ -1,0 +1,29 @@
+{
+  "actual_R16_N10E_FF_consumer": "NOT_RUN",
+  "actual_empirical_query": "NOT_RUN",
+  "adverse_refusals": [
+    "missing affected key atomically refused",
+    "self replacement atomically refused",
+    "stale receipt refused"
+  ],
+  "checkpoint_hash_after": "8a2fbc626c90cf6e2a7271ed535d512b90452adab234fc3be21c168ba832d650",
+  "checkpoint_hash_before": "7c35649817263c58a5fee6a652c3c4dacf312fd78b4f9b41909832de78f3acf5",
+  "meaning_revision": {
+    "cold_checkpoint": "EXACT_REPLAY",
+    "concept": "CURRENT_SELECTED_REPLACEMENT",
+    "dependent_offer": "NO_CURRENT",
+    "direct": 1,
+    "historical_selection": "PRESERVED",
+    "transitive": 1,
+    "unaffected": 3,
+    "unrelated_and_evidence_receipts": "UNCHANGED"
+  },
+  "native_authority": false,
+  "observation_revision": {
+    "direct": 1,
+    "new_concept": "NO_CURRENT",
+    "transitive": 3,
+    "unrelated": "UNCHANGED"
+  },
+  "scope": "GENERATED_LIFECYCLE_FIXTURE_ONLY"
+}

@@ -1,0 +1,40 @@
+{
+  "backoff": "SOURCE_INDEXED_BACKOFF",
+  "backoff_bundle_hash": "b72965baba6711c8b120f1da6e41b8d99c9cfc2686e4eb37d2ecabbd230878d6",
+  "closed_population_transition_forward": {
+    "dependence": "UNIDENTIFIED",
+    "evidence_mode": "INFERRED",
+    "independence_scenario": "9/25",
+    "lower": "1/5",
+    "scenario_is_measured": false,
+    "upper": "3/5"
+  },
+  "closed_population_transition_reverse": {
+    "dependence": "UNIDENTIFIED",
+    "evidence_mode": "INFERRED",
+    "independence_scenario": "4/25",
+    "lower": "0",
+    "scenario_is_measured": false,
+    "upper": "2/5"
+  },
+  "complete_model_point": "1/2",
+  "covered_mass": "4/5",
+  "event_bounds": [
+    "2/5",
+    "3/5"
+  ],
+  "full_bundle_hash": "3e43a161db6016acaf10593ee9a30a27bd3f69c184a36b4b1e83befcfccd99aa",
+  "joint": {
+    "dependence": "UNIDENTIFIED",
+    "evidence_mode": "INFERRED",
+    "independence_scenario": "21/50",
+    "lower": "3/10",
+    "scenario_is_measured": false,
+    "upper": "3/5"
+  },
+  "naive_sum_cell_upper": "4/5",
+  "partial_bundle_hash": "455e83147fb4f6985c22705dae728fdcb44dee172c7191ba9be0c835485741e7",
+  "point_refusal": "NO_COMPLETE_TARGET_JOINT",
+  "scope": "HISTORICAL_F6M_DETACHED_GENERATED_WITNESS_ONLY",
+  "uncovered_mass": "1/5"
+}

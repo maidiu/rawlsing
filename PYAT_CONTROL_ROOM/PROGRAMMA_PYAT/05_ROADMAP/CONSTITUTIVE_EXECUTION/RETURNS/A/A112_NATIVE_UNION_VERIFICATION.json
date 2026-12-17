@@ -1,0 +1,111 @@
+{
+  "schema": "A112_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "3000e780fbe8639df7e69b4126821f9e34c28776",
+  "candidate_tree": "50831f9aaf9c199d6ad86af6b9a50f815665709b",
+  "manifest_blob": "c26e0f870d96fd678e5ecc5b25b18c746a377d59",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "b00a04911d077adf067ade33ed2299ca16aee646",
+  "overlay_tree": "17627e612d4eb5d795e0044b4d8ff58d20826bc0",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 533,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 644,
+    "package_data": 27,
+    "detached_python": 333,
+    "preserved_native_python": 311,
+    "total": 671
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "b93bd10da69972b18568620a39164db3ed033b62",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.111-py3-none-any.whl",
+    "wheel_bytes": 3370189,
+    "wheel_sha256": "1354e541182896b77a993974e245d4e6c9a69f5546f4d2396994a48bfc90d997",
+    "wheel_entries": 675,
+    "python": 644,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a112_wheel /private/tmp/native_union_a112",
+    "native_source": "git archive b00a04911d077adf067ade33ed2299ca16aee646"
+  },
+  "source_execution": {
+    "candidate_commit": "3000e780fbe8639df7e69b4126821f9e34c28776",
+    "candidate_tree": "50831f9aaf9c199d6ad86af6b9a50f815665709b",
+    "manifest_blob": "c26e0f870d96fd678e5ecc5b25b18c746a377d59",
+    "pins": 609,
+    "passed": 1380,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1382,
+    "wall_seconds": 876.051,
+    "batch_count": 12,
+    "skips": [
+      "B133 incumbent endpoint transport skipped detached (native provider absent)",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "installed_execution": {
+    "selected_new_affected": {
+      "passed": 40,
+      "skipped": 0,
+      "failed": 0,
+      "wall_seconds": 255.3,
+      "tests": [
+        "test_C133_TEMPORAL_FORMATION_RECIPIENT.py",
+        "test_C137_ACTUAL_CONTINUING_PROFILE_LIFE.py",
+        "test_C138_CHRONOLOGY.py",
+        "test_C143_SCREENED_FORMATION_RECIPIENT.py",
+        "test_C145_MATERIAL_CHALLENGE_CONTINUITY.py",
+        "test_C141_FRONTIER_FORMATION_CONTINUATION.py",
+        "test_C124_FORWARD_RECIPIENT.py",
+        "test_B138_HELD_SOLICITATION.py",
+        "test_B139_PREDISPATCH_AUTHORIZATION.py",
+        "test_B137_NOMINAL_SCIENTIFIC_CIRCUIT.py",
+        "test_B135_FROZEN_MATERIAL_INQUIRY.py",
+        "test_B133_SEMANTIC_MODEL_PROPOSER.py"
+      ],
+      "note": "No temporal helper staged in neutral; repaired test_temporal_method_candidate loader resolves installed temporal_method_candidate; F7_INSTALLED_OK path under union site-packages sha256 e8f81ca3fb04c33c0a2e1cebc3381402da607e879bff7ccfbb4ad39de6226b4e equals lock"
+    },
+    "native_selected": {
+      "passed": 48,
+      "subtests_passed": 28,
+      "failed": 0,
+      "rc": 0,
+      "wall_seconds": 7.61
+    },
+    "import_check": {
+      "modules": 32,
+      "version": "0.0.111",
+      "rc": 0
+    },
+    "union_verify": "positive 644 Python+27 data=671 and wheel 675 PASS; negative missing/record/extra/changed refused; restored positive PASS"
+  },
+  "repairs": [
+    {
+      "target": "test_C141_FRONTIER_FORMATION_CONTINUATION.py (C144 actual test fixture)",
+      "defect": "first bind call used source(s,\"XWYP\") before original Study had acquired/learned the XWYP panel; actual run raised KeyError in test_C124.source",
+      "repair": "on original Study only when XWYP panel absent, append issue_followup(e,targets=tuple(\"XWYP\"))[0] and learn XWYP; production unchanged",
+      "actual": "C141 test 1 passed 33.57s; full source 1380 passed"
+    },
+    {
+      "target": "test_temporal_method_candidate.py (A110/A111 A-Browser F7 finding)",
+      "defect": "neutral staging supplied sibling temporal_method_candidate.py, so C133/C137 could exercise staged source rather than installed F7 producer",
+      "repair": "test helper now loads sibling when present in source tests, otherwise resolves installed temporal_method_candidate under union site-packages; A112 installed tests run with no helper staged and assert installed path/hash equals lock",
+      "actual": "40 installed selected passed; F7_INSTALLED_OK sha256 e8f81ca3... at /private/tmp/native_union_a112_env/lib/python3.11/site-packages/temporal_method_candidate.py"
+    }
+  ],
+  "d_local_economy": {
+    "d106": "rc0; 288 prepare/budget/refusal comparisons; C93 generated 1024 assignments/523776 pair checks median .341481->.114833s (local controlled)",
+    "d107": "rc0; 101 C86 receive/history/budget/refusal comparisons; 576 formations material/gate searches 1152->2, validations 1152 each; median 2.03351->1.957431s (local controlled); D108-D110 local harness not fully assembled, actual source exercised by full suite"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

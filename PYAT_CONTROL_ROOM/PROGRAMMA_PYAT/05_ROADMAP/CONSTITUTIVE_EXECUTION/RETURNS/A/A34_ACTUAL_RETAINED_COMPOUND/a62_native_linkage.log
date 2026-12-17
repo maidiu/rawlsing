@@ -1,0 +1,12 @@
+Exact C66 preimage native_priority_readers.py 9468d3ba72468db7d4b6d401e1a51ed0855f25e3
+Exact test_A62_NATIVE_LINKAGE.py 07d77199b5f5a73f094339f0523f0e93f9279458
+Actual original: FFFF. [100%]
+4 failed, 1 passed in 0.13s
+Adverse: bool alias, float alias, malformed record width, NUL truncation.
+Exact A62 postimage 1da7d8f9d92f05b4a53ce16d1710686e222d7cd1
+Exact inherited tests C65 56059627d16a24c9a9bbb8896e1e1323395c4e01 C66 29a82998ba83067219ec74023f6f3159e0e029ed
+python -m pytest -q test_C65_NATIVE_PRIORITY_BYTES.py test_C66_NATIVE_IDENTITY.py test_A62_NATIVE_LINKAGE.py
+..............                                                           [100%]
+14 passed in 0.35s
+Python 3.13.5, pandas 2.2.3, openpyxl 3.1.5
+This is a compact execution transcript, not a claimed complete original raw red traceback.

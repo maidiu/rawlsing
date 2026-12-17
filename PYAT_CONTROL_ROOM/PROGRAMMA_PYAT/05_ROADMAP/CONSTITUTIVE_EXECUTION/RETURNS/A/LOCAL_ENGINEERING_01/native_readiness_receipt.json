@@ -1,0 +1,47 @@
+{
+  "a91_overlay_witness": {
+    "a89_common_ancestor": "69f918287537736ee8d825e11102f2ab8c590b8a",
+    "a89_preimages_match_common_ancestor": "28/28",
+    "a89_replacement_rows": 28,
+    "after_matches_a91_manifest": "434/434",
+    "expected_native_matches": "434/434",
+    "native_base_commit": "f66d102ff09d76b6a125307e775669222b363b1a",
+    "native_base_tree": "13cea6c874995aa1ef93a72adfb478531b7ca97c",
+    "operations": {
+      "add": 358,
+      "identical": 48,
+      "replace": 28
+    },
+    "prospective_tree_constructed_locally": false,
+    "prospective_tree_reported": "b940b718e0cb6972ac0cc56a0b1b2959dd9f94ae",
+    "rows": 434
+  },
+  "scratch_graft": {
+    "build_command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_le01_wheel /private/tmp/native_le01_scratch",
+    "candidate_expected_python_inventory": 257,
+    "extra_examples": [
+      "rawlsing_next/bounded_empirical_runtime.py",
+      "rawlsing_next/ee_p2x_candidate_process_envelope.py",
+      "rawlsing_next/ee_p2x_darwin_court_driver.py",
+      "rawlsing_next/ee_p2x_darwin_stage_backend.py",
+      "rawlsing_next/ee_p2x_process_isolated_backend.py",
+      "rawlsing_next/f07_second_canary_prev3_admission.py",
+      "rawlsing_next/fiabc_derivative_parentage.py",
+      "rawlsing_next/fiabc_final_oracle_freeze_producers.py",
+      "rawlsing_next/fiabc_lifecycle_accounting.py",
+      "rawlsing_next/fiabc_lits_astra_substantive_parity.py"
+    ],
+    "extra_manifest": "native_wheel_extra_python.json",
+    "extra_native_python_files": 311,
+    "isolation": "git archive f66d102 rawlsing_next into scratch + current A92 candidate overlay; no native ref/commit write",
+    "native_rawlsing_next_preserved": "all 414 native rawlsing_next files archived; 311 extra native Python files remain after overlay",
+    "proposed_reconciliation": "Native owner must reconcile root package discovery explicitly (exclude preserved incumbent rawlsing_next files or adopt explicit package list/native packaging metadata); detached candidate wheel remains 257 exact Python files. Do not delete native files or push native refs.",
+    "scratch": "/private/tmp/native_le01_scratch",
+    "verify_distribution_result": "REFUSED ValueError installed Python inventory mismatch: missing=[] extra=<311 native incumbent rawlsing_next modules>",
+    "wheel": "/private/tmp/native_le01_wheel/rawlsing_pyat_cei_candidate-0.0.92-py3-none-any.whl",
+    "wheel_bytes": 3074570,
+    "wheel_python_inventory": 568,
+    "wheel_sha256": "184ea22f3b10d4b5b3e721583a9717a77123e555aa18de61b3ba112f2d895325"
+  },
+  "zero_native_writes": true
+}

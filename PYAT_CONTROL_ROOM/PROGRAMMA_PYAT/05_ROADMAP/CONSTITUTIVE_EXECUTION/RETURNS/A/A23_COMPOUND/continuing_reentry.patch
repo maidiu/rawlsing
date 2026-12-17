@@ -1,0 +1,99 @@
+--- a/study_reentry.py
++++ b/study_reentry.py
+@@ -221,6 +221,15 @@
+ def recipe(s,initial,steps):
+     """Record exactly the operations observed by the caller, not infer a past."""
+     steps=tuple(steps);now=_header(s);versioned=any(x.get('op')=='interpret' for x in steps)
++    # A resumed Study is a continuation, not a new origin. Preserve the
++    # receiver-accepted historical itinerary and separate the live owner
++    # counter (zero on replay) from cumulative historical issuance calls.
++    prior=getattr(s,'_reentry_accepted_receipt',None)
++    historical_calls=s.calls
++    if prior is not None:
++        accepted=json.loads(prior)
++        _preserve_predecessor(accepted,initial,steps)
++        historical_calls+=accepted['historical_calls']
+     if tuple(x for x in steps if x.get('op')=='interpret')!=_revision_steps(_interpretation_history(s)):
+         raise Held('changed live interpretation chronology')
+     if versioned:
+@@ -229,7 +238,35 @@
+         _edition_chain(initial['interpretation'],steps,now['interpretation'])
+     elif now!=initial:raise Held('stable interpretation edition required')
+     return canonical_json(dict(kind='STUDY_REENTRY@2' if versioned else 'STUDY_REENTRY@1',initial=initial,steps=steps,
+-        final=_final(s,versioned=versioned),historical_calls=s.calls))
++        final=_final(s,versioned=versioned),historical_calls=historical_calls))
++
++
++def _preserve_predecessor(prior,initial,steps):
++    """Keep the externally accepted prefix, including unobserved outcomes."""
++    if (initial!=prior['initial'] or
++            _material(tuple(steps[:len(prior['steps'])]))!=prior['steps']):
++        raise Held('accepted Study itinerary prefix changed')
++
++
++def _checked_receipt(raw,pin,*,label):
++    try:
++        m=json.loads(raw)
++    except (TypeError,ValueError) as exc:
++        raise Held(label) from exc
++    if (type(m) is not dict or set(m)!={'kind','initial','steps','final','historical_calls'}
++            or m['kind'] not in ('STUDY_REENTRY@1','STUDY_REENTRY@2') or canonical_json(m)!=raw
++            or semantic_hash(m)!=pin or type(m['historical_calls']) is not int
++            or m['historical_calls']<0 or type(m['steps']) is not list or not m['steps']):
++        raise Held(label)
++    return m
++
++
++def _verify_predecessor_state(s,prior):
++    versioned=prior['kind']=='STUDY_REENTRY@2'
++    header=dict(prior['initial'])
++    if versioned:header['interpretation']=prior['final']['interpretation']
++    if _header(s)!=header or _final(s,versioned=versioned)!=prior['final']:
++        raise Held('accepted Study predecessor state changed')
+ 
+ 
+ @dataclass(frozen=True)
+@@ -242,7 +279,8 @@
+ 
+ 
+ def resume(cold,basis_ref,refs,meanings,positions,*,products,receipt,expected_hash,
+-           step_budget=128,forecast_budget=128,revisions=None,admitted_revisions=()):
++           step_budget=128,forecast_budget=128,revisions=None,admitted_revisions=(),
++           predecessor_receipt=None,predecessor_hash=None):
+     """Use independently opened products and caller-held exact replay pin.
+ 
+     No resolver, path, authority or source bytes are taken from the recipe.
+@@ -252,12 +290,13 @@
+     if (type(receipt) is not str or type(step_budget) is not int or step_budget<1
+             or type(forecast_budget) is not int or forecast_budget<0):
+         raise ValueError('explicit bounded replay required')
+-    m=json.loads(receipt)
+-    if (type(m) is not dict or set(m)!={'kind','initial','steps','final','historical_calls'}
+-            or m['kind'] not in ('STUDY_REENTRY@1','STUDY_REENTRY@2') or canonical_json(m)!=receipt
+-            or semantic_hash(m)!=expected_hash or type(m['historical_calls']) is not int
+-            or m['historical_calls']<0):
+-        raise Held('independent exact Study replay pin required')
++    m=_checked_receipt(receipt,expected_hash,label='independent exact Study replay pin required')
++    prior=None
++    if predecessor_receipt is not None or predecessor_hash is not None:
++        prior=_checked_receipt(predecessor_receipt,predecessor_hash,label='independent Study predecessor pin required')
++        _preserve_predecessor(prior,m['initial'],m['steps'])
++        if m['historical_calls']<prior['historical_calls']:
++            raise Held('historical acquisition count decreased')
+     versioned=m['kind']=='STUDY_REENTRY@2'
+     revisions=dict(revisions or {})
+     steps=m['steps']
+@@ -314,9 +353,13 @@
+             if inquiry_step(s,q,out,require_observed=x['require_observed'])!=x:
+                 raise Held('inquiry outcome replay changed')
+             outcomes.append(out)
++        if prior is not None and i+1==len(prior['steps']):
++            _verify_predecessor_state(s,prior)
+     expected_header=dict(m['initial'])
+     if versioned:expected_header['interpretation']=m['final']['interpretation']
+     final=_final(s,versioned=versioned)
+     if _header(s)!=expected_header or final!=m['final'] or s.calls:
+         raise Held('incomplete or changed final Study replay')
++    # Immutable original canonical receipt retained only after successful replay.
++    s._reentry_accepted_receipt=receipt
+     return Resumed(s,tuple(outcomes),m['historical_calls'],finding_states=tuple(final.get('finding_states',())))

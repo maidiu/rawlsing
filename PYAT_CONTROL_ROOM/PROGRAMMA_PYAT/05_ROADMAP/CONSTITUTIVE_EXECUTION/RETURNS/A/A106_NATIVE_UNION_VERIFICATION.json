@@ -1,0 +1,43 @@
+{
+  "schema": "A106_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "5d1f888cc7046dd3a6c9fa248faf52ea8a3c39fb",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "42e38da82a87ce97dab17478c8a979c5382d34c4",
+  "overlay_tree": "85b93422113923e030bcad594f1c2f579a779582",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 466,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 618,
+    "package_data": 27,
+    "detached_python": 307,
+    "preserved_native_python": 311
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.105-py3-none-any.whl",
+    "wheel_bytes": 3265559,
+    "wheel_sha256": "658d8691d03300e25e23d974c3c2a2a333f0c1137217e8ae74e9956f772a4479",
+    "wheel_entries": 649,
+    "python": 618,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a106_wheel /private/tmp/native_union_a106",
+    "native_source": "git archive 42e38da82a87ce97dab17478c8a979c5382d34c4"
+  },
+  "verification": {
+    "union_source_native_tests": "132 passed, 59 subtests passed, 1 known pre-existing binding-pin mismatch failure in rawlsing_next/tests/test_fiabc_w3_i04_runtime_packaging_rebind.py; 1 failed total in source run",
+    "installed_native_tests": "22 passed, 30 subtests passed, rc 0 from neutral staging (preflight 9/28 + lifecycle 13/2), production imports verified from union site-packages",
+    "installed_candidate_tests": "5 passed in 22.58s (B124 actual forwarding + four actual retained Study method/product tests) from neutral staging against union wheel; production imports verified from union site-packages",
+    "union_verify": "positive 618 Python +27 data payload verified; wheel 649 entries verified; negative self-test missing_file/missing_record/extra_record/changed_blob all refused and restored positive PASS"
+  },
+  "log": "A106_NATIVE_UNION_VERIFY.log",
+  "scope": "DETACHED_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

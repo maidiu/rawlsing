@@ -1,0 +1,53 @@
+...F....................................                                 [100%]
+=================================== FAILURES ===================================
+_ RuntimePackagingRebindTests.test_lits_authority_overlay_v2_pins_integrated_normalized_sourcebacked_scope _
+
+self = <test_fiabc_w3_i04_runtime_packaging_rebind.RuntimePackagingRebindTests testMethod=test_lits_authority_overlay_v2_pins_integrated_normalized_sourcebacked_scope>
+
+    def test_lits_authority_overlay_v2_pins_integrated_normalized_sourcebacked_scope(self) -> None:
+        overlay_path = RUNTIME / "03_LITS_RUNTIME_AUTHORITY_OVERLAY_BINDING.json"
+        overlay = json.loads(overlay_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            overlay["schema"],
+            "FIABC_LITS_I_RUNTIME_AUTHORITY_OVERLAY_BINDING@2.0.0",
+        )
+        self.assertEqual(
+            overlay["predecessor_packaging_binding"]["git_blob_sha"],
+            git_blob_sha(MANIFEST),
+        )
+        self.assertEqual(
+            overlay["historical_lits_materializer"]["git_blob_sha"],
+            "9406bacfd928393f6a159a46216aa1f7ec129f34",
+        )
+        self.assertEqual(
+            overlay["active_lits_runtime_materializer"]["git_blob_sha"],
+            git_blob_sha(RUNTIME / "01_LITS_CURRENT_RUNTIME_MATERIALIZER.py"),
+        )
+        for relative, expected in overlay["source_free_successor_components"].items():
+            self.assertTrue((ROOT / relative).is_file(), relative)
+>           self.assertEqual(git_blob_sha(ROOT / relative), expected, relative)
+E           AssertionError: '37a61bdaade6a75c345e3c65a16f7e14755272b9' != 'f808dfcd2008cc71e9203de3cadf1abe14223974'
+E           - 37a61bdaade6a75c345e3c65a16f7e14755272b9
+E           + f808dfcd2008cc71e9203de3cadf1abe14223974
+E            : rawlsing_next/_pre553_query_eval.py
+
+rawlsing_next/tests/test_fiabc_w3_i04_runtime_packaging_rebind.py:181: AssertionError
+1 failed, 39 passed in 4.71s
+        4.97 real         4.80 user         0.12 sys
+            60768256  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               17065  page reclaims
+                   1  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                  75  voluntary context switches
+                2546  involuntary context switches
+         34740662530  instructions retired
+         18344659880  cycles elapsed
+            55648256  peak memory footprint

@@ -1,0 +1,29 @@
+--- a/mastra/participation.py
++++ b/mastra/participation.py
+@@ -613,16 +613,21 @@
+             strict = test(rival.narrow)
+             liberal = test(rival.broad) if rival.unseen.cells else strict
+             tests.append((strict,liberal))
+-        if not pending:
++        if not any(t.conclusion == "DEPENDS_ON_COHORT" for pair in tests for t in pair):
+             return (*trail,TransferRound(discovery,tuple(tests),None))
+         _,domains,_ = study.evidence()
+         def cost(q):
+             return (prod(len(domains[k]) for k in q),q)
+         menu = sorted({q for packages in pending for bundle in packages for q in bundle},key=cost)
+-        # A retained projection spends no fresh job. Recalculate all
+-        # priorities immediately after integrating any such projection.
+-        request = next((q for q in menu if study.project(q)["answer"] is not None),None)
+-        if request is None:
++        # A sufficient package separates every possible opposing pair.
++        # An insufficient offered projection can nevertheless settle the
++        # actual answer. Reuse the retained-first discipline of confront.
++        # Never reacquire a margin already represented in the learned frame.
++        candidates = (*menu, *sorted(set(offers)-set(menu),key=cost))
++        request = next((q for q in candidates
++                        if not any(set(q)<=set(axes) for axes in study.panels)
++                        and study.project(q)["answer"] is not None),None)
++        if request is None and pending:
+             plan = _portfolio(pending,menu,cost,max(1,jobs),None,packages=True)
+             request = plan[0] if plan else None
+         trail.append(TransferRound(discovery,tuple(tests),request))

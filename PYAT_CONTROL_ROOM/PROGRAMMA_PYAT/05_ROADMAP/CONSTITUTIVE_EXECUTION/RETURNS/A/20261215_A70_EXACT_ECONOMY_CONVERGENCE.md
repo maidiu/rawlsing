@@ -1,0 +1,9 @@
+# A70 — exact economy convergence
+
+Code 3bca910a774d29865c2d4c5a0e516783bda11b8f; subtree 4783981b05577fc0bed48fcc7de08e40c0dbec36; manifest af292e5e819c422b46b7836811f104bf721976fa; 352 exact pinned files +2 metadata. Recursive readback no mismatches. D cut c53129debf9a094bea348f73ea270caa1d357add. A70: D32 tuple envelope, D39 terminal law index, D42 common-cohort contrast economy exact reconstructed postimages in the incumbent owners, three peer courts added; all 352 pinned files read back exactly. D38/D41 prior-cut combined evidence and D42 34 reported tests do not establish A70 runtime or whole-machine performance; official install, native receiving and exact independent review held.
+
+- D32 rawlsing_next/pre553_issued_workload.py 08a1540c260010e77c3b3b33ca8c175b7b2c8bea -> f592ebe3442d08c530cf67733e85fd819077f4c9, patch 6f1c5586fbcd477f5904eed91d2f50c8e23b247d.
+- D39 C73_RELATIONAL_POSITIONS.py 2c628105fb523d3096f64bcd7eb1585c4a042488 -> 8c11529422dce575ff93715d5aa34bfb76d244a7, patch 9909e335dc676842ed3f24832df4caf42b2a6d39.
+- D42 C80_COMMON_COHORT_CONTRAST.py 0aa38a60452a0da852ec8df6bc347d084d1fda59 -> bda1e027abf45ce3393c86d286a9d96b13cea35c, patch dabbf85dfa05c37e805239f5b19e2c5d21d66437.
+
+All applied to exact preimages with strict line/context/count verification; Git blob creation returned expected postimages. D32/D39/D42 courts present. C81 already contains D34–37; not reapplied. Package 0.0.70. No whole-runtime, official install, native grant, protected changes. Next whole-machine execution and install closure, route current existing #1446 receiving; no additional detached compound elaboration.

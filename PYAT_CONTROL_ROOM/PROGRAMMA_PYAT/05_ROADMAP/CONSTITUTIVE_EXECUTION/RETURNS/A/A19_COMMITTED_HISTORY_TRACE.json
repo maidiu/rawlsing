@@ -1,0 +1,1682 @@
+{
+  "admitted": {
+    "chain": {
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "events": 28,
+      "valid": true,
+      "last_hash": "e2e0744b27766bae8dcf0b8d1c7f47e51636c957718719dd841af1ac0461f88e",
+      "source_seals_verified": 2
+    },
+    "food": 9.0,
+    "body": {
+      "arousal": 0.48119,
+      "comfort": 0.98,
+      "illness": 0.0,
+      "language": 0.9,
+      "motor": 0.84,
+      "nutrition": 0.712,
+      "pain": 0.0,
+      "regulation": 0.68,
+      "rest": 0.518,
+      "sensor": 0.85
+    },
+    "possible_ends": [],
+    "projects": [],
+    "events": [
+      {
+        "clock": 1,
+        "event_id": "evt_ebae7d5bdb4089ec88c6",
+        "chain_hash": "d02d3eff743954d692f43318e57c261bbd53f21ed8032d2dbc0a039d93294a66",
+        "objective_ref": "objective_c68873c30e6c4cc4",
+        "attempt": "EAT",
+        "selection_grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "selection_grade": "EXTERNAL_INJECTION",
+          "status": "EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 2,
+        "event_id": "evt_efa7a3a94c40f0a2818f",
+        "chain_hash": "8d805591e981721fd9aae7809f4a37a345ce65e4d92b7db21e466f6746185a2e",
+        "objective_ref": "objective_402829a2e8aa5abf",
+        "attempt": "EAT",
+        "selection_grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "selection_grade": "EXTERNAL_INJECTION",
+          "status": "EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 3,
+        "event_id": "evt_90d07c6c79d8f5b16017",
+        "chain_hash": "3367569166e3b9e561bd93e35360867fff2a6eabf6502741d599be05dcbdd91a",
+        "objective_ref": "objective_b9d07f1df7e317e6",
+        "attempt": "EAT",
+        "selection_grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "selection_grade": "EXTERNAL_INJECTION",
+          "status": "EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 4,
+        "event_id": "evt_78fee0dc0430c08ce630",
+        "chain_hash": "152147c5f9fc3fa810c77ae245e4aade2e43248747d1d7aae5857126c21dca11",
+        "objective_ref": "objective_f73b866bf5d5b550",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 5,
+        "event_id": "evt_2604fe24b831f0b460cf",
+        "chain_hash": "4fe1cbf4a59003e977ab5d94e147866b06052529926ed1db25db3e5409a6f84f",
+        "objective_ref": "objective_b05d730c09273e1e",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 6,
+        "event_id": "evt_4729cded6159c87ebaaf",
+        "chain_hash": "7f334f8a004770de51860d75b76fe648d0fbc388d117ffc49873af7b6e02d883",
+        "objective_ref": "objective_4b4e676253124d83",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 7,
+        "event_id": "evt_ba351d735fb1f3f8b5f0",
+        "chain_hash": "b0849ca5d656cb688bdd0c15ad785f8e1809b5741fa5d6096d74e665681728cf",
+        "objective_ref": "objective_83aa3b32b6cd2a31",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 8,
+        "event_id": "evt_07c223671f52a4c2bd3a",
+        "chain_hash": "c0bf35ba9092b11889eafded55abd60619df69ac2a5196794cb8715eacc02182",
+        "objective_ref": "objective_083241fa04a6ae7c",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 9,
+        "event_id": "evt_d4d9e230cb9c4933b86c",
+        "chain_hash": "7befdbc384aeeecadc8d61d00a34a8575ae2db7afbe511391bb0e8c4045d1bc2",
+        "objective_ref": "objective_3ae2c8bb454dde55",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 10,
+        "event_id": "evt_febd12a03d4f6eccbaa9",
+        "chain_hash": "a183341fcd4a1b99b2f58643e0bf5f11bc28b5cf0ae128e5a51182d189cb4e16",
+        "objective_ref": "objective_a6bb1f48cf231e57",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 11,
+        "event_id": "evt_4292cf4ba63829d5ceff",
+        "chain_hash": "df06de80f8b8b3f4fe77fccdf6b4887c808add4d6c8e7998a41288bd19625e29",
+        "objective_ref": "objective_60c3fb152c20c213",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 12,
+        "event_id": "evt_bff324973fc2fd100077",
+        "chain_hash": "51468c69bee215a3638bebf36d337e14f9969b26aeccf4123efab23a387c050c",
+        "objective_ref": "objective_aab2a8bab4d1002a",
+        "attempt": "REST",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 13,
+        "event_id": "evt_a1f12e7c33858faae3f8",
+        "chain_hash": "ca93f42db419bc6cac6d8a6dee6a0e4a8a6cb9d35a608b3546736a11806e8987",
+        "objective_ref": "objective_9f66705f8b27fcde",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 14,
+        "event_id": "evt_c5a80a997b202b9732a4",
+        "chain_hash": "c63352765e464bcf9d65a3ba3c2df2efc9e3c1ced3f0d7a983c15ff217f8385f",
+        "objective_ref": "objective_f954ef7e5b8e2304",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 15,
+        "event_id": "evt_10f4891d06785b697ddc",
+        "chain_hash": "c17ce42e4d5e262298cb55c53b0c439dbb71adf4a3fdb4546d897cfb66067c51",
+        "objective_ref": "objective_63ed3326a48c2365",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 16,
+        "event_id": "evt_65a40c0ff85f80f14f0a",
+        "chain_hash": "a349c1a093bcb12b70b3213f24e1b6b51bd3b17057355fecfe0d98e4e990b7e9",
+        "objective_ref": "objective_71ef844acf709275",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 17,
+        "event_id": "evt_60db4af00b94f86d9fd0",
+        "chain_hash": "745f96f595a885f35567167a33b60b3635cddc40998b595ae3e4a27c8d2d41a1",
+        "objective_ref": "objective_bd918ca4e1b1fbea",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 18,
+        "event_id": "evt_a8f34da0d5a38a20c72f",
+        "chain_hash": "9787eed6e3fe7f38db1732f1a664484be5eda2b2f0025982399c770bb7334a1b",
+        "objective_ref": "objective_381d97721e3a2328",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 19,
+        "event_id": "evt_2a880a561ebd3508c80b",
+        "chain_hash": "66ee5071e3ef87dc3b78c50abbc776e09283083ec5e861025263f7e690c3b3db",
+        "objective_ref": "objective_19b439c0f220e851",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 20,
+        "event_id": "evt_892b5ea720075c49f2f9",
+        "chain_hash": "c0d79f779fb25c8380e6c6618a534225986d8b53c81db665203eb20610015eaa",
+        "objective_ref": "objective_79399f288a76f98e",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 21,
+        "event_id": "evt_2907b2c420063a4e8408",
+        "chain_hash": "9611deac563809c912e088fa6b23bec16920fa3b0614a8bdeb0c08039f22361f",
+        "objective_ref": "objective_d6f53724072475a0",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 22,
+        "event_id": "evt_95909afc427931531e28",
+        "chain_hash": "9d12a0910160b4ee3b54bf32e9f9e363205ce11f3dd3667a539e1bcbd0cb4238",
+        "objective_ref": "objective_d096b3d1e76655c0",
+        "attempt": "REST",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 23,
+        "event_id": "evt_5676d1ee9803b5e8a409",
+        "chain_hash": "55b8f5b3a18066fcc5664a218423f7b40d561148741f086102e72343dcce0f5a",
+        "objective_ref": "objective_9fef681fd1c4d5f6",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 24,
+        "event_id": "evt_f3b86502c70b6b131532",
+        "chain_hash": "3dac2e3fc3d3bd7296fbfca4f4fcde814169a82bda2967ff0e874fdf2db8127b",
+        "objective_ref": "objective_69ddde266f542a93",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 25,
+        "event_id": "evt_255657bb839bdecf0b68",
+        "chain_hash": "f0fb04991bd51be34df564fcfc432615cb49feff3559eeaddab4aee97f566c15",
+        "objective_ref": "objective_c47f5f4414716cf1",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 26,
+        "event_id": "evt_0fac1542371ae62c4528",
+        "chain_hash": "8f5a24e3e5e4d19c6b15eaffae7d23c22c89b348e2cc2f7a20c0a687abcc9670",
+        "objective_ref": "objective_26ed20d1802d6570",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 27,
+        "event_id": "evt_cb6ed187fcd4f2c921af",
+        "chain_hash": "e2e0744b27766bae8dcf0b8d1c7f47e51636c957718719dd841af1ac0461f88e",
+        "objective_ref": "objective_bf12005e42770712",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      }
+    ]
+  },
+  "excluded": {
+    "chain": {
+      "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+      "events": 28,
+      "valid": true,
+      "last_hash": "628c8fca8c600efbd3604353c555c1cbf9f85cbda88306c5596c6975280736a6",
+      "source_seals_verified": 2
+    },
+    "food": 8.0,
+    "body": {
+      "arousal": 0.48119,
+      "comfort": 1.0,
+      "illness": 0.0,
+      "language": 0.9,
+      "motor": 0.84,
+      "nutrition": 1.0,
+      "pain": 0.0,
+      "regulation": 0.68,
+      "rest": 0.548,
+      "sensor": 0.85
+    },
+    "possible_ends": [
+      {
+        "actor_perceived_cue_ref": "cue_0474b2cbe8cc1f2e",
+        "actual_contrasted_episode_refs": [
+          "personally_lived_genesis_episode_70f3df87d2d034f5",
+          "personally_lived_genesis_episode_c1ec8babc79d9e26"
+        ],
+        "addressed_party_ref": null,
+        "cue_terms": [
+          "ate_shared_household_food",
+          "eat"
+        ],
+        "different_lived_events_required": true,
+        "eliciting_actor_action": "EAT",
+        "experience_ref": "experience_d5d7cbe6c5189c4d",
+        "genesis_family": "SENSED_INTERRUPTION_THEN_RELIEF",
+        "genesis_witness_ref": "contrasted_lived_possibility_8aaf48b62c300187",
+        "genetic_end_candidate_ref": "genetic_end_reading_4df3af24f535d70b",
+        "genetic_end_mode": "EXPERIMENT_WITH_OWN_PRIOR_OPERATION",
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "historically_emergent_end_0d18ff60566ed8b9",
+        "model_interpretation_hypothesis_not_operative_end": null,
+        "not_a_conscious_infant_end": true,
+        "not_predeclared_project": true,
+        "origin_clock": 3,
+        "origin_event": "objective_b9d07f1df7e317e6",
+        "phenomenological_meaning_is_defeasible": true,
+        "possible_means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "possible_object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "relieved_bodily_axis": "nutrition",
+        "source_event_refs": [
+          "objective_2b06c4754bc295da",
+          "objective_b9d07f1df7e317e6"
+        ],
+        "source_responding_sign_ref": "cue_0474b2cbe8cc1f2e",
+        "status": "TAKEN_UP_AS_PRACTICAL_PROJECT",
+        "still_requires_future_takeup_to_become_motive": true,
+        "subsequent_takeup": [
+          {
+            "event": "objective_293c5c9180786c21",
+            "experience_ref": "experience_654b36c6f3d5b86c",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "project_ref": "emergent_project_53cee983bfc75979",
+            "takeup_evidence": {
+              "actual_received_sign_refs": [
+                "cue_c332a0796d02c9db"
+              ],
+              "later_event": "objective_293c5c9180786c21",
+              "later_experience_ref": "experience_654b36c6f3d5b86c",
+              "later_received_sign_ref": "cue_c332a0796d02c9db",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      },
+      {
+        "actor_perceived_cue_ref": "cue_ea4234971b6d128e",
+        "actual_contrasted_episode_refs": [
+          "personally_lived_genesis_episode_70f3df87d2d034f5",
+          "personally_lived_genesis_episode_a96f8e80fdfa5369"
+        ],
+        "addressed_party_ref": null,
+        "cue_terms": [
+          "body_rested",
+          "rest"
+        ],
+        "different_lived_events_required": true,
+        "eliciting_actor_action": "EAT",
+        "experience_ref": "experience_c47c8c04a462f071",
+        "genesis_family": "SENSED_INTERRUPTION_THEN_RELIEF",
+        "genesis_witness_ref": "contrasted_lived_possibility_bde9ddce4962b280",
+        "genetic_end_candidate_ref": "genetic_end_reading_f355411aec1f4e2a",
+        "genetic_end_mode": "EXPERIMENT_WITH_OWN_PRIOR_OPERATION",
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "historically_emergent_end_44f75594869aab98",
+        "model_interpretation_hypothesis_not_operative_end": null,
+        "not_a_conscious_infant_end": true,
+        "not_predeclared_project": true,
+        "origin_clock": 14,
+        "origin_event": "objective_ecd49148d6c10509",
+        "phenomenological_meaning_is_defeasible": true,
+        "possible_means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "possible_object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "relieved_bodily_axis": "rest",
+        "source_event_refs": [
+          "objective_2b06c4754bc295da",
+          "objective_ecd49148d6c10509"
+        ],
+        "source_responding_sign_ref": "cue_ea4234971b6d128e",
+        "status": "TAKEN_UP_AS_PRACTICAL_PROJECT",
+        "still_requires_future_takeup_to_become_motive": true,
+        "subsequent_takeup": [
+          {
+            "event": "objective_5945176097f154b6",
+            "experience_ref": "experience_32ec06e6be45cfbe",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "project_ref": "emergent_project_6d5fe807e9546016",
+            "takeup_evidence": {
+              "actual_received_sign_refs": [
+                "cue_9fb7241040efbbc9"
+              ],
+              "later_event": "objective_5945176097f154b6",
+              "later_experience_ref": "experience_32ec06e6be45cfbe",
+              "later_received_sign_ref": "cue_9fb7241040efbbc9",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      },
+      {
+        "actor_perceived_cue_ref": "cue_9fb7241040efbbc9",
+        "actual_contrasted_episode_refs": [
+          "personally_lived_genesis_episode_70f3df87d2d034f5",
+          "personally_lived_genesis_episode_92756687499a8d54"
+        ],
+        "addressed_party_ref": null,
+        "cue_terms": [
+          "body_rested",
+          "rest"
+        ],
+        "different_lived_events_required": true,
+        "eliciting_actor_action": "EAT",
+        "experience_ref": "experience_32ec06e6be45cfbe",
+        "genesis_family": "SENSED_INTERRUPTION_THEN_RELIEF",
+        "genesis_witness_ref": "contrasted_lived_possibility_7bdc309b0a57df1d",
+        "genetic_end_candidate_ref": "genetic_end_reading_631a1a4360f600a5",
+        "genetic_end_mode": "EXPERIMENT_WITH_OWN_PRIOR_OPERATION",
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "historically_emergent_end_fe1ea4e3a62e1847",
+        "model_interpretation_hypothesis_not_operative_end": null,
+        "not_a_conscious_infant_end": true,
+        "not_predeclared_project": true,
+        "origin_clock": 24,
+        "origin_event": "objective_5945176097f154b6",
+        "phenomenological_meaning_is_defeasible": true,
+        "possible_means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "possible_object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "relieved_bodily_axis": "rest",
+        "source_event_refs": [
+          "objective_2b06c4754bc295da",
+          "objective_5945176097f154b6"
+        ],
+        "source_responding_sign_ref": "cue_9fb7241040efbbc9",
+        "status": "POSSIBLE_NOT_ACQUIRED_MOTIVE",
+        "still_requires_future_takeup_to_become_motive": true
+      },
+      {
+        "actor_perceived_cue_ref": "cue_c332a0796d02c9db",
+        "actual_contrasted_episode_refs": [
+          "personally_lived_genesis_episode_70f3df87d2d034f5",
+          "personally_lived_genesis_episode_2c3c01aa79ef0799"
+        ],
+        "addressed_party_ref": null,
+        "cue_terms": [
+          "ate_shared_household_food",
+          "eat"
+        ],
+        "different_lived_events_required": true,
+        "eliciting_actor_action": "EAT",
+        "experience_ref": "experience_654b36c6f3d5b86c",
+        "genesis_family": "SENSED_INTERRUPTION_THEN_RELIEF",
+        "genesis_witness_ref": "contrasted_lived_possibility_a34c3918f20e02c4",
+        "genetic_end_candidate_ref": "genetic_end_reading_c557d451c7cca2c2",
+        "genetic_end_mode": "EXPERIMENT_WITH_OWN_PRIOR_OPERATION",
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "historically_emergent_end_43c4e8e4d30250f7",
+        "model_interpretation_hypothesis_not_operative_end": null,
+        "not_a_conscious_infant_end": true,
+        "not_predeclared_project": true,
+        "origin_clock": 25,
+        "origin_event": "objective_293c5c9180786c21",
+        "phenomenological_meaning_is_defeasible": true,
+        "possible_means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "possible_object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "relieved_bodily_axis": "nutrition",
+        "source_event_refs": [
+          "objective_2b06c4754bc295da",
+          "objective_293c5c9180786c21"
+        ],
+        "source_responding_sign_ref": "cue_c332a0796d02c9db",
+        "status": "TAKEN_UP_AS_PRACTICAL_PROJECT",
+        "still_requires_future_takeup_to_become_motive": true,
+        "subsequent_takeup": [
+          {
+            "event": "objective_f40ed81247f508e8",
+            "experience_ref": "experience_39f3394262d8439a",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "project_ref": "emergent_project_913c9873005ac9ab",
+            "takeup_evidence": {
+              "actual_received_sign_refs": [
+                "cue_f77479a50ff7eb5c"
+              ],
+              "later_event": "objective_f40ed81247f508e8",
+              "later_experience_ref": "experience_39f3394262d8439a",
+              "later_received_sign_ref": "cue_f77479a50ff7eb5c",
+              "not_a_proven_causal_significance": true,
+              "not_actor_self_account": true,
+              "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+              "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+            }
+          }
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "contextual_only": false,
+        "cue_terms": [
+          "body_rested",
+          "rest"
+        ],
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "emergent_project_6d5fe807e9546016",
+        "latest_lived_attempt": {
+          "accessible_cue_refs": [
+            "cue_c332a0796d02c9db"
+          ],
+          "attempted_operation": "EAT",
+          "event": "objective_293c5c9180786c21",
+          "felt": "SOMATIC_ATTEMPT_ONLY",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+          "objective_outcome": "NOT_INFERRED",
+          "practical_continuation": "OPEN_FOR_FUTURE_INTERPRETATION",
+          "project": "emergent_project_6d5fe807e9546016"
+        },
+        "lived_attempt_history": [
+          {
+            "accessible_cue_refs": [
+              "cue_c332a0796d02c9db"
+            ],
+            "attempted_operation": "EAT",
+            "event": "objective_293c5c9180786c21",
+            "felt": "SOMATIC_ATTEMPT_ONLY",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+            "objective_outcome": "NOT_INFERRED",
+            "practical_continuation": "OPEN_FOR_FUTURE_INTERPRETATION",
+            "project": "emergent_project_6d5fe807e9546016"
+          }
+        ],
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "motive": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+        "object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+        "operational_history": [
+          {
+            "event": "objective_293c5c9180786c21",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "intent_attribution": "ACTOR_POLICY_SELECTED_PROJECT_COURSE",
+            "motive_hypothesis": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+            "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+            "object_fulfillment": "NOT_INFERRED_FROM_OPERATION",
+            "object_transformation": {
+              "material_claim_ref": null
+            },
+            "objective_outcome": "ATE_SHARED_HOUSEHOLD_FOOD",
+            "objective_outcome_access": "WORLD_AUDIT_NOT_ACTOR_KNOWLEDGE",
+            "operation": "EAT",
+            "operation_course": "PERFORMED_OPERATION",
+            "other_eligible_project_courses_not_asserted": true,
+            "performed_status": "PERFORMED",
+            "practical_object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+            "project": "emergent_project_6d5fe807e9546016",
+            "selected_at_actor_attempt": true
+          }
+        ],
+        "origin": [
+          "objective_ecd49148d6c10509",
+          "objective_5945176097f154b6"
+        ],
+        "original_attempt_purpose_not_rewritten": true,
+        "possible_end_ref": "historically_emergent_end_44f75594869aab98",
+        "priority": 0.32,
+        "skill_mastery_not_inferred": true,
+        "status": "active",
+        "takeup_evidence": {
+          "actual_received_sign_refs": [
+            "cue_9fb7241040efbbc9"
+          ],
+          "later_event": "objective_5945176097f154b6",
+          "later_experience_ref": "experience_32ec06e6be45cfbe",
+          "later_received_sign_ref": "cue_9fb7241040efbbc9",
+          "not_a_proven_causal_significance": true,
+          "not_actor_self_account": true,
+          "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+          "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+        }
+      },
+      {
+        "contextual_only": false,
+        "cue_terms": [
+          "ate_shared_household_food",
+          "eat"
+        ],
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "emergent_project_53cee983bfc75979",
+        "latest_lived_attempt": {
+          "accessible_cue_refs": [
+            "cue_4a5fbe0172f561e5"
+          ],
+          "attempted_operation": "EAT",
+          "event": "objective_cb27925eac3cc732",
+          "felt": "SOMATIC_ATTEMPT_ONLY",
+          "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+          "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+          "objective_outcome": "NOT_INFERRED",
+          "practical_continuation": "OPEN_FOR_FUTURE_INTERPRETATION",
+          "project": "emergent_project_53cee983bfc75979"
+        },
+        "lived_attempt_history": [
+          {
+            "accessible_cue_refs": [
+              "cue_f77479a50ff7eb5c"
+            ],
+            "attempted_operation": "EAT",
+            "event": "objective_f40ed81247f508e8",
+            "felt": "SOMATIC_ATTEMPT_ONLY",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+            "objective_outcome": "NOT_INFERRED",
+            "practical_continuation": "OPEN_FOR_FUTURE_INTERPRETATION",
+            "project": "emergent_project_53cee983bfc75979"
+          },
+          {
+            "accessible_cue_refs": [
+              "cue_4a5fbe0172f561e5"
+            ],
+            "attempted_operation": "EAT",
+            "event": "objective_cb27925eac3cc732",
+            "felt": "SOMATIC_ATTEMPT_ONLY",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+            "objective_outcome": "NOT_INFERRED",
+            "practical_continuation": "OPEN_FOR_FUTURE_INTERPRETATION",
+            "project": "emergent_project_53cee983bfc75979"
+          }
+        ],
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "motive": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+        "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "operational_history": [
+          {
+            "event": "objective_f40ed81247f508e8",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "intent_attribution": "ACTOR_POLICY_SELECTED_PROJECT_COURSE",
+            "motive_hypothesis": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+            "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+            "object_fulfillment": "NOT_INFERRED_FROM_OPERATION",
+            "object_transformation": {
+              "material_claim_ref": null
+            },
+            "objective_outcome": "ATE_SHARED_HOUSEHOLD_FOOD",
+            "objective_outcome_access": "WORLD_AUDIT_NOT_ACTOR_KNOWLEDGE",
+            "operation": "EAT",
+            "operation_course": "PERFORMED_OPERATION",
+            "other_eligible_project_courses_not_asserted": true,
+            "performed_status": "PERFORMED",
+            "practical_object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "project": "emergent_project_53cee983bfc75979",
+            "selected_at_actor_attempt": true
+          },
+          {
+            "event": "objective_cb27925eac3cc732",
+            "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+            "intent_attribution": "ACTOR_POLICY_SELECTED_PROJECT_COURSE",
+            "motive_hypothesis": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+            "motive_realized": "UNDETERMINED_BY_TECHNICAL_OUTCOME",
+            "object_fulfillment": "NOT_INFERRED_FROM_OPERATION",
+            "object_transformation": {
+              "material_claim_ref": null
+            },
+            "objective_outcome": "ATE_SHARED_HOUSEHOLD_FOOD",
+            "objective_outcome_access": "WORLD_AUDIT_NOT_ACTOR_KNOWLEDGE",
+            "operation": "EAT",
+            "operation_course": "PERFORMED_OPERATION",
+            "other_eligible_project_courses_not_asserted": true,
+            "performed_status": "PERFORMED",
+            "practical_object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+            "project": "emergent_project_53cee983bfc75979",
+            "selected_at_actor_attempt": true
+          }
+        ],
+        "origin": [
+          "objective_b9d07f1df7e317e6",
+          "objective_293c5c9180786c21"
+        ],
+        "original_attempt_purpose_not_rewritten": true,
+        "possible_end_ref": "historically_emergent_end_0d18ff60566ed8b9",
+        "priority": 0.32,
+        "skill_mastery_not_inferred": true,
+        "status": "active",
+        "takeup_evidence": {
+          "actual_received_sign_refs": [
+            "cue_c332a0796d02c9db"
+          ],
+          "later_event": "objective_293c5c9180786c21",
+          "later_experience_ref": "experience_654b36c6f3d5b86c",
+          "later_received_sign_ref": "cue_c332a0796d02c9db",
+          "not_a_proven_causal_significance": true,
+          "not_actor_self_account": true,
+          "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+          "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+        }
+      },
+      {
+        "contextual_only": false,
+        "cue_terms": [
+          "ate_shared_household_food",
+          "eat"
+        ],
+        "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+        "id": "emergent_project_913c9873005ac9ab",
+        "means": [
+          "EAT",
+          "SIGNAL",
+          "ORIENT"
+        ],
+        "motive": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+        "object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+        "origin": [
+          "objective_293c5c9180786c21",
+          "objective_f40ed81247f508e8"
+        ],
+        "original_attempt_purpose_not_rewritten": true,
+        "possible_end_ref": "historically_emergent_end_43c4e8e4d30250f7",
+        "priority": 0.32,
+        "skill_mastery_not_inferred": true,
+        "status": "active",
+        "takeup_evidence": {
+          "actual_received_sign_refs": [
+            "cue_f77479a50ff7eb5c"
+          ],
+          "later_event": "objective_f40ed81247f508e8",
+          "later_experience_ref": "experience_39f3394262d8439a",
+          "later_received_sign_ref": "cue_f77479a50ff7eb5c",
+          "not_a_proven_causal_significance": true,
+          "not_actor_self_account": true,
+          "sign_selection_grade": "LLM_PROPOSED_ACTOR_RECEIVED_SIGN",
+          "unobserved_alternatives": "UNKNOWN_NOT_OBSERVED"
+        }
+      }
+    ],
+    "events": [
+      {
+        "clock": 1,
+        "event_id": "evt_f84c18cc64aa9e74bfd1",
+        "chain_hash": "494596d1274f473832c0a3bcdd6bd800fb8802aeb6331a59c9c9ea9f4966ae17",
+        "objective_ref": "objective_46eb0c58f47822a9",
+        "attempt": "EAT",
+        "selection_grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "selection_grade": "EXTERNAL_INJECTION",
+          "status": "EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE"
+        },
+        "status": "BLOCKED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 2,
+        "event_id": "evt_8879c94e9968cbbafa24",
+        "chain_hash": "23cdb605aa9d91bbb4b263e0a61a324950c526ddb878509a7a496101f6db9a4f",
+        "objective_ref": "objective_2b06c4754bc295da",
+        "attempt": "EAT",
+        "selection_grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "selection_grade": "EXTERNAL_INJECTION",
+          "status": "EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE"
+        },
+        "status": "BLOCKED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 3,
+        "event_id": "evt_b949a961997ce1cbe297",
+        "chain_hash": "9c56bd750f1c4cb38f935ebea68cd2111409f54f3b3212bccf78a4b456b0958e",
+        "objective_ref": "objective_b9d07f1df7e317e6",
+        "attempt": "EAT",
+        "selection_grade": "INJECTED_NOT_NATIVE_ACTOR_CHOICE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "selection_grade": "EXTERNAL_INJECTION",
+          "status": "EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": [
+            {
+              "genesis_witness_ref": "contrasted_lived_possibility_8aaf48b62c300187",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "kind": "ACQUIRE_GENETIC_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_0d18ff60566ed8b9",
+              "status": "ADMITTED_CONTRASTED_POSSIBILITY_NOT_YET_MOTIVE"
+            }
+          ]
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 4,
+        "event_id": "evt_23f3489011dcfeac448e",
+        "chain_hash": "0db6c3e019420e64bd3c66862a1440d9d17542680a338b31a186af28c55fe734",
+        "objective_ref": "objective_f73b866bf5d5b550",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 5,
+        "event_id": "evt_a5d4490f167589c69b28",
+        "chain_hash": "9aa2978e0bee101a02077a760821fda89c2eacedfe245835506992ab9f110067",
+        "objective_ref": "objective_b05d730c09273e1e",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 6,
+        "event_id": "evt_af86649678dfa66576b2",
+        "chain_hash": "742821d10d0e0de3eaf51171afb223f26a004801505218d069ba981d306a7724",
+        "objective_ref": "objective_4b4e676253124d83",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 7,
+        "event_id": "evt_8a3b6b388d199bf86e9c",
+        "chain_hash": "88ba2d71ec47ba2deffda783f34e6edc6037edc2a0a38b10b84c4cd842ceb63c",
+        "objective_ref": "objective_83aa3b32b6cd2a31",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 8,
+        "event_id": "evt_f9215e14a25bd311f7a8",
+        "chain_hash": "4430f3dc6c04c86190cd964aa3309be9465cee984e88cbd374400f86d609c417",
+        "objective_ref": "objective_083241fa04a6ae7c",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 9,
+        "event_id": "evt_a22a194ef2d9e2f74a28",
+        "chain_hash": "d4181c1f8eb9e657d04e57e8e49b22cb3239f1745fe131e362f29703b3412ce5",
+        "objective_ref": "objective_3ae2c8bb454dde55",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 10,
+        "event_id": "evt_867a351c8abef6c9479c",
+        "chain_hash": "d24d15cb1e23f1e50bc8419d0c739d543b3ac3c5ef22eb19c5eae4ce2bd82891",
+        "objective_ref": "objective_a6bb1f48cf231e57",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 11,
+        "event_id": "evt_bf5323fc25bac5c49e7a",
+        "chain_hash": "8ff210209e390f1d5fd1128e054058a898430769b10eb16367b4b4565d531dff",
+        "objective_ref": "objective_60c3fb152c20c213",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 12,
+        "event_id": "evt_1e55e9634c6089e56f13",
+        "chain_hash": "fa6ffa75e1561f5382e264b0848bba0f6fec28ca39a1527fc069b6af23ac8be6",
+        "objective_ref": "objective_56a1e4c69abe23cb",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 13,
+        "event_id": "evt_f0c6d543bd281367d7e7",
+        "chain_hash": "8bf2e936c9c96747790d999b265e3cc1ceaf9226417afc38bedbcd6f52bb5555",
+        "objective_ref": "objective_9f66705f8b27fcde",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 14,
+        "event_id": "evt_43690a374b23ec651a75",
+        "chain_hash": "526ad855e08ae3cdd6088817d26f5cc01f20ff4a6591c39f89860187af35dddf",
+        "objective_ref": "objective_ecd49148d6c10509",
+        "attempt": "REST",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": [
+            {
+              "genesis_witness_ref": "contrasted_lived_possibility_bde9ddce4962b280",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "kind": "ACQUIRE_GENETIC_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_44f75594869aab98",
+              "status": "ADMITTED_CONTRASTED_POSSIBILITY_NOT_YET_MOTIVE"
+            }
+          ]
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 15,
+        "event_id": "evt_3c859ad561a4d36026b5",
+        "chain_hash": "334f6b9c426cdc6349b02c762ae862bc2fe68a2340d0391cfcaf4be6f317c05e",
+        "objective_ref": "objective_63ed3326a48c2365",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 16,
+        "event_id": "evt_7458d69cc27f8df9d2e5",
+        "chain_hash": "98f21dde269617ac2f8b10daa619bb52de91d72b2bfa349250191e48111ee814",
+        "objective_ref": "objective_71ef844acf709275",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 17,
+        "event_id": "evt_ae2b122a6ec37e5010b9",
+        "chain_hash": "dd948ad10f27cd9b83bfe75bd7601647dca82ffd04aa8e95b905ebb28122393c",
+        "objective_ref": "objective_bd918ca4e1b1fbea",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 18,
+        "event_id": "evt_a956dded9f232326740a",
+        "chain_hash": "5a5b5661e2c7f1844e02ef94b911e1c73a903aa5529931b65df9b25cf42209e0",
+        "objective_ref": "objective_381d97721e3a2328",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 19,
+        "event_id": "evt_01d81113ac616f5bb547",
+        "chain_hash": "88c1b9286caab13c80ae30a71c65cd224cf3eeabf109fc3331ef3bebbb7745d8",
+        "objective_ref": "objective_19b439c0f220e851",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 20,
+        "event_id": "evt_21964bb853cce5c9b820",
+        "chain_hash": "2c67c59b8816d9e0dea373d9606e9f1d9e57a58a8d4eedf07ab0cba75f3f1467",
+        "objective_ref": "objective_79399f288a76f98e",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 21,
+        "event_id": "evt_98fa2cd9d749e5b33f74",
+        "chain_hash": "bd071013a65f365624b10318850da2ad372aff104ad192956ac20c616875e176",
+        "objective_ref": "objective_d6f53724072475a0",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 22,
+        "event_id": "evt_31e0a4c4e26777e03a28",
+        "chain_hash": "2b4d84953f2fd545931c3215bcd355e1f257046e41ce5722d360c6a5f9da5eb7",
+        "objective_ref": "objective_eaea7fc32a0ee03c",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 23,
+        "event_id": "evt_11e5157766df6963a98b",
+        "chain_hash": "1c8b01d077aba387f99ffed7dfcf281e1ba676c70d9e17fa6b873db79409856c",
+        "objective_ref": "objective_9fef681fd1c4d5f6",
+        "attempt": "ORIENT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 24,
+        "event_id": "evt_11241a681961cb693e4e",
+        "chain_hash": "bdd7c8d7c3716dfe4eb838454cd498f9102d98fad123d4a5222707cfef273c56",
+        "objective_ref": "objective_5945176097f154b6",
+        "attempt": "REST",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "other_available_projects_not_claimed": true,
+          "project_id": null,
+          "project_ids": [],
+          "selection_grade": "EXPLORATORY_OR_UNRESOLVED_END_NOT_INFERRED",
+          "status": "ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": [
+            {
+              "genesis_witness_ref": "contrasted_lived_possibility_7bdc309b0a57df1d",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "kind": "ACQUIRE_GENETIC_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_fe1ea4e3a62e1847",
+              "status": "ADMITTED_CONTRASTED_POSSIBILITY_NOT_YET_MOTIVE"
+            },
+            {
+              "kind": "TAKE_UP_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_44f75594869aab98",
+              "project": "emergent_project_6d5fe807e9546016",
+              "status": "ADMITTED_FICTIONAL_LATER_END_TAKEUP"
+            }
+          ]
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 25,
+        "event_id": "evt_8338cb25e70773b2ae2e",
+        "chain_hash": "06fcac38bcb838b461e6877e83ebfecfd6ee4246d2a8fae31d9e293df975d094",
+        "objective_ref": "objective_293c5c9180786c21",
+        "attempt": "EAT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "motive_hypotheses": [
+            "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT"
+          ],
+          "motive_hypothesis": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+          "not_claimed_fulfillment": true,
+          "other_available_projects_not_claimed": true,
+          "practical_object": "explore whether eat can help obtain rest after the earlier unfinished attempt",
+          "practical_objects": [
+            "explore whether eat can help obtain rest after the earlier unfinished attempt"
+          ],
+          "project_id": "emergent_project_6d5fe807e9546016",
+          "project_ids": [
+            "emergent_project_6d5fe807e9546016"
+          ],
+          "selection_grade": "HEURISTIC_PROJECT_COURSE_CHOSEN",
+          "status": "ACTOR_POLICY_SELECTED_PROJECT_COURSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": [
+            {
+              "genesis_witness_ref": "contrasted_lived_possibility_a34c3918f20e02c4",
+              "grade": "SOURCEFREE_RESEARCH_PROVISIONAL",
+              "kind": "ACQUIRE_GENETIC_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_43c4e8e4d30250f7",
+              "status": "ADMITTED_CONTRASTED_POSSIBILITY_NOT_YET_MOTIVE"
+            },
+            {
+              "kind": "TAKE_UP_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_0d18ff60566ed8b9",
+              "project": "emergent_project_53cee983bfc75979",
+              "status": "ADMITTED_FICTIONAL_LATER_END_TAKEUP"
+            }
+          ]
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 26,
+        "event_id": "evt_9c546089b41b47838a8a",
+        "chain_hash": "7e4b71f01c2b71b28acd0b2a383bc8da774e8a6a386e511c3f5e84af9574933e",
+        "objective_ref": "objective_f40ed81247f508e8",
+        "attempt": "EAT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "motive_hypotheses": [
+            "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT"
+          ],
+          "motive_hypothesis": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+          "not_claimed_fulfillment": true,
+          "other_available_projects_not_claimed": true,
+          "practical_object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+          "practical_objects": [
+            "explore whether eat can help obtain nutrition after the earlier unfinished attempt"
+          ],
+          "project_id": "emergent_project_53cee983bfc75979",
+          "project_ids": [
+            "emergent_project_53cee983bfc75979"
+          ],
+          "selection_grade": "HEURISTIC_PROJECT_COURSE_CHOSEN",
+          "status": "ACTOR_POLICY_SELECTED_PROJECT_COURSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": [
+            {
+              "kind": "TAKE_UP_POSSIBLE_END",
+              "possible_end": "historically_emergent_end_43c4e8e4d30250f7",
+              "project": "emergent_project_913c9873005ac9ab",
+              "status": "ADMITTED_FICTIONAL_LATER_END_TAKEUP"
+            }
+          ]
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      },
+      {
+        "clock": 27,
+        "event_id": "evt_d8e07020653b6adc0f66",
+        "chain_hash": "628c8fca8c600efbd3604353c555c1cbf9f85cbda88306c5596c6975280736a6",
+        "objective_ref": "objective_cb27925eac3cc732",
+        "attempt": "EAT",
+        "selection_grade": "ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE",
+        "purpose": {
+          "motive_hypotheses": [
+            "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT"
+          ],
+          "motive_hypothesis": "EMERGENT_PROVISIONAL_END_NOT_INFERRED_FROM_INITIAL_ACT",
+          "not_claimed_fulfillment": true,
+          "other_available_projects_not_claimed": true,
+          "practical_object": "explore whether eat can help obtain nutrition after the earlier unfinished attempt",
+          "practical_objects": [
+            "explore whether eat can help obtain nutrition after the earlier unfinished attempt"
+          ],
+          "project_id": "emergent_project_53cee983bfc75979",
+          "project_ids": [
+            "emergent_project_53cee983bfc75979"
+          ],
+          "selection_grade": "HEURISTIC_PROJECT_COURSE_CHOSEN",
+          "status": "ACTOR_POLICY_SELECTED_PROJECT_COURSE"
+        },
+        "status": "PERFORMED",
+        "developmental_effects": {
+          "worker": []
+        },
+        "provider_grade": "SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM"
+      }
+    ]
+  }
+}

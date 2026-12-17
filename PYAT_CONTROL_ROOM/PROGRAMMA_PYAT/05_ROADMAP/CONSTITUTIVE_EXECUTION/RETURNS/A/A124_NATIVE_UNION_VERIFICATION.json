@@ -1,0 +1,118 @@
+{
+  "schema": "A124_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "06fae4c46a6bff27429b016ea7f8211417ce981c",
+  "candidate_tree": "9db3608009aae742f2d39ee228e56cd3ab3c785f",
+  "manifest_blob": "53f584e42cc5ec5aa2c4f7a7fcafb570640b1b4d",
+  "version": "0.0.123",
+  "pins": 809,
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "protected_observed": "a75b49ea80fbcd4c50654b982efce18009090687",
+  "prospective_tree": "8c7491ed38f7a7947b93b55a356fba3ae1721c57",
+  "overlay_tree": "903d0b1ed59ccbe7b7046cf7d965c0237529641b",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 733,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 31,
+    "KEEP_IDENTICAL": 45
+  },
+  "payload": {
+    "python": 732,
+    "package_data": 27,
+    "detached_python": 421,
+    "preserved_native_python": 311,
+    "total": 759
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "f877cd618d0fc2a92abfe4a3b397c7d20d259124",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.123-py3-none-any.whl",
+    "wheel_bytes": 3691403,
+    "wheel_sha256": "13cb67cd167f657b00c216bea2f29ddfb5002f345491c8ab2c96df7eba993d17",
+    "wheel_entries": 763,
+    "python": 732,
+    "package_data": 27,
+    "dist_info": 4,
+    "native_source": "git archive 8c7491ed38f7a7947b93b55a356fba3ae1721c57"
+  },
+  "full_source_execution": {
+    "candidate_commit": "06fae4c46a6bff27429b016ea7f8211417ce981c",
+    "passed": 1795,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1797,
+    "wall_seconds": 1108.901,
+    "batch_count": 13,
+    "raw_world_isolated_bin0": "18 passed",
+    "skips": [
+      "test_C83_RETAINED_CONTINUATION.test_actual_course_solver_learned_laws_and_independent_notice: exact bounded owner excerpts not materialized",
+      "test_B133_SEMANTIC_MODEL_PROPOSER.test_incumbent_endpoint_transport_without_network: rawlsing_next.sorok_history.provider absent"
+    ]
+  },
+  "installed_execution": {
+    "registered_courts": 238,
+    "passed": 856,
+    "skipped": 0,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 856,
+    "wall_seconds": 1038.333,
+    "batch_count": 12,
+    "environment": "fresh copy of official Python 3.11.3 env; wheel installed; neutral test staging; installed imports verified",
+    "skips": [],
+    "metadata_note": "runner inherited candidate_commit label corrected to 06fae4c46a6bff27429b016ea7f8211417ce981c; version/wheel_sha256/batch logs unchanged"
+  },
+  "production_connections": {
+    "sorok_binding": {
+      "expected_commit": "460f61c7013341f69d5a9e834fc3ed7d2cf3528a",
+      "module": "SOROK_OWNER_DEPENDENCY.py",
+      "tests": "C174/C175/C189 3 passed 10.62s; no skip"
+    },
+    "b08_repair": {
+      "test": "B08_ECONOMY_COURT.py::test_retained_fresh_joint_reaches_actual_c6_entrances",
+      "fix": "replaced stale local Catalog/SimpleNamespace with real SelectedWorldCatalog/SelectedSnapshot; guard unchanged",
+      "neighbors": "B08 full + B46 + preff C6 + C174/C175/C189: 31 passed 27.48s"
+    },
+    "retained_science_neighbors": {
+      "tests": "test_C110_ACTUAL_RETAINED_COURT, test_actual_retained_compound, test_C127_ACTUAL_CARRIED_RECIPIENT",
+      "result": "5 passed 967.22s"
+    },
+    "production_worker_implementation": {
+      "implementation_commit": "7b061db3d433c1aa35805613094143b3d9cf5f21",
+      "continuation_commits": [
+        "06f1fe0c2830770ffcb2fd741d1f5d209878c26d",
+        "316bdfa8bfe0e828c7b96ed2c801eb22edd327a6"
+      ],
+      "ported": "PYAT_RECORDED_RESPONSE_PLAN.py read-time plan seam, query/predicate injection and adapter plan seam",
+      "host_blocker": "remaining-country actual execution blocked by owner provider host currentness mainMac.lan vs oldMac.lan; no bypass"
+    },
+    "r13_request": {
+      "fields_bound": 12,
+      "recipes": 7,
+      "missing_native_fields": 0,
+      "authority_issued": false,
+      "query_executed": false
+    },
+    "r13_refusal": "HOLD_EXACT_INDEPENDENT_ISSUED_PACKET_AND_CURRENT_DECISION_REQUIRED",
+    "actual_product_exercise": "country-8 unary Q103 durable product reopened via operator (ORIGINAL_SOURCE_GRANTED/LOCAL_RESULT_SERVE), real S04 read and Study.learn/evidence passed; no private counts/values emitted; log retained (production private directory later removed by production worker)",
+    "generated_original_bridge": "1 passed 2.56s (S2E/S2F retain, reopen, selected S04, question routing, Study on ORIGINAL_SOURCE_GRANTED)",
+    "native_mastra_adapter": "2 passed 4.28s (Study recruitment, recipient owner resolution, serving, aggregate/qualification refusals)",
+    "recorded_plan_tests": "6 passed 0.65s",
+    "operator_interfaces": [
+      "open_qualified_estate",
+      "issue_scientific_workload_request",
+      "execute_scientific_workload",
+      "retain_original_empirical_product",
+      "reopen_retained_empirical_product",
+      "recruit_scientific_machinery",
+      "serve_intelligence",
+      "dependency_status"
+    ],
+    "coordination_comment": "https://github.com/maidiu/rawlsing/pull/1527#issuecomment-7817609364"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT__NO_PAID_ACCESS__PRIVATE_OUTPUTS_NOT_COPIED"
+}

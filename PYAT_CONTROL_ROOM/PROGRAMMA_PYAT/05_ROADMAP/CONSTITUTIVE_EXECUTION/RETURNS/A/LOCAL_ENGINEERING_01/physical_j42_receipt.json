@@ -1,0 +1,134 @@
+{
+  "a93": {
+    "parquet": "write_direct_estate -> VerifiedDirectEstate.iter_family and CarrierNeutralResearchExecutor.execute_i03 cold query; direct C11 repository fact refs/material equal; live authorizer revocation refused",
+    "rds": "pyreadr.write_rds -> NativePack.select actual read",
+    "result": "2 passed in 2.53s",
+    "tests": [
+      "test_A93_PHYSICAL_RDS_PARQUET.py::test_actual_generated_rds_cold_read_through_native_pack",
+      "test_A93_PHYSICAL_RDS_PARQUET.py::test_actual_parquet_direct_estate_cold_read_and_live_authority"
+    ]
+  },
+  "c102_probe": {
+    "acquisition": {
+      "calls": 1,
+      "fresh": 1,
+      "request": [
+        "X",
+        "W",
+        "Y",
+        "P"
+      ],
+      "state": "RETAINED_CONSEQUENCE_EVIDENCE"
+    },
+    "after": {
+      "checks": 73,
+      "labels": 45,
+      "laws": 1,
+      "outcomes": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "packages": [
+        []
+      ],
+      "state": "COMPLETE_BOUNDED_COHORT_DISTRIBUTION"
+    },
+    "before": {
+      "checks": 657,
+      "labels": 45,
+      "laws": 9,
+      "packages": [
+        [
+          [
+            "Y",
+            "P"
+          ]
+        ]
+      ],
+      "probability": null,
+      "selected": null,
+      "state": "COMPLETE_BOUNDED_COHORT_DISTRIBUTION"
+    },
+    "revised": true
+  },
+  "core_joined": {
+    "result": "13 targeted synthetic+composed tests + 2 actual retained C102 acquisition tests pass; all in full/installed runs",
+    "tests": [
+      "test_C102_COHORT_DISTRIBUTION.py",
+      "test_C102_RETAINED_ACQUISITION.py",
+      "test_C101R_JOINT_DISTRIBUTION.py",
+      "test_C100_INTERINSTITUTIONAL_PARTICIPATION.py",
+      "test_C99_INTERINSTITUTIONAL_REPRODUCTION.py",
+      "test_C94_SITUATED_REPRODUCTION.py"
+    ]
+  },
+  "existing_physical": {
+    "result": "pass in full source 1062-node run; selected installed neutral courts pass",
+    "tests": [
+      "test_C65_NATIVE_PRIORITY_BYTES.py",
+      "test_C66_NATIVE_IDENTITY.py",
+      "test_A62_NATIVE_LINKAGE.py",
+      "test_D27_I07_SCOPE_ECONOMY.py",
+      "rawlsing_next/tests/test_pre553_asked_eligible_raw_distribution.py",
+      "rawlsing_next/tests/test_universal_source_projection.py"
+    ]
+  },
+  "j42": {
+    "commit": "f53cb0d2bce52640268c844c398bbd8007d28edc",
+    "native_owners_tar_gz": {
+      "bytes": 3629731,
+      "git_blob_sha1": "10dedb13cf2b5b2b5dd4bc21441b9984e2dba957",
+      "manifest_original_response_values": false,
+      "members": 133,
+      "scope": "sourcefree owner closure, no raw survey values",
+      "sha256": "996df032812585d67400ba75b036dfc7b1a9b2f31dde69b4371d5b45f6f22710"
+    },
+    "packet": "WORKER_RETURNS/PYAT-R42-J42-COMPLETE-E41-W41-P41-ACTUAL-JOINT-PREV3-CONSUMER-R1",
+    "tests": "3 J42 world-binding tests pass in source run and in no-Git copy run"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "PYAT_CEI_LAUNCH_CONTRACT@2",
+  "status": "PROPOSED_NOT_DISPATCHED",
+  "date": "2026-12-12 ET",
+  "candidate_root_proposed": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/",
+  "authority": {
+    "native": "existing G4 and paired CURRENT_PROGRESS",
+    "planner": "existing one REMAINING_REAL_PYAT_WORK.md agenda",
+    "selector": "existing #1445 and competent owner",
+    "common_writer": "A",
+    "independent_reviewer": "B",
+    "new_product_master": false,
+    "runtime_execution_granted": false,
+    "paid_calls_granted": false,
+    "automatic_dispatch": false,
+    "global_gate": false
+  },
+  "roles": {
+    "A": {
+      "evergreen": "ROLES/A_EVERGREEN.md",
+      "tenure": "continuing",
+      "common_candidate_write": true,
+      "native_g4_write": false,
+      "protected_write": false,
+      "frontier": "CURRENT_FRONTIER_A.md",
+      "lease": "UNESTABLISHED",
+      "role": "common apparatus and constructive realization"
+    },
+    "B": {
+      "evergreen": "ROLES/B_EVERGREEN.md",
+      "tenure": "continuing",
+      "common_candidate_write": false,
+      "native_g4_write": false,
+      "protected_write": false,
+      "frontier": "CURRENT_FRONTIER_B.md",
+      "lease": "UNESTABLISHED",
+      "role": "independent causal investigation"
+    },
+    "C": {
+      "evergreen": "ROLES/C_EVERGREEN.md",
+      "tenure": "finite",
+      "common_candidate_write": false,
+      "native_g4_write": false,
+      "protected_write": false,
+      "frontier": "CURRENT_FRONTIER_C.md",
+      "lease": "UNESTABLISHED",
+      "role": "backward constitutive synthesis"
+    },
+    "D": {
+      "evergreen": "ROLES/D_EVERGREEN.md",
+      "tenure": "finite",
+      "common_candidate_write": false,
+      "native_g4_write": false,
+      "protected_write": false,
+      "frontier": "CURRENT_FRONTIER_D.md",
+      "lease": "UNESTABLISHED",
+      "role": "forward functional synthesis"
+    }
+  },
+  "views": [
+    "INTENT",
+    "STATE",
+    "BUILD",
+    "FRONTIER",
+    "IMPACT",
+    "RECEIVE"
+  ],
+  "initial_labs": {
+    "I": {
+      "scope": "S-C11 -> I03/I05/Batch/S2F -> FORGE",
+      "roles": [
+        "A",
+        "B",
+        "D"
+      ],
+      "anchors": [
+        "S-C11",
+        "S-I03",
+        "S-I05",
+        "S-BATCH",
+        "S-F1F4"
+      ]
+    },
+    "II": {
+      "scope": "determinicity, fractures, co-travel, concepts and requery",
+      "roles": [
+        "B",
+        "C",
+        "D",
+        "A"
+      ],
+      "anchors": [
+        "ROADMAP:S04.2",
+        "ROADMAP:S04.3",
+        "ROADMAP:S04.4",
+        "ROADMAP:S04.5",
+        "ROADMAP:S05",
+        "ROADMAP:S06.1"
+      ]
+    },
+    "III": {
+      "scope": "N9 + N10E -> N10W -> SEAM",
+      "roles": [
+        "C",
+        "D",
+        "B",
+        "A"
+      ],
+      "anchors": [
+        "ASTRA:REQ:N9:N10W",
+        "ASTRA:REQ:N10E:N10W",
+        "ROADMAP:S10.2"
+      ]
+    }
+  },
+  "movements": [
+    {
+      "id": "M0",
+      "primary": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "goal": "custody and first actual user",
+      "gate_on_unrelated_work": false
+    },
+    {
+      "id": "M1",
+      "primary": [
+        "A",
+        "B"
+      ],
+      "goal": "usable first query release",
+      "gate_on_unrelated_work": false
+    },
+    {
+      "id": "M2",
+      "primary": [
+        "C",
+        "D",
+        "A",
+        "B"
+      ],
+      "goal": "positive backward/forward correspondence",
+      "gate_on_unrelated_work": false
+    },
+    {
+      "id": "M3",
+      "primary": [
+        "A",
+        "B"
+      ],
+      "goal": "real receiving and cold builder use",
+      "gate_on_unrelated_work": false
+    },
+    {
+      "id": "M4",
+      "primary": [
+        "C",
+        "D",
+        "A",
+        "B"
+      ],
+      "goal": "Astra and actual agenda incorporation",
+      "gate_on_unrelated_work": false
+    },
+    {
+      "id": "M5",
+      "primary": [
+        "A",
+        "B"
+      ],
+      "goal": "ordinary bounded sustaining use",
+      "gate_on_unrelated_work": false
+    }
+  ],
+  "routing": {
+    "apparatus": "A common candidate, independent B review",
+    "native_g4": "#1446 or actual successor competent owner + matching paired CURRENT_PROGRESS",
+    "resolver": "#1445 incumbent owner",
+    "operational": "#1097/#960",
+    "scientific": "#1451 MINE PM and applicable FIELD-AUTHORITY/O-D/source owner",
+    "physical": "#1448/#1476 incumbent",
+    "first_fault": "#1162 existing REMONT queue",
+    "downstream": "#1327/#1011 and actual SEAM/SOROK owner, paired programmes",
+    "priority": "existing execution agenda and competent planner/user"
+  },
+  "founding_exit": {
+    "actual_builder_used": true,
+    "actual_eligible_work": true,
+    "native_receipt_at_claimed_scope": true,
+    "changed_cold_view": true,
+    "independent_important_claims_exercised": true,
+    "whole_PYAT_complete_implied": false
+  },
+  "cross_surface": {
+    "git_branch": "agent/pyat-cei-common-20261213-r1",
+    "git_root": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION",
+    "drive_home": "https://drive.google.com/drive/folders/18UOnBdbTHwpfiAETPSgUW3dVfxz0HPM4",
+    "library_home": "/Rawlsing/PYAT-G4-HQ/CONSTITUTIVE_EXECUTION",
+    "role_branches": {
+      "A": "agent/pyat-cei-common-20261213-r1",
+      "B": "agent/pyat-cei-b-20261213-r1",
+      "C": "agent/pyat-cei-c-20261213-r1",
+      "D": "agent/pyat-cei-d-20261213-r1"
+    },
+    "common_pointer": "LATEST.json",
+    "common_state": "STATUS.json",
+    "archive_handoff": false,
+    "contract": "10_CROSS_SURFACE_CUSTODY.md"
+  }
+}

@@ -1,0 +1,14 @@
+..................                                                       [100%]
+=============================== warnings summary ===============================
+../../../../../../../../../le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123
+  /Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pytest-of-matthewsmith/garbage-732c7963-d6de-4917-9485-4c0283a4aa4e/test_cold_retained_learned_suc0/r/products
+  <class 'OSError'>: [Errno 22] Invalid argument: 'products'
+    warnings.warn(
+
+../../../../../../../../../le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123
+  /Users/matthewsmith/Desktop/Rawlsing/le01_clean_env/lib/python3.11/site-packages/_pytest/pathlib.py:123: PytestWarning: (rm_rf) error removing /private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pytest-of-matthewsmith/garbage-732c7963-d6de-4917-9485-4c0283a4aa4e/test_cold_retained_learned_suc0/l/products/closures/closure-6756736322f0eee3edddbfc0f691b9e182463fbf8ae5dd5e94f73c8dd8b57532/manifest.v1.json.z
+  <class 'OSError'>: [Errno 22] Invalid argument: 'manifest.v1.json.z'
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+18 passed, 2 warnings in 416.38s (0:06:56)

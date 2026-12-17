@@ -1,0 +1,55 @@
+{
+  "schema": "PYAT_CEI_RETURN@2",
+  "transport_id": "R2-SEED-EXAMPLE-S-C11",
+  "author_role": "A",
+  "disposition": "PROPOSED_NOT_RECEIVED",
+  "scope": "Illustrative example grounded in actual source-static seed discrepancy; not a completed role return or changed G4",
+  "native_ids": [
+    "S-C11"
+  ],
+  "source_locks": [
+    {
+      "locator": "https://github.com/maidiu/rawlsing/blob/f66d102ff09d76b6a125307e775669222b363b1a/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl",
+      "cut": "f66d102ff09d76b6a125307e775669222b363b1a",
+      "selector": "edge_id=S-C11/functional_succession_r3/protected_baseline",
+      "grade": "SOURCE_STATIC"
+    },
+    {
+      "locator": "https://github.com/maidiu/rawlsing/tree/a75b49ea80fbcd4c50654b982efce18009090687",
+      "cut": "a75b49ea80fbcd4c50654b982efce18009090687",
+      "selector": "designated PRE-MAIN observation",
+      "grade": "SOURCE_STATIC"
+    }
+  ],
+  "expected_native_preimage": null,
+  "native_change_proposed": false,
+  "proposed_delta": null,
+  "required_effect": "Truthful scoped source-to-C11 state, selection and historical evidence without false baseline currency",
+  "actual_producer": "#1445 resolve_config.py::succession_view",
+  "actual_consumer": "G4 operational consultation; exact actual original execution reader not established here",
+  "observation": "Recorded protected baseline 827714e83743056939894a39736d72ea16bdc6dd differs from observed designated a75b49ea80fbcd4c50654b982efce18009090687; source-static expected refusal, not executed result",
+  "evidence_grade": "IDENTIFIED",
+  "execution": {
+    "status": "NOT_RUN",
+    "exact_sha": null,
+    "command": null,
+    "result": null,
+    "scope": "Source-static comparison only; no original/native execution",
+    "independent_grade": "NOT_ESTABLISHED"
+  },
+  "authority": {
+    "source_scope": "public metadata/source only",
+    "selection_scope": "NO_NEW_SELECTION",
+    "protected_scope": "NOT_ESTABLISHED",
+    "new_grant": false
+  },
+  "adverse_or_hold": [
+    "HQ_CURRENTNESS_HOLD: reconcile actual protected baseline and relevant owner/candidate; never edit old record solely to force pass"
+  ],
+  "alternative": "Use immutable historical view with explicit scope; continue lawful independent sourcefree work",
+  "falsifier": "Actual resolver invocation at exact code with independently held current cut refuses drift, historical evidence remains intact; wrong target and unrelated changes separately tested",
+  "strategy_impact": "NO_CHANGE",
+  "receiver": "incumbent G4 and #1445/#1446 actual competent owner",
+  "next_eligible_operation": "A/B sourcefree exact resolver and derived-view test; propose qualified native update only after reconciliation",
+  "user_action": "NONE for detached investigation; actual lease/selection only if required"
+}

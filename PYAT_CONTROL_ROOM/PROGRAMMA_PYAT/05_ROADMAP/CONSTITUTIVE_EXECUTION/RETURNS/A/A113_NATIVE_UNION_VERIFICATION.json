@@ -1,0 +1,87 @@
+{
+  "schema": "A113_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "1d5c103a33ce16a2c7a1273458d5bbbf38d0fdb6",
+  "candidate_tree": "5e8bca4aa42bf08cf626aaef0c351e658b7f5cf4",
+  "manifest_blob": "5022fb0c38fbbf42a08e626b372ae183fde98fa7",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "ea7234f10a5b2c088d81a47f1b546736ca24a565",
+  "overlay_tree": "ae74fc5e2678f308a4339d27f7a800f512de6a5f",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 544,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 648,
+    "package_data": 27,
+    "detached_python": 337,
+    "preserved_native_python": 311,
+    "total": 675
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "44c3759724adcf5cee0c5f72959accefc5bddc9a",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.112-py3-none-any.whl",
+    "wheel_bytes": 3388685,
+    "wheel_sha256": "0134b6ed4ce88ffe69d5eaebd4d987c40da73a874660148a73cebac3f812f089",
+    "wheel_entries": 679,
+    "python": 648,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a113_wheel /private/tmp/native_union_a113",
+    "native_source": "git archive ea7234f10a5b2c088d81a47f1b546736ca24a565"
+  },
+  "source_execution": {
+    "candidate_commit": "1d5c103a33ce16a2c7a1273458d5bbbf38d0fdb6",
+    "candidate_tree": "5e8bca4aa42bf08cf626aaef0c351e658b7f5cf4",
+    "manifest_blob": "5022fb0c38fbbf42a08e626b372ae183fde98fa7",
+    "pins": 620,
+    "passed": 1464,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1466,
+    "wall_seconds": 1066.263,
+    "batch_count": 12,
+    "skips": [
+      "B133 incumbent endpoint transport skipped detached (native provider absent)",
+      "known C83 authentic-excerpt skip"
+    ]
+  },
+  "installed_execution": {
+    "selected_new_affected": {
+      "passed": 99,
+      "skipped": 0,
+      "failed": 0,
+      "wall_seconds": 225.36,
+      "note": "No temporal helper staged; F7 installed path/sha asserted"
+    },
+    "native_selected": {
+      "passed": 48,
+      "subtests_passed": 28,
+      "failed": 0,
+      "rc": 0,
+      "wall_seconds": 8.55
+    },
+    "import_check": {
+      "modules": 24,
+      "version": "0.0.112",
+      "rc": 0
+    },
+    "union_verify": "positive 648 Python+27 data=675 and wheel 679 PASS; negative missing/record/extra/changed refused; restored positive PASS"
+  },
+  "repairs": [
+    {
+      "target": "test_C141_FRONTIER_FORMATION_CONTINUATION.py (C144/C148 actual test fixture)",
+      "defect": "first bind source(s,\"XWYP\") lacked original Study panel; adding only XWYP made C148 reassessment old bounds nonadditive because revised Study omitted the old Y/P panel bounds",
+      "repair": "original Study acquires/learns XWYP when absent; revised Study also learns old Y/P panel before XWYP/XWZQ so old bound multiset is conserved; production unchanged",
+      "actual": "C141 test 1 passed 43.97s; full source 1464 passed"
+    }
+  ],
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

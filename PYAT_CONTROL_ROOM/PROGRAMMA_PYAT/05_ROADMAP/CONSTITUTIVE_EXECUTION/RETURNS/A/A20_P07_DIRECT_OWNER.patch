@@ -1,0 +1,254 @@
+diff --git a/WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/temporal_method_candidate.py b/WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/temporal_method_candidate.py
+index f93fc79c182b1962dc3b3a25915b8d93afe7e5c7..cba9d06e3d0021bc953fd7951848b902f7da8683 100644
+--- a/WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/temporal_method_candidate.py
++++ b/WORKER_RETURNS/PYAT-F7-P07-RECOVERY/candidate/temporal_method_candidate.py
+@@ -969,4 +969,249 @@
+     "compare_temporal_method",
+     "require_comparable",
+     "select_as_of_version",
++    "S04TemporalJointDemand",
++    "prepare_s04_temporal_joint",
++    "compare_s04_temporal_joint",
+ ]
++
++
++# CEI-A20 candidate: a use-bound composition of existing S04 and F7 operations.
++# Neither a production temporal issuer nor an actor/world constructor.
++_S04_TEMPORAL_JOINT_USE = "S04_RAW_POSITION_REPERTOIRE_TEMPORAL_COMPARISON"
++
++
++def _joint_ref(kind, material):
++    h = semantic_hash(material)
++    return ExactRef(kind, f"urn:rawlsing:f7:joint:{kind.lower()}:{h}", h)
++
++
++@dataclass(frozen=True)
++class S04TemporalJointDemand:
++    """Exact proposed use, not an attestation or a measured movement result."""
++    left: TemporalAnchor
++    right: TemporalAnchor
++    governed_use_ref: ExactRef
++    position_arity: int
++    left_axes: tuple[int, ...]
++    right_axes: tuple[int, ...]
++
++
++def _joint_projection(workspace, axes):
++    from rawlsing_next.pre553_s04_general_joint_algebra import (
++        S04GeneralJointWorkspace, S04Projection,
++    )
++    if type(workspace) is not S04GeneralJointWorkspace:
++        raise CandidateTemporalIntegrityError("exact S04 joint workspace required")
++    if (type(axes) is not tuple or len(axes) < 2 or
++            any(type(a) is not int or a < 0 for a in axes) or len(set(axes)) != len(axes)):
++        raise CandidateTemporalIntegrityError("explicit distinct ordered source axes required")
++    answer = workspace.query(S04Projection(axes, {}))
++    material = answer.material()
++    if (material["conditions"] or
++            len({canonical_json(a["target_ref"]) for a in material["output_axes"]}) != len(axes)):
++        raise CandidateTemporalIntegrityError("repeated actual target or restricted projection")
++    return answer, material
++
++
++def _joint_anchor(answer, m, time, population, position_arity):
++    # Bind each comparability surface to actual source-local material. These
++    # are use requests for independent attestation, NOT generated authorities.
++    # Exact same output codes do not assert equal administered meaning.
++    axes = m["output_axes"]
++    return TemporalAnchor(
++        anchor_ref=_joint_ref("TemporalAnchor", {"observation": answer.ref.as_dict(),
++            "time": time.as_material(), "population": population.as_dict(),
++            "position_arity": position_arity}),
++        observation_ref=answer.ref,
++        source_universe_ref=exact_ref(m["source_universe_ref"], "universe"),
++        construct_ref=_joint_ref("Construct", {"axes": axes, "position_arity": position_arity}),
++        response_surface_ref=_joint_ref("ResponseSurface", {
++            "axes": axes, "source_semantics": m["source_response_semantics_ref"],
++            "interpretation_version": m["interpretation_version_ref"],
++            "domain": [r["output_states"] for r in m["complete_output_cells"]]}),
++        route_ref=_joint_ref("InstrumentRoute", {k: m[k] for k in (
++            "source_release_ref", "source_query_ref", "source_risk_set_ref")}),
++        population_ref=population,
++        estimand_ref=_joint_ref("Estimand", {"query": m["source_query_ref"],
++            "risk": m["source_risk_set_ref"], "axes": axes,
++            "position_arity": position_arity, "scope": "RAW_FULL_CASE_JOINT"}),
++        measure_ref=exact_ref(m["source_measure_basis_ref"], "raw measure"),
++        weight_ref=_joint_ref("WeightDesign", {"measure": m["source_measure_basis_ref"],
++            "scope": "RAW_UNWEIGHTED__NO_DESIGN_VARIANCE"}),
++        effective_time=time,
++    )
++
++
++def _prepare_joint(left_workspace, right_workspace, *, left_axes, right_axes,
++                   position_arity, left_time, right_time, population_ref):
++    if (type(position_arity) is not int or type(left_axes) is not tuple or
++            type(right_axes) is not tuple or len(left_axes) != len(right_axes) or
++            not 0 < position_arity < len(left_axes)):
++        raise CandidateTemporalIntegrityError("explicit paired position/repertoire roles required")
++    if type(left_time) is not TimeExtent or type(right_time) is not TimeExtent:
++        raise CandidateTemporalIntegrityError("explicit effective time extents required")
++    population = _exact_ref(population_ref, "proposed shared population")
++    a, x = _joint_projection(left_workspace, left_axes)
++    b, y = _joint_projection(right_workspace, right_axes)
++    if a.ref == b.ref or x["source_fact_ref"] == y["source_fact_ref"]:
++        raise CandidateTemporalIntegrityError("distinct observed joint facts required")
++    if x["source_universe_ref"] == y["source_universe_ref"]:
++        raise CandidateTemporalIntegrityError("distinct wave-local source universes required")
++    l = _joint_anchor(a, x, left_time, population, position_arity)
++    r = _joint_anchor(b, y, right_time, population, position_arity)
++    use = _joint_ref("TargetUsePermission", {"operation": _S04_TEMPORAL_JOINT_USE,
++        "left": l.as_material(), "right": r.as_material(),
++        "position_arity": position_arity, "left_axes": left_axes, "right_axes": right_axes})
++    return S04TemporalJointDemand(l, r, use, position_arity, left_axes, right_axes), x, y
++
++
++def prepare_s04_temporal_joint(left_workspace, right_workspace, **scope):
++    """Propose an exact pair/use for an independently supplied P07 profile.
++
++    Ordered axes declare correspondence by position in this *proposed use*;
++    no assertion of semantic equality follows until actual P07 adjudication.
++    Times/population are separately supplied premises, not inferred from a
++    release label. This first scope has no cross-category recoding or survey
++    design estimator. Both observation receipts remain source-local.
++    """
++    return _prepare_joint(left_workspace, right_workspace, **scope)[0]
++
++
++def _joint_counts(material, k):
++    n = material["raw_selected_full_case_n"]
++    if (type(n) is not int or n <= 0 or
++            n != material["raw_original_full_joint_resolved_n"] or
++            n != material["raw_source_eligible_n"]):
++        raise CandidateTemporalIntegrityError("not a complete unconditioned raw risk")
++    cells = {}
++    for row in material["complete_output_cells"]:
++        s = row["output_states"]
++        key = (canonical_json(s[:k]), canonical_json(s[k:]))
++        count = row["raw_count"]
++        if (key in cells or type(count) is not int or count < 0 or
++                row["raw_fraction_of_selected_full_cases"] != canonicalize(Fraction(count, n))):
++            raise CandidateTemporalIntegrityError("invalid S04 cell/denominator")
++        cells[key] = count
++    if sum(cells.values()) != n:
++        raise CandidateTemporalIntegrityError("lost full-case support")
++    return n, cells
++
++
++def _redistribution(x, y, k):
++    """Exact descriptive identity, not a causal decomposition or estimator."""
++    from json import loads
++    ln, l = _joint_counts(x, k)
++    rn, r = _joint_counts(y, k)
++    if l.keys() != r.keys():
++        return None
++    ps, ds = sorted({p for p, d in l}), sorted({d for p, d in l})
++    if len(l) != len(ps) * len(ds):
++        raise CandidateTemporalIntegrityError("incomplete position/repertoire domain")
++    totals = {d: [Fraction(0)] * 5 for d in ds}
++    rows = []
++    joint_tv = position_tv = Fraction(0)
++    for p in ps:
++        nl, nr = sum(l[p, d] for d in ds), sum(r[p, d] for d in ds)
++        pl, pr = Fraction(nl, ln), Fraction(nr, rn)
++        position_tv += abs(pr - pl) / 2
++        state = ("COMMON_OBSERVED_POSITION" if nl and nr else
++                 "LEFT_ONLY_OBSERVED_SUPPORT" if nl else
++                 "RIGHT_ONLY_OBSERVED_SUPPORT" if nr else "ZERO_SUPPORT_BOTH")
++        cells = []
++        ctv = Fraction(0) if nl and nr else None
++        for d in ds:
++            jl, jr = Fraction(l[p, d], ln), Fraction(r[p, d], rn)
++            ql = Fraction(l[p, d], nl) if nl else None
++            qr = Fraction(r[p, d], nr) if nr else None
++            delta = jr - jl
++            joint_tv += abs(delta) / 2
++            if ql is not None and qr is not None:
++                composition = (pr - pl) * (ql + qr) / 2
++                within = (qr - ql) * (pl + pr) / 2
++                support = Fraction(0)
++                ctv += abs(qr - ql) / 2
++            else:
++                # Zero observed position mass gives no conditional estimate.
++                # Preserve its net joint movement without allocating a cause
++                # or extrapolating a hypothetical missing conditional.
++                composition = within = None
++                support = delta
++            if delta != (composition or 0) + (within or 0) + support:
++                raise CandidateTemporalIntegrityError("joint accounting identity failed")
++            for i, v in enumerate((jl, jr, composition or 0, within or 0, support)):
++                totals[d][i] += v
++            cells.append({"repertoire": loads(d), "left_count": l[p, d],
++                "right_count": r[p, d], "left_joint": jl, "right_joint": jr,
++                "joint_delta": delta, "left_conditional": ql, "right_conditional": qr,
++                "conditional_delta": None if ql is None or qr is None else qr - ql,
++                "common_support_composition": composition, "common_support_within": within,
++                "support_transition": support})
++        rows.append({"position": loads(p), "left_n": nl, "right_n": nr,
++            "left_mass": pl, "right_mass": pr, "mass_delta": pr-pl,
++            "state": state, "conditional_total_variation": ctv, "cells": cells})
++    margins = []
++    for d in ds:
++        a, b, c, w, s = totals[d]
++        if b-a != c+w+s:
++            raise CandidateTemporalIntegrityError("margin accounting identity failed")
++        margins.append({"repertoire": loads(d), "left_mass": a, "right_mass": b,
++            "delta": b-a, "common_support_composition": c,
++            "common_support_within": w, "support_transition": s})
++    return canonicalize({"left_n": ln, "right_n": rn, "positions": rows,
++        "repertoire_margins": margins, "joint_total_variation": joint_tv,
++        "position_total_variation": position_tv,
++        "repertoire_total_variation": sum(abs(b-a)/2 for a,b,*_ in totals.values()),
++        "decomposition": "SYMMETRIC_TWO_WAVE_ACCOUNTING_IDENTITY_COMMON_SUPPORT_PLUS_NET_SUPPORT_TRANSITION",
++        "uncertainty": "RAW_SAMPLE_ONLY__DESIGN_VARIANCE_NOT_ISSUED",
++        "individual_transition": None, "causal_attribution": None,
++        "intermediate_history": None, "population_estimate": None})
++
++
++def compare_s04_temporal_joint(left_workspace, right_workspace, *, profile, registry, **scope):
++    """Consume actual S04 projections and exact P07 comparability; never pool waves.
++
++    A single pair-qualified joint may expose changes invisible in either
++    marginal. Refusal/no-order/held upstream never becomes a zero movement.
++    This is candidate-only: registry is supplied, not an authenticated live
++    original-wave authority; existing workspace guards retain their grades.
++    """
++    demand, x, y = _prepare_joint(left_workspace, right_workspace, **scope)
++    if type(profile) is not TemporalComparabilityProfile or profile.governed_use_ref != demand.governed_use_ref:
++        raise CandidateTemporalIntegrityError("comparability profile not bound to exact joint use")
++    if set(profile.required_surfaces) != set(CANDIDATE_MINIMUM_SURFACES):
++        raise CandidateTemporalIntegrityError("all eight joint comparability surfaces required")
++    eq = profile.source_equivalence
++    if eq is not None and (eq.operation_scope != SOURCE_EQUIVALENCE_SCOPE or
++                           eq.effective_scope != SOURCE_EQUIVALENCE_SCOPE):
++        raise CandidateTemporalIntegrityError("wrong equivalence operation/scope for joint comparison")
++    decision = compare_temporal_method(demand.left, demand.right, profile=profile, registry=registry)
++    out = {"grade": "P07_CANDIDATE_RAW_S04_TEMPORAL_JOINT_NOT_ORIGINAL_WAVE_SCIENCE",
++        "use_ref": demand.governed_use_ref.as_dict(), "left_projection_ref": demand.left.observation_ref.as_dict(),
++        "right_projection_ref": demand.right.observation_ref.as_dict(),
++        "left_source": {k:x[k] for k in ("source_fact_ref", "source_query_ref", "source_release_ref",
++            "source_risk_set_ref", "source_universe_ref", "source_current_check", "interpretation_current_check", "state")},
++        "right_source": {k:y[k] for k in ("source_fact_ref", "source_query_ref", "source_release_ref",
++            "source_risk_set_ref", "source_universe_ref", "source_current_check", "interpretation_current_check", "state")},
++        "position_arity": demand.position_arity, "left_axes": list(demand.left_axes), "right_axes": list(demand.right_axes),
++        "comparability": decision.as_material(), "comparability_hash": decision.receipt_hash,
++        "movement": None}
++    if not decision.comparable:
++        out["state"] = "NONCOMPARABLE__NO_MOVEMENT"
++    elif decision.geometry.get("strict_order") != "LEFT_BEFORE_RIGHT":
++        out["state"] = "NO_STRICT_FORWARD_ORDER__NO_MOVEMENT"
++    elif any(m["state"] != "OBSERVED_FULL_CASE_SUPPORT" for m in (x, y)):
++        out["state"] = "UPSTREAM_NONPOSITIVE__NO_MOVEMENT"
++    else:
++        movement = _redistribution(x, y, demand.position_arity)
++        if movement is None:
++            out["state"] = "DISTINCT_LITERAL_DOMAINS__NO_MOVEMENT"
++        else:
++            out["state"] = "OBSERVED_RAW_JOINT_NO_CHANGE" if movement["joint_total_variation"] == canonicalize(Fraction(0)) else "OBSERVED_RAW_JOINT_REDISTRIBUTION"
++            out["movement"] = movement
++    # Re-evaluate actual owner queries, not just a detached sealed JSON. An
++    # immutable registry is not proof of current external science permission.
++    again, _, _ = _prepare_joint(left_workspace, right_workspace, **scope)
++    if again != demand or compare_temporal_method(again.left, again.right, profile=profile, registry=registry) != decision:
++        raise CandidateTemporalIntegrityError("joint use changed before result")
++    out["receipt_hash"] = semantic_hash(out)
++    return out

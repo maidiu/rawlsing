@@ -1,0 +1,23 @@
+--- a/mastra/inquiry.py
++++ b/mastra/inquiry.py
+@@ -108,7 +108,8 @@
+     def _accept_projection(self,axes,r):
+         current = self._checked(axes,r)
+         panel = self.panels.get(axes)
+-        if panel is None or current["answer"].ref==panel.receipt.ref:
++        if panel is None or (current["answer"].ref==panel.receipt.ref
++                             and current["selected_product_root"]==panel.product_root):
+             return current
+         # A smaller follow-up can win the router's cost ordering. Replay
+         # the earlier owner through the same cohort and component guards.
+@@ -283,6 +284,10 @@
+                 self.acquired.pop()
+                 raise
+         panel = self.learn(q.axes)
++        # The general router may have selected an identical observation
++        # from a different delivery. Diagnostics belong to the learned
++        # panel's exact retained product, not the earlier cheap route.
++        r = self._accept_projection(q.axes,r)
+         a,b = q.axes[-2:]
+         pos = self.meanings[a].positive, self.meanings[b].positive
+         raw = cells(panel.receipt)

@@ -1,0 +1,31 @@
+{
+  "positive": {
+    "detached_exact_python": 329,
+    "dist_info_files": 7,
+    "install_root": "/private/tmp/native_union_a110_env/lib/python3.11/site-packages",
+    "installed_bytecode_entries": 640,
+    "installed_package_data": 27,
+    "installed_python": 640,
+    "payload_files": 667,
+    "preserved_native_python": 311
+  }
+}
+{
+  "wheel_positive": {
+    "dist_info": 4,
+    "package_data": 27,
+    "python": 640,
+    "total_entries": 671,
+    "wheel": "/private/tmp/native_union_a110_wheel/rawlsing_pyat_cei_candidate-0.0.109-py3-none-any.whl"
+  }
+}
+{
+  "self_test": {
+    "changed_blob_refused": "installed source mismatch: A20_TEMPORAL_JOINT_COURT.py",
+    "extra_record_refused": "union Python inventory mismatch: missing=[] extra=['rawlsing_next/_forged_extra.py']",
+    "missing_file_refused": "missing installed file: A20_TEMPORAL_JOINT_COURT.py",
+    "missing_record_refused": "union Python inventory mismatch: missing=['A20_TEMPORAL_JOINT_COURT.py'] extra=[]",
+    "positive": "PASS",
+    "restored_positive": "PASS"
+  }
+}

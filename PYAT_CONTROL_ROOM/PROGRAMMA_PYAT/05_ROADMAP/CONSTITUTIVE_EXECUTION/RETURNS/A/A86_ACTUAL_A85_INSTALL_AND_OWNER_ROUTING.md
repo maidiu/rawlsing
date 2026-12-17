@@ -1,0 +1,7 @@
+# A86 — Actual A85 install and native receiving handoff
+
+Exact A85 432 pins verified and compiled; offline no-dependency 0.0.85 wheel built and installed, 255 installed Python files verified byte-exact; installed Study receiver and C101R imported with matched upstream Z3 4.13.3. A85 23 scoped actual tests, A82 prior 488 completed disjoint passes retained separately. Official physical dependencies, J42 historical packet, full suite, independent and native receiving remain held.
+
+Exact source: b2db6b52dfec030167c7b01fc20ed0d071b52258. Manifest: 3ed879a6417cf17ca3bf62a0dc0a752605dfc301. Wheel SHA256: 4a1336876431038770cf5d73c2b91a209ede4400ab9d4bf90126eab5be9204a3; 1504457 bytes. Executed: python run_candidate.py, pip wheel --no-index --no-deps --no-build-isolation, pip install --no-index --no-deps --target clean directory, verify_distribution, installed imports from /tmp outside source tree. No wheel binary committed; reproduce from exact source. Installed import is not a full installed integration court. Native proposal retains #1446 f66d102ff09d76b6a125307e775669222b363b1a expected locks and component IDs. No native owner write or protected change. Temporary Drive export used solely for exact byte transport; canonical mirror parity remains held.
+
+[Paired proposal](https://github.com/maidiu/rawlsing/blob/agent/pyat-cei-common-20261213-r1/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A86_PAIRED_RECEIVING_PROPOSAL.json) · [A85 bank](https://github.com/maidiu/rawlsing/commit/9b1dda57ea05c361cfddbcc6d6dee6ff1e81440d).

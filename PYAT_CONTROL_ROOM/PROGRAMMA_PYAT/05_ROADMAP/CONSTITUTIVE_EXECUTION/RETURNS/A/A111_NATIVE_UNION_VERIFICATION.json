@@ -1,0 +1,101 @@
+{
+  "schema": "A111_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "370a8832fce86947e8e3faf259a4b7de5fca3ad1",
+  "candidate_tree": "c9bca4267645e6f4132ac10a1d16bfb165bd63aa",
+  "manifest_blob": "e3f2c4c8f03e33e312820d4aeb4f7dc0096a05dc",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "5c74d408024454d541de1487dd63cd46116fdb34",
+  "overlay_tree": "6fc8f51cb1dcf05d349b53cee02bdce63bfb56ce",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 530,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 643,
+    "package_data": 27,
+    "detached_python": 332,
+    "preserved_native_python": 311,
+    "total": 670
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "78766445a35ba5394aa21d8e64c247b41c2a779b",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.110-py3-none-any.whl",
+    "wheel_bytes": 3363464,
+    "wheel_sha256": "06c7cf07b3ae60c892bbf36353515d3cf8a871017a17ea03e526197cbb00f967",
+    "wheel_entries": 674,
+    "python": 643,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a111_wheel /private/tmp/native_union_a111",
+    "native_source": "git archive 5c74d408024454d541de1487dd63cd46116fdb34"
+  },
+  "source_execution": {
+    "candidate_commit": "370a8832fce86947e8e3faf259a4b7de5fca3ad1",
+    "candidate_tree": "c9bca4267645e6f4132ac10a1d16bfb165bd63aa",
+    "manifest_blob": "e3f2c4c8f03e33e312820d4aeb4f7dc0096a05dc",
+    "pins": 606,
+    "passed": 1375,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1377,
+    "wall_seconds": 698.73,
+    "batch_count": 12,
+    "skips": [
+      "B133 incumbent endpoint transport skipped detached (native provider absent)",
+      "known C83 authentic-excerpt skip"
+    ],
+    "log": "RETURNS/A/A111_EXECUTION/full_source/full_source_execution.json"
+  },
+  "installed_execution": {
+    "selected_new_affected": {
+      "passed": 42,
+      "skipped": 0,
+      "failed": 0,
+      "wall_seconds": 203.37,
+      "tests": [
+        "test_B138_HELD_SOLICITATION.py",
+        "test_B139_PREDISPATCH_AUTHORIZATION.py",
+        "test_B137_NOMINAL_SCIENTIFIC_CIRCUIT.py",
+        "test_B135_FROZEN_MATERIAL_INQUIRY.py",
+        "test_B133_SEMANTIC_MODEL_PROPOSER.py",
+        "test_B126_SEMANTIC_CONTINUATION.py",
+        "test_B129_SEMANTIC_TRANSPORT.py",
+        "test_B132_RESEARCH_PORTFOLIO.py",
+        "test_C133_TEMPORAL_FORMATION_RECIPIENT.py",
+        "test_C137_ACTUAL_CONTINUING_PROFILE_LIFE.py",
+        "test_C138_CHRONOLOGY.py",
+        "test_C139_BRANCH_FOREST.py",
+        "test_C140_ACTUAL_BRANCHING_PROFILE_LIFE.py",
+        "test_C141_FRONTIER_FORMATION_CONTINUATION.py"
+      ],
+      "note": "A20-dependent C133/C137 tests executed with exact candidate temporal_method_candidate.py test helper staged in neutral; production imports otherwise union site-packages"
+    },
+    "native_selected": {
+      "passed": 48,
+      "subtests_passed": 28,
+      "failed": 0,
+      "rc": 0,
+      "wall_seconds": 7.38
+    },
+    "import_check": {
+      "modules": 31,
+      "version": "0.0.110",
+      "rc": 0
+    },
+    "union_verify": "positive 643 Python+27 data=670 and wheel 674 PASS; negative missing/record/extra/changed refused; restored positive PASS"
+  },
+  "d_local_economy": {
+    "d104": "rc0; 144 prepare/receive/verify and link-budget comparisons; 6 adverse refusals; generated 24 activities/96 field cases, root calls 6->3, median .033243->.022383s (local controlled)",
+    "d105": "rc0; 240 digest/byte, 80 changed-warrant/C107, 400 C86 prepare comparisons; complete 4x4 576 hypotheses digest 581->1, C86 median .204033->.006050s; C107 relation construction 2.591906->.015127s; 40 joined C99 digests median incumbent/D103/D105 2.485039/2.672623/.396935s (local controlled)"
+  },
+  "repairs": [],
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

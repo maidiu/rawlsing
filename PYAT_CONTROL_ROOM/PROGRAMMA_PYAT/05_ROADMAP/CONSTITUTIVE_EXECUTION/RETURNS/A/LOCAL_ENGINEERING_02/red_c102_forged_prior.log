@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_actual_c102_discriminant_acquires_revises_and_reenters __________
+test_C102_RETAINED_ACQUISITION.py:106: in test_actual_c102_discriminant_acquires_revises_and_reenters
+    receive_offer(owner, request, forged, offer,
+C102_COHORT_DISTRIBUTION.py:255: in receive_offer
+    received, fresh = _receive(study, offer.request, issuer if jobs else None)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/rivals.py:210: in _receive
+    fresh = issuer(request)
+            ^^^^^^^^^^^^^^^
+test_C102_RETAINED_ACQUISITION.py:90: in forbidden
+    raise AssertionError('no fresh source job is authorized')
+E   AssertionError: no fresh source job is authorized
+=========================== short test summary info ============================
+FAILED test_C102_RETAINED_ACQUISITION.py::test_actual_c102_discriminant_acquires_revises_and_reenters
+1 failed in 12.08s

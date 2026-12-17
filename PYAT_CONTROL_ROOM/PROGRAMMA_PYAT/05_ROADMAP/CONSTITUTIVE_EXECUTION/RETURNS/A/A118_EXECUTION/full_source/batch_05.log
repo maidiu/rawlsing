@@ -1,0 +1,237 @@
+..................................F..................................... [ 70%]
+................s.............                                           [100%]
+=================================== FAILURES ===================================
+____________ test_same_source_r04_partial_resume_reaches_actual_p41 ____________
+
+p41_runtime = '/Users/matthewsmith/Desktop/Rawlsing/cei_a_wt/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate/rawlsing_next/sourcefree_world'
+tmp_path = PosixPath('/private/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/pytest-of-matthewsmith/pytest-319/test_same_source_r04_partial_r0')
+
+    def test_same_source_r04_partial_resume_reaches_actual_p41(p41_runtime, tmp_path):
+        source_path = tmp_path / "same-source.sav"
+>       result = _same_source_connected(p41_runtime, source_path)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+rawlsing_next/tests/test_universal_world_binding.py:1440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/tests/test_universal_world_binding.py:1305: in _same_source_connected
+    composition = compose_positioned_subject_possibility(
+rawlsing_next/pre553_analytical_composition.py:1286: in compose_positioned_subject_possibility
+    fingerprint = _verify_witness(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+witness = <rawlsing_next.pre553_analytical_composition.ConditionValueBindingWitness object at 0x131900c90>
+consumer_query = PositionedSubjectPossibilityQuery(query_id='r96-same-source', subject_ref=ExactRef(kind='C1_SYNTHETIC_POSITIONED_SUBJE...nterval=None)), requested_projection={'kind': 'R96_SAME_SOURCE_RESUME_CONSUMER'}, purpose='EMPIRICAL_POSSIBILITY_ONLY')
+bindings = (ConditionerBinding(binding_id='r96-B', subject_fact_ref=ExactRef(kind='C1_SYNTHETIC_POSITIONED_SUBJECT@1', object_id=...E', content_hash='ab11f23ff8c2581da2bdc08067e7de4dc3566a7efffcf640c4cf9e36c37dc9f0'), effective_time_or_interval=None))
+empirical_query = EmpiricalQuerySpec(object_id='urn:rawlsing:pre553:EmpiricalQuerySpec:sha256:6e1c51a46852b6fa9afdf88c90d94971f00171eea8fc391767626cadc949d431', typed_state='QUERY_AUTHORIZED_RESOLVABLE')
+predicate = EmpiricalPredicate(object_id='urn:rawlsing:pre553:EmpiricalPredicate:sha256:08e630bf2b3b70a91843d23a7278a71b5cb73b27b5c98ce1f68009f3c3e73740', typed_state='PREDICATE_RESOLVED_AUTHORIZED')
+release_ref = ExactRef(kind='C11LogicalRelease', object_id='R56-SYNTHETIC-RELEASE', content_hash='ab11f23ff8c2581da2bdc08067e7de4dc3566a7efffcf640c4cf9e36c37dc9f0')
+
+    def _verify_witness(
+        *,
+        witness: ConditionValueBindingWitness,
+        consumer_query: PositionedSubjectPossibilityQuery,
+        bindings: Sequence[ConditionerBinding],
+        empirical_query: EmpiricalQuerySpec,
+        predicate: EmpiricalPredicate,
+        release_ref: ExactRef,
+    ) -> str:
+        """Verify witness for multiple conditioners (new format) or single conditioner (legacy format)."""
+        witness.verify_identity()
+        actual_leaves = _entailed_value_leaves(predicate)
+        identity = canonicalize(witness.identity_material)
+    
+        # Detect legacy vs new format by identity material keys
+        is_legacy = "consumer_binding_material" in identity
+    
+        if is_legacy:
+            # Legacy format verification
+            required = {
+                "consumer_query_ref",
+                "consumer_binding_material",
+                "consumer_binding_fingerprint",
+                "subject_condition_preimage_ref",
+                "subject_condition_preimage_material",
+                "producer_query_ref",
+                "producer_predicate_ref",
+                "producer_predicate_hash",
+                "producer_predicate_leaf_ref",
+                "producer_predicate_leaf_projection",
+                "pairing_ground_truth_ref",
+                "pairing_authority_ref",
+                "source_universe_ref",
+                "release_ref",
+                "effective_time_or_interval",
+                "binding_mode",
+            }
+            identity_keys = set(identity)
+            if identity_keys != required:
+                missing = sorted(required - identity_keys)
+                extra = sorted(identity_keys - required)
+                raise ConditionValueRelationMismatch(
+                    f"witness identity field set mismatch: missing={missing!r}; extra={extra!r}"
+                )
+    
+            if len(bindings) != 1 or len(actual_leaves) != 1:
+                raise ConditionValueRelationMismatch(
+                    "legacy exact-value witness requires one entailed value-bearing condition")
+            fingerprint = _binding_fingerprint(bindings[0])
+            expected_fields = {
+                "consumer_query_ref": consumer_query.ref.as_dict(),
+                "consumer_binding_material": canonicalize(bindings[0].material()),
+                "consumer_binding_fingerprint": fingerprint,
+                "subject_condition_preimage_ref": witness.subject_condition_preimage_refs[0].as_dict(),
+                "subject_condition_preimage_material": canonicalize(
+                    witness.subject_condition_preimage_materials[0]
+                ),
+                "producer_query_ref": empirical_query.ref.as_dict(),
+                "producer_predicate_ref": predicate.ref.as_dict(),
+                "producer_predicate_hash": predicate.predicate_hash,
+                "producer_predicate_leaf_ref": witness.producer_predicate_leaf_refs[0].as_dict(),
+                "producer_predicate_leaf_projection": canonicalize(
+                    witness.producer_predicate_leaf_projections[0]
+                ),
+                "pairing_ground_truth_ref": witness.pairing_ground_truth_refs[0].as_dict(),
+                "pairing_authority_ref": witness.pairing_authority_refs[0].as_dict(),
+                "source_universe_ref": consumer_query.source_universe_ref.as_dict(),
+                "release_ref": release_ref.as_dict(),
+                "effective_time_or_interval": canonicalize(bindings[0].effective_time_or_interval),
+                "binding_mode": WITNESS_BINDING_MODE,
+            }
+            for key, value in expected_fields.items():
+                if canonicalize(identity[key]) != canonicalize(value):
+                    raise ConditionValueRelationMismatch(f"witness field mismatch: {key}")
+    
+            subject = canonicalize(witness.subject_condition_preimage_materials[0])
+            if subject.get("empirical_semantic_ref") != bindings[0].empirical_coordinate_ref.as_dict():
+                raise ConditionValueRelationMismatch(
+                    "subject semantic ref != consumer binding coordinate"
+                )
+            if bindings[0].subject_fact_ref != witness.subject_condition_preimage_refs[0]:
+                raise ConditionValueRelationMismatch(
+                    "consumer subject fact != frozen subject preimage"
+                )
+            if bindings[0].comparability_authority_ref != witness.pairing_authority_refs[0]:
+                raise ConditionValueRelationMismatch(
+                    "consumer comparability authority != pairing authority"
+                )
+            if bindings[0].source_universe_ref != consumer_query.source_universe_ref:
+                raise ConditionValueRelationMismatch("binding source universe mismatch")
+            if bindings[0].release_ref != release_ref:
+                raise ConditionValueRelationMismatch("binding release mismatch")
+    
+            frozen_leaf = canonicalize(witness.producer_predicate_leaf_projections[0])
+            for key in ("leaf_type", "question_semantic_ref", "operator", "exact_value"):
+                if frozen_leaf.get(key) != actual_leaves[0].get(key):
+                    raise ConditionValueRelationMismatch(
+                        f"actual producer leaf mismatch: {key}"
+                    )
+            if frozen_leaf.get("question_semantic_ref") != subject.get("empirical_semantic_ref"):
+                raise ConditionValueRelationMismatch("producer/subject semantic ref mismatch")
+            if frozen_leaf.get("exact_value") != subject.get("exact_value"):
+                raise ConditionValueRelationMismatch("producer/subject exact value mismatch")
+    
+            pair = canonicalize(witness.pairing_ground_truth_materials[0])
+            if pair.get("subject_preimage_ref") != witness.subject_condition_preimage_refs[0].as_dict():
+                raise ConditionValueRelationMismatch("pairing subject ref mismatch")
+            if pair.get("predicate_leaf_preimage_ref") != witness.producer_predicate_leaf_refs[0].as_dict():
+                raise ConditionValueRelationMismatch("pairing predicate leaf ref mismatch")
+            if pair.get("required_semantic_ref") != subject.get("empirical_semantic_ref"):
+                raise ConditionValueRelationMismatch("pairing semantic ref mismatch")
+            if pair.get("required_exact_value") != subject.get("exact_value"):
+                raise ConditionValueRelationMismatch("pairing exact value mismatch")
+        else:
+            # New multi-conditioner format verification
+            required_base = {
+                "consumer_query_ref",
+                "consumer_binding_materials",
+                "consumer_binding_fingerprint",
+                "producer_query_ref",
+                "producer_predicate_ref",
+                "producer_predicate_hash",
+                "producer_predicate_leaf_refs",
+                "producer_predicate_leaf_projections",
+                "pairing_ground_truth_refs",
+                "pairing_ground_truth_materials",
+                "pairing_authority_refs",
+                "source_universe_ref",
+                "release_ref",
+                "effective_time_or_intervals",
+                "binding_mode",
+            }
+            identity_keys = set(identity)
+            if identity_keys != required_base:
+                missing = sorted(required_base - identity_keys)
+                extra = sorted(identity_keys - required_base)
+                raise ConditionValueRelationMismatch(
+                    f"witness identity field set mismatch: missing={missing!r}; extra={extra!r}"
+                )
+    
+            fingerprint = _multi_binding_fingerprint(bindings)
+            expected_fields = {
+                "consumer_query_ref": consumer_query.ref.as_dict(),
+                "consumer_binding_materials": [canonicalize(b.material()) for b in bindings],
+                "consumer_binding_fingerprint": fingerprint,
+                "producer_query_ref": empirical_query.ref.as_dict(),
+                "producer_predicate_ref": predicate.ref.as_dict(),
+                "producer_predicate_hash": predicate.predicate_hash,
+                "producer_predicate_leaf_refs": [ref.as_dict() for ref in witness.producer_predicate_leaf_refs],
+                "producer_predicate_leaf_projections": [canonicalize(p) for p in witness.producer_predicate_leaf_projections],
+                "pairing_ground_truth_refs": [ref.as_dict() for ref in witness.pairing_ground_truth_refs],
+                "pairing_ground_truth_materials": [canonicalize(m) for m in witness.pairing_ground_truth_materials],
+                "pairing_authority_refs": [ref.as_dict() for ref in witness.pairing_authority_refs],
+                "source_universe_ref": consumer_query.source_universe_ref.as_dict(),
+                "release_ref": release_ref.as_dict(),
+                "effective_time_or_intervals": [canonicalize(b.effective_time_or_interval) for b in bindings],
+                "binding_mode": WITNESS_BINDING_MODE,
+            }
+            for key, value in expected_fields.items():
+                if canonicalize(identity[key]) != canonicalize(value):
+                    raise ConditionValueRelationMismatch(f"witness field mismatch: {key}")
+    
+            if len(bindings) != len(witness.subject_condition_preimage_refs):
+                raise ConditionValueRelationMismatch("binding/subject preimage count mismatch")
+            if len(bindings) != len(witness.producer_predicate_leaf_refs):
+                raise ConditionValueRelationMismatch("binding/producer leaf count mismatch")
+            if len(bindings) != len(witness.pairing_ground_truth_refs):
+                raise ConditionValueRelationMismatch("binding/pairing count mismatch")
+            if len(bindings) != len(witness.pairing_authority_refs):
+                raise ConditionValueRelationMismatch("binding/pairing authority count mismatch")
+    
+            for i, binding in enumerate(bindings):
+                subject = canonicalize(witness.subject_condition_preimage_materials[i])
+                if subject.get("empirical_semantic_ref") != binding.empirical_coordinate_ref.as_dict():
+                    raise ConditionValueRelationMismatch(f"conditioner {i}: subject semantic ref != consumer binding coordinate")
+                if binding.subject_fact_ref != witness.subject_condition_preimage_refs[i]:
+                    raise ConditionValueRelationMismatch(f"conditioner {i}: consumer subject fact != frozen subject preimage")
+                if binding.comparability_authority_ref != witness.pairing_authority_refs[i]:
+                    raise ConditionValueRelationMismatch(f"conditioner {i}: consumer comparability authority != pairing authority")
+                if binding.source_universe_ref != consumer_query.source_universe_ref:
+                    raise ConditionValueRelationMismatch(f"conditioner {i}: binding source universe mismatch")
+                if binding.release_ref != release_ref:
+                    raise ConditionValueRelationMismatch(f"conditioner {i}: binding release mismatch")
+    
+            for i, binding in enumerate(bindings):
+                frozen_leaf = canonicalize(witness.producer_predicate_leaf_projections[i])
+                frozen_ref = _leaf_semantic_ref(frozen_leaf)
+                subject = canonicalize(witness.subject_condition_preimage_materials[i])
+                if frozen_ref != subject.get("empirical_semantic_ref"):
+                    raise ConditionValueRelationMismatch(
+                        f"conditioner {i}: producer/subject semantic ref mismatch")
+                if frozen_leaf.get("exact_value") != subject.get("exact_value"):
+                    raise ConditionValueRelationMismatch(
+                        f"conditioner {i}: producer/subject exact value mismatch")
+                matching_leaves = [
+                    actual_leaf for actual_leaf in actual_leaves
+                    if frozen_ref == _leaf_semantic_ref(actual_leaf)
+                    and all(frozen_leaf.get(key) == actual_leaf.get(key)
+                            for key in ("leaf_type", "operator", "exact_value"))
+                ]
+                if not matching_leaves:
+>                   raise ConditionValueRelationMismatch(
+                        f"conditioner {i}: no matching producer leaf entailed by predicate")
+E                   rawlsing_next.pre553_analytical_composition.ConditionValueRelationMismatch: CONDITION_VALUE_RELATION_MISMATCH: conditioner 0: no matching producer leaf entailed by predicate
+
+rawlsing_next/pre553_analytical_composition.py:718: ConditionValueRelationMismatch
+=========================== short test summary info ============================
+SKIPPED [1] test_C83_RETAINED_CONTINUATION.py:72: exact bounded owner source excerpts not materialized
+1 failed, 100 passed, 1 skipped in 944.82s (0:15:44)

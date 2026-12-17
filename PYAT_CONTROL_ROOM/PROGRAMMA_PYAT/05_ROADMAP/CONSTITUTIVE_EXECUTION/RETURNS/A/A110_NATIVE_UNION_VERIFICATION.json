@@ -1,0 +1,106 @@
+{
+  "schema": "A110_NATIVE_UNION_VERIFICATION@1",
+  "candidate_code": "9175489682fab163fd10f96c2c59a7c690796b19",
+  "candidate_tree": "879325654836bccf509a723a2e1801162210b44a",
+  "manifest_blob": "579cb0b4ef99582d3fb9786fc8f4d4e7da20e3e4",
+  "native_base": "f66d102ff09d76b6a125307e775669222b363b1a",
+  "prospective_tree": "6b08401d43676f2661aede27db049b3add2e0654",
+  "overlay_tree": "8eb8908844eebe381134de88d52b4795683d6f83",
+  "counts": {
+    "PROPOSE_ADD_REQUIRES_OWNER_REVIEW": 521,
+    "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW": 30,
+    "KEEP_IDENTICAL": 46
+  },
+  "payload": {
+    "python": 640,
+    "package_data": 27,
+    "detached_python": 329,
+    "preserved_native_python": 311,
+    "total": 667
+  },
+  "binding": {
+    "native_conflicts": 7,
+    "union_conflicts": 8,
+    "new_graft_conflicts": 1,
+    "re_evaluated_not_repinned": true
+  },
+  "native_metadata_override_blob": "705d1f802b6e5eb27439597d06a38d847a27ef31",
+  "wheel": {
+    "wheel": "rawlsing_pyat_cei_candidate-0.0.109-py3-none-any.whl",
+    "wheel_bytes": 3348148,
+    "wheel_sha256": "c8a087fc54c1dfb69af738126c231a01443ade699ce9028e850544f3760622e8",
+    "wheel_entries": 671,
+    "python": 640,
+    "package_data": 27,
+    "dist_info": 4,
+    "command": "python -m pip wheel --no-deps --no-build-isolation -w /private/tmp/native_union_a110_wheel /private/tmp/native_union_a110",
+    "native_source": "git archive 6b08401d43676f2661aede27db049b3add2e0654"
+  },
+  "source_execution": {
+    "candidate_commit": "9175489682fab163fd10f96c2c59a7c690796b19",
+    "candidate_tree": "879325654836bccf509a723a2e1801162210b44a",
+    "manifest_blob": "579cb0b4ef99582d3fb9786fc8f4d4e7da20e3e4",
+    "pins": 597,
+    "passed": 1345,
+    "skipped": 2,
+    "failed": 0,
+    "error": 0,
+    "unique_nodes": 1347,
+    "wall_seconds": 1057.905,
+    "batch_count": 12,
+    "skips": [
+      "B133 incumbent endpoint transport skipped detached (native provider absent)",
+      "known C83 authentic-excerpt skip"
+    ],
+    "log": "RETURNS/A/A110_EXECUTION/full_source/full_source_execution.json"
+  },
+  "installed_execution": {
+    "selected_new_affected": {
+      "passed": 15,
+      "skipped": 0,
+      "failed": 0,
+      "wall_seconds": 65.34,
+      "tests": [
+        "test_B136_SEMANTIC_SOLICITATION.py",
+        "test_B137_NOMINAL_SCIENTIFIC_CIRCUIT.py",
+        "test_C133_TEMPORAL_FORMATION_RECIPIENT.py",
+        "test_C134_PROFILE_TEMPORAL_PATH.py",
+        "test_C136_CONTINUING_PROFILE_LIFE.py",
+        "test_C137_ACTUAL_CONTINUING_PROFILE_LIFE.py",
+        "test_B133_SEMANTIC_MODEL_PROPOSER.py",
+        "test_B126_SEMANTIC_CONTINUATION.py",
+        "test_B135_FROZEN_MATERIAL_INQUIRY.py",
+        "test_C117_COMPOUND_FORMATION_INQUIRY.py"
+      ],
+      "note": "C133/C137 actual tests import incumbent A20 which loads test helper temporal_method_candidate.py; exact candidate helper staged in neutral alongside tests; production imports otherwise installed union site-packages"
+    },
+    "native_selected": {
+      "passed": 48,
+      "subtests_passed": 28,
+      "failed": 0,
+      "rc": 0,
+      "wall_seconds": 7.83
+    },
+    "import_check": {
+      "modules": 28,
+      "version": "0.0.109",
+      "rc": 0
+    },
+    "union_verify": "positive 640 Python+27 data=667 and wheel 671 PASS; negative missing file/record/extra/changed refused; restored positive PASS"
+  },
+  "repairs": [
+    {
+      "target": "B08_ECONOMY_FIXTURE.py (B137 generated nominal fixture)",
+      "defect": "nominal generated domains were not propagated to _query target_domains; basis query stayed binary and Study_basis state was BASIS_HELD__NO_POSITIVE_COMPOSITION for the authored actual B137 test",
+      "repair": "for generated_domains only, set src[target_domains]=response_domains before _query; binary behavior unchanged",
+      "after_blob": "67f986de1708e0d7afc0b4b6544b3568f965f50a",
+      "actual": "B137 test alone 2 passed 14.46s; full source 1345 passed; installed selected 15 passed"
+    }
+  ],
+  "d_local_economy": {
+    "d96": "rc0; 1800 nested + 400 projection hash comparisons; 16 full hashes over 17408 rules median 1.028767->0.548541s (local controlled)",
+    "d99": "rc0; 1440 pairing + 240 oracles + 80 full C134 reads; 5-cut composed C134->C136 193600 pair/660 chain/220 paths median incumbent .117777 vs D99 .042596 vs D99+D98 .097987s (host local)",
+    "d100": "rc0; 864 chain/budget, 144 oracles, 576 direct/288 index selections; D99+D100 adaptive small-group path tested"
+  },
+  "scope": "DETACHED_SOURCE_AND_SCRATCH_UNION_ONLY__NO_NATIVE_REF_WRITE__NO_ORIGINAL_SOURCE_OR_ACTOR_RIGHT"
+}

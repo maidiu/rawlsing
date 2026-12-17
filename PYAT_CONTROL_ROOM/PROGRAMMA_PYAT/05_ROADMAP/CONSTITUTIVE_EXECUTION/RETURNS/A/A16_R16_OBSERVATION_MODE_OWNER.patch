@@ -1,0 +1,96 @@
+--- a/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/relational_context.py
++++ b/data/ddm_build_copy/recovery_integration/semantic_relation_R1_through_Job3/R1_20260825/PRE_MAIN_RECONCILIATION_R1/PROJECT_INHERITANCE_R1/CAMPAIGNS/N028_FIELD_FORGE/HISTORICAL_VISION_SOURCE_LEDGER_20261122/EXTERNAL_STRUCTURAL_EVIDENCE/relational_context.py
+@@ -792,7 +792,7 @@
+ 
+ def develop_social_concept(session, *, inquiries, seed, initial_concept,
+                            discovery_authority, authority_registry, root_rule, child_rule,
+-                           query_budget, interpret, revise, develop):
++                           query_budget, interpret, revise, develop, observation_diagnostics=False):
+     """R16: conceptual development across distinct catalog-issued joints.
+ 
+     The caller supplies a finite menu of sourcefree candidate questions and
+@@ -815,6 +815,8 @@
+             or type(query_budget) is not int or query_budget < 1
+             or not all(callable(fn) for fn in (interpret,revise,develop))):
+         raise ValueError("explicit inquiry menu, seed, concept, positive budget and callbacks required")
++    if type(observation_diagnostics) is not bool:
++        raise ValueError("explicit Boolean observation diagnostics option required")
+     # Snapshot only caller metadata and immutable typed query handles.
+     menu = {}
+     signatures = set()
+@@ -840,6 +842,10 @@
+             raise ValueError("invalid inner discovery budget or support")
+         menu[key] = spec
+ 
++    source_mode = session.stats().get("inquiry_source_mode", "DYNAMIC_VERIFIED_SOURCEFREE_I03")
++    retained_mode = source_mode in ("RETAINED_SOURCEFREE_ONLY__NO_NEW_I03",
++                                    "SELECTED_RETAINED_SOURCEFREE_ONLY__NO_NEW_I03")
++
+     def seal(kind, payload):
+         digest = semantic_hash(payload)
+         return ExactRef(kind,"urn:rawlsing:ff:r16:"+kind.lower()+":"+digest,digest)
+@@ -855,9 +861,13 @@
+                 "min_position_n":spec["min_position_n"]}
+ 
+     manifest_rows=[manifest(k,menu[k]) for k in sorted(menu)]
+-    determinant=seal("FF_CONCEPT_INQUIRY_DETERMINANT",{
+-        "menu":manifest_rows,"seed":seed,"initial_concept":initial_concept,
+-        "policy":"R16_CATALOG_MENU_LOCAL_EVIDENCE_ONLY"})
++    determinant_material={"menu":manifest_rows,"seed":seed,"initial_concept":initial_concept,
++        "policy":"R16_CATALOG_MENU_LOCAL_EVIDENCE_ONLY"}
++    if retained_mode:
++        determinant_material["inquiry_source_mode"]=source_mode
++    if observation_diagnostics:
++        determinant_material["observation_diagnostics"]="S04_TYPED_AGGREGATE_ONLY"
++    determinant=seal("FF_CONCEPT_INQUIRY_DETERMINANT",determinant_material)
+     cap=discovery_authority.candidate_universe_definition
+     generation_cap=cap["maximum_generation"]
+     frontier_cap=cap["maximum_frontier_size"]
+@@ -932,6 +942,20 @@
+                 "axis_meanings":{str(a):v for a,v in menu[k]["axis_meanings"].items()}}
+                 for k in available],
+             scope="SOURCE_LOCAL_CONCEPTUAL_COMPARISON_ONLY__NO_POOLED_ESTIMAND")
++        # Do not expose member digests, individual refs, or inferred causes.
++        # The exact observation receipt stays upstream; these aggregate
++        # diagnostics are descriptive and cannot imply a frame or nonresponse model.
++        diagnostics=None
++        if observation_diagnostics:
++            obs=result.observation_scope.material()
++            keys=("state","original_producer_state","i03_risk_member_extent_n",
++                  "i03_known_true_condition_n","i03_resolved_joint_n",
++                  "unserved_resolved_n_if_held","condition_membership_unknown_n",
++                  "observed_route_and_nonresponse_cause","source_frame_population_n")
++            diagnostics={k:deepcopy(obs[k]) for k in keys}
++            view["evidence"]["observation_diagnostics"]=deepcopy(diagnostics)
++        if retained_mode:
++            view["inquiry_source_mode"]=source_mode
+         development=deepcopy(develop(deepcopy(view)))
+         if (type(development) is not dict or set(development)!=
+                 {"concept","rival","disposition","reason","measurement_question","next_inquiry"}
+@@ -954,6 +978,10 @@
+                 "local_discovery":local,"cohort_comparisons":comparisons,
+                 "development":development,"next_inquiry_limit":limit,
+                 "interpretation_grade":"PROVISIONAL_CONCEPT_HYPOTHESIS_NOT_SOURCE_MEANING_OR_TRUTH"}
++        if diagnostics is not None:
++            record["observation_diagnostics"]=diagnostics
++        if retained_mode:
++            record["inquiry_source_mode"]=source_mode
+         records[u.unit_ref.key]=record
+         sealed=seal("FF_CONCEPT_INQUIRY_RESULT",record)
+         children=() if next_key is None or limit else (unit(next_key,u,sealed),)
+@@ -969,7 +997,7 @@
+     current()
+     completed=[records[v.unit.unit_ref.key] for v in search.checkpoint.visits]
+     pending={selected[r.key] for r in search.unvisited_unit_refs}
+-    return {"grade":"INTERNAL_SOURCEFREE_CONCEPT_DEVELOPMENT__NO_SOURCE_OR_WORLD_ISSUANCE",
++    final={"grade":"INTERNAL_SOURCEFREE_CONCEPT_DEVELOPMENT__NO_SOURCE_OR_WORLD_ISSUANCE",
+             "initial_concept":initial_concept,"concept":completed[-1]["development"]["concept"],
+             "records":completed,"menu":manifest_rows,"determinant_ref":determinant.as_dict(),
+             "search_ref":search.result_ref.as_dict(),"checkpoint":search.checkpoint.as_dict(),
+@@ -978,3 +1006,6 @@
+                           for k in sorted(menu) if k not in workspaces],
+             "global_negative_claim":False,"semantic_truth_effect":False,
+             "actor_v3_effect":False,"pooled_joint":None}
++    if retained_mode:
++        final["inquiry_source_mode"]=source_mode
++    return final

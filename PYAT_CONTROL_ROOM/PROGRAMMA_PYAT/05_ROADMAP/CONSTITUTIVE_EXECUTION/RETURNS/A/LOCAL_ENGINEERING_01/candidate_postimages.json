@@ -1,0 +1,200 @@
+{
+  "a91_candidate_code": "90aa440748aae20fc6f7e0eed96fd8057022c249",
+  "a91_manifest_blob": "225908e0515c01a3bf663a1b1bc4f98898d7eb99",
+  "a92_author_code_commit": "983c283f3a2f37ff8a35ba208463c2b97f53366f",
+  "a92_manifest_blob": "f2d1e12c0b9f166c64465421a4654fa37492aeea",
+  "branch": "agent/pyat-cei-local-engineering-20261215-r1",
+  "changed": [
+    {
+      "a91_blob": "62ec26984792f1d95dd38c33039ca35c484515a2",
+      "a92_blob": "e8f4778b2f815ace6ecadb0f75586d2cdb385ff8",
+      "a92_bytes": 14492,
+      "a92_sha256": "2a56c73734b2fc350a64caedb1af12c3338fe897d2b5040bcb33604ecef338ef",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "C102_COHORT_DISTRIBUTION.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "225908e0515c01a3bf663a1b1bc4f98898d7eb99",
+      "a92_blob": "f2d1e12c0b9f166c64465421a4654fa37492aeea",
+      "a92_bytes": 40686,
+      "a92_sha256": "2beabd6354c838e1ca754878b20458555630ba4a1891e5b46939423d7ca1c52c",
+      "native_overlay_a91_operation": null,
+      "native_overlay_expected_native": null,
+      "path": "CEI_EFFECTIVE_SOURCE.json",
+      "proposed_native_operation": "TEST_ONLY_NOT_NATIVE_PINNED",
+      "status": "M"
+    },
+    {
+      "a91_blob": "c99aa0ff4c97db0fed3654fd7bf443e912fdfae2",
+      "a92_blob": "4a85f1306017d07e7de08c340273a60dfa889fc5",
+      "a92_bytes": 13600,
+      "a92_sha256": "3d4477ccb5d0f212da3653820acf2fc6202d6397cdc7539ef54ee01982dd5e24",
+      "native_overlay_a91_operation": null,
+      "native_overlay_expected_native": null,
+      "path": "README.md",
+      "proposed_native_operation": "TEST_ONLY_NOT_NATIVE_PINNED",
+      "status": "M"
+    },
+    {
+      "a91_blob": "1da7d8f9d92f05b4a53ce16d1710686e222d7cd1",
+      "a92_blob": "286013cdcf52f6e38692e3fee2bb549a56f612d9",
+      "a92_bytes": 14226,
+      "a92_sha256": "700fde09ec17a4834e62755fe3335cf9725cd1c68b3b179e63cacbfc6180e61d",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "native_priority_readers.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "f4a22e2d3ea589364ce5b61163fc7e0a0c117a92",
+      "a92_blob": "af9451fda2c88b96a390db209496cfb064f38970",
+      "a92_bytes": 3106,
+      "a92_sha256": "4a18fb3b767b82ea9aa68c011206dc068ec46db4bc027dc725077bbcd4d40838",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "pyproject.toml",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": null,
+      "a92_blob": "53e1ad8db150317344f5c5937464d45abfdd3d90",
+      "a92_bytes": 23,
+      "a92_sha256": "65e6856a27f9ade23ef94ce5d5dc606836a6b4b61e57dfc9a090731497724996",
+      "native_overlay_a91_operation": null,
+      "native_overlay_expected_native": null,
+      "path": "pytest.ini",
+      "proposed_native_operation": "TEST_ONLY_NOT_NATIVE_PINNED",
+      "status": "A"
+    },
+    {
+      "a91_blob": "46f313cc1b4e603d74c8b81539e700e69cb5d135",
+      "a92_blob": "6e9a8aa6de66d704688dd231ad34162eba20d8f5",
+      "a92_bytes": 3384,
+      "a92_sha256": "a75e7a8d99687d1447f4fa94bf6cea8d094649ff0414066e3116377d58ff5659",
+      "native_overlay_a91_operation": "PROPOSE_REPLACE_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": "2181b832d3c4376d4b9428e13f4354f273be8f32",
+      "path": "rawlsing_next/sourcefree_world/nonparent.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "074f5373ed28693aa75af44e28c8dff4c8bd46a0",
+      "a92_blob": "a7ef4e4bfb650943f2cd706473ac9fe1b05da164",
+      "a92_bytes": 16904,
+      "a92_sha256": "fdef306d0a8dee4d4c619b94f63830097690ba3144207ffc7b3cfe443d8703c5",
+      "native_overlay_a91_operation": "KEEP_IDENTICAL",
+      "native_overlay_expected_native": "074f5373ed28693aa75af44e28c8dff4c8bd46a0",
+      "path": "rawlsing_next/tests/test_universal_workload_custody.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "de921044f19a7ad31d4c5b49a390b6153f590933",
+      "a92_blob": "87ef8e68473304fdc342b7889a34c0dbcf46a873",
+      "a92_bytes": 67462,
+      "a92_sha256": "5eff2ca44cb9730bb544d27ef4e1d714e433211e087771dcbc9016630e3d9bdc",
+      "native_overlay_a91_operation": "KEEP_IDENTICAL",
+      "native_overlay_expected_native": "de921044f19a7ad31d4c5b49a390b6153f590933",
+      "path": "rawlsing_next/tests/test_universal_world_binding.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "4e64d8a4e6cac7a14de891a2fa0ce91dba15f03d",
+      "a92_blob": "e335697f32edc14b5ea72eb264dc2eed18cc13fb",
+      "a92_bytes": 13692,
+      "a92_sha256": "8809889365bb00cc8a4e485020876e44a2abe03a04f626e3225bc5b0bdea1cd7",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "run_candidate.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": null,
+      "a92_blob": "37a351130671c9fa73d2eeef680625802e9bb16f",
+      "a92_bytes": 5638,
+      "a92_sha256": "6ae1d8d7fb8fe8930396671b42ea87503ce7fdf9fd2412ca1306ae79e173c348",
+      "native_overlay_a91_operation": null,
+      "native_overlay_expected_native": null,
+      "path": "test_A93_PHYSICAL_RDS_PARQUET.py",
+      "proposed_native_operation": "TEST_ONLY_NOT_NATIVE_PINNED",
+      "status": "A"
+    },
+    {
+      "a91_blob": null,
+      "a92_blob": "d6571e319da454af5c77981dfd28c52da25930d5",
+      "a92_bytes": 7997,
+      "a92_sha256": "c924353078e21cede92d15e004bd9127b101d85d6c0a97cecd00c1a8907db6b7",
+      "native_overlay_a91_operation": null,
+      "native_overlay_expected_native": null,
+      "path": "test_C102_RETAINED_ACQUISITION.py",
+      "proposed_native_operation": "TEST_ONLY_NOT_NATIVE_PINNED",
+      "status": "A"
+    },
+    {
+      "a91_blob": "50800d6e3d713f52bf65885c19ced1e8893f938c",
+      "a92_blob": "692a39747bfc14fe7145a2654501e4efdaa6556e",
+      "a92_bytes": 4505,
+      "a92_sha256": "c13135fd3794682aba3af99aa617fd8e1bf593dbf5632963ff8dc6bed4c58fe2",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "test_C70_CONSTITUTIVE_RECIPIENT.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "f8af9e888caa46408bc44b455411e1dc55c813f8",
+      "a92_blob": "074c416c66dcaf0f8e8d2dda024fe269f3a7bdb5",
+      "a92_bytes": 3574,
+      "a92_sha256": "803efb3bf73e0a343afbcbef0fccfd3a734539d6a0afcddb911cdf82daf9b670",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "test_C82_HISTORICAL_RECIPIENT.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "94348f07a20e9c16dba583462ba82df22e8d3d89",
+      "a92_blob": "19a82f4b3006002f519170096960ee34b4b2f287",
+      "a92_bytes": 4881,
+      "a92_sha256": "731be50022a14fb47672de227f6a54aa1565bac9cb1b9475ca989dd12f63d7c7",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "test_C87_LINEAGE_RECIPIENT.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "86879be136adfcabc2e538a2f9dc73da11b8a65e",
+      "a92_blob": "5604969190cca9692bae87f93ca72b0fbcdabac3",
+      "a92_bytes": 4917,
+      "a92_sha256": "f81e332afd03c292e772d38f0c28d366f64191a45a5c43e28500025d942f33e0",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "test_C98_SITUATED_RETAINED_FAMILY.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    },
+    {
+      "a91_blob": "e698be2ad6123d8c80a6b38b59f8c90302cff640",
+      "a92_blob": "b183c1ccb97e43023f84614e62352cea93154566",
+      "a92_bytes": 11081,
+      "a92_sha256": "1df5825766de413f8a6dcdb290db9c0bdd047012d5e189306ff4215e0d63a13b",
+      "native_overlay_a91_operation": "PROPOSE_ADD_REQUIRES_OWNER_REVIEW",
+      "native_overlay_expected_native": null,
+      "path": "test_compound_profile_recipient.py",
+      "proposed_native_operation": "REPLACE",
+      "status": "M"
+    }
+  ],
+  "common_base_commit": "d43246ddca5709a5cedc7af9ff10e4a2e93f92c8",
+  "package_version": "0.0.92",
+  "pinned_file_count": 437,
+  "pr": "https://github.com/maidiu/rawlsing/pull/1528"
+}

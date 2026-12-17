@@ -1,0 +1,64 @@
+{
+  "a93_candidate_code": "983c283f3a2f37ff8a35ba208463c2b97f53366f",
+  "a93_manifest_blob": "f2d1e12c0b9f166c64465421a4654fa37492aeea",
+  "a94_candidate_commit": "54e4965c53292e8212855c716d4dc8fcdf51706f",
+  "a94_manifest_blob": "66977d01bff58aa0df929356b29037c0530b66ab",
+  "changed": [
+    {
+      "a93_blob": "e8f4778b2f815ace6ecadb0f75586d2cdb385ff8",
+      "a94_blob": "2e07357c9ffa906e2f668d591f9344f616760e44",
+      "bytes": 14567,
+      "path": "C102_COHORT_DISTRIBUTION.py",
+      "sha256": "1172898ce743096cfddcb100731ff8b54cc82b18dd1d5a096bf81aacc16b46e9",
+      "status": "M"
+    },
+    {
+      "a93_blob": "f2d1e12c0b9f166c64465421a4654fa37492aeea",
+      "a94_blob": "66977d01bff58aa0df929356b29037c0530b66ab",
+      "bytes": 40883,
+      "path": "CEI_EFFECTIVE_SOURCE.json",
+      "sha256": "5230001c270417e800d5acd3967a77c413087c585573f7ea09b26e50db97357b",
+      "status": "M"
+    },
+    {
+      "a93_blob": "286013cdcf52f6e38692e3fee2bb549a56f612d9",
+      "a94_blob": "a9b739c448f100f460ccd57142fcab0525842210",
+      "bytes": 15212,
+      "path": "native_priority_readers.py",
+      "sha256": "42128cccf5970a55efc946d496a00a0cae4ead2669f1ada85fe41eeba2f7d98b",
+      "status": "M"
+    },
+    {
+      "a93_blob": "af9451fda2c88b96a390db209496cfb064f38970",
+      "a94_blob": "8fa4337e4febfbda5c0a2fb526360582bc7add41",
+      "bytes": 3106,
+      "path": "pyproject.toml",
+      "sha256": "975dd1e5098607411187908bdeb39cfcc640d16271778191555b0284a3a85f62",
+      "status": "M"
+    },
+    {
+      "a93_blob": null,
+      "a94_blob": "261d01104abb0c57552d74c58d4ad1b8837d4691",
+      "bytes": 3414,
+      "path": "test_A94_LEXICAL_ALIGNMENT_ADVERSARIES.py",
+      "sha256": "029c12e01b67d9b2714dd19e6a6b618496794d6565495a114a1e94374d481788",
+      "status": "A"
+    },
+    {
+      "a93_blob": "d6571e319da454af5c77981dfd28c52da25930d5",
+      "a94_blob": "2d3adf5e4cf4c128768628cd247d4226d0901812",
+      "bytes": 11637,
+      "path": "test_C102_RETAINED_ACQUISITION.py",
+      "sha256": "3f0e05d80374c656198b458157fc3ffbf3f5206f5c5fff8a04c8162b9696d375",
+      "status": "M"
+    },
+    {
+      "a93_blob": "56059627d16a24c9a9bbb8896e1e1323395c4e01",
+      "a94_blob": "055e2262acd28f71f3239c755a2f6ed2d120e2ef",
+      "bytes": 6839,
+      "path": "test_C65_NATIVE_PRIORITY_BYTES.py",
+      "sha256": "3d1dedad64b03667a53eb2f3bf8902a2351fe90f5a04c79b6990160a6399fcab",
+      "status": "M"
+    }
+  ]
+}

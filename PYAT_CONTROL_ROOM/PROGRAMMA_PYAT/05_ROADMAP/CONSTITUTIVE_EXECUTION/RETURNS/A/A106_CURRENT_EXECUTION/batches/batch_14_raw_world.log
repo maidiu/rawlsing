@@ -1,0 +1,203 @@
+....EEE.........E.                                                       [100%]
+==================================== ERRORS ====================================
+_________ ERROR at setup of test_r06_actual_j42_n9_n10w_e04_two_fields _________
+
+    @pytest.fixture(scope="module")
+    def j42_receipts():
+>       return _run_j42_build()
+               ^^^^^^^^^^^^^^^^
+
+rawlsing_next/tests/test_universal_world_binding.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/tests/test_universal_world_binding.py:260: in _run_j42_build
+    repo, git_dir = _j42_git_source()
+                    ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _j42_git_source():
+        """Resolve the exact historical fixture from a real checkout or Git dir.
+    
+        A temporary official-install copy has no .git history, so the reproducible
+        entrypoint passes PYAT_R42_GIT_REPO pointing at the authenticated checkout
+        that contains the pinned commit. The fixture itself is never copied into
+        the candidate source tree and no invented substitute is used.
+        """
+        candidates = [os.environ.get("PYAT_R42_GIT_REPO"), str(REPO_ROOT)]
+        for candidate in candidates:
+            if not candidate:
+                continue
+            probe = subprocess.run(
+                ["git", "-C", str(candidate), "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if probe.returncode != 0 or not probe.stdout.strip():
+                continue
+            repo = Path(probe.stdout.strip())
+            present = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-e", J42_COMMIT + "^{commit}"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if present.returncode != 0:
+                continue
+            git_dir = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+                capture_output=True, text=True, timeout=60, check=True,
+            ).stdout.strip()
+            return repo, Path(git_dir)
+>       raise AssertionError(
+            "J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a "
+            "checkout containing commit " + J42_COMMIT)
+E       AssertionError: J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a checkout containing commit f53cb0d2bce52640268c844c398bbd8007d28edc
+
+rawlsing_next/tests/test_universal_world_binding.py:252: AssertionError
+__________ ERROR at setup of test_r06_actual_j42_cold_process_replay ___________
+
+    @pytest.fixture(scope="module")
+    def j42_receipts():
+>       return _run_j42_build()
+               ^^^^^^^^^^^^^^^^
+
+rawlsing_next/tests/test_universal_world_binding.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/tests/test_universal_world_binding.py:260: in _run_j42_build
+    repo, git_dir = _j42_git_source()
+                    ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _j42_git_source():
+        """Resolve the exact historical fixture from a real checkout or Git dir.
+    
+        A temporary official-install copy has no .git history, so the reproducible
+        entrypoint passes PYAT_R42_GIT_REPO pointing at the authenticated checkout
+        that contains the pinned commit. The fixture itself is never copied into
+        the candidate source tree and no invented substitute is used.
+        """
+        candidates = [os.environ.get("PYAT_R42_GIT_REPO"), str(REPO_ROOT)]
+        for candidate in candidates:
+            if not candidate:
+                continue
+            probe = subprocess.run(
+                ["git", "-C", str(candidate), "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if probe.returncode != 0 or not probe.stdout.strip():
+                continue
+            repo = Path(probe.stdout.strip())
+            present = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-e", J42_COMMIT + "^{commit}"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if present.returncode != 0:
+                continue
+            git_dir = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+                capture_output=True, text=True, timeout=60, check=True,
+            ).stdout.strip()
+            return repo, Path(git_dir)
+>       raise AssertionError(
+            "J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a "
+            "checkout containing commit " + J42_COMMIT)
+E       AssertionError: J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a checkout containing commit f53cb0d2bce52640268c844c398bbd8007d28edc
+
+rawlsing_next/tests/test_universal_world_binding.py:252: AssertionError
+___ ERROR at setup of test_r06_actual_j42_separation_controls_refuse_restore ___
+
+    @pytest.fixture(scope="module")
+    def j42_receipts():
+>       return _run_j42_build()
+               ^^^^^^^^^^^^^^^^
+
+rawlsing_next/tests/test_universal_world_binding.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/tests/test_universal_world_binding.py:260: in _run_j42_build
+    repo, git_dir = _j42_git_source()
+                    ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _j42_git_source():
+        """Resolve the exact historical fixture from a real checkout or Git dir.
+    
+        A temporary official-install copy has no .git history, so the reproducible
+        entrypoint passes PYAT_R42_GIT_REPO pointing at the authenticated checkout
+        that contains the pinned commit. The fixture itself is never copied into
+        the candidate source tree and no invented substitute is used.
+        """
+        candidates = [os.environ.get("PYAT_R42_GIT_REPO"), str(REPO_ROOT)]
+        for candidate in candidates:
+            if not candidate:
+                continue
+            probe = subprocess.run(
+                ["git", "-C", str(candidate), "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if probe.returncode != 0 or not probe.stdout.strip():
+                continue
+            repo = Path(probe.stdout.strip())
+            present = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-e", J42_COMMIT + "^{commit}"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if present.returncode != 0:
+                continue
+            git_dir = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+                capture_output=True, text=True, timeout=60, check=True,
+            ).stdout.strip()
+            return repo, Path(git_dir)
+>       raise AssertionError(
+            "J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a "
+            "checkout containing commit " + J42_COMMIT)
+E       AssertionError: J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a checkout containing commit f53cb0d2bce52640268c844c398bbd8007d28edc
+
+rawlsing_next/tests/test_universal_world_binding.py:252: AssertionError
+_ ERROR at setup of test_r06r4_context_authority_is_held_in_all_public_wrappers _
+
+    @pytest.fixture(scope="module")
+    def j42_receipts():
+>       return _run_j42_build()
+               ^^^^^^^^^^^^^^^^
+
+rawlsing_next/tests/test_universal_world_binding.py:296: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+rawlsing_next/tests/test_universal_world_binding.py:260: in _run_j42_build
+    repo, git_dir = _j42_git_source()
+                    ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def _j42_git_source():
+        """Resolve the exact historical fixture from a real checkout or Git dir.
+    
+        A temporary official-install copy has no .git history, so the reproducible
+        entrypoint passes PYAT_R42_GIT_REPO pointing at the authenticated checkout
+        that contains the pinned commit. The fixture itself is never copied into
+        the candidate source tree and no invented substitute is used.
+        """
+        candidates = [os.environ.get("PYAT_R42_GIT_REPO"), str(REPO_ROOT)]
+        for candidate in candidates:
+            if not candidate:
+                continue
+            probe = subprocess.run(
+                ["git", "-C", str(candidate), "rev-parse", "--show-toplevel"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if probe.returncode != 0 or not probe.stdout.strip():
+                continue
+            repo = Path(probe.stdout.strip())
+            present = subprocess.run(
+                ["git", "-C", str(repo), "cat-file", "-e", J42_COMMIT + "^{commit}"],
+                capture_output=True, text=True, timeout=60,
+            )
+            if present.returncode != 0:
+                continue
+            git_dir = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "--absolute-git-dir"],
+                capture_output=True, text=True, timeout=60, check=True,
+            ).stdout.strip()
+            return repo, Path(git_dir)
+>       raise AssertionError(
+            "J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a "
+            "checkout containing commit " + J42_COMMIT)
+E       AssertionError: J42 historical fixture unavailable: set PYAT_R42_GIT_REPO to a checkout containing commit f53cb0d2bce52640268c844c398bbd8007d28edc
+
+rawlsing_next/tests/test_universal_world_binding.py:252: AssertionError
+14 passed, 4 errors in 86.05s (0:01:26)
