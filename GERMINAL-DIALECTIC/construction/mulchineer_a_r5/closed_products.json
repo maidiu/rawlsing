@@ -1,0 +1,135 @@
+{
+  "scope": "Closed semantic products constructed by the investigating model from actual staged material. Neither contains variables, a future question, or a future scene. The division into actual formative context and produced relation is a selected abstraction of the actual receipt, not a whole-person representation. R4 reply was actually settled but the semantic differentiation below is the investigator's present construction on that product, not retroactive attribution of actor state.",
+  "simple": {
+    "id": "cup-closed",
+    "origin": {
+      "r3Commit": "37207ace33a2ea638b2cba7f1a9425c1150299c2",
+      "own": "When you let the repaired object go, what, if anything, of the repair remains for you?",
+      "independentReply": "I remember the hand without needing to keep what it repaired.",
+      "earlierAccessibleStatement": "I keep the broken cup because it remembers the hand that repaired it.",
+      "actualOwnReprise": "publication of the own question beside the independently published reply"
+    },
+    "terms": {
+      "remember": {
+        "label": "remembrance of the person who repaired the cup"
+      },
+      "keep": {
+        "label": "keeping the repaired cup"
+      }
+    },
+    "contact": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "term": "remember"
+          },
+          {
+            "term": "keep"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "term": "keep"
+          }
+        ]
+      }
+    ],
+    "product": {
+      "op": "without",
+      "args": [
+        {
+          "op": "continue",
+          "args": [
+            {
+              "term": "remember"
+            }
+          ]
+        },
+        {
+          "term": "keep"
+        }
+      ]
+    }
+  },
+  "differentiated": {
+    "id": "swifts-closed",
+    "origin": {
+      "own": "Can the neighbours' shared watching of the swifts continue without opening the courtyard at noon?",
+      "reply": "Neighbours can still hear the swifts from the street, but they no longer gather to watch them together in the courtyard. That gathering must wait until nesting ends.",
+      "receipt": "R4 actual independently settled publication at 6f27ff1ef0fdfbaf02e2b0ab35b0504688306f12"
+    },
+    "terms": {
+      "watch": {
+        "label": "neighbours' shared watching of the swifts"
+      },
+      "opening": {
+        "label": "opening the courtyard at noon"
+      },
+      "encounter": {
+        "label": "sensory encounter with the birds"
+      },
+      "streetHearing": {
+        "label": "hearing the swifts from the street"
+      },
+      "together": {
+        "label": "neighbours gathering in the courtyard to watch the birds together"
+      }
+    },
+    "contact": [
+      {
+        "op": "mediated_by",
+        "args": [
+          {
+            "term": "watch"
+          },
+          {
+            "term": "opening"
+          }
+        ]
+      },
+      {
+        "op": "unavailable",
+        "args": [
+          {
+            "term": "opening"
+          }
+        ]
+      }
+    ],
+    "product": {
+      "op": "differentiated_under_loss",
+      "args": [
+        {
+          "term": "watch"
+        },
+        {
+          "term": "opening"
+        },
+        {
+          "op": "continues_through",
+          "args": [
+            {
+              "term": "encounter"
+            },
+            {
+              "term": "streetHearing"
+            }
+          ]
+        },
+        {
+          "op": "blocked",
+          "args": [
+            {
+              "term": "together"
+            }
+          ]
+        }
+      ]
+    },
+    "substance": "The received answer did not affirm the survival of the original unified activity. Hearing the birds can occur through a different medium, while the actual joint gathering cannot occur until conditions change. Sensory encounter and gathering are now distinguishable in the received material. Hearing is not equivalent to shared watching. This semantic differentiation is the investigator's interpretation, not the groundskeeper's exhaustive ontology or an acquired preference for either part."
+  }
+}
