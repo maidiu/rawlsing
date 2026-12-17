@@ -48,7 +48,7 @@ The world has its own last settled act, clock, accumulated physical work, decayi
 
 ## 5. Actual execution (author, deterministic JS)
 
-`germ.js` is the exact function used for this execution, with an executable Node wrapper and verification; `result.json` preserves all rows. Run `node germ.js > replay.json` and compare JSON. The author executed both the function and explicit checks twice in the tool's JavaScript runtime; no independent Node run, CI or scientific verification claimed. The first exploratory run had unequal receipt marginals. I changed the training phase signs/initial last act to obtain the stricter matched court rather than treating that first result as proof of relational constitution.
+`germ.js` is the exact function used for this execution, with an executable Node wrapper and verification; `result.json` preserves all rows. Run `node germ.js > replay.json` and compare JSON. The author executed the function twice and the explicit checks once, and compared the two serialized results in the tool's JavaScript runtime; no independent Node run, CI or scientific verification claimed. The first exploratory run had unequal receipt marginals. I changed the training phase signs/initial last act to obtain the stricter matched court rather than treating that first result as proof of relational constitution.
 
 ### Same individual and pairwise marginals, different whole conjunction
 
