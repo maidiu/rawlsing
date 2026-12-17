@@ -4,6 +4,7 @@ from itertools import product
 from types import SimpleNamespace as N
 import pytest
 from B125_SEMANTIC_ORIGINATION import compile_rivals,digest
+import B125_SEMANTIC_ORIGINATION
 from B147_FROZEN_CONCEPTS import active_packet
 from C157_CONCEPTUAL_FORMATION_CONTEXT import recompile,conceptual_context,GRADE
 from C67_MATERIAL_DISCOVERY import DiscoveryHold
@@ -47,6 +48,7 @@ def test_current_diagnostic_not_historical_payload_and_additive_read(monkeypatch
     frozen=active_packet([historical],compiled['rivals'],DOMAINS,SIGNALS)
     assert frozen==compiled
     cut=dict(cut='old',domains=DOMAINS);old=N(cut=cut,calls=0,panels={})
+    monkeypatch.setattr(B125_SEMANTIC_ORIGINATION,'read_cut',lambda study: study.cut)
     before=conceptual_context(old,cut,frozen)
     assert before['diagnostics'][0]['status']=='UNMEASURED_CONCEPT_DIAGNOSTIC_JOINT'
     # Generated count cells: P depends on X even inside the same concept.
