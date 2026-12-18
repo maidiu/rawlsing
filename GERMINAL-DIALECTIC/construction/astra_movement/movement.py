@@ -21,7 +21,7 @@ def attempt(w, who, peer, v, u):
                 returned_to_peer=w.germs[peer].receipts[w.tick].else_return is not None)
 
 
-def run(data, proposal):
+def run(data, proposal, *, onward=None):
     def view(name, *lines):
         v = data[name]
         return View(tuple(v['x']), tuple(v['y']), tuple(v['milieu']),
@@ -154,10 +154,10 @@ def run(data, proposal):
           and out['printing']['cost'] == 2 and out['prospective']['cut']['cost'] == 1,
           'material opening')
     out['sheets'] = w.press.events
-    return finish(w, view, proposal, out)
+    return finish(w, view, proposal, out, onward)
 
 
-def finish(w, view, proposal, out):
+def finish(w, view, proposal, out, onward):
     # A new line in the former rhythm. Only the current local packet may
     # supply the two operands of the proposed utterance.
     now = view('song', 'lift fast now')
@@ -204,6 +204,9 @@ def finish(w, view, proposal, out):
           and actual['answer'] == rival['answer'] and actual['line'] == rival['line'],
           'semantic consumer or rival')
     out['expression'] = dict(proposed=actual, unassisted=plain, generic=rival)
+
+    if onward:
+        out['continuation'] = onward(w, view)
 
     # Independent cold reduction of each actor from only local receipts
     # and the accepted cut at its original position. No learned snapshots.

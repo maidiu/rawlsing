@@ -1,0 +1,1071 @@
+{
+  "continuation": {
+    "dormant": {
+      "after": [
+        [
+          1,
+          2,
+          15
+        ],
+        [
+          4,
+          16
+        ]
+      ],
+      "at": 33,
+      "before": [
+        [
+          1,
+          2,
+          15
+        ],
+        [
+          4,
+          16
+        ]
+      ],
+      "displacement": null,
+      "independent": [
+        "call",
+        "hold",
+        "red",
+        "now",
+        "again"
+      ],
+      "made": null,
+      "received": null,
+      "seen": {
+        "1": [
+          "6"
+        ]
+      },
+      "stamina": 24,
+      "used": null
+    },
+    "echo": [
+      {
+        "after": [
+          [
+            0,
+            4,
+            8
+          ],
+          []
+        ],
+        "at": 29,
+        "before": [
+          [
+            0,
+            2,
+            8
+          ],
+          []
+        ],
+        "displacement": 2,
+        "independent": [
+          "set",
+          "aside"
+        ],
+        "made": [
+          "set",
+          "aside"
+        ],
+        "received": [
+          "set",
+          "aside"
+        ],
+        "seen": {},
+        "stamina": 30,
+        "used": null
+      },
+      {
+        "after": [
+          [
+            2,
+            8,
+            14
+          ],
+          []
+        ],
+        "at": 30,
+        "before": [
+          [
+            2,
+            5,
+            14
+          ],
+          []
+        ],
+        "displacement": 3,
+        "independent": [
+          "make",
+          "room"
+        ],
+        "made": [
+          "make",
+          "room"
+        ],
+        "received": [
+          "make",
+          "room"
+        ],
+        "seen": {},
+        "stamina": 28,
+        "used": null
+      },
+      {
+        "after": [
+          [
+            6,
+            8,
+            10
+          ],
+          []
+        ],
+        "at": 31,
+        "before": [
+          [
+            6,
+            4,
+            10
+          ],
+          []
+        ],
+        "displacement": 4,
+        "independent": [
+          "one",
+          "breath"
+        ],
+        "made": [
+          "one",
+          "breath"
+        ],
+        "received": [
+          "one",
+          "breath"
+        ],
+        "seen": {},
+        "stamina": 26,
+        "used": null
+      }
+    ],
+    "final": {
+      "after": [
+        [],
+        [
+          11,
+          11
+        ]
+      ],
+      "at": 35,
+      "before": [
+        [],
+        [
+          2,
+          20
+        ]
+      ],
+      "displacement": 9,
+      "independent": [
+        "yellow"
+      ],
+      "made": [
+        "blue"
+      ],
+      "received": [
+        "yellow"
+      ],
+      "seen": {
+        "1": [
+          "9"
+        ]
+      },
+      "stamina": 18,
+      "used": [
+        "blue",
+        "yellow"
+      ]
+    },
+    "first": {
+      "after": [
+        [
+          1,
+          8,
+          15
+        ],
+        [
+          10,
+          10
+        ]
+      ],
+      "at": 33,
+      "before": [
+        [
+          1,
+          2,
+          15
+        ],
+        [
+          4,
+          16
+        ]
+      ],
+      "displacement": 6,
+      "independent": [
+        "call",
+        "hold",
+        "red",
+        "now",
+        "again"
+      ],
+      "made": [
+        "call",
+        "lift",
+        "slowly",
+        "again"
+      ],
+      "received": [
+        "call",
+        "hold",
+        "red",
+        "now",
+        "again"
+      ],
+      "seen": {
+        "1": [
+          "6"
+        ]
+      },
+      "stamina": 22,
+      "used": [
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "call",
+        "hold",
+        "red",
+        "now",
+        "again"
+      ]
+    },
+    "first_cut": {
+      "after": "63691a3208043b350b3a10ad594b24372f0db6adfc80b982f6ed0073db668487",
+      "before": "5b69aef56691a724b4723c499e4fafe4da0a4c646650082e09db1cadb6ca5722",
+      "cut": [
+        {
+          "after": [
+            [
+              1,
+              2,
+              15
+            ],
+            [
+              4,
+              16
+            ]
+          ],
+          "at": 33,
+          "before": [
+            [
+              1,
+              2,
+              15
+            ],
+            [
+              4,
+              16
+            ]
+          ],
+          "displacement": null,
+          "independent": [
+            "call",
+            "hold",
+            "red",
+            "now",
+            "again"
+          ],
+          "made": null,
+          "received": null,
+          "seen": {},
+          "stamina": 24,
+          "used": null
+        },
+        {
+          "after": [
+            [
+              3,
+              12,
+              11
+            ],
+            [
+              17,
+              7
+            ]
+          ],
+          "at": 34,
+          "before": [
+            [
+              3,
+              12,
+              11
+            ],
+            [
+              17,
+              7
+            ]
+          ],
+          "displacement": null,
+          "independent": [
+            "hold",
+            "blue",
+            "now"
+          ],
+          "made": null,
+          "received": null,
+          "seen": {},
+          "stamina": 24,
+          "used": null
+        },
+        {
+          "after": [
+            [],
+            [
+              2,
+              20
+            ]
+          ],
+          "at": 35,
+          "before": [
+            [],
+            [
+              2,
+              20
+            ]
+          ],
+          "displacement": null,
+          "independent": [
+            "yellow"
+          ],
+          "made": null,
+          "received": null,
+          "seen": {},
+          "stamina": 24,
+          "used": null
+        }
+      ],
+      "cut_after": "111b5e30b73f19e57790cf5f39cb3fc08581753ddf635671cc6aedf7bf438142",
+      "restored_after": "63691a3208043b350b3a10ad594b24372f0db6adfc80b982f6ed0073db668487",
+      "whole": [
+        {
+          "after": [
+            [
+              1,
+              8,
+              15
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          "at": 33,
+          "before": [
+            [
+              1,
+              2,
+              15
+            ],
+            [
+              4,
+              16
+            ]
+          ],
+          "displacement": 6,
+          "independent": [
+            "call",
+            "hold",
+            "red",
+            "now",
+            "again"
+          ],
+          "made": [
+            "call",
+            "lift",
+            "slowly",
+            "again"
+          ],
+          "received": [
+            "call",
+            "hold",
+            "red",
+            "now",
+            "again"
+          ],
+          "seen": {
+            "1": [
+              "6"
+            ]
+          },
+          "stamina": 22,
+          "used": [
+            "call",
+            "lift",
+            "slowly",
+            "again",
+            "call",
+            "hold",
+            "red",
+            "now",
+            "again"
+          ]
+        },
+        {
+          "after": [
+            [
+              3,
+              7,
+              11
+            ],
+            [
+              12,
+              12
+            ]
+          ],
+          "at": 34,
+          "before": [
+            [
+              3,
+              12,
+              11
+            ],
+            [
+              17,
+              7
+            ]
+          ],
+          "displacement": -5,
+          "independent": [
+            "hold",
+            "blue",
+            "now"
+          ],
+          "made": [
+            "hold",
+            "red",
+            "now"
+          ],
+          "received": [
+            "hold",
+            "blue",
+            "now"
+          ],
+          "seen": {
+            "1": [
+              "-5"
+            ]
+          },
+          "stamina": 20,
+          "used": [
+            "hold",
+            "red",
+            "now",
+            "hold",
+            "blue",
+            "now"
+          ]
+        },
+        {
+          "after": [
+            [],
+            [
+              11,
+              11
+            ]
+          ],
+          "at": 35,
+          "before": [
+            [],
+            [
+              2,
+              20
+            ]
+          ],
+          "displacement": 9,
+          "independent": [
+            "yellow"
+          ],
+          "made": [
+            "blue"
+          ],
+          "received": [
+            "yellow"
+          ],
+          "seen": {
+            "1": [
+              "9"
+            ]
+          },
+          "stamina": 18,
+          "used": [
+            "blue",
+            "yellow"
+          ]
+        }
+      ]
+    },
+    "guides": [
+      {
+        "after": [
+          [
+            0,
+            4,
+            8
+          ],
+          []
+        ],
+        "at": 29,
+        "before": [
+          [
+            0,
+            2,
+            8
+          ],
+          []
+        ],
+        "displacement": 2,
+        "independent": [
+          "make",
+          "room"
+        ],
+        "made": [
+          "set",
+          "aside"
+        ],
+        "received": [
+          "make",
+          "room"
+        ],
+        "seen": {},
+        "stamina": 30,
+        "used": [
+          "set",
+          "aside",
+          "make",
+          "room"
+        ]
+      },
+      {
+        "after": [
+          [
+            2,
+            8,
+            14
+          ],
+          []
+        ],
+        "at": 30,
+        "before": [
+          [
+            2,
+            5,
+            14
+          ],
+          []
+        ],
+        "displacement": 3,
+        "independent": [
+          "one",
+          "breath"
+        ],
+        "made": [
+          "make",
+          "room"
+        ],
+        "received": [
+          "one",
+          "breath"
+        ],
+        "seen": {},
+        "stamina": 28,
+        "used": [
+          "make",
+          "room",
+          "one",
+          "breath"
+        ]
+      },
+      {
+        "after": [
+          [
+            6,
+            8,
+            10
+          ],
+          []
+        ],
+        "at": 31,
+        "before": [
+          [
+            6,
+            4,
+            10
+          ],
+          []
+        ],
+        "displacement": 4,
+        "independent": [
+          "set",
+          "aside"
+        ],
+        "made": [
+          "one",
+          "breath"
+        ],
+        "received": [
+          "set",
+          "aside"
+        ],
+        "seen": {},
+        "stamina": 26,
+        "used": [
+          "one",
+          "breath",
+          "set",
+          "aside"
+        ]
+      }
+    ],
+    "last": {
+      "after": [
+        [
+          2,
+          6,
+          10
+        ],
+        []
+      ],
+      "at": 32,
+      "before": [
+        [
+          2,
+          4,
+          10
+        ],
+        []
+      ],
+      "displacement": 2,
+      "independent": [
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ],
+      "made": [
+        "send",
+        "everything",
+        "sooner",
+        "through"
+      ],
+      "received": [
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ],
+      "seen": {
+        "1": [
+          "2"
+        ]
+      },
+      "stamina": 24,
+      "used": [
+        "send",
+        "everything",
+        "sooner",
+        "through",
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ]
+    },
+    "later": [
+      {
+        "channel": 0,
+        "coefficients": [
+          "1/2",
+          "-1",
+          "1/2",
+          "0"
+        ],
+        "maker": 1,
+        "sources": [
+          29,
+          30,
+          31,
+          32,
+          33,
+          34
+        ]
+      },
+      {
+        "channel": 1,
+        "coefficients": [
+          "-1/2",
+          "1/2",
+          "0"
+        ],
+        "maker": 1,
+        "sources": [
+          33,
+          34
+        ]
+      }
+    ],
+    "learned": [
+      {
+        "channel": 0,
+        "coefficients": [
+          "1/2",
+          "-1",
+          "1/2",
+          "0"
+        ],
+        "maker": 1,
+        "sources": [
+          29,
+          30,
+          31
+        ]
+      }
+    ],
+    "matched_last": {
+      "after": [
+        [
+          2,
+          6,
+          10
+        ],
+        []
+      ],
+      "at": 32,
+      "before": [
+        [
+          2,
+          4,
+          10
+        ],
+        []
+      ],
+      "displacement": 2,
+      "independent": [
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ],
+      "made": [
+        "send",
+        "everything",
+        "sooner",
+        "through"
+      ],
+      "received": [
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ],
+      "seen": {},
+      "stamina": 24,
+      "used": [
+        "send",
+        "everything",
+        "sooner",
+        "through",
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ]
+    },
+    "second": {
+      "after": [
+        [
+          3,
+          7,
+          11
+        ],
+        [
+          12,
+          12
+        ]
+      ],
+      "at": 34,
+      "before": [
+        [
+          3,
+          12,
+          11
+        ],
+        [
+          17,
+          7
+        ]
+      ],
+      "displacement": -5,
+      "independent": [
+        "hold",
+        "blue",
+        "now"
+      ],
+      "made": [
+        "hold",
+        "red",
+        "now"
+      ],
+      "received": [
+        "hold",
+        "blue",
+        "now"
+      ],
+      "seen": {
+        "1": [
+          "-5"
+        ]
+      },
+      "stamina": 20,
+      "used": [
+        "hold",
+        "red",
+        "now",
+        "hold",
+        "blue",
+        "now"
+      ]
+    },
+    "second_cut": {
+      "after": "63691a3208043b350b3a10ad594b24372f0db6adfc80b982f6ed0073db668487",
+      "before": "8f0b1b62e66d93e3a128ddf84228d4212de7c5430bf461b0456a5490e6903921",
+      "cut": {
+        "after": [
+          [],
+          [
+            2,
+            20
+          ]
+        ],
+        "at": 35,
+        "before": [
+          [],
+          [
+            2,
+            20
+          ]
+        ],
+        "displacement": null,
+        "independent": [
+          "yellow"
+        ],
+        "made": null,
+        "received": null,
+        "seen": {},
+        "stamina": 20,
+        "used": null
+      },
+      "cut_after": "f0a025e73db074a787b4a438fc05b5463a1b4cdaa4b093aaca9409bb0423c8f1",
+      "restored_after": "63691a3208043b350b3a10ad594b24372f0db6adfc80b982f6ed0073db668487",
+      "whole": {
+        "after": [
+          [],
+          [
+            11,
+            11
+          ]
+        ],
+        "at": 35,
+        "before": [
+          [],
+          [
+            2,
+            20
+          ]
+        ],
+        "displacement": 9,
+        "independent": [
+          "yellow"
+        ],
+        "made": [
+          "blue"
+        ],
+        "received": [
+          "yellow"
+        ],
+        "seen": {
+          "1": [
+            "9"
+          ]
+        },
+        "stamina": 18,
+        "used": [
+          "blue",
+          "yellow"
+        ]
+      }
+    },
+    "still_last": {
+      "after": [
+        [
+          2,
+          6,
+          10
+        ],
+        []
+      ],
+      "at": 32,
+      "before": [
+        [
+          2,
+          4,
+          10
+        ],
+        []
+      ],
+      "displacement": 2,
+      "independent": [
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ],
+      "made": [
+        "send",
+        "everything",
+        "sooner",
+        "through"
+      ],
+      "received": [
+        "send",
+        "call",
+        "lift",
+        "slowly",
+        "again",
+        "through"
+      ],
+      "seen": {
+        "1": [
+          "2"
+        ]
+      },
+      "stamina": 24,
+      "used": null
+    },
+    "unanswered": {
+      "after": [
+        [],
+        [
+          11,
+          11
+        ]
+      ],
+      "at": 35,
+      "before": [
+        [],
+        [
+          2,
+          20
+        ]
+      ],
+      "displacement": 9,
+      "independent": null,
+      "made": [
+        "blue"
+      ],
+      "received": null,
+      "seen": {
+        "1": [
+          "9"
+        ]
+      },
+      "stamina": 19,
+      "used": null
+    },
+    "unformed": {
+      "after": [
+        [
+          1,
+          2,
+          15
+        ],
+        [
+          4,
+          16
+        ]
+      ],
+      "at": 33,
+      "before": [
+        [
+          1,
+          2,
+          15
+        ],
+        [
+          4,
+          16
+        ]
+      ],
+      "displacement": null,
+      "independent": [
+        "call",
+        "hold",
+        "red",
+        "now",
+        "again"
+      ],
+      "made": null,
+      "received": null,
+      "seen": {},
+      "stamina": 24,
+      "used": null
+    }
+  },
+  "final": "63691a3208043b350b3a10ad594b24372f0db6adfc80b982f6ed0073db668487",
+  "prior": "c4e7059f5e31b85439026168c28bc5ea4ff451db7e842767d5d0b15aa361046c",
+  "replay": {
+    "Jad": {
+      "cold": "848c42a0f2938416b6b75ca164df4e7fc3b2b2ac58670d4823f35e5f96c41fb2",
+      "live": "848c42a0f2938416b6b75ca164df4e7fc3b2b2ac58670d4823f35e5f96c41fb2",
+      "source": "fa900fab54aa49fe280ae7163816580949414cf7d0fbc728f96678b84291cf17"
+    },
+    "Noor": {
+      "cold": "d2225960cc9d4c05afcfb2c92f69c009f751f45abbd83e5f21eec0b0d6543654",
+      "live": "d2225960cc9d4c05afcfb2c92f69c009f751f45abbd83e5f21eec0b0d6543654",
+      "source": "33a7d775973151d01c5553887cf6f80476ea19c74ba3e45391f4862c437c8fc9"
+    },
+    "Rana": {
+      "cold": "476ce9c9da2f785470173f4cef8b3b881e163597254e799d841a64e6f7c632a9",
+      "live": "476ce9c9da2f785470173f4cef8b3b881e163597254e799d841a64e6f7c632a9",
+      "source": "562b1503308189cf0f77e8ab2b99a54e6bd3578c90f56401a352cb0499419835"
+    },
+    "Salma": {
+      "cold": "e91f3353ec8e59e67ec1cf9d59d5f31800a53af6718e5efb8fc1e020bcd1e13a",
+      "live": "e91f3353ec8e59e67ec1cf9d59d5f31800a53af6718e5efb8fc1e020bcd1e13a",
+      "source": "c02242d47648038a97a76bd56f65c19a38638e18839ee91460ee81144e931bea"
+    }
+  }
+}

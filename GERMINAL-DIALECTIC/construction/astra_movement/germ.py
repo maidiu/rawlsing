@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from astra_germ.germ import Person, Piece, flow
+from relation import Relation
 
 Words = tuple[str, ...]
 Track = tuple[int, ...]
@@ -73,6 +74,17 @@ class Receipt:
     recoil: int = 0
 
 
+@dataclass(frozen=True)
+class Field(View):
+    """Simultaneous raw sensory arrays. An empty array is out of reach."""
+    samples: tuple[Track, ...] = ()
+
+
+@dataclass(frozen=True)
+class Impression(Receipt):
+    after: tuple[Track, ...] = ()
+
+
 @dataclass
 class Gate:
     cause: int
@@ -91,10 +103,16 @@ class Center:
     gates: list[Gate] = field(default_factory=list)
     work: Person = field(default_factory=Person)
     bonds: dict[str, list[int]] = field(default_factory=dict)
+    relations: dict[tuple[int, int], Relation] = field(default_factory=dict)
 
     def state(self):
-        return dict(span=self.span, members=self.members, gates=[asdict(g) for g in self.gates],
-                    work=self.work.snapshot(), bonds=self.bonds)
+        active = [dict(maker=m, channel=j, **rel.state())
+                  for (m, j), rel in sorted(self.relations.items())]
+        state = dict(span=self.span, members=self.members, gates=[asdict(g) for g in self.gates],
+                     work=self.work.snapshot(), bonds=self.bonds)
+        if active:
+            state['relations'] = active
+        return state
 
 
 def common(a, b):
@@ -141,28 +159,61 @@ class Germ:
             raw = event['view']
             v = View(tuple(raw['x']), tuple(raw['y']), tuple(raw['milieu']),
                      tuple(map(tuple, raw['lines'])), raw['thread'])
+            if 'samples' in raw:
+                v = Field(**vars(v), samples=tuple(map(tuple, raw['samples'])))
+
             def act(key):
                 a = event[key]
                 return a and Act(a['delta'], tuple(a['words']), tuple(a['via']),
                                  a['maker'], a['origin'])
-            g.receive(Receipt(event['ref'], v, act('own_act'), act('else_return'),
-                              tuple(event['body_shift']), act('resumed'), event['recoil']))
+            r = Receipt(event['ref'], v, act('own_act'), act('else_return'),
+                        tuple(event['body_shift']), act('resumed'), event['recoil'])
+            if 'after' in event:
+                r = Impression(**vars(r), after=tuple(map(tuple, event['after'])))
+            g.receive(r)
         return g
 
+    def _differences(self, c, v):
+        for (maker, channel), rel in c.relations.items():
+            if (channel < len(v.samples) and maker <= len(c.work.forms)
+                    and c.work.forms[maker-1].varied):
+                distance = rel.distance(v.samples[channel])
+                if distance is not None:
+                    yield distance
+
     def _routes(self, v):
-        # A closed entrance can evoke its own movement. Never unpack the
-        # underlying positive acts, forms or marks to decide that question.
         for k, c in self.centers.items():
-            if common(c.span, v.shape) == c.span:
-                gate = next((g for g in reversed(c.gates) if g.closes(v)), None)
-                yield k, gate
+            gate = next((g for g in reversed(c.gates) if g.closes(v)), None)
+            guided = bool(v.unit and common(c.span, v.shape) == c.span)
+            # Even a closed channel can call up a recoil from its raw cue.
+            # Do not recover a positive relation through a closed entrance.
+            if gate:
+                if guided:
+                    yield k, gate, ()
+                continue
+            pull = tuple(self._differences(c, v)) if isinstance(v, Field) else ()
+            if guided or pull:
+                yield k, None, pull
+
+    def differences(self, v):
+        return {k: tuple(map(str, pull)) for k, gate, pull in self._routes(v) if pull}
 
     def register(self, v):
-        return tuple(k for k, gate in self._routes(v) if gate is None)
+        return tuple(k for k, gate, _ in self._routes(v) if gate is None)
+
+    def _operands(self, v, k):
+        if v.lines or not isinstance(v, Field) or not self.receipts:
+            return v.lines
+        # Only the last still-carried transformation can supply its own
+        # material. Use what passed through my work, never the other's intent.
+        last = self.receipts[next(reversed(self.receipts))]
+        if last.resumed and k in last.resumed.via and k in self.register(last.view):
+            return last.else_return.words, last.own_act.words
+        return ()
 
     def move(self, v):
         routes = list(self._routes(v))
-        deviations = [self.receipts[g.cause] for _, g in routes if g]
+        deviations = [self.receipts[g.cause] for _, g, _ in routes if g]
         if deviations:
             d = deviations[-1]
             return Act(d.recoil * v.unit // d.view.unit, via=(d.ref,), origin='deviation')
@@ -170,21 +221,30 @@ class Germ:
             return None
         # Ambiguity is possible, including within a single shared relation.
         alternatives = set()
-        for k, _ in routes:
+        for k, _, pull in routes:
+            if pull:
+                if any(d.denominator != 1 for d in pull):
+                    return None
+                alternatives.update(map(int, pull))
+                continue
             c = self.centers[k]
             for ref in c.members:
                 r = self.receipts[ref]
-                alternatives.add(r.own_act.delta * v.unit // r.view.unit)
-        if len(alternatives) != 1:
+                if r.view.unit and common(c.span, r.view.shape) == c.span:
+                    alternatives.add(r.own_act.delta * v.unit // r.view.unit)
+        if len(alternatives) != 1 or 0 in alternatives:
             return None
         products = set()
-        if len(v.lines) == 2:
-            for k, _ in routes:
-                p = self.centers[k].work.prepare(*map(Piece, v.lines))
+        for k, _, _ in routes:
+            lines = self._operands(v, k)
+            if len(lines) == 2:
+                p = self.centers[k].work.prepare(*map(Piece, lines))
                 if p.result:
                     products.add((p.result.words, p.result.maker))
                 elif p.state != 'unformed':
                     return None
+        if not v.unit and not products:
+            return None
         if len(products) > 1:
             return None
         words, maker = next(iter(products), (v.lines[0] if v.lines else (), 0))
@@ -201,19 +261,19 @@ class Germ:
             self.seeds.remove(i)
 
     def receive(self, r: Receipt):
-        if r.ref in self.receipts or not r.view.unit:
+        if r.ref in self.receipts or not (r.view.unit or isinstance(r, Impression)):
             raise ValueError('duplicate or motionless input')
         self.version += 1
         self.receipts[r.ref] = r
         v = r.view
         routes = list(self._routes(v))
         engaged = r.own_act and r.else_return and r.resumed
-        if not routes and engaged and not r.recoil:
+        if not routes and engaged and not r.recoil and v.unit:
             self._link(r)
             if not self.register(v):
                 self.seeds.append(r.ref)
             return
-        for k, gate in routes:
+        for k, gate, _ in routes:
             c = self.centers[k]
             if gate:
                 # A new differentiating circumstance can arrive without
@@ -241,6 +301,11 @@ class Germ:
             own, back, again = r.own_act, r.else_return, r.resumed
             if len(v.lines) == 2 and flow(own.words, back.words, again.words):
                 c.work.carry(*map(Piece, v.lines), own.words, back.words, again.words)
+            if isinstance(r, Impression) and k in again.via and again.maker:
+                for j, (before, after) in enumerate(zip(v.samples, r.after)):
+                    if before and len(before) == len(after) and before != after:
+                        rel = c.relations.setdefault((again.maker, j), Relation())
+                        rel.include(self.receipts, r.ref, j)
             # A distinct contribution entered the actual second exertion.
             # Preserve which opening and whose perceptible channel did it.
             if (v.thread and own.maker and back.words and back.words != own.words
@@ -254,11 +319,12 @@ class Germ:
             for k in self.register(v):
                 if k not in own.via:
                     continue
-                for i, line in enumerate(v.lines):
+                lines = self._operands(v, k)
+                for i, line in enumerate(lines):
                     for j in range(len(line)-len(own.words)+1):
                         if line[j:j+len(own.words)] != own.words:
                             continue
-                        variant = list(v.lines)
+                        variant = list(lines)
                         variant[i] = line[:j] + back.words + line[j+len(own.words):]
                         p = self.centers[k].work.prepare(*map(Piece, variant))
                         if p.result and p.result.maker == own.maker and p.result.words == back.words:

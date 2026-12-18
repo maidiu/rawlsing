@@ -1,6 +1,6 @@
 """Material settlement. A stroke costs one beat even when nobody answers."""
 from dataclasses import asdict, dataclass, replace
-from germ import Act, Germ, Receipt, View, sign
+from germ import Act, Field, Germ, Impression, Receipt, Track, View, sign
 from press import Press
 
 
@@ -15,7 +15,7 @@ class Body:
     sensing: bool = True
 
     def sense(self, view):
-        if not self.access or not self.sensing or not view.unit:
+        if not self.access or not self.sensing or not (view.unit or isinstance(view, Field)):
             return None
         return view if self.stage else replace(view, lines=())
 
@@ -29,6 +29,34 @@ class Body:
 def visible(act):
     # No local derivation, private origin or acquired maker crosses the channel.
     return Act(act.delta, act.words, origin='external') if act else None
+
+
+@dataclass
+class Carriage:
+    """A sliding screen and opposed clappers on a shaft. Either can be absent."""
+    edges: Track = ()
+    taps: Track = ()
+
+    def expose(self, v):
+        return Field(**vars(v), samples=(self.edges, self.taps))
+
+    def turn(self, d):
+        if self.edges:
+            left, slit, right = self.edges
+            self.edges = left, slit+d, right
+        if self.taps:
+            a, b = self.taps
+            self.taps = a+d, b-d
+        return self.edges, self.taps
+
+    def passes(self):
+        if self.edges:
+            left, slit, right = self.edges
+            if slit-left != right-slit:
+                return False
+        if self.taps:
+            return self.taps[0] == self.taps[1]
+        return bool(self.edges)
 
 
 class World:
@@ -58,12 +86,12 @@ class World:
         if view is None:
             return None
         act = self.germs[a].move(view)
-        if act is None and not body.stage and not self.germs[a].register(view):
+        if act is None and view.unit and not body.stage and not self.germs[a].register(view):
             # Early spontaneous movement relative to the local moving surface.
             act = Act(body.stride * view.unit, origin='basal')
         return body.exert(act)
 
-    def _land(self, e, a, v, own, incoming, load=0, join=False):
+    def _land(self, e, a, v, own, incoming, load=0, join=False, after=None):
         body = self.bodies[a]
         e['acts'][a] = asdict(own) if own else None
         before = body.strain
@@ -84,17 +112,27 @@ class World:
                 own.delta, back.words, origin='carry')
             resumed = body.exert(carry)
         r = Receipt(self.tick, v, own, back, (before, peak, body.strain), resumed, recoil)
+        if after is not None:
+            r = Impression(**vars(r), after=after)
         self.germs[a].receive(r)
         e['received'][a] = r.ref
 
-    def pair(self, a, b, left, right, load=0):
+    def pair(self, a, b, left, right, load=0, *, carriage=None):
         """Concurrent contact. Both strokes are committed before either return."""
         e = self._start('pair', a, b)
+        if carriage is not None:
+            left = carriage.expose(left)
         e.update(left=asdict(left), right=asdict(right), load=load)
         v, u = self.bodies[a].sense(left), self.bodies[b].sense(right)
         x, y = self._try(a, v), self._try(b, u)
-        self._land(e, a, v, x, y, load)
-        self._land(e, b, u, y, x)
+        after, passes = None, True
+        if carriage is not None:
+            after = carriage.turn(x.delta if x else 0)
+            passes = carriage.passes()
+            e.update(after=after, passes=passes)
+        self._land(e, a, v, x, y if passes else None, load,
+                   join=carriage is not None, after=after)
+        self._land(e, b, u, y, x if passes else None, join=carriage is not None)
         return x, y
 
     def reach(self, a, b, left, right):
@@ -136,8 +174,10 @@ class World:
                 x = replace(x, words=words, origin=origin, maker=0)
             elif generic is not None and x is None:
                 x = self.bodies[a].exert(Act(v.unit, words, origin=origin))
-        u = self.bodies[b].sense(replace(right, thread=self.bodies[a].stamp, lines=right.lines[:1]+(x.words,))) \
-            if x and x.words else None
+        u = None
+        if x and x.words:
+            u = self.bodies[b].sense(replace(right, thread=self.bodies[a].stamp,
+                                            lines=right.lines[:1]+(x.words,)))
         y = self._try(b, u)
         self._land(e, a, v, x, y, join=True)
         self._land(e, b, u, y, x)

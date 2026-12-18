@@ -97,3 +97,62 @@ fixture data, generic fork runner and receipt generation. The construction
 and both replays run locally without a provider. Reported OpenCode step
 costs for this pass sum to 0.088419318, including partial sessions,
 excluding unreported usage and the principal author. No billing claim.
+
+## Continued · how a means becomes perceptible
+
+```sh
+python3 -B continuation.py
+python3 -B -O continuation.py
+```
+
+[Continue the same four histories](continuation.py) at 29, after the old
+semantic turn. [The new receipt](continuation.json) records the actual
+displacements, the independent activity on the other side, what got
+through, what entered a further operation, both cuts and cold reconstruction.
+The earlier evidence is unchanged.
+
+In the old build the engineer specified what constituted a resemblance.
+Here the object of perception can be a relation the person has helped
+produce. As Salma and Noor work through a movable screen, Salma can sometimes
+put Noor's contribution in place of her own and work the changed material
+again. That change of activity is a boundary in the movement. The screen
+positions there vary. What, if anything, has Salma repeatedly brought about?
+
+[Relation](relation.py) finds an affine difference D from raw samples.
+For each such exercise, D(before) is the displacement Salma traversed and
+D(after) is zero at the transition to further work. No solution, competing
+solutions or unvaried motion provide no new usable discrimination.
+The zero is a hypothesis about where this particular movement ends.
+The actor gets neither the [physical transmission rule](world.py) nor a
+success score. At 31 the learned reading is half the sum of the outer
+positions minus the middle one. In the echo history all the same words
+circulate, with the same motions and physical openings. There is no new
+substitution and no corresponding reading.
+
+**Why move at all?** At 32 change only “wait” to “call” on the unused
+comparison strip. Salma makes the same line, hears the same reply and
+expends the same effort. In one history the reply can occupy the place
+of her part. In the other, the extra overlap defeats that substitution.
+At 33 both discriminate a six-unit opening. Only the former has a further
+operation under way. The newly juxtaposed parts furnish the next operands.
+Salma makes “call lift slowly again” without being handed a line or a
+familiar movement. No incoming contribution is known at commitment.
+
+At 33–34 her strokes of +6 and −5 also move a pair of clappers. Their
+formerly incidental difference becomes legible through that work. At 35
+only the second signal remains. She makes “blue” and spends a stroke
+of +9 even if Noor cannot answer. Cutting the first relation prevents
+acquiring the second. Cutting the second leaves the earlier work intact.
+Each exact restoration recovers the full poststate.
+
+This is a bounded account of solicitation. It grants raw channels,
+affine induction, variation in the copy, one encounter of carry and
+the elementary power of resuming work. An incidental regularity can
+be mistaken for a material dependency. Echoes can matter in human life
+where this route ignores them. No general theory of enduring desire,
+historical power or human recognition follows from the fit.
+
+Both continuation commands give
+`39974128cbed0a1288fc6ec9f342f56d24e916e10b52eaa66dd0bad77f0daa2b`.
+No runtime inference. The additional Flash job only generated the receipt
+and ran both replays (reported step cost 0.001719114).
