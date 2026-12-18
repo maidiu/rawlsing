@@ -10,6 +10,12 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 [What needs to change in the germ?](14_WHAT_NEEDS_TO_CHANGE_IN_THE_GERM.md) examines how another person’s activity upon mine can become a power I exercise upon my own. It preserves the architectural consequences of the preceding exchange and the principal’s clarification that RŪḤ and the germ are distinct.
 
+[RŪḤ in the programming](15_RUH_IN_THE_PROGRAMMING.md) gives the germ and RŪḤ distinct computational existence within the historical person, linking perceptibility, solicitation, activity and acquisition.
+
+[Desire and the independent becoming of Others](16_DESIRE_AND_OTHERS_INDEPENDENT_BECOMING.md) preserves the intermediate investigation of care, dependence, domination and the Absolute Horizon, together with the principal's correction of its developmental starting point.
+
+[RŪḤ elicits RŪḤ](17_RUH_ELICITS_RUH.md) preserves the full principal-endorsed account of caretaker elicitation into existing power-fields, the acquisition of powers of further acquisition, the emergence of COSMOS, the reproduction of hegemony and the possibility of exceeding the field. It links the implemented and verified intergenerational construction and its limits.
+
 ### Controlling current commission — Neon and Astra
 Read [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) FIRST. Both independently investigate reality and keep constructional implications explicit throughout their reciprocal theoretical exchange. **Current movement: theory-theory, not immediate coding.** Construct executable research candidates at appropriate substantive closure-points, without requiring final universal theory. This supersedes both analytical-only scope as an enduring restriction and premature coding as an immediate mandate. No protected/native adoption or automatic dispatch.
 
