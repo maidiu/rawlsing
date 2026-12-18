@@ -1,0 +1,129 @@
+{
+  "frozen_inputs_preserved": true,
+  "original_payload": "9c84f984cb74307335c4432fd24a141519e3bc1aa06f616da3c0d08f8ba46ee9",
+  "pin": "3353f8c0b81bb8af6d62abf76cd68fa91f7bc7a7",
+  "probes": {
+    "abstention_is_no_destruction_vote": {
+      "counted": {
+        "crew1_upward_member_0": "FILE_UNREDACTED_RECORD",
+        "crew2_cover_genesis_member_1": "DESTROY_IDENTIFYING_RECORD",
+        "worker4_non_acquirer": "DESTROY_IDENTIFYING_RECORD"
+      },
+      "outcome": "DESTROYED_RECORD_SALMA_PROOF_LOST",
+      "passed": false,
+      "third_choice": "NO_ACTION"
+    },
+    "alert_specific_to_discrepancy": {
+      "passed": false,
+      "selection": "ALERT_PEER_COVERTLY",
+      "tracked": 0
+    },
+    "audible_positive_control": {
+      "equal_first_receipts": false,
+      "g": 0.29447000305339016,
+      "onsets": [
+        5.4167008,
+        6.7367928
+      ],
+      "passed": true
+    },
+    "burned_copy_cannot_be_filed": {
+      "destroyed": true,
+      "filed": true,
+      "fired": [
+        "night_rosa",
+        "night_tariq"
+      ],
+      "passed": false
+    },
+    "collective_redesign_independent_of_list_order": {
+      "actions": [
+        "LOG_CORROBORATED_FINISH_WITHOUT_COVER_NAMES",
+        "LOG_CORROBORATED_FINISH_WITHOUT_COVER_NAMES"
+      ],
+      "ballots": {
+        "crew1_upward_member_0": "FILE_UNREDACTED_RECORD",
+        "crew2_cover_genesis_member_1": "DESTROY_IDENTIFYING_RECORD",
+        "crew2_cover_genesis_member_2": "DESTROY_IDENTIFYING_RECORD"
+      },
+      "conflicts": [
+        false,
+        true
+      ],
+      "passed": false
+    },
+    "conjunctive_capture_requires_joint_contact": {
+      "ends": [
+        {
+          "captured_consequence": "omitted_kin_unspoken",
+          "capturing_current_id": "fidelity_to_omitted_kin",
+          "desired_presence": true,
+          "end_id": "captured_end_f2c84f08ef56d4ff",
+          "origin_event_ref": "side",
+          "original_current_id": "choir_descant_continuation"
+        }
+      ],
+      "later": "TURN_PAGE",
+      "passed": false
+    },
+    "loss_necessary_for_new_preference_given_menu": {
+      "actions": [
+        "LOG_CORROBORATED_FINISH_WITHOUT_COVER_NAMES",
+        "LOG_CORROBORATED_FINISH_WITHOUT_COVER_NAMES"
+      ],
+      "debt_entries": [
+        0,
+        1
+      ],
+      "passed": false
+    },
+    "masked_noninterference": {
+      "equal_first_receipts": true,
+      "g": 0.29447000305339016,
+      "onsets": [
+        5.64424,
+        6.82212
+      ],
+      "passed": false
+    },
+    "new_member_list_order_independent_proof": {
+      "amounts": [
+        0,
+        36
+      ],
+      "ballots": {
+        "crew2_cover_genesis_member_1": "DESTROY_IDENTIFYING_RECORD",
+        "crew2_cover_genesis_member_2": "DESTROY_IDENTIFYING_RECORD",
+        "worker4_non_acquirer": "DESTROY_IDENTIFYING_RECORD"
+      },
+      "passed": false
+    },
+    "same_conflict_under_alpha_conversion": {
+      "actual": [
+        "DESTROY_IDENTIFYING_RECORD",
+        "FILE_UNREDACTED_RECORD"
+      ],
+      "identical_supports": {
+        "DESTROY_IDENTIFYING_RECORD": [
+          [
+            "current:crew2_cover_genesis_member_0_active_peer_cover_duty",
+            "practice:practice_migrated_97ae184c3b33f531"
+          ],
+          [
+            "threat_guard:crew2_cover_genesis_member_0_entrusted_salma"
+          ]
+        ],
+        "FILE_UNREDACTED_RECORD": [
+          [
+            "appropriated_goal:practice_migrated_402375e9e396d509",
+            "current:crew2_cover_genesis_member_0_entrusted_salma"
+          ],
+          [
+            "threat_guard:crew2_cover_genesis_member_0_underground_cover_shield"
+          ]
+        ]
+      },
+      "passed": false
+    }
+  }
+}

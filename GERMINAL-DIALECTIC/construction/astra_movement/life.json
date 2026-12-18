@@ -1,0 +1,43 @@
+{
+  "brass": {
+    "x": [1, 3, 5, 3, 1],
+    "y": [0, 2, 0, -2, -4],
+    "milieu": ["brass"]
+  },
+  "linen": {
+    "x": [3, 5, 7, 5, 3, 5],
+    "y": [-1, 1, -1, -3, -5, -7],
+    "milieu": ["linen"]
+  },
+  "distant": {
+    "x": [0, 2, 4, 2, 0],
+    "y": [3, 5, 3, 1, -1],
+    "milieu": ["brass", "across"]
+  },
+  "play": {
+    "x": [10, 13, 16, 13, 10, 13],
+    "y": [-8, -6, -8, -10, -12, -14],
+    "milieu": ["play"]
+  },
+  "song": {
+    "x": [68, 65, 63, 65, 69],
+    "y": [64, 61, 63, 65, 69],
+    "milieu": ["song"]
+  },
+  "print": {
+    "x": [-20, -16, -12, -16, -20, -24],
+    "y": [7, 10, 7, 4, 1, 4],
+    "milieu": ["print"]
+  },
+  "broken": {
+    "x": [50, 53, 57, 62, 68],
+    "y": [80, 77, 73, 68, 62],
+    "milieu": ["song"]
+  },
+  "lessons": [
+    ["Place red bricks along the low wall now", "Place blue bricks along the low wall now", "red"],
+    ["Now press two small bricks onto the base", "Now press three large bricks onto the base", "two small"],
+    ["Carefully line up three tiny round bricks here", "Carefully line up four tall square bricks here", "three tiny round"],
+    ["Then gently push the very small pale red bricks", "Then gently push the slightly larger dark blue bricks", "very small pale red"]
+  ]
+}

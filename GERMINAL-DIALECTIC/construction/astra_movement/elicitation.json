@@ -1,0 +1,1025 @@
+{
+  "continuation": {
+    "acts": [
+      [
+        [
+          "high",
+          "la",
+          "ti",
+          "so",
+          "low"
+        ],
+        [
+          "hm"
+        ]
+      ],
+      [
+        [
+          "hm",
+          "la",
+          "ti",
+          "so",
+          "hm"
+        ],
+        null
+      ],
+      [
+        null,
+        [
+          "la"
+        ]
+      ],
+      [
+        [
+          "la",
+          "la",
+          "ti",
+          "so",
+          "la"
+        ],
+        null
+      ],
+      [
+        null,
+        [
+          "la",
+          "ti"
+        ]
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        [
+          "la"
+        ]
+      ],
+      [
+        [
+          "la",
+          "la",
+          "ti",
+          "so",
+          "la"
+        ],
+        null
+      ],
+      [
+        null,
+        [
+          "la",
+          "ti",
+          "so"
+        ]
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        [
+          "zu"
+        ]
+      ],
+      [
+        [
+          "zu",
+          "la",
+          "ti",
+          "so",
+          "zu"
+        ],
+        null
+      ],
+      [
+        null,
+        [
+          "la"
+        ]
+      ],
+      [
+        [
+          "la",
+          "la",
+          "ti",
+          "so",
+          "la"
+        ],
+        null
+      ]
+    ],
+    "answer": {
+      "after": "accd23618db110fa32b6524c7b459785fb1bd22f6dc5885ee7c2ce65ec296032",
+      "before": "61b0b6030ebea6bf2b10b8fa1ad5cb3161ebedbc60d5ea156933a7a4b40b8aee",
+      "cut": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "cut_after": "754b702d66419158a23213433a836647cc1d49a50f4659ce6fe654abca9d6d90",
+      "restored_after": "accd23618db110fa32b6524c7b459785fb1bd22f6dc5885ee7c2ce65ec296032",
+      "whole": [
+        [
+          [
+            "la",
+            "la",
+            "ti",
+            "so",
+            "la"
+          ],
+          null
+        ],
+        [
+          null,
+          [
+            "la",
+            "ti",
+            "so"
+          ]
+        ]
+      ]
+    },
+    "continuous": [
+      [
+        [
+          "la",
+          "ti",
+          "la",
+          "ti",
+          "so",
+          "la",
+          "ti"
+        ],
+        null
+      ],
+      [
+        null,
+        [
+          "la",
+          "ti",
+          "so"
+        ]
+      ]
+    ],
+    "earlier": {
+      "after": "12a5d658bbe49102c559b846f92060af5a84eee49ee830391cba9b78e41b3bc1",
+      "before": "de0490b22bd19c90ac6d5a563495fb2b56490540d77003ceed5433afe373e0ea",
+      "cut": [
+        [
+          null,
+          [
+            "hm"
+          ]
+        ],
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "cut_after": "c6cc8d11e7818139149adcffa3b1a31e3a30d19c40cadcbd9a103621df06c8c1",
+      "restored_after": "12a5d658bbe49102c559b846f92060af5a84eee49ee830391cba9b78e41b3bc1",
+      "whole": [
+        [
+          [
+            "high",
+            "la",
+            "ti",
+            "so",
+            "low"
+          ],
+          [
+            "hm"
+          ]
+        ],
+        [
+          [
+            "hm",
+            "la",
+            "ti",
+            "so",
+            "hm"
+          ],
+          null
+        ],
+        [
+          null,
+          [
+            "la"
+          ]
+        ]
+      ]
+    },
+    "first": 66,
+    "first_reach": {
+      "heard": [
+        "hm",
+        "la",
+        "ti",
+        "so",
+        "hm"
+      ],
+      "made": null,
+      "motion": {
+        "circuit": [],
+        "frame": [],
+        "reprise": 0,
+        "source": 66,
+        "target": [
+          "la",
+          "ti",
+          "so"
+        ]
+      },
+      "silent_state": "5f4f0aedc2c91fe3b9c3eff91a4fc60d5e6ccd19a15f460eb6220aeea745b8a3",
+      "ungained": true
+    },
+    "growth": {
+      "after": "accd23618db110fa32b6524c7b459785fb1bd22f6dc5885ee7c2ce65ec296032",
+      "before": "729ba283c7203db8f601b1bf1f343eda5af6328ffcee64ba50e3db4baa991310",
+      "cut": [
+        [
+          null,
+          [
+            "la",
+            "ti"
+          ]
+        ]
+      ],
+      "cut_after": "1043700dd3a818c389fe7fe7d7efbea35c1baf9c9bd73b3e667393e96135c33c",
+      "restored_after": "accd23618db110fa32b6524c7b459785fb1bd22f6dc5885ee7c2ce65ec296032",
+      "whole": [
+        [
+          null,
+          [
+            "la",
+            "ti",
+            "so"
+          ]
+        ]
+      ]
+    },
+    "initiation": {
+      "after": "accd23618db110fa32b6524c7b459785fb1bd22f6dc5885ee7c2ce65ec296032",
+      "before": "e34bc1a6b2d314afad75686e100d4f4a07d643c34ac27199ab4b3d27571da415",
+      "cut": [
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "cut_after": "e7ba8ae88dcb0a9164f50f4b7986c0172d41c13618402f41ea20f36b65079e6e",
+      "restored_after": "accd23618db110fa32b6524c7b459785fb1bd22f6dc5885ee7c2ce65ec296032",
+      "whole": [
+        [
+          null,
+          [
+            "la"
+          ]
+        ],
+        [
+          [
+            "la",
+            "la",
+            "ti",
+            "so",
+            "la"
+          ],
+          null
+        ],
+        [
+          null,
+          [
+            "la",
+            "ti",
+            "so"
+          ]
+        ]
+      ]
+    },
+    "listening": {
+      "adapted": [
+        [
+          [
+            "high",
+            "la",
+            "ti",
+            "so",
+            "low"
+          ],
+          [
+            "zu"
+          ]
+        ],
+        [
+          [
+            "zu",
+            "la",
+            "ti",
+            "so",
+            "zu"
+          ],
+          null
+        ],
+        [
+          null,
+          [
+            "la"
+          ]
+        ],
+        [
+          [
+            "la",
+            "la",
+            "ti",
+            "so",
+            "la"
+          ],
+          null
+        ],
+        [
+          null,
+          [
+            "la",
+            "ti"
+          ]
+        ],
+        [
+          null,
+          null
+        ],
+        [
+          null,
+          [
+            "la"
+          ]
+        ],
+        [
+          [
+            "la",
+            "la",
+            "ti",
+            "so",
+            "la"
+          ],
+          null
+        ],
+        [
+          null,
+          [
+            "la",
+            "ti",
+            "so"
+          ]
+        ],
+        [
+          null,
+          null
+        ]
+      ],
+      "aligned": {
+        "made": [
+          [
+            "hm"
+          ],
+          null,
+          [
+            "la"
+          ],
+          null,
+          [
+            "la",
+            "ti"
+          ],
+          null,
+          [
+            "la"
+          ],
+          null,
+          [
+            "la",
+            "ti",
+            "so"
+          ],
+          null
+        ],
+        "state": "8936ca411a060ce50b7c1b6d2d892dec72811150723e3d11c13db46e2dbf3b30"
+      },
+      "changed": {
+        "made": [
+          [
+            "zu"
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": "1fcfbc9181d58acbbd3036822bcf6ff7c5c269088f0e527044a9af20851c5efa"
+      },
+      "displaced": {
+        "made": [
+          [
+            "hm"
+          ],
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "state": "97981978537d39b78c18f2bfd73e67bfd9a35dc05fc54393457c073a2c82e022"
+      },
+      "live": "8936ca411a060ce50b7c1b6d2d892dec72811150723e3d11c13db46e2dbf3b30",
+      "tape": [
+        {},
+        {
+          "Salma": {
+            "delta": 3,
+            "maker": 0,
+            "origin": "external",
+            "via": [],
+            "words": [
+              "high",
+              "la",
+              "ti",
+              "so",
+              "low"
+            ]
+          }
+        },
+        {
+          "Salma": {
+            "delta": 3,
+            "maker": 0,
+            "origin": "external",
+            "via": [],
+            "words": [
+              "hm",
+              "la",
+              "ti",
+              "so",
+              "hm"
+            ]
+          }
+        },
+        {},
+        {
+          "Salma": {
+            "delta": 3,
+            "maker": 0,
+            "origin": "external",
+            "via": [],
+            "words": [
+              "la",
+              "la",
+              "ti",
+              "so",
+              "la"
+            ]
+          }
+        },
+        {},
+        {},
+        {},
+        {
+          "Salma": {
+            "delta": 3,
+            "maker": 0,
+            "origin": "external",
+            "via": [],
+            "words": [
+              "la",
+              "la",
+              "ti",
+              "so",
+              "la"
+            ]
+          }
+        },
+        {}
+      ]
+    },
+    "offering": {
+      "after": "12a5d658bbe49102c559b846f92060af5a84eee49ee830391cba9b78e41b3bc1",
+      "before": "de0490b22bd19c90ac6d5a563495fb2b56490540d77003ceed5433afe373e0ea",
+      "cut": {
+        "acts": [
+          [
+            [
+              "high",
+              "la",
+              "ti",
+              "so",
+              "low"
+            ],
+            [
+              "hm"
+            ]
+          ],
+          [
+            [
+              "la",
+              "ti",
+              "so"
+            ],
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ],
+        "heard": [
+          "hm"
+        ],
+        "motion": {
+          "circuit": [],
+          "frame": [],
+          "reprise": 0,
+          "source": 66,
+          "target": [
+            "la",
+            "ti",
+            "so"
+          ]
+        }
+      },
+      "cut_after": "0cbb11c2196bcfe94bc7106fffef7c348df7f3b92e23c5936276ce83a6d39dba",
+      "paths": [
+        [
+          [
+            "set",
+            "aside",
+            "make",
+            "room"
+          ],
+          [
+            "make",
+            "room",
+            "one",
+            "breath"
+          ],
+          [
+            "one",
+            "breath",
+            "set",
+            "aside"
+          ]
+        ],
+        [
+          [
+            "set",
+            "aside",
+            "make",
+            "room"
+          ],
+          [
+            "one",
+            "breath",
+            "set",
+            "aside"
+          ],
+          [
+            "make",
+            "room",
+            "one",
+            "breath"
+          ]
+        ]
+      ],
+      "reordered": {
+        "acts": [
+          [
+            [
+              "high",
+              "la",
+              "ti",
+              "so",
+              "low"
+            ],
+            [
+              "hm"
+            ]
+          ],
+          [
+            [
+              "la",
+              "ti",
+              "so"
+            ],
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ],
+        "heard": [
+          "hm"
+        ],
+        "motion": {
+          "circuit": [],
+          "frame": [],
+          "reprise": 0,
+          "source": 66,
+          "target": [
+            "la",
+            "ti",
+            "so"
+          ]
+        }
+      },
+      "restored_after": "12a5d658bbe49102c559b846f92060af5a84eee49ee830391cba9b78e41b3bc1",
+      "whole": {
+        "acts": [
+          [
+            [
+              "high",
+              "la",
+              "ti",
+              "so",
+              "low"
+            ],
+            [
+              "hm"
+            ]
+          ],
+          [
+            [
+              "hm",
+              "la",
+              "ti",
+              "so",
+              "hm"
+            ],
+            null
+          ],
+          [
+            null,
+            [
+              "la"
+            ]
+          ]
+        ],
+        "heard": [
+          "hm"
+        ],
+        "motion": {
+          "circuit": [
+            29,
+            30,
+            31
+          ],
+          "frame": [
+            "hm"
+          ],
+          "reprise": 0,
+          "source": 66,
+          "target": [
+            "la",
+            "ti",
+            "so"
+          ]
+        }
+      }
+    },
+    "passages": {
+      "Rima": {
+        "68": {
+          "edge": [
+            "hm"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 66,
+          "further": [
+            "la"
+          ],
+          "own": true
+        },
+        "70": {
+          "edge": [
+            "la"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 68,
+          "further": [
+            "la",
+            "ti"
+          ],
+          "own": true
+        },
+        "74": {
+          "edge": [
+            "la"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 72,
+          "further": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "own": true
+        },
+        "79": {
+          "edge": [
+            "zu"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 77,
+          "further": [
+            "la"
+          ],
+          "own": false
+        }
+      },
+      "Salma": {
+        "69": {
+          "edge": [
+            "hm"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 67,
+          "further": [
+            "la"
+          ],
+          "own": false
+        },
+        "71": {
+          "edge": [
+            "la"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 69,
+          "further": [
+            "la",
+            "ti"
+          ],
+          "own": false
+        },
+        "75": {
+          "edge": [
+            "la"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 73,
+          "further": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "own": false
+        }
+      },
+      "Sami": {
+        "78": {
+          "edge": [
+            "zu"
+          ],
+          "extent": [
+            "la",
+            "ti",
+            "so"
+          ],
+          "first": 76,
+          "further": [
+            "la"
+          ],
+          "own": true
+        }
+      }
+    },
+    "transport": {
+      "means": {
+        "after": "ef60c884b47aa403367275fa295abc73b9e16225905fb43fc6bd267db154d2ec",
+        "before": "88a478c7bda805d84fec111b410bcf94e4c80cad2cacde4e43a514f0c07a86d7",
+        "cut": {
+          "acts": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "motion": {
+            "circuit": [],
+            "frame": [
+              "zu"
+            ],
+            "reprise": 0,
+            "source": 74,
+            "target": [
+              "la",
+              "ti",
+              "so"
+            ]
+          }
+        },
+        "cut_after": "7d21269dff47ca5a755e52faaf7363bc953b68c0844d8590faff0a7a851e5942",
+        "restored_after": "ef60c884b47aa403367275fa295abc73b9e16225905fb43fc6bd267db154d2ec",
+        "whole": {
+          "acts": [
+            [
+              [
+                "zu",
+                "la",
+                "ti",
+                "so",
+                "zu"
+              ],
+              null
+            ],
+            [
+              null,
+              [
+                "la"
+              ]
+            ]
+          ],
+          "motion": {
+            "circuit": [],
+            "frame": [
+              "zu"
+            ],
+            "reprise": 0,
+            "source": 74,
+            "target": [
+              "la",
+              "ti",
+              "so"
+            ]
+          }
+        }
+      },
+      "variation": {
+        "after": "ef60c884b47aa403367275fa295abc73b9e16225905fb43fc6bd267db154d2ec",
+        "before": "88a478c7bda805d84fec111b410bcf94e4c80cad2cacde4e43a514f0c07a86d7",
+        "cut": {
+          "acts": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ]
+          ],
+          "motion": null
+        },
+        "cut_after": "50ea1cf22b6300834a17aaa8688d541cf1186b0382f25935a48feceb8c14d89e",
+        "restored_after": "ef60c884b47aa403367275fa295abc73b9e16225905fb43fc6bd267db154d2ec",
+        "whole": {
+          "acts": [
+            [
+              [
+                "zu",
+                "la",
+                "ti",
+                "so",
+                "zu"
+              ],
+              null
+            ],
+            [
+              null,
+              [
+                "la"
+              ]
+            ]
+          ],
+          "motion": {
+            "circuit": [],
+            "frame": [
+              "zu"
+            ],
+            "reprise": 0,
+            "source": 74,
+            "target": [
+              "la",
+              "ti",
+              "so"
+            ]
+          }
+        }
+      }
+    },
+    "without_onset": [
+      [
+        [
+          "high",
+          "la",
+          "ti",
+          "so",
+          "low"
+        ],
+        null
+      ],
+      [
+        [
+          "la",
+          "ti",
+          "so"
+        ],
+        null
+      ],
+      [
+        null,
+        null
+      ]
+    ]
+  },
+  "final": "5591bba2b73913fbace3ceb53219ae370fe7ec0edda35cad3883e1b4d249e10b",
+  "replay": {
+    "Jad": {
+      "cold": "848c42a0f2938416b6b75ca164df4e7fc3b2b2ac58670d4823f35e5f96c41fb2",
+      "live": "848c42a0f2938416b6b75ca164df4e7fc3b2b2ac58670d4823f35e5f96c41fb2",
+      "source": "fa900fab54aa49fe280ae7163816580949414cf7d0fbc728f96678b84291cf17"
+    },
+    "Noor": {
+      "cold": "2ff7ac0c9132eea34b8ce4bb884764fab1b17573ec00949a96bb134125fe054b",
+      "live": "2ff7ac0c9132eea34b8ce4bb884764fab1b17573ec00949a96bb134125fe054b",
+      "source": "8b9d4df54aa1f101f2136e021cd34c369aeedb7cc80296a2ae7aa6a7f3df4fb2"
+    },
+    "Rana": {
+      "cold": "476ce9c9da2f785470173f4cef8b3b881e163597254e799d841a64e6f7c632a9",
+      "live": "476ce9c9da2f785470173f4cef8b3b881e163597254e799d841a64e6f7c632a9",
+      "source": "562b1503308189cf0f77e8ab2b99a54e6bd3578c90f56401a352cb0499419835"
+    },
+    "Rima": {
+      "cold": "d3c7a135826a3339050ed7302a6a5d40fdf481626e0542911a8a1a414d1f2ee8",
+      "live": "d3c7a135826a3339050ed7302a6a5d40fdf481626e0542911a8a1a414d1f2ee8",
+      "source": "f25f9992ec412fdc16ef15bc14f01252432a68a858a2ccc5ebafaeb6fb327635"
+    },
+    "Salma": {
+      "cold": "6000ed4d61deb5fe8c7c1911e54b75fd068d595b216c71973972969d85e58360",
+      "live": "6000ed4d61deb5fe8c7c1911e54b75fd068d595b216c71973972969d85e58360",
+      "source": "2fd14d0fb4d99e7028d6357fb3b6fc7aa24ee70612499b89d5f460054eaa0fe5"
+    },
+    "Sami": {
+      "cold": "8a0f112919ecb33312ef0453178a874535a8dc6c6f5638fe00ca70e5b504f61b",
+      "live": "8a0f112919ecb33312ef0453178a874535a8dc6c6f5638fe00ca70e5b504f61b",
+      "source": "5b2b2539491c2f11e7d7f39a619c8d3c874dff18423bccf89fa3ad94b05881ff"
+    }
+  }
+}
