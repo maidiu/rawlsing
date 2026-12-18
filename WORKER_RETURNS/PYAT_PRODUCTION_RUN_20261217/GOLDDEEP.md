@@ -1,4 +1,6 @@
-# How commissions must be written for this worker — guide R1 — 2026-12-17
+# GOLDDEEP
+
+Commission-writing guide for this worker — R1 — 2026-12-17.
 
 For the principal/commissioner. This is a practical drafting guide derived from the actual
 SRC04/PYAT production continuation and its failure-mode review. It is not a restriction on
