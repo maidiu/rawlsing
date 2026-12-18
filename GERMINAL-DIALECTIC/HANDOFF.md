@@ -23,7 +23,10 @@ Expected digests (`normal == -O`):
 - `carbon_unified`: `3886c390504e3c1477e3d8bc919b66df774babd5ad66210a9ad40dd9c8ef88be` (`evidence.json` SHA-256 `25b9080a2bc0b73aceb6c8b17ef38efa06284ecc9dfcc934ef48753bb49a3da2`, 14 suites, 31 surgical cuts + cold replays)
 - `astra_unified`: `7686e7a24e48ddc5d929709ff7170e125808952b11a4155a50af7514cc28a857` (`evidence.json` SHA-256 `63c58487025cf44fadc47a7d49c804ef9da55bcae0f263ffd040852507c24223`, 9 suites, 23 surgical cuts + cold replays)
 
-## Next Horizon (See `22_CARBON_UNIFIED_HORIZON.md` §§III–V)
-1. Authorized live bounded-LLM trial behind `Person.packet()` / `Person._compose()` over a multi-person natural-language habitus history (`< 10%` focal-trigger sparsity, `$0` cold replay).
-2. Native owner receiving evaluation (`CO_HOME`, `NEIGHBOR_HOME`, `UM_SOROK_ORGANISM_R3`) using `sorok_seam.py` (admitting quiet pre-failure caretaker elicitation alongside failure-preceded joint practice).
-3. Counter-hegemonic peer-witness de-internalization of self-exercised `Center.exclusions`, focal habituation economics for chronic neutral rivalries, and stage-gated caretaker–infant entrance without changing the kernel.
+## Next Horizon (See `22_CARBON_UNIFIED_HORIZON.md` §§III–V & `23_NAHAG_R102_COLLISION_DIAGNOSTIC.md`)
+- Read-only `carbon_unified` vs. `NEIGHBOR-MINE` `NAHAG_R102` (`3b6e7f3aea`) collision diagnostic:
+  - `python3 -B GERMINAL-DIALECTIC/construction/nahag_r102_collision/verify.py` (`beaa4cc2ccf3eb2ad5f4c1925ff92f219d5e1ad06808ac6981105ae0cee502ae`, `normal == -O`)
+  - Isolates 3 concrete kernel/interface snaps: (1) single-handle habitual routines locked out of `Germ.openings()`, (2) calm bodily gains (`nutrition`/`comfort`) invisible to `Result.strain`, and (3) `Person._compose()` rejecting grounded `practical_options` despite `0%` routine-beat packet sparsity.
+1. Close those 3 `NAHAG_R102` bridge seams + focal habituation / counter-hegemonic `exclusions` unlearning on the undifferentiated kernel.
+2. Authorized live bounded-LLM trial behind `Person.packet()` / `Person._compose()` (`< 10%` focal-trigger sparsity, `$0` cold replay).
+3. Native owner receiving evaluation (`CO_HOME`, `NEIGHBOR_HOME`, `UM_SOROK_ORGANISM_R3`).

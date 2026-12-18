@@ -1,0 +1,142 @@
+{
+  "carbon_unified_anchor": "312f0ffa65a581d6f4033eb1abd64e9f075fb302",
+  "neighbor_mine_r102_anchor": "3b6e7f3aea15b70690afc788b61d44a4fbe0b2e2",
+  "probe_1_r102_circuit_survival": {
+    "arms": [
+      {
+        "acquire": true,
+        "bought": 2,
+        "cold_replay_exact": true,
+        "comfort_rose": true,
+        "cut_verified": {
+          "feed_receipt_causal": true,
+          "with_feed_issued": [
+            "la"
+          ],
+          "without_feed_issued": []
+        },
+        "emitted_signal": true,
+        "feed_status": "PERFORMED",
+        "feeding_events_added": 1,
+        "inputs": 3,
+        "mode": "APPROACH",
+        "mother_answered": true,
+        "mother_has_opening": true,
+        "nadia_centers": 1,
+        "nadia_depth2_issued": [
+          "la",
+          "ti",
+          "so"
+        ],
+        "nutrition_rose": true,
+        "signal_words": [
+          "la"
+        ]
+      },
+      {
+        "acquire": true,
+        "bought": 2,
+        "cold_replay_exact": true,
+        "comfort_rose": false,
+        "cut_verified": {
+          "gate_causal": true,
+          "gated_issued": [],
+          "ungated_issued": [
+            "la"
+          ]
+        },
+        "emitted_signal": false,
+        "feed_status": "PERFORMED",
+        "feeding_events_added": 1,
+        "inputs": 3,
+        "mode": "WITHHOLD_GATED",
+        "mother_answered": false,
+        "mother_has_opening": true,
+        "nadia_centers": 1,
+        "nadia_depth2_issued": [],
+        "nutrition_rose": true,
+        "signal_words": []
+      },
+      {
+        "acquire": true,
+        "bought": 2,
+        "cold_replay_exact": true,
+        "comfort_rose": false,
+        "cut_verified": null,
+        "emitted_signal": false,
+        "feed_status": "PERFORMED",
+        "feeding_events_added": 1,
+        "inputs": 3,
+        "mode": "DECLINE_NO_RECEPTION",
+        "mother_answered": false,
+        "mother_has_opening": true,
+        "nadia_centers": 0,
+        "nadia_depth2_issued": [],
+        "nutrition_rose": true,
+        "signal_words": []
+      },
+      {
+        "acquire": false,
+        "bought": 0,
+        "cold_replay_exact": true,
+        "comfort_rose": false,
+        "cut_verified": null,
+        "emitted_signal": false,
+        "feed_status": "BLOCKED",
+        "feeding_events_added": 0,
+        "inputs": 3,
+        "mode": "APPROACH",
+        "mother_answered": false,
+        "mother_has_opening": false,
+        "nadia_centers": 0,
+        "nadia_depth2_issued": [],
+        "nutrition_rose": false,
+        "signal_words": []
+      },
+      {
+        "acquire": true,
+        "bought": 0,
+        "cold_replay_exact": true,
+        "comfort_rose": false,
+        "cut_verified": null,
+        "emitted_signal": false,
+        "feed_status": "BLOCKED",
+        "feeding_events_added": 0,
+        "inputs": 0,
+        "mode": "APPROACH",
+        "mother_answered": false,
+        "mother_has_opening": true,
+        "nadia_centers": 0,
+        "nadia_depth2_issued": [],
+        "nutrition_rose": false,
+        "signal_words": []
+      }
+    ],
+    "status": "SURVIVED_WITH_ADAPTER"
+  },
+  "probe_2_snap_single_handle_routine": {
+    "diagnosis": "Germ.openings() requires len(distinct motion.part) > 1, locking single-handle R101 BUY_FOOD routines out of autonomous continuation.",
+    "distinct_handles": 1,
+    "exercise_count": 6,
+    "germ_openings_count": 0,
+    "status": "SNAP_CONFIRMED"
+  },
+  "probe_3_snap_calm_bodily_relief": {
+    "diagnosis": "Result encodes only strain=(before, peak, after) and affine sample; non-strain bodily gains (nutrition, comfort) are invisible to Germ, and Person.packet() stays None on uncontradicted positive encounters (so R102 APPROACH/WITHHOLD/DECLINE on identical calm preworlds cannot route through Tip).",
+    "packet_opened": false,
+    "result_strain": [
+      0,
+      0,
+      0
+    ],
+    "status": "SNAP_CONFIRMED"
+  },
+  "probe_4_snap_packet_vs_practical_options": {
+    "diagnosis": "Inference economy win: 0/6 routine beats opened Person.packet() (vs. 100% turns in R102 CallbackLLMProvider). Contract snap: Person._compose() strictly requires {\"packet\", \"take\"} token-interval splices and rejects grounded practical_options / orientation proposals.",
+    "r102_proposal_rejected_with": "unavailable or stale packet",
+    "routine_beats": 6,
+    "routine_packets_opened": 0,
+    "sparsity_ratio": 0.0,
+    "status": "SNAP_CONFIRMED"
+  }
+}
