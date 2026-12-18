@@ -3,7 +3,8 @@ from copy import deepcopy
 from dataclasses import asdict, replace
 import json
 
-from germ import Germ, View, digest
+from germ import View, digest
+from person import Person
 from world import World, Body
 from verify import check, fork
 
@@ -211,14 +212,18 @@ def finish(w, view, proposal, out, onward):
     # Independent cold reduction of each actor from only local receipts
     # and the accepted cut at its original position. No learned snapshots.
     out['replay'] = {}
-    for who, actor in w.germs.items():
+    for who, actor in w.people.items():
         log = []
-        for r in actor.receipts.values():
-            event = w.events[r.ref-1]
+        turns = dict(actor.log())
+        for ref in sorted(actor.germ.receipts.keys() | turns.keys()):
+            if ref in turns:
+                log.append(turns[ref])
+                continue
+            event = w.events[ref-1]
             if 'proposal' in event and event['parties'][0] == who:
                 log.append(event['proposal'])
-            log.append(asdict(r))
-        replay = Germ.replay(json.loads(json.dumps(log)))
+            log.append(asdict(actor.germ.receipts[ref]))
+        replay = Person.replay(json.loads(json.dumps(log)))
         before, after = digest(actor.state()), digest(replay.state())
         check(before == after, 'cold local history')
         out['replay'][who] = dict(source=digest(log), live=before, cold=after)

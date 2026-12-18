@@ -1,5 +1,5 @@
 """One local history. Only the outside can deliver a Receipt."""
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from difflib import SequenceMatcher
 from hashlib import sha256
 from itertools import combinations
@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from astra_germ.germ import Person, Piece, flow
+from astra_germ.germ import Person as Workspace, Piece, flow
 from relation import Relation
 
 Words = tuple[str, ...]
@@ -101,7 +101,7 @@ class Center:
     span: Span
     members: list[int]
     gates: list[Gate] = field(default_factory=list)
-    work: Person = field(default_factory=Person)
+    work: Workspace = field(default_factory=Workspace)
     bonds: dict[str, list[int]] = field(default_factory=dict)
     relations: dict[tuple[int, int], Relation] = field(default_factory=dict)
 
@@ -143,18 +143,81 @@ class Germ:
         self.centers: dict[int, Center] = {}
         self.spent: set[str] = set()
         self.version = 0
+        self.last_turn = 0
+        self.cuts: dict[tuple[int, ...], dict[int, Words]] = {}
 
     def state(self):
-        return dict(receipts=[asdict(r) for r in self.receipts.values()],
-                    seeds=self.seeds, centers={k: c.state() for k, c in self.centers.items()},
-                    spent=sorted(self.spent), version=self.version)
+        state = dict(receipts=[asdict(r) for r in self.receipts.values()],
+                     seeds=self.seeds, centers={k: c.state() for k, c in self.centers.items()},
+                     spent=sorted(self.spent), version=self.version)
+        if self.last_turn:
+            state['last_turn'] = self.last_turn
+        if self.cuts:
+            state['cuts'] = [(key, self.cuts[key]) for key in sorted(self.cuts)]
+        return state
+
+    def powers(self):
+        # Repeating a single fragment never warrants independent transport.
+        return tuple(key for key, uses in sorted(self.cuts.items())
+                     if len(set(uses.values())) > 1)
+
+    def acquire(self, t):
+        # A silent expectation, outside performance or unaided repetition
+        # cannot teach the operation exercised here with another hand.
+        if t.cut and t.heard and t.parent:
+            self.cuts.setdefault((*t.via, *t.cut), {})[t.ref] = t.act.words
+        self.last_turn = t.ref
+        self.version += 1
+
+    def rework(self, v, source, heard, carried):
+        """Use an actual return as the other hand on my earlier product."""
+        if not source or not heard or not heard.words:
+            return None
+        act = self.move(replace(v, lines=(source.words, heard.words)))
+        if act:
+            return act if act.maker and act.words == heard.words else None
+        # A different route into the same acquired operation. The earlier
+        # movement can be absent now. Still work on what actually reached me.
+        if len(carried) == 1:
+            k, maker = next(iter(carried))
+            result = self.centers[k].work.prepare(Piece(source.words), Piece(heard.words)).result
+            if result and result.maker == maker and result.words == heard.words:
+                return Act(source.delta, result.words, (k,), maker, 'rework')
+        return None
+
+    @staticmethod
+    def margins(whole, part):
+        # Locate an actually re-exercised span. Reject ambiguous origins.
+        hits = [i for i in range(len(whole)-len(part)+1)
+                if whole[i:i+len(part)] == part]
+        if part and len(hits) == 1 and 0 < hits[0] < len(whole)-len(part):
+            return hits[0], len(whole)-hits[0]-len(part)
+        return ()
+
+    def available(self, k, maker, v):
+        c = self.centers.get(k)
+        return bool(c and 0 < maker <= len(c.work.forms)
+                    and c.work.forms[maker-1].varied
+                    and not any(g.closes(v) for g in c.gates))
+
+    def exercise(self, v, words, key, effort):
+        """A proposed division of the material is insufficient to perform it."""
+        k, maker, left, right = key
+        if key in self.powers() and self.available(k, maker, v):
+            part = words[left:len(words)-right]
+            if part:
+                return Act(effort, part, (k,), maker, 'exercise')
 
     @classmethod
     def replay(cls, log):
         g = cls()
+        g.ingest(log)
+        return g
+
+    def ingest(self, log):
         for event in log:
             if 'take' in event:
-                g.propose(event)
+                self.propose(event)
                 continue
             raw = event['view']
             v = View(tuple(raw['x']), tuple(raw['y']), tuple(raw['milieu']),
@@ -170,8 +233,7 @@ class Germ:
                         tuple(event['body_shift']), act('resumed'), event['recoil'])
             if 'after' in event:
                 r = Impression(**vars(r), after=tuple(map(tuple, event['after'])))
-            g.receive(r)
-        return g
+            self.receive(r)
 
     def _differences(self, c, v):
         for (maker, channel), rel in c.relations.items():
@@ -351,6 +413,8 @@ class Germ:
         if not self.receipts:
             return None
         r = self.receipts[next(reversed(self.receipts))]
+        if r.ref < self.last_turn:
+            return None
         v = r.view
         if not v.marks:
             return None

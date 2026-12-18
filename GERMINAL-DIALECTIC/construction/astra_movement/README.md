@@ -156,3 +156,132 @@ Both continuation commands give
 `39974128cbed0a1288fc6ec9f342f56d24e916e10b52eaa66dd0bad77f0daa2b`.
 No runtime inference. The additional Flash job only generated the receipt
 and ran both replays (reported step cost 0.001719114).
+
+## Continued · what becomes worth taking up
+
+[Why make this distinction?](../../14_WHAT_NEEDS_TO_CHANGE_IN_THE_GERM.md)
+The same person can acquire a way of doing something and a historically
+particular susceptibility to doing more through it. Either can be missing
+on a given occasion. Here is a small, refutable construction of the second.
+
+```sh
+python3 -B participation.py
+python3 -B -O participation.py
+```
+
+[The runner](participation.py) continues after 35 with the same people,
+earlier Weaves, counterconditions, material stock and receipts. Only the
+bodies rest. [Person](person.py) joins two consumers of the same history.
+[Germ](germ.py) can come to exercise a division of its own work unaided.
+[Rūḥ](ruh.py) can make the exercise of one power open onto the possibility
+of another, including a power the person has never exercised.
+
+### What happened between the two performers?
+
+[One beat](world.py) gives each performer the other's previous beat
+if it actually reaches them. A reworking has to be performed, costs another
+stroke and goes back on the channel. Each party has only the appearance of
+what reached them. A local reference records **which of my performances I
+worked on**. It cannot certify how the other person produced the reply.
+
+In [the first exchange](ruh_material.json) Salma makes
+`bah ko mira ni ra ko mira ta`. Noor works on that performance against
+`bah ko lumo mira ta` with the Weave acquired before this passage. She
+produces `mira ni ra ko`. Salma uses that return to delimit a part of her
+own work and sings it. Noor now works on **Salma's second performance**
+against `mira seh ko`. Salma receives and reworks `ni ra`.
+
+In the other history Salma also makes `mira ni ra ko` afresh. Both histories
+include that extra performance. Only its position changes. Noor hears
+the same words and does the same work. The two local histories even
+retain the same number of links between exercises. What Salma works on the second
+time is either a continuation of the first exercise or a fresh performance
+of the same material. The program treats a division made against a supplied strip as an
+exercise too. The borders of the fresh performance have a different
+relation to what subsequently returns. No actor gets the experimenter's
+distinction.
+
+### What crosses into new material?
+
+When assisted by Noor, the first division leaves two marks on either
+side. The next leaves one.
+After variation, both histories support the same two unaided operations.
+The linked exercises also expose a relation. The marks immediately outside
+the first division are `ko` and `mira`. Those immediately outside the next
+are `mira` and `ko`. The program intersects the actual coincidences at
+these boundaries across repetitions of the same pair of exercises. It
+stores references to the exercises, with no names for the relation or
+for the domains. A new observation can destroy a previously shared tie.
+
+The new marks come in an old, unusable rhythm. No second line, carrier
+identity or familiar syllable tells Salma what to do. The two contacts
+are now further inside the material. The outer exercise is possible.
+The further division would leave **three** marks on each side. Salma can
+locate it without being able to make it alone. A claim carries the means
+of beginning and the place a continuation could occupy. It cannot install
+a motor power, compel an answer or settle bodily feasibility.
+
+In this approximation the discovery of one consistent beginning is itself
+solicitous. Conflicting beginnings remain unresolved. The performer may
+start where several possible continuations agree, then be unable to go on.
+A reply can redirect the work. Only actual exercise with a return can teach
+a new unaided division, and the returned portions must vary. A world
+event, a privately discernible possibility and an acquired power have
+different consequences.
+
+### What the comparisons isolate
+
+* Cut only the operative links, leaving receipts and motor powers intact.
+  The new material no longer elicits the opening. The copy history has the same two
+  unaided powers. Salma stays silent there too. Noor can still act.
+* [Hold the first two public performances fixed](aperture.py). Both
+  histories now get identical cues, including the second comparison
+  that lets Salma start through her earlier Weave. She and Noor each
+  perform the same work at the same cost in both histories. Salma hears
+  `hex line` in both. Only in the linked history can she take up this
+  return on her own work when the former rhythm disappears. That first
+  exercise supplies evidence for the new operation, still short of
+  mastery. Cutting the links **after** both have acted isolates this
+  later effect.
+* [Change Noor's comparison alone](redirection.py). She can make a
+  different division from the one Salma anticipated. Salma's actual
+  reworking can open a second orientation of the contacts. A later line
+  which previously elicited nothing now draws her in. The two histories
+  retain the same unaided powers. Cut only the last link to lose this
+  new beginning.
+* After varied exercise with Noor the three-mark division is available
+  alone. Withhold the new power alone. Salma still begins, yet cannot
+  carry through. The same performer can therefore have the means without
+  the solicitation or the solicitation without the eventual means.
+
+The cuts use [the existing fork](verify.py). Each restoration recovers
+the whole prestate, observation and final state. Cold replay from 36 on
+uses the person's appearances and heard material plus whether the body
+actually executed the attempt. It derives the words, relationships and
+powers again. The two earlier evidence files cover the older schedule,
+including its supplied immediate resumption and reservation policies.
+
+### What is granted
+
+Two established productive exercises connected through a received return
+can make further participation solicitous. That is the hypothesis under
+test. The cutting powers, adjacent contacts, equality of marks, latest
+performed material, elementary expenditure and the opportunity to compare
+are severe restrictions. A coincidence can mislead. The fixtures supply
+the encounters, including Noor's comparison strips. Words here are marks.
+Transfer between these materials establishes no semantic recognition of
+a song, no empirical psychology, and no general origin of desire.
+
+In particular this still cannot tell whether Salma wants Noor's independent
+activity to flourish, requires Noor as an instrument, or would suppress
+her independence. The older press reservation cannot decide that question.
+
+[Committed receipt](participation.json) · canonical SHA-256
+`c6f10e78b8bb90c34b195bffc8bb491b877582c4c2ba90927db043d5344e7833`.
+File SHA-256
+`5885c33a9ca4f37d838fffb7a965f6e49f855cb5af86e35fe0fa9f04628518bd`.
+
+Astra wrote the mechanism and specified the comparisons. OpenCode DeepSeek
+V4.1 Flash Max furnished the physical material, assembled the harness from
+explicit code after incomplete returns and ran the receipts. No provider
+participates at runtime.

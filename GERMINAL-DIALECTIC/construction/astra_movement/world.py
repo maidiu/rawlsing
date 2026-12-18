@@ -1,6 +1,7 @@
 """Material settlement. A stroke costs one beat even when nobody answers."""
 from dataclasses import asdict, dataclass, replace
-from germ import Act, Field, Germ, Impression, Receipt, Track, View, sign
+from germ import Act, Field, Impression, Receipt, Track, View, sign
+from person import Person
 from press import Press
 
 
@@ -62,7 +63,8 @@ class Carriage:
 class World:
     def __init__(self, people, sheets=6):
         self.bodies = people
-        self.germs = {a: Germ() for a in people}
+        self.people = {a: Person() for a in people}
+        self.germs = {a: p.germ for a, p in self.people.items()}
         self.press = Press(sheets, tuple(people))
         self.events = []
         self.tick = 0
@@ -71,7 +73,40 @@ class World:
         return dict(tick=self.tick, events=self.events, stock=self.press.stock,
                     press=self.press.events, admitted=sorted(self.press.admitted),
                     bodies={k: asdict(b) for k, b in self.bodies.items()},
-                    histories={k: g.state() for k, g in self.germs.items()})
+                    histories={k: p.state() for k, p in self.people.items()})
+
+    def beat(self, a, b, left=None, right=None):
+        """One public beat. Only the other party's previous sound can reach me.
+
+        A new performance, including a resumption, has exactly the same
+        material standing as any other performance. No privileged join.
+        """
+        for v in (left, right):
+            if v is not None and (type(v) is not View or len(v.lines) > 2):
+                raise ValueError('one channel with at most two local strips')
+        previous = self.events[-1] if self.events else {}
+        audible = previous.get('public', {})
+        event = self._start('beat', a, b)
+        event['public'] = {}
+        acts = []
+        for who, other, raw in ((a, b, left), (b, a, right)):
+            body = self.bodies[who]
+            view = body.sense(raw) if raw is not None else None
+            act = None
+            if view is not None:
+                person = self.people[who]
+                sound = audible.get(other)
+                back = (Act(sound['delta'], tuple(sound['words']), origin='external')
+                        if sound and body.stage and sound['words'] else None)
+                attempt = person.prepare(self.tick, view, back)
+                act = body.exert(attempt.act)
+                person.settle(attempt, act)
+                event['received'][who] = self.tick
+                if act:
+                    event['public'][who] = asdict(visible(act))
+            event['acts'][who] = asdict(act) if act else None
+            acts.append(act)
+        return tuple(acts)
 
     def _start(self, kind, a, b):
         if a == b:
