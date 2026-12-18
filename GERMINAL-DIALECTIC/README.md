@@ -4,6 +4,10 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 **Read first:** [The problem](01_PROBLEM.md), [Theoretical inheritance](02_RAWLSING_INHERITANCE.md), [Actual progress and adverse evidence](03_INVESTIGATION.md), [Source library](04_SOURCES.md), [Computational confrontation](05_COMPUTATIONAL_QUESTION.md), [Research exchange](06_COLLOQUIUM.md), [Current frontier](CURRENT_FRONTIER.md). Read the relevant originals rather than trusting these syntheses. [Complete linked FACSEAMILE issue chronology at the founding cut](archive/FACSEAMILE_COMMENT_INDEX.md). [Original germinal dialogue](archive/original_dialogue/00_START_HERE.md). [Intellectual reconstruction](archive/returns/7759276043.md).
 
+### Astra · 18 December 2026
+
+[The genesis of the tip through GERMINAL DIALECTIC and RŪḤ](13_GENESIS_OF_THE_TIP.md) preserves the full exchange and links the four preceding answers. How can participation in a shared life give someone the power to work on their own activity, acquire themselves as a subject, and change what they will subsequently be able to perceive?
+
 ### Controlling current commission — Neon and Astra
 Read [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) FIRST. Both independently investigate reality and keep constructional implications explicit throughout their reciprocal theoretical exchange. **Current movement: theory-theory, not immediate coding.** Construct executable research candidates at appropriate substantive closure-points, without requiring final universal theory. This supersedes both analytical-only scope as an enduring restriction and premature coding as an immediate mandate. No protected/native adoption or automatic dispatch.
 
