@@ -64,6 +64,14 @@ class Act:
 
 
 @dataclass(frozen=True)
+class Breath:
+    """An acoustic interval. A bodily onset can occur without a score."""
+    onset: Words = ()
+    stride: int = 1
+    milieu: Words = ()
+
+
+@dataclass(frozen=True)
 class Receipt:
     ref: int
     view: View
@@ -145,6 +153,7 @@ class Germ:
         self.version = 0
         self.last_turn = 0
         self.cuts: dict[tuple[int, ...], dict[int, Words]] = {}
+        self.phrasing: dict[int, Act] = {}
 
     def state(self):
         state = dict(receipts=[asdict(r) for r in self.receipts.values()],
@@ -154,6 +163,8 @@ class Germ:
             state['last_turn'] = self.last_turn
         if self.cuts:
             state['cuts'] = [(key, self.cuts[key]) for key in sorted(self.cuts)]
+        if self.phrasing:
+            state['phrasing'] = {ref: asdict(m) for ref, m in self.phrasing.items()}
         return state
 
     def powers(self):
@@ -166,8 +177,33 @@ class Germ:
         # cannot teach the operation exercised here with another hand.
         if t.cut and t.heard and t.parent:
             self.cuts.setdefault((*t.via, *t.cut), {})[t.ref] = t.act.words
+        if isinstance(t.view, Breath) and t.act and t.motion:
+            # Only the executed part. Never file the length of a heard
+            # passage, or its unperformed tail, as a power.
+            n = len(t.motion.frame)
+            actual = t.act.words[n:len(t.act.words)-n]
+            self.phrasing[t.ref] = replace(t.act, words=actual)
         self.last_turn = t.ref
         self.version += 1
+
+    def extend(self, v, material):
+        # One new onset can join a previously articulated unit in a breath.
+        size = max((len(a.words) for a in self.phrasing.values()
+                    if material[:len(a.words)] == a.words
+                    and all(self.available(k, a.maker, v) for k in a.via)), default=0)
+        return Act(v.stride, material[:size+1], origin='extend')
+
+    def available_part(self, v, words, ref=0):
+        for i, act in reversed(self.phrasing.items()):
+            if ref and i != ref:
+                continue
+            if act.words == words and all(self.available(k, act.maker, v) for k in act.via):
+                return act
+
+    @staticmethod
+    def frame(act, margin):
+        # A performed passage can take a received sound on either side.
+        return replace(act, words=margin + act.words + margin, origin='frame')
 
     def rework(self, v, source, heard, carried):
         """Use an actual return as the other hand on my earlier product."""

@@ -1,6 +1,6 @@
 """Material settlement. A stroke costs one beat even when nobody answers."""
 from dataclasses import asdict, dataclass, replace
-from germ import Act, Field, Impression, Receipt, Track, View, sign
+from germ import Act, Breath, Field, Impression, Receipt, Track, View, sign
 from person import Person
 from press import Press
 
@@ -16,7 +16,13 @@ class Body:
     sensing: bool = True
 
     def sense(self, view):
-        if not self.access or not self.sensing or not (view.unit or isinstance(view, Field)):
+        if not self.access or not self.sensing:
+            return None
+        if isinstance(view, Breath):
+            if len(view.onset) > 1:
+                raise ValueError('at most one bodily onset')
+            return replace(view, stride=self.stride)
+        if not (view.unit or isinstance(view, Field)):
             return None
         return view if self.stage else replace(view, lines=())
 
@@ -68,25 +74,41 @@ class World:
         self.press = Press(sheets, tuple(people))
         self.events = []
         self.tick = 0
+        self.arrivals = {}
 
     def state(self):
-        return dict(tick=self.tick, events=self.events, stock=self.press.stock,
+        state = dict(tick=self.tick, events=self.events, stock=self.press.stock,
                     press=self.press.events, admitted=sorted(self.press.admitted),
                     bodies={k: asdict(b) for k, b in self.bodies.items()},
                     histories={k: p.state() for k, p in self.people.items()})
+        if self.arrivals:
+            state['arrivals'] = dict(self.arrivals)
+        return state
 
-    def beat(self, a, b, left=None, right=None):
+    def arrive(self, who, body):
+        if who in self.people:
+            raise ValueError('cannot replace a person')
+        self.bodies[who] = body
+        self.people[who] = Person()
+        self.germs[who] = self.people[who].germ
+        self.arrivals[who] = self.tick + 1
+
+    def beat(self, a, b, left=None, right=None, *, occupied=(), playback=None):
         """One public beat. Only the other party's previous sound can reach me.
 
         A new performance, including a resumption, has exactly the same
         material standing as any other performance. No privileged join.
         """
         for v in (left, right):
-            if v is not None and (type(v) is not View or len(v.lines) > 2):
+            if v is not None and not isinstance(v, Breath) and (type(v) is not View or len(v.lines) > 2):
                 raise ValueError('one channel with at most two local strips')
         previous = self.events[-1] if self.events else {}
         audible = previous.get('public', {})
         event = self._start('beat', a, b)
+        if playback is not None:
+            audible = event['playback'] = playback
+        if occupied:
+            event['occupied'] = sorted(occupied)
         event['public'] = {}
         acts = []
         for who, other, raw in ((a, b, left), (b, a, right)):
@@ -95,11 +117,15 @@ class World:
             act = None
             if view is not None:
                 person = self.people[who]
-                sound = audible.get(other)
+                # An earlier live beat predates a new arrival. Playback is present now.
+                present = playback is not None or self.arrivals.get(who, 0) < self.tick
+                sound = audible.get(other) if present else None
+                can_hear = body.stage or isinstance(view, Breath)
                 back = (Act(sound['delta'], tuple(sound['words']), origin='external')
-                        if sound and body.stage and sound['words'] else None)
+                        if sound and can_hear and sound['words'] else None)
                 attempt = person.prepare(self.tick, view, back)
-                act = body.exert(attempt.act)
+                if who not in occupied:
+                    act = body.exert(attempt.act)
                 person.settle(attempt, act)
                 event['received'][who] = self.tick
                 if act:

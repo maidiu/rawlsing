@@ -1,14 +1,14 @@
 """Two consumers of a single local history of exercise."""
 from dataclasses import asdict, dataclass, replace
 
-from germ import Act, Germ, View, Words
-from ruh import Claim, Ruh
+from germ import Act, Breath, Germ, View, Words
+from ruh import Claim, Motion, Ruh
 
 
 @dataclass(frozen=True)
 class Turn:
     ref: int
-    view: View
+    view: View | Breath
     heard: Act | None
     act: Act | None
     parent: int = 0
@@ -19,6 +19,11 @@ class Turn:
     @property
     def via(self):
         return self.act.via[0], self.act.maker
+
+
+@dataclass(frozen=True)
+class Sound(Turn):
+    motion: Motion | None = None
 
 
 class Person:
@@ -32,6 +37,8 @@ class Person:
         if self.turns:
             state.update(turns=[asdict(t) for t in self.turns.values()],
                          links=self.ruh.links[:])
+        if self.ruh.passages:
+            state['passages'] = {k: asdict(p) for k, p in self.ruh.passages.items()}
         return state
 
     def claims(self, v):
@@ -41,6 +48,8 @@ class Person:
 
     def prepare(self, ref, v, heard):
         """No counterpart policy, outcome, source identity or stamina available."""
+        if isinstance(v, Breath):
+            return self.voice(ref, v, heard)
         g = self.germ
         turn = Turn(ref, v, heard, None)
         if len(v.lines) == 2:
@@ -80,6 +89,33 @@ class Person:
             act = g.exercise(v, prior.act.words, choices.pop(), prior.act.delta)
         return replace(turn, act=act, material=prior.act.words, parent=prior.ref)
 
+    def voice(self, ref, v, heard):
+        g = self.germ
+        t = Sound(ref, v, heard, None)
+        if v.onset:
+            return replace(t, act=Act(v.stride, v.onset, origin='basal'))
+        prior = self.turns.get(ref-1)
+        if prior and prior.act:
+            live = self.ruh.underway(g, self.turns, v, prior)
+            choices = {(*c.via, *c.inner) for c in live}
+            if len(choices) == 1:
+                act = g.exercise(v, prior.act.words, choices.pop(), prior.act.delta)
+                if act:
+                    m = self.ruh.offer(g, prior, act, heard)
+                    return replace(t, motion=m, act=g.frame(act, m.frame) if m.frame else act)
+
+        m = self.ruh.elicit(ref, self.turns, heard)
+        if not m:
+            return t
+        if m.frame:
+            known = g.available_part(v, m.target)
+            act = g.frame(known, m.frame) if known else None
+        elif m.reprise:
+            act = g.available_part(v, m.target, m.reprise)
+        else:
+            act = g.extend(v, m.target)
+        return replace(t, motion=m, act=act)
+
     def settle(self, attempt, performed):
         if attempt.ref in self.turns or attempt.ref in self.germ.receipts:
             raise ValueError('repeated local event')
@@ -108,8 +144,11 @@ class Person:
                 person.germ.ingest([event])
                 continue
             v, h = event['view'], event['heard']
-            view = View(tuple(v['x']), tuple(v['y']), tuple(v['milieu']),
-                        tuple(map(tuple, v['lines'])), v['thread'])
+            if 'onset' in v:
+                view = Breath(tuple(v['onset']), v['stride'], tuple(v['milieu']))
+            else:
+                view = View(tuple(v['x']), tuple(v['y']), tuple(v['milieu']),
+                            tuple(map(tuple, v['lines'])), v['thread'])
             heard = Act(h['delta'], tuple(h['words']), origin='external') if h else None
             attempt = person.prepare(event['beat'], view, heard)
             if event['performed'] and not attempt.act:

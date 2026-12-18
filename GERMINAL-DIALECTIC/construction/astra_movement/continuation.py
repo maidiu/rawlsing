@@ -12,7 +12,7 @@ from world import Carriage
 EMPTY = View((), (), ())
 
 
-def continuation(w, view):
+def continuation(w, view, *, guide_order=None):
     # Next shift. Only the bodies rest. Both parties work on differing copy.
     for body in w.bodies.values():
         body.stamina = 32
@@ -37,8 +37,11 @@ def continuation(w, view):
         guides = [('linen', 'set aside', (0, 2, 8)),
                   ('play', 'make room', (2, 5, 14)),
                   ('print', 'one breath', (6, 4, 10))]
+        pairs = list(zip(guides, returns))
+        if guide_order is not None:
+            pairs = [pairs[i] for i in guide_order]
         return [turn(z, copy_at(name, text), other, edges)
-                for (name, text, edges), other in zip(guides, returns)]
+                for (name, text, edges), other in pairs]
 
     def last(z, response, other='wait'):
         left = view('linen', 'we set send everything sooner through today',

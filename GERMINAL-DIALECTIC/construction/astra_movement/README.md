@@ -285,3 +285,83 @@ Astra wrote the mechanism and specified the comparisons. OpenCode DeepSeek
 V4.1 Flash Max furnished the physical material, assembled the harness from
 explicit code after incomplete returns and ran the receipts. No provider
 participates at runtime.
+
+## How a newcomer learns to ask to be drawn in · 66–79
+
+```sh
+python3 -B elicitation.py
+python3 -B -O elicitation.py
+```
+
+[Salma, Rima and Sami](elicitation.py) all use [Person](person.py).
+[The new fixture](sounds.json) supplies one strip and two bodily onsets.
+The encounter schedule supplies contact, a beat when Salma cannot perform,
+then a change of company. Rima and Sami each arrive with an empty history.
+The [world](world.py) delivers the previous public sound. It transmits
+neither a person's acquired organization nor a judgment about the encounter.
+
+**Why Salma takes up this sound.** Two parts of her history meet here.
+The exercise acquired with Noor at 36–65 lets her open the strip and
+produce `la ti so`. Earlier, at 29–31, Salma actually joined what she
+did to what came back. The end of each joint performance became the
+beginning of the next, and the last returned to the first.
+
+```text
+set aside    + make room
+make room    + one breath
+one breath   + set aside
+```
+
+[Ruh.offer](ruh.py) can carry that relation into the present exercise.
+Rima's `hm` becomes both the beginning and end of Salma's
+`hm la ti so hm`. Exchange the last two earlier joint performances.
+Salma retains the same repertoire, takes up the strip, hears the same
+`hm` and performs `la ti so` alone. Rima makes no further sound.
+
+**Who changes whom.** When Rima's own movement comes back around
+something new, [RŪḤ](ruh.py) can direct her toward the whole before
+she can do it. [Germ](germ.py) can extend what she has actually
+performed by one mark. With no strength she can hear and be drawn in
+without gaining any of the phrase. Without reception she gains no turn.
+
+Rima makes `la`. Salma now uses that as the two edges. Rima reaches
+`la ti`. At 71 Salma hears this advance but is occupied. With no
+further sound, Rima returns to `la` at 72. This was the contribution
+through which she had gone further. Salma has independently received
+what came of her earlier offer. She can answer again without the strip.
+Rima reaches `la ti so`. With Salma gone, Sami's unfamiliar `zu`
+can move Rima to do for him what Salma did for her. His first `la`
+changes Rima's next performance.
+
+**What travels.** The [cuts](voicing_cuts.py) separate the two sources
+of Salma's offer, Rima's initiative, Salma's renewed response, Rima's
+growing power and her later ability to invite Sami. Preserve the complete
+phrase but remove the variation in Rima's earlier exchanges and `zu`
+no longer moves her. Preserve the variation but remove her complete
+exercise and she is moved without being able to carry it out. Each
+restoration checks the whole prestate, observation and poststate.
+
+[Playback](listening.py) with identical timing and sounds yields the
+same local state for Rima. A displaced recording fails. Change Rima's
+first sound and the original recording fails again. Salma can change
+her performance with Rima. Only their received histories can distinguish
+these circumstances.
+
+**Limits.** This is a proposed minimal route through which an existing
+practice can acquire another bearer. We grant the transport of a closed
+sequence into two audible edges, susceptibility to hearing one's own
+sound returned there, a one-mark advance, and reuse of a contribution
+that previously opened an unfinished passage. Exact timing, matching
+marks and varied edges stand in for much richer perception. Coincidence
+can suffice. The source of bodily activity, the terms of access and the
+encounter schedule are supplied. The mechanism leaves open how care,
+appropriation and exclusion become rival motives in the same practice.
+
+[Receipt](elicitation.json) · canonical SHA-256
+`e06f7b533afab5ce7e872b444d3e96e6786fa3635ba97420344f20dc203de624`.
+File SHA-256
+`d7db3d45a2bae21eea4efbdd7218cda40b508bd7dce68222c40b378302c63768`.
+
+Astra wrote the person, RŪḤ, germ and world changes. OpenCode DeepSeek
+V4.1 Flash Max assembled the supplied fixture and comparisons and ran the
+receipts. The construction runs locally with the standard library.
