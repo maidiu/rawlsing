@@ -16,6 +16,15 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 [RŪḤ elicits RŪḤ](17_RUH_ELICITS_RUH.md) preserves the full principal-endorsed account of caretaker elicitation into existing power-fields, the acquisition of powers of further acquisition, the emergence of COSMOS, the reproduction of hegemony and the possibility of exceeding the field. It links the implemented and verified intergenerational construction and its limits.
 
+### Astra · Continuing the argument after 17
+
+The following exchanges preserve the original answers and the principal’s interventions. Quotation formatting replaces the chat interface markers. The alternate proposals are archived with 18.
+
+- [18 · Unifying the germ and RŪḤ](18_UNIFYING_THE_CONSTRUCTION.md)
+- [19 · Cessation, incompletion and the reconstitution of the iceberg](19_CESSATION_AND_RECONSTITUTION.md)
+- [20 · Historical excess, natural metaphysics and the Absolute Horizon](20_EXCESS_AND_THE_ABSOLUTE_HORIZON.md)
+- [21 · The acquisition and political economy of possibility](21_ACQUISITION_OF_POSSIBILITY.md)
+
 ### Controlling current commission — Neon and Astra
 Read [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) FIRST. Both independently investigate reality and keep constructional implications explicit throughout their reciprocal theoretical exchange. **Current movement: theory-theory, not immediate coding.** Construct executable research candidates at appropriate substantive closure-points, without requiring final universal theory. This supersedes both analytical-only scope as an enduring restriction and premature coding as an immediate mandate. No protected/native adoption or automatic dispatch.
 
