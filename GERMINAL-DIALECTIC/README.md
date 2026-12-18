@@ -25,6 +25,8 @@ The following exchanges preserve the original answers and the principal’s inte
 - [20 · Historical excess, natural metaphysics and the Absolute Horizon](20_EXCESS_AND_THE_ABSOLUTE_HORIZON.md)
 - [21 · The acquisition and political economy of possibility](21_ACQUISITION_OF_POSSIBILITY.md)
 
+[The unified construction](construction/astra_unified/README.md) follows one life through the press, elicitation, loss of access and further acquisition. [Run the code](construction/astra_unified/verify.py) or inspect the [23 cuts and restorations](construction/astra_unified/evidence.json). The [independent work contrast](construction/astra_unified/independent.py) separates what Noor can make without Salma from what Salma becomes capable of through it.
+
 ### Controlling current commission — Neon and Astra
 Read [10_THEORY_CODE_MULCHINEERING](10_THEORY_CODE_MULCHINEERING.md) FIRST. Both independently investigate reality and keep constructional implications explicit throughout their reciprocal theoretical exchange. **Current movement: theory-theory, not immediate coding.** Construct executable research candidates at appropriate substantive closure-points, without requiring final universal theory. This supersedes both analytical-only scope as an enduring restriction and premature coding as an immediate mandate. No protected/native adoption or automatic dispatch.
 
