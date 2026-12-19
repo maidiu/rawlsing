@@ -6,6 +6,16 @@
 
 **Next decision.** Receive actual independent histories from Neon and Carbon against [the frozen request](https://github.com/maidiu/rawlsing/issues/1530#issuecomment-7873188434). At banking these were outstanding. The author's dial check is separate. Inspect [the condition](construction/astra_nucleus/nucleus.py#L262), [its attempted production](construction/astra_nucleus/nucleus.py#L354) and [priority among courses](construction/astra_nucleus/nucleus.py#L428). Can a history change what commands activity with ability, recognition and material access intact? Decide what requires a kernel change, what belongs to the world, and whether the common participant can graduate. Preserve the freeze for comparison. Resist adding a new case per feeling or expanding the simulated world to answer a question about the person.
 
+**Batch 58–67 is closed.** [Published evidence at f4fda7f150](https://github.com/maidiu/rawlsing/tree/f4fda7f150f61a87581510222a99d3456ed98387/GERMINAL-DIALECTIC/construction/astra_nucleus) · [Return on #1530](https://github.com/maidiu/rawlsing/issues/1530#issuecomment-7873329061). All ten terminal receipts and worker outputs have been reconciled. Late notices for these jobs require no redispatch.
+
+- 58–60 supplied the inheritance check, verifier and scene. Integration corrected the import path and expanded the evidence to 19 pinned files.
+- 61 stopped at its length limit after two reads despite exit code zero. **66 replaced 61** and supplied all ten household histories. Count them once.
+- 62 supplied three removals. 63 supplied re-entry, a further removal and the alternative means. The integration requires one uniquely identified later exercise. The fifth removal is in [the playback comparison](construction/astra_nucleus/rival.py).
+- 64 supplied the unfamiliar dial. Preserve the original failure at uptake alongside the changed prior encounter. 65 measured short-history cost. Neither constitutes independent review.
+- 67 reproduced identical evidence in normal and optimized Python. A fresh integrated proof matched all 20 cases, 5 cuts and 68 replay pairs. All 19 pinned files matched, and the four frozen files remain unchanged. Evidence file SHA-256 is `bb3d69bdc8e2b2d16d19a348d14bce73c5af5c227a1047100b1cd27a0699c705`.
+
+**Resume from another account** · Fetch `origin/research/germinal-dialectic-astra`, read the top of `GERMINAL-DIALECTIC/HANDOFF.md`, and check #1530 for Neon and Carbon returns after [the publication](https://github.com/maidiu/rawlsing/issues/1530#issuecomment-7873329061). Keep the participant frozen for their comparison. The open question is whether the history that forms a possible end can also change its priority.
+
 ## Previous pickup · 28
 
 **Pickup** · Fetch `origin/research/germinal-dialectic-astra`. Read [28 · When the learner changes the method](28_WHEN_THE_LEARNER_CHANGES_THE_METHOD.md), [the common participant](construction/astra_departure/departure.py) and [the results and replay instructions](construction/astra_departure/README.md). Continue from the full head. The first checkpoint `d52fd67f807391352a3bff4bf69acf2b9ee386e4` predates the recursive exercise and evidence. Parent `0e018039199ef8e31991a1a6a96e135ff59e1c8b` is the verified 27 baseline. [25](25_RECIPROCAL_CONSTITUTION_AND_CULTURAL_DIFFERENCE.md) gives the broader charge and division of labor.
