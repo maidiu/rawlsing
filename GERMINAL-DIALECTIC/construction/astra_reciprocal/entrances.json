@@ -1,0 +1,169 @@
+{
+  "source": {
+    "dataset": "NORC General Social Survey 2010 cross-section",
+    "links": [
+      "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/2010_stata.zip"
+    ],
+    "zip_sha256": "df10cad3986178c044b41d782c5984d039c649d9065fde96b063fdebf20f9355",
+    "file": "GSS2010.dta",
+    "records": 2044,
+    "extraction": "pandas read_stata groupby(['attend','incom16','degree','wrkstat'], observed=True).size(), unweighted complete cases",
+    "variables": {
+      "attend": "frequency of attendance at religious services",
+      "incom16": "reported family income relative at 16",
+      "degree": "highest degree",
+      "wrkstat": "current work status"
+    },
+    "cells": {
+      "Mary": {
+        "cell": [
+          "every week",
+          "average",
+          "high school",
+          "working full time"
+        ],
+        "n": 33
+      },
+      "Rina": {
+        "cell": [
+          "never",
+          "below average",
+          "high school",
+          "working full time"
+        ],
+        "n": 35
+      }
+    },
+    "scope": "Verified coarse joint cells only. No personal data, no respondent inference, no statistical claim. All people, events, conditions, music and causes in this file are invented fiction for Doc 25."
+  },
+  "lives": {
+    "Mary": {
+      "cell": [
+        "every week",
+        "average",
+        "high school",
+        "working full time"
+      ],
+      "n": 33,
+      "context": "Mary rehearses through her congregation. Its volunteer director, shared hymnals, borrowed instrument and rotating key depend on the same people who run the van and provide meals.",
+      "early": [
+        {
+          "start": 9,
+          "minutes": 40,
+          "fee": 0,
+          "keyholder": "congregation music director",
+          "constraint": "After-school sanctuary rehearsal. Director holds room and score-cabinet keys. Shared hymnals and one borrowed instrument. Children wait for the church van and take meals in the hall.",
+          "control": "latch",
+          "score": [
+            "ring",
+            "ring"
+          ]
+        },
+        {
+          "start": 14,
+          "minutes": 50,
+          "fee": 0,
+          "keyholder": "Mary, rotating rehearsal key",
+          "constraint": "Saturday choir and youth ensemble. Key returned at building lock. Director controls anthem scores and microphone cabinet. No paid lesson. Care rota covers younger children.",
+          "control": "reed",
+          "score": [
+            "light",
+            "heavy"
+          ]
+        }
+      ]
+    },
+    "Rina": {
+      "cell": [
+        "never",
+        "below average",
+        "high school",
+        "working full time"
+      ],
+      "n": 35,
+      "context": "Rina pursues a music qualification. Her family pays in advance and puts down an equipment deposit. A change of shift or care duties can cost her a turn.",
+      "early": [
+        {
+          "start": 11,
+          "minutes": 30,
+          "fee": 15,
+          "keyholder": "paid instructor",
+          "constraint": "After-school paid lesson. Instructor holds studio and score-cabinet keys. One instrument. Missed slot goes to the next paying student. Family purse and care time cover fee and transport.",
+          "control": "latch",
+          "score": [
+            "light",
+            "heavy"
+          ]
+        },
+        {
+          "start": 17,
+          "minutes": 45,
+          "fee": 20,
+          "keyholder": "Rina, prepaid block key",
+          "constraint": "Exam-track scholarship practice block. Prepaid fee and equipment deposit required. Rina signs out room and score. Paid instructor controls repertoire, recordings and reference letters. Household shift or care conflict costs the turn.",
+          "control": "reed",
+          "score": [
+            "ring",
+            "ring"
+          ]
+        }
+      ]
+    }
+  },
+  "common": {
+    "minutes": 60,
+    "fee": 20,
+    "rent": 10,
+    "purse": 40,
+    "matched_technical_competence": "The two players must independently perform the same four-stroke figure in the matched comparison.",
+    "studio_hour": {
+      "available_minutes": 60,
+      "younger": "same invented younger player in both histories",
+      "younger_phrase": "The younger player has an opportunity to play independently.",
+      "older": "Mary or Rina as the older player in the shared comparison",
+      "initial_keyholder": "older holds the single studio-room key and score-cabinet key",
+      "give_to_younger_alone": {
+        "minutes": 60,
+        "older_cost": {
+          "fee": 20,
+          "rent": 10
+        },
+        "older_purse_after": 10,
+        "key_after": "younger",
+        "score_equipment_after": "younger alone",
+        "older_turn": "The older player gives up the room."
+      },
+      "retain_leader_controlled_use": {
+        "minutes": 60,
+        "older_cost": {
+          "rent": 10
+        },
+        "older_purse_after": 30,
+        "key_after": "older",
+        "score_equipment_after": "older controls score cabinet, instrument and recording",
+        "younger_turn": "The younger player has no independent turn in the room."
+      }
+    }
+  },
+  "collective": {
+    "name": "Common Room Music Collective (invented)",
+    "reachable_by": [
+      "Mary",
+      "Rina"
+    ],
+    "noncommercial": true,
+    "access": "Either life can include a third session. Members take turns holding the key and a copy of the score.",
+    "session": {
+      "start": 18,
+      "minutes": 45,
+      "fee": 0,
+      "control": "reed",
+      "score": [
+        "soft",
+        "accent"
+      ],
+      "keyholder": "rota member",
+      "teacher": "third"
+    }
+  }
+}

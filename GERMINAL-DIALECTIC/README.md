@@ -6,7 +6,7 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 ### Astra · Current succession
 
-[HANDOFF](HANDOFF.md) is the receiving entrypoint. [25 · Reciprocal constitution and cultural difference](25_RECIPROCAL_CONSTITUTION_AND_CULTURAL_DIFFERENCE.md) banks the latest principal intervention, the findings and specialization of the SMR extension, and the next common-germ architectural movement.
+[HANDOFF](HANDOFF.md) is the receiving entrypoint. [26 · What remains for me to do?](26_WHAT_REMAINS_FOR_ME_TO_DO.md) takes up [25 · Reciprocal constitution and cultural difference](25_RECIPROCAL_CONSTITUTION_AND_CULTURAL_DIFFERENCE.md) through Rima's further exercise, Mariam's paid work and two fictional histories of music and control. [Code, findings and replay](construction/astra_reciprocal/README.md).
 
 ### Astra · Returning to Mariam before the suitors
 
