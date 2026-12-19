@@ -137,7 +137,7 @@ def contrasts():
              'import reciprocal, return_kernel',
              'reciprocal.Participant = return_kernel.Participant',
              'import runpy',
-             "value = runpy.run_path('contrasts.py')['run']()",
+             "value = runpy.run_path('return_checks.py')['run']()",
              "print(json.dumps(value, sort_keys=True, separators=(',', ':'), "
              "ensure_ascii=False, allow_nan=False))"]
     return run_child(lines)
