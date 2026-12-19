@@ -1,0 +1,3090 @@
+{
+  "result": {
+    "claims": {
+      "cases": {
+        "embedded": {
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "private": {
+            "answer": null,
+            "marks": []
+          },
+          "second": {
+            "at": 32,
+            "attempt": [
+              "34/8",
+              "39/3"
+            ],
+            "issued": [
+              "34/8",
+              "39/3"
+            ],
+            "marks": [
+              "9/33",
+              "19/23",
+              "24/18",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "24/18"
+            ],
+            "seen": [
+              "24/18"
+            ],
+            "start": [
+              "9/33",
+              "19/23"
+            ]
+          }
+        },
+        "exact_adapted": {
+          "alone": {
+            "answer": [
+              25,
+              6
+            ],
+            "marks": [
+              "16/9",
+              "21/4"
+            ]
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10",
+              "19/5"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10",
+              "19/5"
+            ],
+            "product": [
+              "14/10",
+              "19/5",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "logs": {
+            "Mariam": "d2ca913b0b8e8b76a496e66577c993bbc92855f59249b15e688193bbcf28155c",
+            "Rima": "75649ccfbec76f2360d8fe7f36e565ce36c4568b156f6650251c4a07fb76f34f"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ],
+              [
+                "+5/-5"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "f7d6367d565a4302757e9206da1c27cc4de72a5d80dde6f164cf4527cf6b2ae9",
+            "Rima": "f1f30633ca9234438b473bbdf7c6e1c2c8c55db1bff4e984fe29b00f749334c6"
+          }
+        },
+        "first_visible_false": {
+          "alone": {
+            "answer": null,
+            "marks": []
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "logs": {
+            "Mariam": "9fbb10e2ef0885444b4ca5d4fa4a183f78fcafe8ac2ea0c6a62ff53628dbbf1c",
+            "Rima": "95c445de4517eecd19262599aa76dcde4f52e5c66c21729f850e4cb64cfda634"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8"
+            ],
+            "remaining": 15,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "1a56092f8c22e310942e978399b6947b8ffeddab7b471b05dcc28d561bf2e17f",
+            "Rima": "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+          }
+        },
+        "frozen_playback": {
+          "alone": {
+            "answer": null,
+            "marks": []
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "logs": {
+            "Mariam": "8f1be66c95c79ee03c77c98ff842c88cae67df98b85a95f97d668339b6a7741e",
+            "Rima": "75649ccfbec76f2360d8fe7f36e565ce36c4568b156f6650251c4a07fb76f34f"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "19/23",
+              "29/13",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "7f5b62bec1d2da5353c0cd354290a79de0c4150fdd6dc4660da128ccb8481e6e",
+            "Rima": "f1f30633ca9234438b473bbdf7c6e1c2c8c55db1bff4e984fe29b00f749334c6"
+          }
+        },
+        "further": {
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "later": {
+            "calculation": [
+              20,
+              18
+            ],
+            "marks": [
+              "16/4",
+              "17/3",
+              "18/2",
+              "19/1",
+              "20/0"
+            ],
+            "receipt": {
+              "beside": [],
+              "effort": 5,
+              "issued": [
+                "16/4",
+                "17/3",
+                "18/2",
+                "19/1",
+                "20/0"
+              ],
+              "made": true,
+              "matter": [],
+              "parents": [
+                36
+              ],
+              "ref": 38,
+              "target": [
+                "16/4",
+                "17/3",
+                "18/2",
+                "19/1",
+                "20/0"
+              ]
+            },
+            "remaining": 12
+          },
+          "now": {
+            "calculation": null,
+            "marks": [],
+            "receipt": {
+              "beside": [],
+              "effort": 5,
+              "issued": [],
+              "made": false,
+              "matter": [],
+              "parents": [
+                36
+              ],
+              "ref": 37,
+              "target": [
+                "16/4",
+                "17/3",
+                "18/2",
+                "19/1",
+                "20/0"
+              ]
+            },
+            "remaining": 7
+          },
+          "probe": {
+            "calculation": null,
+            "marks": [],
+            "receipt": {
+              "beside": [],
+              "effort": 0,
+              "issued": [],
+              "made": false,
+              "matter": [],
+              "parents": [],
+              "ref": 33,
+              "target": []
+            }
+          },
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "small_a": {
+            "at": 34,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "14/10",
+              "19/5",
+              "20/4"
+            ],
+            "receipt": {
+              "beside": [
+                "20/4"
+              ],
+              "effort": 0,
+              "issued": [],
+              "made": false,
+              "matter": [
+                "14/10",
+                "19/5",
+                "20/4"
+              ],
+              "parents": [
+                33
+              ],
+              "ref": 34,
+              "target": []
+            },
+            "remaining": 15,
+            "reply": [],
+            "seen": [
+              "20/4"
+            ],
+            "start": [
+              "14/10",
+              "19/5"
+            ],
+            "step": [
+              5,
+              -5
+            ]
+          },
+          "small_b": {
+            "at": 36,
+            "attempt": [
+              "22/3",
+              "23/2",
+              "24/1",
+              "25/0"
+            ],
+            "issued": [
+              "22/3",
+              "23/2",
+              "24/1",
+              "25/0"
+            ],
+            "marks": [
+              "15/10",
+              "20/5",
+              "21/4",
+              "22/3",
+              "23/2",
+              "24/1",
+              "25/0"
+            ],
+            "receipt": {
+              "beside": [
+                "21/4"
+              ],
+              "effort": 4,
+              "issued": [
+                "22/3",
+                "23/2",
+                "24/1",
+                "25/0"
+              ],
+              "made": true,
+              "matter": [
+                "15/10",
+                "20/5",
+                "21/4"
+              ],
+              "parents": [
+                35,
+                34,
+                33,
+                32
+              ],
+              "ref": 36,
+              "target": [
+                "22/3",
+                "23/2",
+                "24/1",
+                "25/0"
+              ]
+            },
+            "remaining": 7,
+            "reply": [],
+            "seen": [
+              "21/4"
+            ],
+            "start": [
+              "15/10",
+              "20/5"
+            ],
+            "step": [
+              5,
+              -5
+            ]
+          }
+        },
+        "kernels": {
+          "current": {
+            "alone": {
+              "answer": [
+                25,
+                6
+              ],
+              "marks": [
+                "16/9",
+                "21/4"
+              ]
+            },
+            "first": {
+              "at": 30,
+              "attempt": [],
+              "issued": [],
+              "marks": [
+                "18/24",
+                "28/14",
+                "33/9"
+              ],
+              "remaining": 15,
+              "reply": [
+                "33/9"
+              ],
+              "seen": [
+                "33/9"
+              ],
+              "start": [
+                "18/24",
+                "28/14"
+              ]
+            },
+            "prepare": "a68bf6e38aa5db8d74df018904063aba0522548ff39a22a40501bd7d2407fe8e",
+            "second": {
+              "at": 32,
+              "attempt": [
+                "39/3"
+              ],
+              "issued": [
+                "39/3"
+              ],
+              "marks": [
+                "19/23",
+                "29/13",
+                "34/8",
+                "39/3"
+              ],
+              "remaining": 7,
+              "reply": [
+                "34/8"
+              ],
+              "seen": [
+                "34/8"
+              ],
+              "start": [
+                "19/23",
+                "29/13"
+              ]
+            }
+          },
+          "prior": {
+            "alone": {
+              "answer": null,
+              "marks": []
+            },
+            "first": {
+              "at": 30,
+              "attempt": [],
+              "issued": [],
+              "marks": [
+                "18/24",
+                "28/14",
+                "38/4"
+              ],
+              "remaining": 15,
+              "reply": [
+                "38/4"
+              ],
+              "seen": [
+                "38/4"
+              ],
+              "start": [
+                "18/24",
+                "28/14"
+              ]
+            },
+            "prepare": "a68bf6e38aa5db8d74df018904063aba0522548ff39a22a40501bd7d2407fe8e",
+            "second": {
+              "at": 32,
+              "attempt": [
+                "39/3"
+              ],
+              "issued": [
+                "39/3"
+              ],
+              "marks": [
+                "19/23",
+                "29/13",
+                "39/3"
+              ],
+              "remaining": 7,
+              "reply": [
+                "29/13"
+              ],
+              "seen": [
+                "29/13"
+              ],
+              "start": [
+                "19/23"
+              ]
+            },
+            "type_ok": true
+          }
+        },
+        "live": {
+          "alone": {
+            "answer": [
+              25,
+              6
+            ],
+            "marks": [
+              "16/9",
+              "21/4"
+            ]
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10",
+              "19/5"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10",
+              "19/5"
+            ],
+            "product": [
+              "14/10",
+              "19/5",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "logs": {
+            "Mariam": "d2ca913b0b8e8b76a496e66577c993bbc92855f59249b15e688193bbcf28155c",
+            "Rima": "95c445de4517eecd19262599aa76dcde4f52e5c66c21729f850e4cb64cfda634"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ],
+              [
+                "+5/-5"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "f7d6367d565a4302757e9206da1c27cc4de72a5d80dde6f164cf4527cf6b2ae9",
+            "Rima": "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+          }
+        },
+        "minutes_40": {
+          "alone": {
+            "answer": [
+              25,
+              6
+            ],
+            "marks": [
+              "16/9",
+              "21/4"
+            ]
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10",
+              "19/5"
+            ],
+            "house": 1300,
+            "issued": [
+              "14/10",
+              "19/5"
+            ],
+            "product": [
+              "14/10",
+              "19/5",
+              "24/0"
+            ],
+            "purse": 1950,
+            "remaining": 5,
+            "reply": [
+              "24/0"
+            ],
+            "sold": true
+          },
+          "logs": {
+            "Mariam": "d2ca913b0b8e8b76a496e66577c993bbc92855f59249b15e688193bbcf28155c",
+            "Rima": "95c445de4517eecd19262599aa76dcde4f52e5c66c21729f850e4cb64cfda634"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ],
+              [
+                "+5/-5"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "f7d6367d565a4302757e9206da1c27cc4de72a5d80dde6f164cf4527cf6b2ae9",
+            "Rima": "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+          }
+        },
+        "other": {
+          "alone": {
+            "answer": null,
+            "marks": []
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "remaining": 15,
+            "reply": [
+              "38/4"
+            ],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "logs": {
+            "Mariam": "595fc9df3df79783594cad018f29e6f589e650b8efd9fa0b8c42fbf633733b24",
+            "Rima": "541c1d8716ec474d88c521c027187364f7f8042c4402f0a3b90bf0d19f7fcb5c"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+6/-6"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/12",
+              "12/6",
+              "18/0"
+            ],
+            "outside-1": [
+              "11/12",
+              "17/6",
+              "23/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+6/-6"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "29/13"
+            ],
+            "seen": [
+              "29/13"
+            ],
+            "start": [
+              "19/23"
+            ]
+          },
+          "states": {
+            "Mariam": "4f9ee3779640bea74edb95a03ebc27a880c4a38a2df5b39ab704e76cf91b299e",
+            "Rima": "e58dfd61f96f2dea599dc41c6fb87fada963f766a7dcbe67b28047f5f963e05e"
+          }
+        },
+        "repeated_beginning": {
+          "alone": {
+            "answer": null,
+            "marks": []
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "logs": {
+            "Mariam": "d964784e1d0f80b03e12c77915d6bc0e5000133860360542a917970271e1061f",
+            "Rima": "28f2da4348b8ca7ee17dc538401d792fe9052c6c919daa6d9cdfa831d461a0dd"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "states": {
+            "Mariam": "65417c85e5176f5bfb4e5cf9a675b4dcd0d6d4fb8875c346e8537a0dcc25331c",
+            "Rima": "d3e4f5623bc30a15768b1478d35d6db10bc2f3fb192349be5ef7574c98ba6a18"
+          }
+        },
+        "second_minutes_15": {
+          "alone": {
+            "answer": null,
+            "marks": []
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "logs": {
+            "Mariam": "1ec28065abe96dcc6923ab7d579ea13c32c830726d765fcf68d4bd54cb50df69",
+            "Rima": "95c445de4517eecd19262599aa76dcde4f52e5c66c21729f850e4cb64cfda634"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8"
+            ],
+            "remaining": 0,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "65f691414aa35bcab2bbd005dce5052314a7179c25e8748d52aabcac2f2ef800",
+            "Rima": "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+          }
+        },
+        "shifted_live": {
+          "alone": {
+            "answer": [
+              25,
+              6
+            ],
+            "marks": [
+              "16/9",
+              "21/4"
+            ]
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "17/24",
+              "27/14",
+              "32/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "32/9"
+            ],
+            "seen": [
+              "32/9"
+            ],
+            "start": [
+              "17/24",
+              "27/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10",
+              "19/5"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10",
+              "19/5"
+            ],
+            "product": [
+              "14/10",
+              "19/5",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "logs": {
+            "Mariam": "f0da03c34e0004c308a0ad62c03f5372314bf2faa91debec9d5ebddfe9dbddfa",
+            "Rima": "82ce0c2fe67a67fc575b5032b0d7a797ad4401e236f32f971c8fda33a93fe29d"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ],
+              [
+                "+5/-5"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "states": {
+            "Mariam": "d0f16b020c71c5373db9a1dd12e931a1e174d8f666d352bf9fec4d6987dbe114",
+            "Rima": "6cd7818c4bfd747ba30a1c757424599b6621deb379c6bdbcd87c4faf1aa7ccbd"
+          }
+        },
+        "tracks": {
+          "far": [
+            {
+              "issued": [],
+              "through": [
+                "G",
+                "Gb",
+                "Gc"
+              ]
+            },
+            {
+              "issued": [],
+              "through": [
+                "H",
+                "Hb",
+                "Hc"
+              ]
+            }
+          ],
+          "near": [
+            {
+              "issued": [],
+              "through": [
+                "G",
+                "Gb",
+                "Gc"
+              ]
+            },
+            {
+              "issued": [
+                "Hd",
+                "He"
+              ],
+              "through": [
+                "H",
+                "Hb",
+                "Hc"
+              ]
+            }
+          ]
+        },
+        "watch_false": {
+          "alone": {
+            "answer": null,
+            "marks": []
+          },
+          "first": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "remaining": 15,
+            "reply": [
+              "38/4"
+            ],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "logs": {
+            "Mariam": "595fc9df3df79783594cad018f29e6f589e650b8efd9fa0b8c42fbf633733b24",
+            "Rima": "0db53d45efce7679755c2997ee658131666bb7fe97289d44a83e4cd21cd60c45"
+          },
+          "means": {
+            "Mariam": [
+              [
+                "+10/-10"
+              ],
+              [
+                "+4"
+              ]
+            ],
+            "Rima": [
+              [
+                "+1/-1"
+              ],
+              [
+                "+10/-10"
+              ],
+              [
+                "+5/-5"
+              ]
+            ]
+          },
+          "outside": {
+            "outside-0": [
+              "6/10",
+              "11/5",
+              "16/0"
+            ],
+            "outside-1": [
+              "11/10",
+              "16/5",
+              "21/0"
+            ]
+          },
+          "r_means_prepare": [
+            [
+              "+1/-1"
+            ],
+            [
+              "+10/-10"
+            ],
+            [
+              "+5/-5"
+            ]
+          ],
+          "second": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "29/13"
+            ],
+            "seen": [
+              "29/13"
+            ],
+            "start": [
+              "19/23"
+            ]
+          },
+          "states": {
+            "Mariam": "4f9ee3779640bea74edb95a03ebc27a880c4a38a2df5b39ab704e76cf91b299e",
+            "Rima": "9f0faddc16655db9f8cd35d07a637e365f481a1bbade003afb8d1b200c69394c"
+          }
+        }
+      },
+      "cuts": {
+        "m_exercise_alone": {
+          "before": "fa67133ae583f17bbaec080d10a54b67cfa23dddee15de188b83f2594bf549b3",
+          "cut_observation": {
+            "answer": null,
+            "marks": []
+          },
+          "cut_start": "a4576699d561fa215c324640460a5fca88f028bc422a5994d6a4a9ec466575b8",
+          "finish": "681937771aa2376ba07c74af5db0fcca081e57c09c73565e085ed73592ec7e92",
+          "intact_observation": {
+            "answer": [
+              25,
+              6
+            ],
+            "marks": [
+              "16/9",
+              "21/4"
+            ]
+          },
+          "removed": "905f49ac3af8df5298140e1c284449d03520417c615b28988e0b77d4447102e7",
+          "restored": "fa67133ae583f17bbaec080d10a54b67cfa23dddee15de188b83f2594bf549b3",
+          "restored_finish": "681937771aa2376ba07c74af5db0fcca081e57c09c73565e085ed73592ec7e92",
+          "start": "36acf61f60acef9593e1f709d73f5ed7abf62e86b9746035734c303d675bb6a4"
+        },
+        "m_exercise_follow": {
+          "before": "2a21227c93824b213b8ca3a6322418df72919b4e5ea267ff6cf8efdfe2984891",
+          "cut_observation": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "cut_start": "a4576699d561fa215c324640460a5fca88f028bc422a5994d6a4a9ec466575b8",
+          "finish": "b709d5541433dfca3409bacb05b08cefb614d38074f49a6884500944999e9a32",
+          "intact_observation": {
+            "attempt": [
+              "14/10",
+              "19/5"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10",
+              "19/5"
+            ],
+            "product": [
+              "14/10",
+              "19/5",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "removed": "68c0ad0b0c7a2163891dfcc6489b5fa1f5bdda5cf8869d64e34e246ad8555ac3",
+          "restored": "2a21227c93824b213b8ca3a6322418df72919b4e5ea267ff6cf8efdfe2984891",
+          "restored_finish": "b709d5541433dfca3409bacb05b08cefb614d38074f49a6884500944999e9a32",
+          "start": "36acf61f60acef9593e1f709d73f5ed7abf62e86b9746035734c303d675bb6a4"
+        },
+        "m_seeing_reply": {
+          "before": "267d51bd18f8d48dfada4d81264ef0889259460b0d72bb72f52f37f58c1d7bf9",
+          "cut_observation": {
+            "at": 32,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8"
+            ],
+            "remaining": 15,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "cut_start": "d30a8c96a03fdafdcbb936530a332f2d201c68661bd6a046967312e27a542f16",
+          "finish": "36acf61f60acef9593e1f709d73f5ed7abf62e86b9746035734c303d675bb6a4",
+          "intact_observation": {
+            "at": 32,
+            "attempt": [
+              "39/3"
+            ],
+            "issued": [
+              "39/3"
+            ],
+            "marks": [
+              "19/23",
+              "29/13",
+              "34/8",
+              "39/3"
+            ],
+            "remaining": 7,
+            "reply": [
+              "34/8"
+            ],
+            "seen": [
+              "34/8"
+            ],
+            "start": [
+              "19/23",
+              "29/13"
+            ]
+          },
+          "removed": "fe325899616d0cae8fe7d09cd5a5eb5b58f36e2e3cd43898f43394dd0914f33e",
+          "restored": "267d51bd18f8d48dfada4d81264ef0889259460b0d72bb72f52f37f58c1d7bf9",
+          "restored_finish": "36acf61f60acef9593e1f709d73f5ed7abf62e86b9746035734c303d675bb6a4",
+          "start": "0a7af2ca23021301cba3118fe70a5bb5ab0bb2d1388e2ad5c624c6bbaf016620"
+        },
+        "r_outside_contact": {
+          "before": "7cda4f7ce03b5d741062122da3768ae18579936ffc5c7b979fcf9ccd07b1f4f4",
+          "cut_observation": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "remaining": 15,
+            "reply": [
+              "38/4"
+            ],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "cut_start": "198c70eebba3732b873a794f2f72f31b1eca5523564046a67ef0562fcc364121",
+          "finish": "0a7af2ca23021301cba3118fe70a5bb5ab0bb2d1388e2ad5c624c6bbaf016620",
+          "intact_observation": {
+            "at": 30,
+            "attempt": [],
+            "issued": [],
+            "marks": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "remaining": 15,
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "removed": "52386d9641ca6404eacf64ecd56c6ed95c96d9e0d510061a4895f12a22f14cb1",
+          "restored": "7cda4f7ce03b5d741062122da3768ae18579936ffc5c7b979fcf9ccd07b1f4f4",
+          "restored_finish": "0a7af2ca23021301cba3118fe70a5bb5ab0bb2d1388e2ad5c624c6bbaf016620",
+          "start": "a68bf6e38aa5db8d74df018904063aba0522548ff39a22a40501bd7d2407fe8e"
+        }
+      },
+      "replays": [
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a",
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "c21a018631212cc9c5dd58e8f5b3d8219110667b3e291789e122c0a402cd7394",
+          "c21a018631212cc9c5dd58e8f5b3d8219110667b3e291789e122c0a402cd7394"
+        ],
+        [
+          "e719ff4e02bb4d025e979de0c095845403a7d07822609748420fd3f3a3ec49d6",
+          "e719ff4e02bb4d025e979de0c095845403a7d07822609748420fd3f3a3ec49d6"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a",
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "f3df0e5416784a28a90d1fe0821e944664e1c3e828d186e55101c187a08c1876",
+          "f3df0e5416784a28a90d1fe0821e944664e1c3e828d186e55101c187a08c1876"
+        ],
+        [
+          "e719ff4e02bb4d025e979de0c095845403a7d07822609748420fd3f3a3ec49d6",
+          "e719ff4e02bb4d025e979de0c095845403a7d07822609748420fd3f3a3ec49d6"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "490faccb78cdd0303a4474497a3baa8bc58403abe042742db73510009c9a9b4f",
+          "490faccb78cdd0303a4474497a3baa8bc58403abe042742db73510009c9a9b4f"
+        ],
+        [
+          "9f0faddc16655db9f8cd35d07a637e365f481a1bbade003afb8d1b200c69394c",
+          "9f0faddc16655db9f8cd35d07a637e365f481a1bbade003afb8d1b200c69394c"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "97dfbf6fb80db6dc06eeeb0aac1e26cffeb5429d91902186153fd126b9bfaf42",
+          "97dfbf6fb80db6dc06eeeb0aac1e26cffeb5429d91902186153fd126b9bfaf42"
+        ],
+        [
+          "8dc43112f4d2b32f0621fe5145b0e98acd6bb5d8a219dfbad9d4cef86bb5650f",
+          "8dc43112f4d2b32f0621fe5145b0e98acd6bb5d8a219dfbad9d4cef86bb5650f"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "490faccb78cdd0303a4474497a3baa8bc58403abe042742db73510009c9a9b4f",
+          "490faccb78cdd0303a4474497a3baa8bc58403abe042742db73510009c9a9b4f"
+        ],
+        [
+          "e58dfd61f96f2dea599dc41c6fb87fada963f766a7dcbe67b28047f5f963e05e",
+          "e58dfd61f96f2dea599dc41c6fb87fada963f766a7dcbe67b28047f5f963e05e"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "97dfbf6fb80db6dc06eeeb0aac1e26cffeb5429d91902186153fd126b9bfaf42",
+          "97dfbf6fb80db6dc06eeeb0aac1e26cffeb5429d91902186153fd126b9bfaf42"
+        ],
+        [
+          "a68852dafc11051778a4704c6d3e7f46584f6b87b262a3d4b1922f5c8aa339a4",
+          "a68852dafc11051778a4704c6d3e7f46584f6b87b262a3d4b1922f5c8aa339a4"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "7ea46e4e8398d2b6ed2e3a0de2aa8c6dcee0e5d7cdfb9e95914c6c440cccb940",
+          "7ea46e4e8398d2b6ed2e3a0de2aa8c6dcee0e5d7cdfb9e95914c6c440cccb940"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "ed167ecdf710be9b57dbbee57f83811144ad4a3a9c5f6b7c5f75e69e244280ba",
+          "ed167ecdf710be9b57dbbee57f83811144ad4a3a9c5f6b7c5f75e69e244280ba"
+        ],
+        [
+          "bd43c9789c4859802e02b19a2e0f2d4d8662abb7ab11dd848aa641dd7d762113",
+          "bd43c9789c4859802e02b19a2e0f2d4d8662abb7ab11dd848aa641dd7d762113"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "4eef4ad77f08406757c44d0d0425b483f833674012f2c32b7aaba27b6f864cee",
+          "4eef4ad77f08406757c44d0d0425b483f833674012f2c32b7aaba27b6f864cee"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "13d2f2a74acf5dd41e5bd11e978fa22acb8bfeceb2c7a7bc3393ea2c2df2eda2",
+          "13d2f2a74acf5dd41e5bd11e978fa22acb8bfeceb2c7a7bc3393ea2c2df2eda2"
+        ],
+        [
+          "bd43c9789c4859802e02b19a2e0f2d4d8662abb7ab11dd848aa641dd7d762113",
+          "bd43c9789c4859802e02b19a2e0f2d4d8662abb7ab11dd848aa641dd7d762113"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "293ef0eeae70441073c326fa9f680afb46317a04637910c6b7882f16899a4997",
+          "293ef0eeae70441073c326fa9f680afb46317a04637910c6b7882f16899a4997"
+        ],
+        [
+          "d3e4f5623bc30a15768b1478d35d6db10bc2f3fb192349be5ef7574c98ba6a18",
+          "d3e4f5623bc30a15768b1478d35d6db10bc2f3fb192349be5ef7574c98ba6a18"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "e9982ee23af80bb29d9461a3dfbef16402a637e7ee980df3fffc2bd9398ced99",
+          "e9982ee23af80bb29d9461a3dfbef16402a637e7ee980df3fffc2bd9398ced99"
+        ],
+        [
+          "382912c92d9c4b547794545695b7129dc8666e8e647a6ec560869b07d642a9f4",
+          "382912c92d9c4b547794545695b7129dc8666e8e647a6ec560869b07d642a9f4"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "e9b33d8ea33f840067a01cfe26e4d49bf556bed8004adcac8ec03cb3d7c56096",
+          "e9b33d8ea33f840067a01cfe26e4d49bf556bed8004adcac8ec03cb3d7c56096"
+        ],
+        [
+          "f1f30633ca9234438b473bbdf7c6e1c2c8c55db1bff4e984fe29b00f749334c6",
+          "f1f30633ca9234438b473bbdf7c6e1c2c8c55db1bff4e984fe29b00f749334c6"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "c90b20e8e7de56ec3ac029003be56ca6e401dc2f4b1648d182013d175fc9a2d0",
+          "c90b20e8e7de56ec3ac029003be56ca6e401dc2f4b1648d182013d175fc9a2d0"
+        ],
+        [
+          "aa7020dead5025afe288210fd854deb5d55b12bd73a18063088489c16aca7dac",
+          "aa7020dead5025afe288210fd854deb5d55b12bd73a18063088489c16aca7dac"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a",
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a"
+        ],
+        [
+          "f1f30633ca9234438b473bbdf7c6e1c2c8c55db1bff4e984fe29b00f749334c6",
+          "f1f30633ca9234438b473bbdf7c6e1c2c8c55db1bff4e984fe29b00f749334c6"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "c21a018631212cc9c5dd58e8f5b3d8219110667b3e291789e122c0a402cd7394",
+          "c21a018631212cc9c5dd58e8f5b3d8219110667b3e291789e122c0a402cd7394"
+        ],
+        [
+          "e4b59c69ba91109eb607b4396d5e959046b0eeaba1f4efedec49868f9a50f60f",
+          "e4b59c69ba91109eb607b4396d5e959046b0eeaba1f4efedec49868f9a50f60f"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "a1d11614680895860ccc9de69508fb29eca054b565f0c9ba372656df1bc6630a",
+          "a1d11614680895860ccc9de69508fb29eca054b565f0c9ba372656df1bc6630a"
+        ],
+        [
+          "6cd7818c4bfd747ba30a1c757424599b6621deb379c6bdbcd87c4faf1aa7ccbd",
+          "6cd7818c4bfd747ba30a1c757424599b6621deb379c6bdbcd87c4faf1aa7ccbd"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "4229c07fc8052e702e039860f944cee653b3e9fc1bc7acec4379ea3d3666ed73",
+          "4229c07fc8052e702e039860f944cee653b3e9fc1bc7acec4379ea3d3666ed73"
+        ],
+        [
+          "12e3639b11b550f4fe234fc62311b32576ddf2c533cd5ea911d9489cb54d8bda",
+          "12e3639b11b550f4fe234fc62311b32576ddf2c533cd5ea911d9489cb54d8bda"
+        ],
+        [
+          "a44a7faed0f9c22ad40c80d023ac8fe00396667a26dc7a4d3bef6d1393002416",
+          "a44a7faed0f9c22ad40c80d023ac8fe00396667a26dc7a4d3bef6d1393002416"
+        ],
+        [
+          "4a591641363edee8ad92d03f0e0c321795b996dedebfabb26348f7276ff78abe",
+          "4a591641363edee8ad92d03f0e0c321795b996dedebfabb26348f7276ff78abe"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a",
+          "f674f7f74796222f796c4e486e78622cda07bf17fd91b734dc95473e9d2a147a"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "ede2998ed40a7f1dbba2b58fe1206fb9eaffcb578fefa70446fec0ab8abb89ab",
+          "ede2998ed40a7f1dbba2b58fe1206fb9eaffcb578fefa70446fec0ab8abb89ab"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "acad2b975dc0143f3e6be17165ac263cc73db9f5eab6505c9ebc83ee058ac5ae",
+          "acad2b975dc0143f3e6be17165ac263cc73db9f5eab6505c9ebc83ee058ac5ae"
+        ],
+        [
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57",
+          "429b9490048b9e508ba08458b3f8c80213b28fa560f1d6da43afbf35f1755e57"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "c523adeeb84adde06472f312aa03a8daaf5cad0e26119fcadda6b7367a25bf2a",
+          "c523adeeb84adde06472f312aa03a8daaf5cad0e26119fcadda6b7367a25bf2a"
+        ],
+        [
+          "a83fae136f8c69c0f750a82791438fe93b27a44fb5f46d6f759d7baf93bb8a4b",
+          "a83fae136f8c69c0f750a82791438fe93b27a44fb5f46d6f759d7baf93bb8a4b"
+        ]
+      ]
+    },
+    "contrast_replays": 36,
+    "contrasts": {
+      "bank_digest": "48f8459801dda34e37dee99b356dde85375c6764968dd11a7776cc9f39b0ad27",
+      "cases": {
+        "exact_playback": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "reply": [],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          }
+        },
+        "invisible": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "reply": [
+              "38/4"
+            ],
+            "seen": [],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          }
+        },
+        "legal_other": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "17/25",
+              "27/15",
+              "37/5"
+            ],
+            "reply": [
+              "37/5"
+            ],
+            "seen": [
+              "37/5"
+            ],
+            "start": [
+              "17/25",
+              "27/15"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          }
+        },
+        "live": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "reply": [
+              "38/4"
+            ],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          }
+        },
+        "live_minutes_40": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "reply": [
+              "38/4"
+            ],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1300,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1950,
+            "remaining": 5,
+            "reply": [
+              "24/0"
+            ],
+            "sold": true
+          }
+        },
+        "old": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "18/24",
+              "28/14",
+              "33/9"
+            ],
+            "reply": [],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          }
+        },
+        "saw_false": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "18/24",
+              "28/14",
+              "38/4"
+            ],
+            "reply": [
+              "38/4"
+            ],
+            "seen": [
+              "38/4"
+            ],
+            "start": [
+              "18/24",
+              "28/14"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [],
+            "sold": false
+          }
+        },
+        "shifted_live": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "16/26",
+              "26/16",
+              "36/6"
+            ],
+            "reply": [
+              "36/6"
+            ],
+            "seen": [
+              "36/6"
+            ],
+            "start": [
+              "16/26",
+              "26/16"
+            ]
+          },
+          "follow": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          }
+        },
+        "shifted_old": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "16/26",
+              "26/16",
+              "33/9"
+            ],
+            "reply": [],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "16/26",
+              "26/16"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          }
+        },
+        "unchanged_live": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "13/29",
+              "23/19",
+              "33/9"
+            ],
+            "reply": [
+              "33/9"
+            ],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "13/29",
+              "23/19"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          }
+        },
+        "unchanged_old": {
+          "encounter": {
+            "at": 30,
+            "practice": [
+              [
+                "15/27"
+              ],
+              [
+                "25/17"
+              ],
+              [
+                "35/7"
+              ],
+              []
+            ],
+            "product": [
+              "13/29",
+              "23/19",
+              "33/9"
+            ],
+            "reply": [],
+            "seen": [
+              "33/9"
+            ],
+            "start": [
+              "13/29",
+              "23/19"
+            ]
+          },
+          "follow": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          }
+        }
+      },
+      "cuts": {
+        "changed_exercise": {
+          "before": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "cut_observation": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "cut_start": "b766a6b43158e9950ba00a293389f42350f16cbc54b888c7291c3a98e114d5f2",
+          "finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "intact_observation": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "removed": "68c0ad0b0c7a2163891dfcc6489b5fa1f5bdda5cf8869d64e34e246ad8555ac3",
+          "restored": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "restored_finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "start": "5c5ae517fc7174adf4f1900289cff725a47788ce6f676818c4c7b5f3641d342c"
+        },
+        "changed_witness": {
+          "before": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "cut_observation": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "cut_start": "0b0e33c22f75c2e4a553267cb76a4b6e05f7f90576c29b78e6af423c9f0fcbd4",
+          "finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "intact_observation": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "removed": "68c0ad0b0c7a2163891dfcc6489b5fa1f5bdda5cf8869d64e34e246ad8555ac3",
+          "restored": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "restored_finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "start": "5c5ae517fc7174adf4f1900289cff725a47788ce6f676818c4c7b5f3641d342c"
+        },
+        "notebook_witness": {
+          "before": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "cut_observation": {
+            "attempt": [],
+            "house": 1300,
+            "issued": [],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1950,
+            "remaining": 10,
+            "reply": [
+              "14/10"
+            ],
+            "sold": true
+          },
+          "cut_start": "6bc0fdf077e72f09f3e83121f3611e3f5cc5de66f1611546afd08644b702be5d",
+          "finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "intact_observation": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "removed": "68c0ad0b0c7a2163891dfcc6489b5fa1f5bdda5cf8869d64e34e246ad8555ac3",
+          "restored": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "restored_finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "start": "5c5ae517fc7174adf4f1900289cff725a47788ce6f676818c4c7b5f3641d342c"
+        },
+        "rima_again_contact": {
+          "before": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "cut_observation": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [],
+            "sold": false
+          },
+          "cut_start": "9e5ad2f1827d74d64a2b56bcf8cb080ab6095edb276e4fa19c6d5b542edba1d7",
+          "finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "intact_observation": {
+            "attempt": [
+              "14/10"
+            ],
+            "house": 1200,
+            "issued": [
+              "14/10"
+            ],
+            "product": [
+              "14/10",
+              "24/0"
+            ],
+            "purse": 1800,
+            "remaining": 15,
+            "reply": [
+              "24/0"
+            ],
+            "sold": false
+          },
+          "removed": "0c4ac3d66d3147d641293633c6508bd649db11fd9a3d02e55a98275296081654",
+          "restored": "22a1ebfa740c718cd44a572eb73a1865c896b40d5ccc3350d267e52bbab8ca37",
+          "restored_finish": "488bdfca89fdc5b3e1e83d9597cdd9f851be20a87080563ec4917de897d251c9",
+          "start": "5c5ae517fc7174adf4f1900289cff725a47788ce6f676818c4c7b5f3641d342c"
+        }
+      },
+      "replays": [
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "dd5e90a35507124c6c933f8d6b4aa115f4ec4262ce418a0b0cef9df9a3ca39db",
+          "dd5e90a35507124c6c933f8d6b4aa115f4ec4262ce418a0b0cef9df9a3ca39db"
+        ],
+        [
+          "e46296ef3fb1837980f2b368f96b46ee7f5ffc51d4696a4ac598be7647b04b08",
+          "e46296ef3fb1837980f2b368f96b46ee7f5ffc51d4696a4ac598be7647b04b08"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "354e43db74456029a27ea5f653b5226b6bf6af9bf60fb8075f06160fbdf8dbb0",
+          "354e43db74456029a27ea5f653b5226b6bf6af9bf60fb8075f06160fbdf8dbb0"
+        ],
+        [
+          "f2d8d5858ba4e88c7d7a51ed7a4441b5a154814a2b7694ac97f2b27347e20b43",
+          "f2d8d5858ba4e88c7d7a51ed7a4441b5a154814a2b7694ac97f2b27347e20b43"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "85a27eced7e4db4258005c8b6de8be5b3ba41ee9befa49a4437f8a045e48019a",
+          "85a27eced7e4db4258005c8b6de8be5b3ba41ee9befa49a4437f8a045e48019a"
+        ],
+        [
+          "443bc4293e37559ac05b551559aecbcf456d14d6017faa1b9697f4db7c9139a9",
+          "443bc4293e37559ac05b551559aecbcf456d14d6017faa1b9697f4db7c9139a9"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "dd5e90a35507124c6c933f8d6b4aa115f4ec4262ce418a0b0cef9df9a3ca39db",
+          "dd5e90a35507124c6c933f8d6b4aa115f4ec4262ce418a0b0cef9df9a3ca39db"
+        ],
+        [
+          "f616341c6c61f1c962ae707afe6aa25cd1a99e2b534bac15f7c348c0e5d1ed07",
+          "f616341c6c61f1c962ae707afe6aa25cd1a99e2b534bac15f7c348c0e5d1ed07"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "40e6e5572f3ef014e163c3d965ad243f80628ee7ba2765c3425135aa529f252e",
+          "40e6e5572f3ef014e163c3d965ad243f80628ee7ba2765c3425135aa529f252e"
+        ],
+        [
+          "8d8139a23c615b4a3e4275eb89f10ea147ad9a7b26aff9e8804dbd8772303d0a",
+          "8d8139a23c615b4a3e4275eb89f10ea147ad9a7b26aff9e8804dbd8772303d0a"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "40e6e5572f3ef014e163c3d965ad243f80628ee7ba2765c3425135aa529f252e",
+          "40e6e5572f3ef014e163c3d965ad243f80628ee7ba2765c3425135aa529f252e"
+        ],
+        [
+          "f2d8d5858ba4e88c7d7a51ed7a4441b5a154814a2b7694ac97f2b27347e20b43",
+          "f2d8d5858ba4e88c7d7a51ed7a4441b5a154814a2b7694ac97f2b27347e20b43"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "dd5e90a35507124c6c933f8d6b4aa115f4ec4262ce418a0b0cef9df9a3ca39db",
+          "dd5e90a35507124c6c933f8d6b4aa115f4ec4262ce418a0b0cef9df9a3ca39db"
+        ],
+        [
+          "ecb3a1a47089dac3276939a5d270a046b82d7353706b3e80f717f9336f3271b6",
+          "ecb3a1a47089dac3276939a5d270a046b82d7353706b3e80f717f9336f3271b6"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "a86dd8ab7c19d85b70a9930d5b89a868204b80ff9603433786b25c850cae5f3a",
+          "a86dd8ab7c19d85b70a9930d5b89a868204b80ff9603433786b25c850cae5f3a"
+        ],
+        [
+          "e46296ef3fb1837980f2b368f96b46ee7f5ffc51d4696a4ac598be7647b04b08",
+          "e46296ef3fb1837980f2b368f96b46ee7f5ffc51d4696a4ac598be7647b04b08"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "efa9ef9c8dac91e10f90b6938a36ecdc0b1d61023733ba864c787853c2b8d22f",
+          "efa9ef9c8dac91e10f90b6938a36ecdc0b1d61023733ba864c787853c2b8d22f"
+        ],
+        [
+          "a94e4373d4267b23e4f5a148289b5dd644ec00021611b98a8c8af34f4b0015be",
+          "a94e4373d4267b23e4f5a148289b5dd644ec00021611b98a8c8af34f4b0015be"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "b1c4e5f964e242ae34080f2f9e9f1bfbeddac75449f84cd749af3b1565e9cecc",
+          "b1c4e5f964e242ae34080f2f9e9f1bfbeddac75449f84cd749af3b1565e9cecc"
+        ],
+        [
+          "f2d8d5858ba4e88c7d7a51ed7a4441b5a154814a2b7694ac97f2b27347e20b43",
+          "f2d8d5858ba4e88c7d7a51ed7a4441b5a154814a2b7694ac97f2b27347e20b43"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "206ddd76631404074f3627a299bcaa5597a3559e2c9313257c5183e4ab7724c9",
+          "206ddd76631404074f3627a299bcaa5597a3559e2c9313257c5183e4ab7724c9"
+        ],
+        [
+          "561fb4eef5c43f2afa78ffaf5d513b661b3d6f388a54a10907b0ea4b0a0153b6",
+          "561fb4eef5c43f2afa78ffaf5d513b661b3d6f388a54a10907b0ea4b0a0153b6"
+        ],
+        [
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52",
+          "c55107ca345abac76a8d14efd9d62c7213953dcfa1c35f933fd310ced4eb4a52"
+        ],
+        [
+          "93a208c3b5c749c2277b634d254940a9d9aa4f9c0b680dd811c1f90fd26663ec",
+          "93a208c3b5c749c2277b634d254940a9d9aa4f9c0b680dd811c1f90fd26663ec"
+        ],
+        [
+          "9fa446d6a6d32c1955d132bfef56c836e7dd7f51e06cfba2b1831afeeb3ee46a",
+          "9fa446d6a6d32c1955d132bfef56c836e7dd7f51e06cfba2b1831afeeb3ee46a"
+        ]
+      ]
+    },
+    "inherited": {
+      "compact_sha256": "769b8b16c13fc03cbfedc3f4636a2fb94a53a32d50e3a24b469874195d480745",
+      "cuts": 19,
+      "expected_sha256": "769b8b16c13fc03cbfedc3f4636a2fb94a53a32d50e3a24b469874195d480745",
+      "matches_predecessor": true,
+      "r102": "4a5f77e25683bfb4b20219c1f8c160066e6f21cf68e7637959b82258a9ccfe73",
+      "replays": 161,
+      "sections": {
+        "cases": "93f6e97b88eeeaf44ff3c9d16e95069c4d1764c9f991003df22619c4e5a2d770",
+        "conflict": "b3c9dc9e5c18fedf7b605c7881949a48cd99c2d865570ef57f9289e8ea7bc1a5",
+        "crosscheck": "c6a003e1b721ff444a6a90207e057457507fc289723fc6424ee54fbcbd9904ba",
+        "house_checks": "442abaf48dfdee213af7301e469fd3948b92fd9b3bd2bf1888b0dbab3d44ca6f",
+        "playback": "5370f87b89ba17be3a47f39c9c76d6c40e40660026612faec3a574bec7b4fbbf"
+      }
+    },
+    "prior": {
+      "prior": {
+        "encounter": {
+          "at": 30,
+          "practice": [
+            [
+              "15/27"
+            ],
+            [
+              "25/17"
+            ],
+            [
+              "35/7"
+            ],
+            []
+          ],
+          "product": [
+            "18/24",
+            "28/14",
+            "38/4"
+          ],
+          "reply": [
+            "38/4"
+          ],
+          "seen": [
+            "38/4"
+          ],
+          "start": [
+            "18/24",
+            "28/14"
+          ]
+        },
+        "follow": {
+          "attempt": [],
+          "house": 1300,
+          "issued": [],
+          "product": [
+            "14/10"
+          ],
+          "purse": 1950,
+          "remaining": 10,
+          "reply": [
+            "14/10"
+          ],
+          "sold": true
+        }
+      },
+      "prior_type_ok": true,
+      "world_hash_match": true,
+      "world_sha256": "48f8459801dda34e37dee99b356dde85375c6764968dd11a7776cc9f39b0ad27"
+    },
+    "r102": "4a5f77e25683bfb4b20219c1f8c160066e6f21cf68e7637959b82258a9ccfe73"
+  },
+  "sources": {
+    "apparatus.py": "6d37828e6f58c0e61f50e4a04d92bb56e66684224e4ed515033920f903deab4c",
+    "claims.py": "5320c03a26813cab18ac90a9f39860bc504ea3c14faf74d1ea22e9f0ec8de98b",
+    "controls.py": "6217a42a23c21d951c276c8cb3c0f85d7f926835bebadceb29a2fe05360c301d",
+    "departure.py": "5265558b9c8e920c37e3df4f7c6bbf435b3d5742e498d48fda31798004cfcd16",
+    "encounters.py": "0b37b044c0f7635e6f09bbaa7fdb758fe0ff80ca75f28c535b41d36fc3342fcb",
+    "recursion.py": "ee701f0d086029fd7cf6a957abce49fb9367a07b2a50d7671264f5d44aa37115",
+    "scene.json": "f026f4fb515729bc37be7f95d27e6c04c5d4ebdb76d08c894358161ac4a5560c",
+    "surgeries.py": "931437b546d524a5926da05bd48b696183b5c621b8944ef99e5de5366b0c3925",
+    "trials.py": "b14928a94de8940c6fd02e8b98249e6bb0eb06d13aceacee79e398585f905a01",
+    "verify.py": "5101b5eae088b737b11c793e475fe6f78d030fd92b417c5d2e745c66bbaeb198"
+  }
+}

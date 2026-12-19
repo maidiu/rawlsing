@@ -6,6 +6,8 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 ### Astra · Current succession
 
+[28 · When the learner changes the method](28_WHEN_THE_LEARNER_CHANGES_THE_METHOD.md) follows a live departure through Mariam's own acquisition, its further division and the competing claim on her working time. [Common participant and evidence](construction/astra_departure/README.md).
+
 [27 · What can a changed beginning disclose?](27_THE_CHANGED_BEGINNING.md) continues the household through the playback failure. [Code and verification](construction/astra_return/README.md).
 
 [HANDOFF](HANDOFF.md) is the receiving entrypoint. [26 · What remains for me to do?](26_WHAT_REMAINS_FOR_ME_TO_DO.md) takes up [25 · Reciprocal constitution and cultural difference](25_RECIPROCAL_CONSTITUTION_AND_CULTURAL_DIFFERENCE.md) through Rima's further exercise, Mariam's paid work and two fictional histories of music and control. [Code, findings and replay](construction/astra_reciprocal/README.md).
