@@ -1,0 +1,342 @@
+{
+  "events": {
+    "E010305": {
+      "basis": [
+        "E010304"
+      ],
+      "clock": [
+        236,
+        0
+      ],
+      "id": "E010305",
+      "kind": "RIMA_ACCESS",
+      "owner": "RIMA",
+      "task": "R236",
+      "x": 13,
+      "y": 29
+    },
+    "E010344": {
+      "basis": [
+        "E010343"
+      ],
+      "clock": [
+        236,
+        920
+      ],
+      "id": "E010344",
+      "kind": "ACT",
+      "minutes": 15,
+      "obj": "R236",
+      "offer": "share:R236",
+      "op": "share",
+      "owner": "MARIAM"
+    },
+    "E010347": {
+      "answer": 42,
+      "basis": [
+        "E008103",
+        "E010305",
+        "E010346"
+      ],
+      "clock": [
+        236,
+        920
+      ],
+      "context": [
+        "paper",
+        "own_interval"
+      ],
+      "effect": "E010348",
+      "id": "E010347",
+      "inputs": {
+        "demonstration": [
+          "E010346"
+        ],
+        "practice": [
+          "E008103"
+        ],
+        "task": [
+          "E010305"
+        ]
+      },
+      "kind": "RIMA_ACT",
+      "minutes": 8,
+      "op": "exercise_grouping",
+      "owner": "RIMA",
+      "task": "R236"
+    },
+    "E010349": {
+      "basis": [
+        "E010347",
+        "E010348"
+      ],
+      "clock": [
+        236,
+        920
+      ],
+      "id": "E010349",
+      "kind": "RIMA_RECEIPT",
+      "owner": "RIMA",
+      "positive": true,
+      "result": "computed"
+    },
+    "E010351": {
+      "basis": [
+        "E010350",
+        "E010344"
+      ],
+      "channels": {
+        "new_completion": 0,
+        "other_exercise": 1,
+        "own_minutes": 15,
+        "prior_complete": 1,
+        "request_answered": 1,
+        "task_complete": 1
+      },
+      "clock": [
+        236,
+        920
+      ],
+      "id": "E010351",
+      "kind": "VECTOR_RECEIPT",
+      "owner": "MARIAM"
+    },
+    "E010410": {
+      "basis": [
+        "E010409"
+      ],
+      "clock": [
+        238,
+        0
+      ],
+      "id": "E010410",
+      "kind": "RIMA_ACCESS",
+      "owner": "RIMA",
+      "task": "R238",
+      "x": 14,
+      "y": 10
+    },
+    "E010411": {
+      "answer": 24,
+      "basis": [
+        "E008103",
+        "E010410",
+        "E010349"
+      ],
+      "clock": [
+        238,
+        0
+      ],
+      "context": [
+        "paper",
+        "own_interval"
+      ],
+      "effect": "E010412",
+      "id": "E010411",
+      "inputs": {
+        "grouped_method": [
+          "E010349"
+        ],
+        "practice": [
+          "E008103"
+        ],
+        "task": [
+          "E010410"
+        ]
+      },
+      "kind": "RIMA_ACT",
+      "minutes": 6,
+      "op": "compute",
+      "owner": "RIMA",
+      "task": "R238"
+    },
+    "E010444": {
+      "answer": 25,
+      "basis": [
+        "E010441",
+        "E010443"
+      ],
+      "clock": [
+        238,
+        1440
+      ],
+      "id": "E010444",
+      "kind": "RIMA_ARTIFACT",
+      "owner": "RIMA",
+      "question": [
+        15,
+        10
+      ],
+      "shared": false
+    },
+    "E010902": {
+      "basis": [
+        "E010901"
+      ],
+      "clock": [
+        248,
+        728
+      ],
+      "id": "E010902",
+      "kind": "ACT",
+      "minutes": 8,
+      "obj": "R248",
+      "offer": "share_check:R248",
+      "op": "share",
+      "owner": "MARIAM"
+    }
+  },
+  "machine": 240,
+  "members": {
+    "79": {
+      "CONSTITUTION79.json": "9b448dde519368514e20946f923893ee7bab2eed1fba4576ca9e8154b19c70d6",
+      "README79.md": "70446c948d0a8ffbb8578675cd3263592bddeea4afac0897d8f7816fe3f1be85",
+      "RESULTS79.json": "cbdc95b31159c24923b0610e2e27d1fd7cba1ecbb327bca8918e7fb2f3e284f6"
+    },
+    "80": {
+      "CONSTITUTION80.json": "9d42d8c29084fdfb9fb69558fa9a8a406a3d51fbca8c39a199518edada7133eb",
+      "README80.md": "e9270a36938c3e2d94d2c92412bd8b56e658339399ad9f60226fa049c2840ef0",
+      "RESULTS80.json": "1dd10f2df23e65aeb44964edd7fe0eca8c4ce9804c32ad53c566b1ea44327913"
+    },
+    "81": {
+      "README81.md": "0608397cb952607eca731ae106372f158904703202a49be291e0cb73712ba378",
+      "RESULTS81.json": "94112b1c17dedf2891f3fe7f2b96db63dbf132160e1c169e66695a34ed2c25a1"
+    },
+    "82": {
+      "README82.md": "aad17ff1a07258bf05306933ba53020ed9820f4a1611dc15af23ed8f8a79cdc1",
+      "RESULTS82.json": "bc8b6e41df7ec4cc088a975658da701f12d9d8e4913886dedab81edeec32a40b"
+    },
+    "83": {
+      "README83.md": "0ff287595bf54f0afa1fe0fd35f1e14ea9a24a0443b68dde16dfc242308bdd8a",
+      "RESULTS83.json": "2d22cc008d7db0031e7d5cfa822a3d27a9c173202d2809afb48fbfe1d4ad2ad7"
+    },
+    "84": {
+      "README84.md": "5b70ea1b717e038a040b04c95490939ea0833a74cff60315c877727d4520a5c9",
+      "RESULTS84.json": "c0f46052951f137e659035e7cdfacd9a277840634b4334357b128f0c03df8908"
+    },
+    "85": {
+      "EXTENSION85.json": "ba6be30de462200ca78c4efd14981e777e66d9e1f0edadcf19e69b2fe0d5b618",
+      "M1_1988.json": "9467907be4366d1f188fbf541eb552c40a17c6229cd3964697b0ad1bf7e3895d",
+      "README85.md": "f362e46bd2449e1a16b98dc79b508b002bf74c497902dd2ebaf1eeb0eabc3722",
+      "RESULTS85.json": "06c5c83ce3b8da7a6710b582b617283b009dc03a7a3967de8e986efc1c8c3237"
+    }
+  },
+  "records": {
+    "CARE-RIMA": {
+      "care_id": "CARE-RIMA",
+      "needs": "meals, school clothes, homework help, supervision",
+      "primary_caregivers": "Salwa primary; Mariam helps with homework, hair, sewing school clothes",
+      "timing": "school term; examinations in June"
+    },
+    "EV-HIST-FIRST-PAID-SEWING": {
+      "access_receipt": "pride and fear of rejection; mother's approval; Abu Samir's continued orders",
+      "actual_actions_omissions": "Mariam hemmed twelve garments; one rejected and redone; paid 3,000 LBP total",
+      "context": "Abu Samir needed extra hems before a holiday; Salwa vouched for Mariam",
+      "date_interval": "1987-04",
+      "event_id": "EV-HIST-FIRST-PAID-SEWING",
+      "objective_consequence": "first independent earnings; kept 1,800 and gave 1,200 to household according to split"
+    },
+    "FORM-SCHOOL-SHAME": {
+      "acquired_operation_meaning": "avoids discussing; reads slowly; defensiveness when compared with continuing students",
+      "availability_possible_expression": "changes subject; practices French privately",
+      "basis_refs": "EV-HIST-LEAVE-SCHOOL; MEM-BREVET",
+      "content_object": "school exit, weak French, lost credential path",
+      "form_id": "FORM-SCHOOL-SHAME",
+      "solicitation_conditions": "French text, school forms, Rima's homework, course notice",
+      "tendencies_limits": "can motivate study or avoidance; not total self-condemnation"
+    },
+    "LIV-SEWING": {
+      "customers_prices": "neighbors and Abu Samir batches; garments about 1,500-4,000 LBP; piece hemming about 150-250 LBP",
+      "revenue_split": "Mariam keeps 60 percent of fees for work she completes independently; 40 percent to household; mother controls machine access",
+      "role_control": "Salwa primary seamstress and machine owner; Mariam assistant and independent pieceworker for agreed jobs",
+      "tasks_outputs": "dresses, alterations, school uniforms, curtains, mending",
+      "temporal_commitments": "orders due within days; work fits around household tasks",
+      "work_site_means": "home living room; OBJ-SEWING-MACHINE, scissors, patterns"
+    },
+    "OBJ-SEWING-MACHINE": {
+      "condition_properties": "treadle Singer-type machine, maintained, needle and bobbin supplies limited",
+      "location": "SITE-HOME-NABATIEH living room",
+      "object_id": "OBJ-SEWING-MACHINE",
+      "owner_controller_possessor": "owned and controlled by Salwa; used by Mariam by agreement",
+      "production_repair_history": "acquired used in 1968; repaired by local mechanic 1984",
+      "use_handling_constraints": "not to be used for paid work while mother has urgent household sewing; requires good light"
+    },
+    "OTHER-RIMA": {
+      "actual_established_facts": "shares sleeping space with Zahra; confides some school troubles to Mariam",
+      "age_body": "14; healthy; growing",
+      "independent_activity_commitments": "school, friends, homework, household errands",
+      "objective_role_location": "sister; schoolgirl; home and SITE-SCHOOL-GIRLS",
+      "other_id": "OTHER-RIMA",
+      "resources_control": "no income; depends on parents; borrows Mariam's hairpins and fabric scraps"
+    },
+    "OTHER-SALWA": {
+      "actual_established_facts": "trained Mariam in sewing; allows paid work with 60/40 split; mediates between Mariam and Nabil",
+      "age_body": "41; varicose veins and tired eyes; capable hands",
+      "independent_activity_commitments": "sewing customers, cooking, rent and credit management, care of Zahra and Rima",
+      "objective_role_location": "mother; seamstress and household manager; home",
+      "other_id": "OTHER-SALWA",
+      "resources_control": "owns sewing machine; controls household cash tin and daily purchases; keeps account notebook",
+      "unresolved_interior_history": "wants Rima to continue school; worries about Mariam's future without fixed plan; own girlhood not fully specified"
+    },
+    "PRAC-SEWING-CHILD": {
+      "frequency_duration_dose": "several times weekly from age nine; more in school holidays",
+      "period_participants": "PER-1978-81 and PER-1982-85; Mariam, Salwa",
+      "practice_id": "PRAC-SEWING-CHILD",
+      "receipt_material_limits": "pride in finished work; limited access to good cloth; mother controls machine",
+      "recurrent_activity": "watching, pinning, basting, hemming, simple mending",
+      "variation_outcomes": "progress from crooked practice hems to acceptable mending; praise and correction"
+    },
+    "PSYREL-M-RIMA": {
+      "affective_investments": "affection, responsibility, occasional resentment of extra care",
+      "current_model_expectations": "expects to protect and advise but not control",
+      "directed_actor_to_other": "Mariam toward Rima",
+      "received_basis": "helped raise her; shares room and clothes; Rima confides some school troubles",
+      "relation_id": "PSYREL-M-RIMA"
+    },
+    "PSYREL-M-SALWA": {
+      "affective_investments": "trust, gratitude, occasional irritation at being treated as assistant",
+      "asymmetry_uncertainty": "does not know mother's private girlhood or full worries",
+      "current_model_expectations": "expects practical support and fair judgment but anticipates maternal worry about time and reputation",
+      "directed_actor_to_other": "Mariam toward Salwa",
+      "received_basis": "taught sewing, defended her against father's impatience, controlled machine and money",
+      "relation_id": "PSYREL-M-SALWA"
+    }
+  },
+  "terms": {
+    "MARIAM": {
+      "gross_account": "gross",
+      "lag": 2,
+      "receipt_owner": "MARIAM",
+      "receipt_port": "own_means",
+      "receipt_share": "personal",
+      "shares": [
+        {
+          "account": "personal",
+          "denominator": 5,
+          "label": "personal",
+          "numerator": 3
+        },
+        {
+          "account": "house",
+          "cumulative": "house_share",
+          "label": "house",
+          "remainder": true
+        }
+      ]
+    },
+    "SALWA": {
+      "gross_account": "salwa_gross",
+      "lag": 2,
+      "receipt_owner": "SALWA",
+      "receipt_port": "household_control",
+      "receipt_share": "house",
+      "shares": [
+        {
+          "account": "house",
+          "label": "house",
+          "remainder": true
+        }
+      ]
+    }
+  }
+}
