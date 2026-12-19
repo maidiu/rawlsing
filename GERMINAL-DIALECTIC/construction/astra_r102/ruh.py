@@ -53,7 +53,7 @@ class Ruh:
                 if not (start.motion.unmet and m.readings and not m.compared):
                     continue
                 # Only an alternative I actually exercised and subsequently
-                # took further can reorganize my approach to the older one.
+                # took further can change how I return to the older one.
                 lost = start.motion.unmet
                 others = [g.history[j].view.milieu for j in c.members
                           if g.history[j].issued == lost and j < i]
