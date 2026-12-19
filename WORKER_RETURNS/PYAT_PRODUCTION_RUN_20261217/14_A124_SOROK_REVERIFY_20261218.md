@@ -6,7 +6,7 @@
 
 - CEI-A candidate worktree at `eae63b44e04b643fd833f7056a6b8bdebfda1594` (A124), detached.
 - SOROK owner worktree at `460f61c7013341f69d5a9e834fc3ed7d2cf3528a`, detached.
-- Restored documented Python 3.11 environment `/Users/matthewsmith/pyat-workbench/.venv` with
+- Restored documented Python 3.11 environment `<PYAT_WORKBENCH_VENV>` with
   existing system-site packages and installed cached `z3-solver 5.5.0.0`; pytest 9.1.1.
 
 ## Results (actual owner package; guards not weakened)

@@ -9,6 +9,7 @@ writes no new preparation bytes. This driver keeps every other native check.
 from __future__ import annotations
 
 import argparse
+import os
 import dataclasses
 import hashlib
 import importlib.util
@@ -17,14 +18,27 @@ import pathlib
 import sys
 import time
 
-W = pathlib.Path("/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt")
-P = pathlib.Path("/Users/matthewsmith/Desktop/ANVIL_C11_R13_OPERATION_20261128_DATA/SRC04/GOLDDUST-SRC04-R8-candidate-20261201")
-R = pathlib.Path("/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217")
+def _required_path(env_name):
+    raw = os.environ.get(env_name)
+    if not raw:
+        raise SystemExit(env_name + "_REQUIRED")
+    return pathlib.Path(raw)
+
+
+W = _required_path("PYAT_R13_WORKTREE")
+P = _required_path("PYAT_R13_PROJECT_ROOT")
+R = _required_path("PYAT_PRODUCTION_RUN_ROOT")
 sys.path.insert(0, str(W))
 
 from tools import pyat_src04_original_preparation as g
 from rawlsing_next.pre553_country_numeric_carrier import prepare_country_release
 from rawlsing_next._pre553_country_preparation import CountryPreparationPin
+
+def explicit_or_env_path(value, env_name):
+    if value is not None:
+        return pathlib.Path(value)
+    return _required_path(env_name)
+
 
 PROFILE_SHA = "49f153aab25362444b78a2ddaa97664f88819e9b4f1185ed4d0b66b08d368bd4"
 PLAN = P / "owner-derived-plans/reopen-1e7aed3a9891a68145b52250b8e465540b4632efa99b675a14e0098aede6ad02.json"
@@ -41,7 +55,9 @@ def digest(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--out-receipt", type=pathlib.Path, default=None)
     args = ap.parse_args()
+    out_receipt = explicit_or_env_path(args.out_receipt, "PYAT_REOPEN_VERIFY_RECEIPT")
     assert g.digest(PROVIDER) == PROVIDER_SHA
     entry_bytes = (W / "tools/pyat_src04_original_preparation.py").read_bytes()
     entry_blob = hashlib.sha1(b"blob " + str(len(entry_bytes)).encode() + b"\0" + entry_bytes).hexdigest()
@@ -135,7 +151,7 @@ def main():
                           "release": identity.release_ref.content_hash,
                           "replay": identity.replay_ref.content_hash}), flush=True)
     assert source_current() is True
-    target = R / "receipts/SRC04_country_reopen_verify.json"
+    target = out_receipt
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n")
     target.chmod(0o600)

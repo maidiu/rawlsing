@@ -2,15 +2,15 @@
 
 **Status: request only; no decision, no new authority, no operation started.**
 
-Source: `WVS Wave 7.sav`, SHA-256 `2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d`, 97,220 rows × 613 columns, 185,163,494 bytes.
+Source: `WVS Wave 7.sav`, SHA-256 `2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d`; source row/column/byte totals are withheld to private receipts.
 
 ## Preserved recovery state
 
-- Local physical estate: **66/66** carriers verified (97,220 rows, 326,856,704 bytes), carrier directory `/Users/matthewsmith/Desktop/ANVIL_WVS7_C11_PRIVATE_20261129/estate/countries`.
+- Local physical estate: **66/66** carriers verified (carrier row and byte totals withheld to private receipts); carrier directory is recorded in private estate configuration.
 - Local pins ZIP SHA-256 `925b2439846598ce9ecc43bdbcf1c932050af04f543c3d71c0d9632e83ce5b5d`; carrier custody receipts SHA-256 `03a3eac5a93c5fadbf719ef1e9144863c5a3d05d4fb085042f5bca59ef54ff0b`.
 - Historical R13 Drive estate: 66 retained preparations, 66 pins, **19 completed reopen receipts**, **47 user-canceled reopens**.
 - The 47 canceled reopens remain canceled and are **not** automatically reauthorized.
-- Andorra sidecar/carrier/pin/prepare/reopen archives were hash-verified on Drive; the full 1.69 GB sidecar set is not locally copied.
+- Andorra sidecar/carrier/pin/prepare/reopen archives were hash-verified on Drive; the full historical sidecar set is not locally copied.
 - Preserve the 66 physical carriers and exact Drive archive identities; do not repeat physical construction.
 
 ## Requests for competent owners

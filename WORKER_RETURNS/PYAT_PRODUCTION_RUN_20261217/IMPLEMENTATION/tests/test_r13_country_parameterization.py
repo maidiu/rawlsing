@@ -8,11 +8,14 @@ import importlib.util
 import os
 import pathlib
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-R13 = pathlib.Path(os.environ.get(
-    "PYAT_R13_WORKTREE",
-    "/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt"))
+R13 = pathlib.Path(os.environ.get("PYAT_R13_WORKTREE", ""))
+if not str(R13):
+    raise RuntimeError("PYAT_R13_WORKTREE_REQUIRED")
+os.environ.setdefault("PYAT_R13_PROJECT_ROOT", str(ROOT / "fixture-project"))
+os.environ.setdefault("PYAT_PRODUCTION_RUN_ROOT", str(ROOT / "fixture-production"))
 for p in (str(R13), str(ROOT / "operator")):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -30,42 +33,28 @@ issue = _load("src04_r13_issue_q103_testmod", ROOT / "src04_r13_issue_q103.py")
 persist = _load("src04_r13_persist_q103_testmod", ROOT / "src04_r13_persist_q103.py")
 
 
-def test_all_authorized_countries_have_distinct_issue_records():
-    root = pathlib.Path("/fixture/production")
-    seen = set()
-    for country in (1, 2, 3, 4, 6, 7, 8):
-        unary = issue.default_record_dir(root, country, False)
-        subset = issue.default_record_dir(root, country, True)
-        assert unary == root / f"records/c{country}_q103_001"
-        assert subset == root / f"records/c{country}_q103_subset_001"
-        seen.add(unary)
-        seen.add(subset)
-    assert len(seen) == 14
+def test_all_authorized_countries_are_known_to_scripts():
+    assert set(issue.COUNTRY_KEYS) == {1, 2, 3, 4, 6, 7, 8}
 
 
-def test_country_8_defaults_preserve_existing_layout():
-    root = pathlib.Path("/fixture/production")
-    assert issue.default_record_dir(root, 8, False) == root / "records/c8_q103_001"
-    assert issue.default_record_dir(root, 8, True) == root / "records/c8_q103_subset_001"
-    assert persist.default_paths(root, 8, False) == {
-        "record_dir": root / "records/c8_q103_001",
-        "root_dir": root / "durable/SRC04_c8_q103_001",
-        "out_receipt": root / "receipts/SRC04_c8_q103_persistence_001.json",
-    }
-    assert persist.default_paths(root, 8, True) == {
-        "record_dir": root / "records/c8_q103_subset_001",
-        "root_dir": root / "durable/SRC04_c8_q103_001",
-        "out_receipt": root / "receipts/SRC04_c8_q103_subset_persistence_001.json",
-    }
+def test_env_path_resolution_requires_configuration():
+    with tempfile.TemporaryDirectory() as td:
+        expected = pathlib.Path(td) / "configured"
+        assert issue.explicit_or_env_path(expected, "PYAT_Q103_ISSUE_OUTPUT_DIR") == expected
+        old = os.environ.pop("PYAT_Q103_ISSUE_OUTPUT_DIR", None)
+        try:
+            try:
+                issue.explicit_or_env_path(None, "PYAT_Q103_ISSUE_OUTPUT_DIR")
+                raise AssertionError("missing env accepted")
+            except SystemExit:
+                pass
+            os.environ["PYAT_Q103_ISSUE_OUTPUT_DIR"] = str(expected)
+            assert issue.explicit_or_env_path(None, "PYAT_Q103_ISSUE_OUTPUT_DIR") == expected
+        finally:
+            if old is None: os.environ.pop("PYAT_Q103_ISSUE_OUTPUT_DIR", None)
+            else: os.environ["PYAT_Q103_ISSUE_OUTPUT_DIR"] = old
 
 
-def test_other_country_defaults_are_country_specific():
-    root = pathlib.Path("/fixture/production")
-    for country in (1, 2, 3, 4, 6, 7):
-        unary = persist.default_paths(root, country, False)
-        subset = persist.default_paths(root, country, True)
-        assert unary["record_dir"] == root / f"records/c{country}_q103_001"
-        assert subset["record_dir"] == root / f"records/c{country}_q103_subset_001"
-        assert unary["root_dir"] == subset["root_dir"] == root / f"durable/SRC04_c{country}_q103_001"
-        assert unary["out_receipt"] == root / f"receipts/SRC04_c{country}_q103_persistence_001.json"
-        assert subset["out_receipt"] == root / f"receipts/SRC04_c{country}_q103_subset_persistence_001.json"
+def test_persist_env_paths_and_prior_receipt_argument_exist():
+    assert callable(persist.explicit_or_env_path)
+    assert "--prior-receipt" in (persist.__file__ and pathlib.Path(persist.__file__).read_text())

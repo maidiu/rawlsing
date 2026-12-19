@@ -1,5 +1,12 @@
 # PYAT production execution agenda R3 — 2026-12-17
 
+> **POST-REVIEW STATUS UPDATE (2026-12-18):** The prerequisite inventory in §1–§2 is a
+> point-in-time record from R3 authoring. CEI-A A124 and the exact SOROK commit worktree were
+> restored, the `pyat-workbench` venv was restored with `z3-solver 5.5.0.0`, and the WVS7
+> source/mapping was verified on Drive and in pre-existing local copies — see
+> `14_A124_SOROK_REVERIFY_20261218.md`, `15_WVS7_DRIVE_LAYOUT_MAP_20261218.md`, and
+> `production_status.json`. The execution rules below remain in force.
+
 **Binding working agenda for all remaining commissioned work.** Supersedes R2
 (`10_EXECUTION_AGENDA_R2_20261217.md`, SHA-256
 `668af09883aad42789b3f233a9d4b4189ef19d1e82d1507788ad712a9ded0f27`). This document mints no
@@ -46,11 +53,12 @@ are present):
 - `~/Desktop/Rawlsing/cei_a_wt` (CEI-A A123 candidate checkout) is absent locally.
 - `~/Desktop/Rawlsing/m2_wt_20261215/SEAM/ORACLE/UM_SOROK_ORGANISM_R3` (SOROK checkout) is
   absent locally.
-- `/Users/matthewsmith/pyat-workbench/.venv/bin/python` is absent; system Python 3.11 has
+- At R3 authoring `<PYAT_WORKBENCH_VENV>/bin/python` was absent; system Python 3.11 had
   pytest/pyreadstat/pyarrow/pandas but not `z3`. Downstream/SOROK tests that require `z3`
   or the documented environment are not valid until the exact environment is restored.
-- WVS7 source `WVS Wave 7.sav` and the 1.69 GB sidecars are not local; 66 physical carriers
-  and pins are local. Drive sidecars may be on Drive only.
+- At R3 authoring the restored production tree contained no WVS7 source/sidecars. The source
+  SAV was later verified on Drive and in pre-existing local copies; sidecars remain Drive-only.
+  66 physical carriers and pins are in the local estate.
 - Free disk was ~23 GiB at this check; recheck before every operation. Historical readings
   (e.g. 1.8 GiB) are not current state.
 
@@ -257,7 +265,7 @@ reauthorization; do not repeat physical construction.
 - **B1 — Permission intake.** Obtain current source/retention/selection/investigative/result-use
   decisions, including explicit disposition of 47 canceled reopens; historical construction is
   not current permission. Stop if missing.
-- **B2 — Resource/path.** Verify free space vs 1.69 GB sidecars + reserve; use qualified
+- **B2 — Resource/path.** Verify free space vs large historical sidecar sets + reserve; use qualified
   read-only Drive path or authorized local copy; never disable 8 GiB guard/delete material;
   verify sidecar/pin hashes before use.
 - **B3 — Andorra read-only reopen.** Exact R13 functions; verify release/replay/pin identity and

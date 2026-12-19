@@ -9,15 +9,23 @@ independent scientific qualification and never modifies the retained release.
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import importlib.util
 import json
 import pathlib
 import sys
 
-W = pathlib.Path("/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt")
-P = pathlib.Path("/Users/matthewsmith/Desktop/ANVIL_C11_R13_OPERATION_20261128_DATA/SRC04/GOLDDUST-SRC04-R8-candidate-20261201")
-R = pathlib.Path("/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217")
+def _required_path(env_name):
+    raw = os.environ.get(env_name)
+    if not raw:
+        raise SystemExit(env_name + "_REQUIRED")
+    return pathlib.Path(raw)
+
+
+W = _required_path("PYAT_R13_WORKTREE")
+P = _required_path("PYAT_R13_PROJECT_ROOT")
+R = _required_path("PYAT_PRODUCTION_RUN_ROOT")
 sys.path.insert(0, str(W))
 sys.path.insert(0, str(R / "operator"))
 
@@ -77,9 +85,10 @@ def _write_private(path: pathlib.Path, data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def default_record_dir(root: pathlib.Path, country: int, condition_subset: bool) -> pathlib.Path:
-    suffix = "q103_subset" if condition_subset else "q103"
-    return root / f"records/c{country}_{suffix}_001"
+def explicit_or_env_path(value, env_name):
+    if value is not None:
+        return pathlib.Path(value)
+    return _required_path(env_name)
 
 
 def main():
@@ -89,8 +98,7 @@ def main():
     ap.add_argument("--condition-subset", action="store_true",
                     help="second workload: condition on substantive recorded q103 codes 1-4")
     args = ap.parse_args()
-    if args.output_dir is None:
-        args.output_dir = default_record_dir(R, args.country, args.condition_subset)
+    args.output_dir = explicit_or_env_path(args.output_dir, "PYAT_Q103_ISSUE_OUTPUT_DIR")
     cip = _load("tools.pyat_country_issued_packet", R / "operator/pyat_country_issued_packet_r5.py")
     if g.digest(PROVIDER) != PROVIDER_SHA:
         raise SystemExit("SRC04_PROVIDER_SHA_MISMATCH")

@@ -207,7 +207,7 @@ reauthorization. No physical construction repeat.
   result-use decisions from competent owners, including explicit disposition of the 47
   canceled reopens. Historical construction decisions are not current scientific permission.
   Stop if missing.
-- **B2 — Resource/path decision.** Verify disk free space against 1.69 GB sidecars plus
+- **B2 — Resource/path decision.** Verify disk free space against large historical sidecar sets plus
   safety reserve; use a qualified read-only Drive path or authorized local materialization.
   Never disable the 8 GiB guard or delete retained material. Confirm exact sidecar/pin hashes
   before use.

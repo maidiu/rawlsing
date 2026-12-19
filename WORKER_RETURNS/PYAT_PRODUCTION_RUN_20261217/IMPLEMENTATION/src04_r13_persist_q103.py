@@ -9,6 +9,7 @@ record is derived from the direct principal authorization.
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import importlib.util
 import json
@@ -17,9 +18,16 @@ import sys
 import time
 from collections.abc import Mapping
 
-W = pathlib.Path("/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt")
-P = pathlib.Path("/Users/matthewsmith/Desktop/ANVIL_C11_R13_OPERATION_20261128_DATA/SRC04/GOLDDUST-SRC04-R8-candidate-20261201")
-R = pathlib.Path("/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217")
+def _required_path(env_name):
+    raw = os.environ.get(env_name)
+    if not raw:
+        raise SystemExit(env_name + "_REQUIRED")
+    return pathlib.Path(raw)
+
+
+W = _required_path("PYAT_R13_WORKTREE")
+P = _required_path("PYAT_R13_PROJECT_ROOT")
+R = _required_path("PYAT_PRODUCTION_RUN_ROOT")
 sys.path.insert(0, str(W))
 sys.path.insert(0, str(R / "operator"))
 
@@ -123,13 +131,10 @@ def _query_facts(executed):
     return outputs
 
 
-def default_paths(root: pathlib.Path, country: int, condition_subset: bool) -> dict[str, pathlib.Path]:
-    suffix = "q103_subset" if condition_subset else "q103"
-    return {
-        "record_dir": root / f"records/c{country}_{suffix}_001",
-        "root_dir": root / f"durable/SRC04_c{country}_q103_001",
-        "out_receipt": root / f"receipts/SRC04_c{country}_{suffix}_persistence_001.json",
-    }
+def explicit_or_env_path(value, env_name):
+    if value is not None:
+        return pathlib.Path(value)
+    return _required_path(env_name)
 
 
 def main():
@@ -139,12 +144,13 @@ def main():
     ap.add_argument("--record-dir", type=pathlib.Path, default=None)
     ap.add_argument("--root-dir", type=pathlib.Path, default=None)
     ap.add_argument("--out-receipt", type=pathlib.Path, default=None)
+    ap.add_argument("--prior-receipt", type=pathlib.Path, default=None)
     ap.add_argument("--condition-subset", action="store_true",
                     help="second workload: condition on substantive recorded q103 codes 1-4")
     args = ap.parse_args()
     record_dir_arg, root_dir_arg, out_receipt_arg = args.record_dir, args.root_dir, args.out_receipt
-    if args.record_dir is None:
-        args.record_dir = default_paths(R, args.country, args.condition_subset)["record_dir"]
+    prior_receipt_arg = args.prior_receipt
+    args.record_dir = explicit_or_env_path(args.record_dir, "PYAT_Q103_RECORD_DIR")
     # Load the R5 durable closure implementation before the R5 delivery seam.
     dc_spec = importlib.util.spec_from_file_location(
         "rawlsing_next.pre553_durable_empirical_closure",
@@ -205,11 +211,10 @@ def main():
     condition_subset = bool(plan.get("condition_raw_codes"))
     if int(plan.get("country", -1)) != args.country:
         raise SystemExit("ISSUED_PLAN_COUNTRY_MISMATCH")
-    defaults = default_paths(R, args.country, condition_subset)
     if root_dir_arg is None:
-        args.root_dir = defaults["root_dir"]
+        args.root_dir = explicit_or_env_path(None, "PYAT_Q103_ROOT_DIR")
     if out_receipt_arg is None:
-        args.out_receipt = defaults["out_receipt"]
+        args.out_receipt = explicit_or_env_path(None, "PYAT_Q103_PERSISTENCE_RECEIPT")
     if condition_subset:
         recipe_id = f"SRC04_R13_C{args.country}_Q103_RECORDED_RESPONSE_CONDITIONAL_SUBSET_1_4@1"
     else:
@@ -305,7 +310,6 @@ def main():
                 } for r in selected_reads.reads
             ],
         }
-    prior_receipt_path = R / f"receipts/SRC04_c{args.country}_q103_investigation_001.json"
     out = {
         "schema": "SRC04_R13_Q103_PERSISTED_PRODUCT@1",
         "country": args.country,
@@ -328,8 +332,12 @@ def main():
         },
         "s04_consumer": s04,
     }
-    if prior_receipt_path.exists():
-        out["runtime_only_prior_receipt"] = str(prior_receipt_path.relative_to(R))
+    if prior_receipt_arg is not None and pathlib.Path(prior_receipt_arg).exists():
+        _prior = pathlib.Path(prior_receipt_arg).resolve()
+        try:
+            out["runtime_only_prior_receipt"] = str(_prior.relative_to(R.resolve()))
+        except ValueError:
+            out["runtime_only_prior_receipt"] = str(_prior)
     _private_write(args.out_receipt, json.dumps(out, indent=2, sort_keys=True) + "\n")
     print(json.dumps({
         "status": "FRESH_PRODUCT_PERSISTED_REOPENED_AND_S04_CONSUMED",

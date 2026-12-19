@@ -9,6 +9,7 @@ operations awaiting current FIELD-AUTHORITY/HARMONIZER qualification.
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import importlib.util
 import json
@@ -16,9 +17,16 @@ import pathlib
 import sys
 import time
 
-W = pathlib.Path("/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt")
-P = pathlib.Path("/Users/matthewsmith/Desktop/ANVIL_C11_R13_OPERATION_20261128_DATA/SRC04/GOLDDUST-SRC04-R8-candidate-20261201")
-R = pathlib.Path("/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217")
+def _required_path(env_name):
+    raw = os.environ.get(env_name)
+    if not raw:
+        raise SystemExit(env_name + "_REQUIRED")
+    return pathlib.Path(raw)
+
+
+W = _required_path("PYAT_R13_WORKTREE")
+P = _required_path("PYAT_R13_PROJECT_ROOT")
+R = _required_path("PYAT_PRODUCTION_RUN_ROOT")
 sys.path.insert(0, str(W))
 from tools import pyat_src04_original_preparation as g  # noqa: E402
 
@@ -63,6 +71,12 @@ def held_preparation_identity(old, pin, *, country, receipt, pin_sha):
                   "semantic_release": identity.semantic_release_hash}),
               "HELD_PREPARATION_RELEASE_OR_REPLAY_MISMATCH")
     return identity
+
+def explicit_or_env_path(value, env_name):
+    if value is not None:
+        return pathlib.Path(value)
+    return _required_path(env_name)
+
 
 PROFILE = P / "inputs/SRC04.bound-profile.candidate.json"
 PROFILE_SHA = "49f153aab25362444b78a2ddaa97664f88819e9b4f1185ed4d0b66b08d368bd4"
@@ -132,9 +146,9 @@ PROPOSED_RECIPE_SET_SHA256 = hashlib.sha256(canonical_json(RECIPES).encode()).he
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--output", type=pathlib.Path,
-                    default=R / "requests/SRC04_c8_forge_issuance_request.json")
+    ap.add_argument("--output", type=pathlib.Path, default=None)
     args = ap.parse_args()
+    args.output = explicit_or_env_path(args.output, "PYAT_Q103_FORGE_REQUEST_OUTPUT")
     assert g.digest(PROVIDER) == PROVIDER_SHA
     spec = importlib.util.spec_from_file_location("src04_owner_provider", PROVIDER)
     provider = importlib.util.module_from_spec(spec)

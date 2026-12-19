@@ -42,7 +42,7 @@ python3 src04_r13_investigate.py --country N \
 python3 src04_r13_persist_q103.py --country N
 ```
 
-For the substantive-subset workload use `--condition-subset` and the `cN_q103_subset_001` record paths; persistence retains both closures under `durable/SRC04_cN_q103_001` with distinct result-use bindings.
+For the substantive-subset workload use `--condition-subset` and a distinct explicit record/output root; persistence retains both closures with distinct result-use bindings. Private paths/layouts are supplied via environment or explicit arguments and are not embedded in shareable code.
 
 ## Still held
 

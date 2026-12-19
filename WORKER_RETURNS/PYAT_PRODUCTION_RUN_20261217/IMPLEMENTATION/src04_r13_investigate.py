@@ -9,6 +9,7 @@ It mints no authority. With no issued packets it refuses truthfully.
 from __future__ import annotations
 
 import argparse
+import os
 import hashlib
 import importlib.util
 import json
@@ -16,9 +17,16 @@ import pathlib
 import sys
 import time
 
-W = pathlib.Path("/var/folders/78/60jhm3cd26vfr4mp4kvwk2840000gn/T/opencode/pyat_r13_wt")
-P = pathlib.Path("/Users/matthewsmith/Desktop/ANVIL_C11_R13_OPERATION_20261128_DATA/SRC04/GOLDDUST-SRC04-R8-candidate-20261201")
-R = pathlib.Path("/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217")
+def _required_path(env_name):
+    raw = os.environ.get(env_name)
+    if not raw:
+        raise SystemExit(env_name + "_REQUIRED")
+    return pathlib.Path(raw)
+
+
+W = _required_path("PYAT_R13_WORKTREE")
+P = _required_path("PYAT_R13_PROJECT_ROOT")
+R = _required_path("PYAT_PRODUCTION_RUN_ROOT")
 sys.path.insert(0, str(W))
 from tools import pyat_src04_original_preparation as g  # noqa: E402
 from rawlsing_next.pre553_empirical_objects import canonical_json  # noqa: E402

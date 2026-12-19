@@ -25,5 +25,5 @@ Consolidated continuation request filed in `05_WVS7_CONSOLIDATED_CONTINUATION_RE
 
 - Independent FIELD-AUTHORITY/HARMONIZER scoped qualification requested in PR #1451; until received, joint/conditional with other fields, wider recipes and discovery grammar stay held.
 - R13 direct recorded-response support is implemented as a read-time plan in the adapter; no release/sidecar bytes changed. A future CEI-A/owner integration may move this plan into a native owner seam.
-- WVS7 sidecars (1.69 GB) not copied locally; disk headroom or qualified read-only Drive path required.
+- WVS7 sidecars (large historical set) not copied locally; disk headroom or qualified read-only Drive path required.
 - Continuing SOROK organism activity still requires native retained products and independently grounded material-world inputs.
