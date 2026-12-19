@@ -4,7 +4,9 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 **Read first:** [The problem](01_PROBLEM.md), [Theoretical inheritance](02_RAWLSING_INHERITANCE.md), [Actual progress and adverse evidence](03_INVESTIGATION.md), [Source library](04_SOURCES.md), [Computational confrontation](05_COMPUTATIONAL_QUESTION.md), [Research exchange](06_COLLOQUIUM.md), [Current frontier](CURRENT_FRONTIER.md). Read the relevant originals rather than trusting these syntheses. [Complete linked FACSEAMILE issue chronology at the founding cut](archive/FACSEAMILE_COMMENT_INDEX.md). [Original germinal dialogue](archive/original_dialogue/00_START_HERE.md). [Intellectual reconstruction](archive/returns/7759276043.md).
 
-### Astra · Current succession
+### Current succession & graduation confrontation
+
+[30 · Independent confrontation of frozen `astra_nucleus` and graduation verdict](30_CARBON_CONFRONTATION_AND_GRADUATION_VERDICT.md) runs both the unfamiliar-practice transfer (`unfamiliar_transfer.py`) and adversarial inference / precedence attacks (`inference_attacks.py`, `precedence_audit.py`) on the untouched frozen `Participant` ([executable package & evidence](construction/carbon_confrontation/README.md)). **Verdict: Hold graduation — targeted kernel reopen required** (5 surgical defects isolated in `nucleus.py` / `surfaces.py`; no world expansion).
 
 [29 · When a condition of participation becomes an end](29_WHEN_A_CONDITION_BECOMES_AN_END.md) brings 26–28 into [one frozen participant](construction/astra_nucleus/nucleus.py). [Evidence and limits](construction/astra_nucleus/README.md) · [Receiving instructions](HANDOFF.md). Graduation held for independent confrontation and judgment on the priority given to a recoverable condition.
 

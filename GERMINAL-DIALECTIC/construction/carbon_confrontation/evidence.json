@@ -1,0 +1,332 @@
+{
+  "distinct_replay_states": 27,
+  "frozen_anchor": "f4fda7f150f61a87581510222a99d3456ed98387",
+  "frozen_participant_commit": "76bbc62878afb27f52f9f390ba66142c65055278",
+  "frozen_sources_verified": {
+    "astra_nucleus/again.py": "639152761a1467f810922ba769991288f3709a79d358c1790a494ee02fbcf310",
+    "astra_nucleus/histories.py": "83b988af0f3da350c20049aa3d1c4d7e304e32237bce02aef536570cb2ee1b5e",
+    "astra_nucleus/inherit_all.py": "650f3e1dd971f63c81f82159eed01536ceba22a446dc939f64671fc91e3490bc",
+    "astra_nucleus/life.py": "465c95eaedfb885f6d4f35c1a1e4223a99506d77388a31d76af2f106ad141b2b",
+    "astra_nucleus/nucleus.py": "06833ecb192ddb8c291722e849c62fc408322750d47007107b0886cb87586bf2",
+    "astra_nucleus/passage_test.py": "6231e36e8b118eaa5545ff8c97680a807da5ff3a60b4841b011e22c79906d22a",
+    "astra_nucleus/proof.py": "4321d8918321df08204008018f97d281cb77c91f77bbd3ec8b5b35a282c607a7",
+    "astra_nucleus/removals.py": "e2281fc5e49ee67920f81464023c9903cac2657b03707865a5e252961327ba3d",
+    "astra_nucleus/rival.py": "1863e3a97e2757fc329348843f738cf20a3294fe6608509750b2d41a05cf7530",
+    "astra_nucleus/scene.json": "7c5316e4d0cd6651e77b1d9aa4d8bf747ceda90d081f83e80fdddd8b48d27813",
+    "astra_nucleus/surfaces.py": "917687afab02319ed3742fe31bd307c28a1d3e2d93e19f5ccc07560865842fa1",
+    "astra_nucleus/unseen/object.json": "242373df9b65bd8d817101153cc8512e27ef19d4e3f909d34814c3817c13f348",
+    "astra_nucleus/verify.py": "4c3504b049527a592f2e3831099bb28d0d43e905fe8a5c94558e25bb89895bba",
+    "astra_r102/germ.py": "b18d7f30c4160a56abe1f2831f67ab97968dd40801f2fde67fbe26e808a475ea",
+    "astra_r102/person.py": "51eb81cace53452064d03bc66eb841bcb19ed15b1cb79559362577802dfb8eb8",
+    "astra_r102/relation.py": "a3c43aa3aa75d6ceb47f7651f8c44f21bd24772b5d39ee5c0a29ca3839bcda5f",
+    "astra_r102/ruh.py": "590f68a30e9c703c00d76cf1ec5573c60526ed313c11fc0771ed2ba77a7d25e0",
+    "astra_r102/world.py": "3ad824a9d3d23d0063435ce0b9e625060686a70d786d8428c65159b81e588cda",
+    "astra_reciprocal/material.py": "d87ef74f932b488c8b428788db833cdddbd35d4fba1a55eee5391159a66c7384"
+  },
+  "part_1_unfamiliar_transfer": {
+    "failure_1_repeat_station_amnesia": {
+      "issued_after_repeating_L1": [
+        "L3_0",
+        "L3_2",
+        "L3_4"
+      ],
+      "reverted_to_ordinary": true
+    },
+    "failure_2_bystander_call_amnesia": {
+      "issued_on_L3": [
+        "L3_0",
+        "L3_2",
+        "L3_4"
+      ],
+      "peer_call_joined": [
+        "ya",
+        "ho"
+      ],
+      "reverted_to_ordinary": true
+    },
+    "failure_3_transit_edge_overconstraint": {
+      "inferred_ties": [
+        "(None, cast)",
+        "(None, dip)"
+      ],
+      "issued_when_L3_3_lacks_unused_cast_edge": [
+        "L3_0",
+        "L3_2",
+        "L3_4"
+      ],
+      "reverted_to_ordinary": true
+    },
+    "matched_counterhistory": {
+      "exchanges": [
+        {
+          "dyer": [
+            "spool_1",
+            "ya",
+            "ho",
+            "spool_1"
+          ],
+          "mark": "spool_1",
+          "site": "bench_1",
+          "weaver": [
+            "ya"
+          ]
+        },
+        {
+          "dyer": [
+            "spool_2",
+            "ya",
+            "ho",
+            "spool_2"
+          ],
+          "mark": "spool_2",
+          "site": "bench_2",
+          "weaver": [
+            "ya",
+            "ho"
+          ]
+        }
+      ],
+      "issued": [
+        "L3_0",
+        "L3_2",
+        "L3_4"
+      ],
+      "rivals": [
+        [
+          "L3_0",
+          "L3_2",
+          "L3_4"
+        ]
+      ]
+    },
+    "positive_transfer": {
+      "contenders": [
+        [
+          "L3_0",
+          "L3_1",
+          "L3_2",
+          "L3_3"
+        ]
+      ],
+      "dyer_response_at_L3_3": [
+        "L3_3",
+        "ya",
+        "ho",
+        "L3_3"
+      ],
+      "exchanges": [
+        {
+          "dyer": [
+            "L1_2",
+            "ya",
+            "ho",
+            "L1_2"
+          ],
+          "mark": "L1_2",
+          "site": "L1",
+          "weaver": [
+            "ya"
+          ]
+        },
+        {
+          "dyer": [
+            "L2_3",
+            "ya",
+            "ho",
+            "L2_3"
+          ],
+          "mark": "L2_3",
+          "site": "L2",
+          "weaver": [
+            "ya",
+            "ho"
+          ]
+        }
+      ],
+      "issued": [
+        "L3_0",
+        "L3_1",
+        "L3_2",
+        "L3_3"
+      ],
+      "parents": [
+        3,
+        6,
+        9,
+        13,
+        2
+      ],
+      "rivals": [
+        [
+          "L3_0",
+          "L3_2",
+          "L3_4"
+        ],
+        [
+          "L3_0",
+          "L3_1",
+          "L3_2",
+          "L3_3"
+        ]
+      ]
+    }
+  },
+  "part_2_inference_attacks": {
+    "attack_1_scheduling_coincidence": {
+      "after_ordinary_sheet_counterexample": {
+        "coincidence": {
+          "mariam_joined_54_0": [
+            "lin",
+            "na"
+          ],
+          "mariam_next_issued": [],
+          "rima_answered_54_0": [
+            "54/0",
+            "lin",
+            "na",
+            "54/0"
+          ]
+        },
+        "real_gate": {
+          "mariam_joined_54_0": [],
+          "mariam_next_issued": [
+            "14/40",
+            "19/35",
+            "24/30",
+            "29/25"
+          ],
+          "rima_answered_54_0": []
+        }
+      },
+      "mariam_coincidence_issued": [
+        "14/40",
+        "19/35",
+        "24/30",
+        "29/25"
+      ],
+      "mariam_coincidence_lost_sale": true,
+      "mariam_state_identical_before_counterexample": true
+    },
+    "attack_2_third_party_echo": {
+      "mariam_issued": [
+        "16/48",
+        "21/43",
+        "26/38",
+        "31/33",
+        "36/28",
+        "41/23",
+        "46/18",
+        "51/13"
+      ],
+      "rima_participated": false,
+      "sale_forfeited": true
+    },
+    "attack_3_confounded_misidentification_trap": {
+      "inferred_ties_on_mariam": [
+        [
+          0,
+          26
+        ]
+      ],
+      "mariam_first_attempt": [
+        "16/33",
+        "26/23"
+      ],
+      "mariam_second_attempt_unchanged": [
+        "16/33",
+        "26/23"
+      ],
+      "person_trapped_across_retries": true,
+      "rima_answer_on_26_23": [],
+      "rima_blocked_on_26_23": true,
+      "rima_would_answer_36_13": [
+        "36/13",
+        "lin",
+        "na",
+        "36/13"
+      ]
+    },
+    "attack_4_changed_surfaces": {
+      "relational_balance_bounds": {
+        "mariam_issued": [],
+        "rima_answers_30_30": [
+          "30/30",
+          "lin",
+          "na",
+          "30/30"
+        ]
+      },
+      "shifted_axis_3col_bounds": {
+        "mariam_3col_means_present": true,
+        "mariam_attempt": [],
+        "rima_answers_1_51_13": [
+          "1/51/13",
+          "lin",
+          "na",
+          "1/51/13"
+        ]
+      },
+      "two_valid_outlets_links": {
+        "alone_false_issued": [],
+        "alone_true_issued_skips_both_outlets": [
+          "L3_0",
+          "L3_2",
+          "L3_4"
+        ],
+        "dyer_answers_both_L3_1_and_L3_3": true
+      }
+    }
+  },
+  "part_3_precedence_and_seam_audit": {
+    "answer_to_graduation_question": "NO: with recognition, power, and access intact on field(v) surfaces, Participation.solicit() unconditionally overrides ordinary with _toward, excludes ordinary from contenders (suppressing Person.packet()), ignores Result.changes and Center.exclusions, and bypasses R102 orientation restarts.",
+    "both_contenders_count": 1,
+    "both_rivals_count": 2,
+    "five_unanswered_costly_attempts_with_negative_changes": [
+      "51/13",
+      "51/13",
+      "51/13",
+      "51/13",
+      "51/13"
+    ],
+    "issued_despite_active_r102_orientation_tip": [
+      "16/48",
+      "21/43",
+      "26/38",
+      "31/33",
+      "36/28",
+      "41/23",
+      "46/18",
+      "51/13"
+    ],
+    "issued_despite_center_exclusions": [
+      "16/48",
+      "21/43",
+      "26/38",
+      "31/33",
+      "36/28",
+      "41/23",
+      "46/18",
+      "51/13"
+    ],
+    "packet_on_both_rivalry": null,
+    "required_inside_room_milieu_hijacked": [
+      "16/48",
+      "21/43",
+      "26/38",
+      "31/33",
+      "36/28",
+      "41/23",
+      "46/18",
+      "51/13"
+    ],
+    "required_without_room_milieu": [
+      "16/48",
+      "26/38",
+      "36/28",
+      "46/18",
+      "56/8"
+    ]
+  },
+  "replays_verified": 39,
+  "verdict": "HOLD_GRADUATION__TARGETED_KERNEL_REOPEN_REQUIRED"
+}
