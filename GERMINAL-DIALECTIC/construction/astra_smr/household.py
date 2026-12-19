@@ -164,19 +164,15 @@ class House(World):
         x, y = operands
         s = self.lay(site, PAGE, x, y)
         a = self.people[actor].prepare(s.view(site, (), False, True, False))
-        cost = 5 + len(a.words) - 1 if a.words else 0
+        unit = len(a.words) > 1 and axes(a.words[1])[0] - x == 1
+        cost = 8 + (x+y) // 2 if unit else 5 + len(a.words) - 1
         r = self.turn(actor, site, private=True, cost=cost)
-        if r and r.issued:
-            left, right = axes(s.marks[-1])
-            answer = left
-            for _ in range(right):
-                answer += 1
-        else:
-            cost = 8 + (x+y) // 2
-            if self.free[actor] < cost:
-                return None
-            self.spend(actor, cost)
-            answer = sum(1 for pile in operands for _ in range(pile))
+        if not r or not r.issued:
+            return None
+        left, right = axes(s.marks[-1])
+        answer = left
+        for _ in range(right):
+            answer += 1
         self.events.append(dict(site=site, actor=actor, operands=operands, answer=answer,
                                 minutes=cost, marks=s.marks))
         return answer, cost

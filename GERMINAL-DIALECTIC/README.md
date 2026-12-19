@@ -6,7 +6,7 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 ### Astra · Returning to Mariam before the suitors
 
-[24 · Who elicited Mariam?](24_SALWA_MARIAM_RIMA.md) grounds the Salwa–Mariam–Rima construction in [FAC79–85](construction/astra_smr/archives.json) and separates the inherited portrait from the problem of its genesis.
+[24 · Who elicited Mariam?](24_SALWA_MARIAM_RIMA.md) grounds the Salwa–Mariam–Rima construction in [FAC79–85](construction/astra_smr/archives.json) and separates the inherited portrait from the problem of its genesis. [Code, findings and replay](construction/astra_smr/README.md).
 
 ### Latest principal-directed construction handback — A/B synthesis (2026-12-17)
 

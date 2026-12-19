@@ -1,6 +1,8 @@
 # HANDOFF: GERMINAL-DIALECTIC Unified Frontier (2026-12-18)
 
-**Astra branch · oldMac pickup.** Start at [the R102 handoff](construction/astra_r102/HANDOFF.md) and [its replay evidence](construction/astra_r102/README.md) for the executable response to Doc 23. The Carbon and collision baselines below remain frozen.
+**Astra branch · Salwa, Mariam and Rima.** Start with [the running passage](construction/astra_smr/README.md), [24](24_SALWA_MARIAM_RIMA.md) and the [source manifest](construction/astra_smr/archives.json). This is a conditional descendant of R102. Keep the original household, Carbon controls and FAC lineages intact. The code exercises receipt of a relation in one position and its later exercise in another, independent acquisition, renewed initiative on both sides and the cost to a third life. Distinguish a situated return from a demonstrated investment in a particular person's independent future. No father selected. Nadia has yet to enter this history.
+
+**Previous Astra branch · oldMac pickup.** Start at [the R102 handoff](construction/astra_r102/HANDOFF.md) and [its replay evidence](construction/astra_r102/README.md) for the executable response to Doc 23. The Carbon and collision baselines below remain frozen.
 
 Start with [`README.md`](README.md) (complete theoretical progression `01`–`22`), [`22_CARBON_UNIFIED_HORIZON.md`](22_CARBON_UNIFIED_HORIZON.md) (critical review of `783379ef92`, unified fixes, open problems, newly exposed problems, and next horizon), and [`AGENTS.md`](AGENTS.md) (epistemic discipline, custody boundaries, and §5 Construction Standing Rule). Do not touch `main`, `PRE-MAIN`, or native SEAM code.
 

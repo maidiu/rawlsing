@@ -93,6 +93,17 @@ class Acquisition(Germ):
                         out.setdefault(d, []).append(i)
         return out
 
+    def chunks(self, v, means):
+        # In private work an exercised composite can cover the very moves
+        # of a finer exercise. Only suppress exact subdivisions when the
+        # larger unit actually fits. Incommensurate movements remain rivals.
+        start = v.sample[::2]
+        rows = {d: positions(start, v.sample, d) for d in means}
+        for d, row in rows.items():
+            if not row or any(other and other[0] in row[1:] for other in rows.values()):
+                continue
+            yield (point(start),) + row, means[d]
+
     def handovers(self, v):
         """Retain how far a return went when I could go on from it.
 
@@ -175,8 +186,9 @@ class Current(Ruh):
         if not v.matter:
             if v.handles is None:
                 return self._resume(g, v, via, means)
-            return self._reach(via, [((point(lo),) + positions(lo, v.sample, d), refs)
-                                     for d, refs in means.items() if point(lo) in v.handles])
+            if point(lo) in v.handles:
+                return self._reach(via, list(g.chunks(v, means)))
+            return Motion(via=via)
 
         # I can carry forward a visible interval even in a finished example
         # set down beside me. Only additions to my actual work are contacts.

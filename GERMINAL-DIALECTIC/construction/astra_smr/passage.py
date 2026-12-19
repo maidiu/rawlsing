@@ -9,8 +9,8 @@ DESK = ('scraping stool',)
 
 def prehistory(w, actor, medium, examples, *, width=1, moving=False):
     """Compressed prior. Supply a demonstration, never an exercised skill."""
-    for i, (lo, length, d) in enumerate(examples):
-        key = f'old/{medium}/{i}'
+    for lo, length, d in examples:
+        key = f'old/{len(w.surfaces)}'
         s = w.lay(key, medium, lo, length)
         w.turn(actor, key, ('room hum',), begin=True)
         s.apply(tuple(str(lo + j*d) if medium == CLOTH else f'{lo+j*d}/{length-j*d}'
@@ -40,6 +40,9 @@ def formation(*, width=1, watched=True, observed=True, school=True,
     if school:
         # Beside an earlier exercise book. No responsive return at this site.
         prehistory(w, M, PAGE, DATA['school'])
+    # Rima already counts for herself. Supply a tiny unit exchange, then
+    # require her own execution here and in every subsequent computation.
+    prehistory(w, R, PAGE, [(3, 5, 1)])
     return w
 
 
@@ -77,7 +80,7 @@ def exchange(w, *, witness=True, exercise=True):
     w.bodies[R].access = available
     # Lasting material remains visible even when the movement was missed.
     w.turn(M, 'shared', DESK, moving=witness)
-    return m.issued, r.issued if r else ()
+    return (m.issued if m else ()), (r.issued if r else ())
 
 
 def onwards(w, *, company=DESK, gap=2, machine=20):
@@ -92,7 +95,9 @@ def onwards(w, *, company=DESK, gap=2, machine=20):
     w.lay('fresh/page', PAGE, DATA['tallies'][0][0], DATA['tallies'][2][1])
     m = w.turn(M, 'fresh/page', company, cost=15)
     # Ownership gives first use. Both must attempt and have time to deliver.
-    sales = (w.piece(S, 'rush/1'), w.piece(M, 'rush/2'))
+    jobs = {S: 'rush/1', M: 'rush/2'}
+    sold = {a: w.piece(a, jobs[a]) for a in sorted(jobs, key=lambda a: a != w.owner)}
+    sales = sold[S], sold[M]
     r = w.turn(R, 'fresh/page', company, cost=8)
     # Either party can now be the one who started. An attempted return can
     # run up against time actually spent on a rush job. A second look at a
