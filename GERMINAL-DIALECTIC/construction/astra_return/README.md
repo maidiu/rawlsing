@@ -6,4 +6,6 @@ From this directory `python3 -B -c 'import bridge as b; w, o = b.continuation();
 
 The kernel recovers an earlier division of work through a seen independent exercise and a renewed exchange across changed beginnings. It also differentiates rival means through the earlier exchanges in which they were acquired. Perfectly matching playback remains indistinguishable locally. Check both actors separately.
 
-Pending at this checkpoint: intake of DeepSeek's encounter and contrasts, inherited replay, full verification, final handoff and #1530. Supervisor state on MainMac lives at `~/Desktop/Rawlsing_Controller/local-automation-state/astra-01a27ff7-return`. No provider is used in the simulation.
+[27 · Findings and limits](../../27_THE_CHANGED_BEGINNING.md) · [Fixture](encounter.py)
+
+At this checkpoint the fixture is integrated. Pending work includes the contrasts and verification jobs, final replay and #1530. Supervisor state on MainMac lives at `~/Desktop/Rawlsing_Controller/local-automation-state/astra-01a27ff7-return`. No provider is used in the simulation.
