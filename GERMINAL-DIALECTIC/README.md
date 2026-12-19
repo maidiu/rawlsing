@@ -6,6 +6,8 @@ Principal-authorized research space established 2026-12-16. [Discussion #1530](h
 
 ### Astra · Current succession
 
+[29 · When a condition of participation becomes an end](29_WHEN_A_CONDITION_BECOMES_AN_END.md) brings 26–28 into [one frozen participant](construction/astra_nucleus/nucleus.py). [Evidence and limits](construction/astra_nucleus/README.md) · [Receiving instructions](HANDOFF.md). Graduation held for independent confrontation and judgment on the priority given to a recoverable condition.
+
 [28 · When the learner changes the method](28_WHEN_THE_LEARNER_CHANGES_THE_METHOD.md) follows a live departure through Mariam's own acquisition, its further division and the competing claim on her working time. [Common participant and evidence](construction/astra_departure/README.md).
 
 [27 · What can a changed beginning disclose?](27_THE_CHANGED_BEGINNING.md) continues the household through the playback failure. [Code and verification](construction/astra_return/README.md).

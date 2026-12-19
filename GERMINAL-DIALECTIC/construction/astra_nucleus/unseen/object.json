@@ -1,0 +1,53 @@
+{
+  "setting": "A locksmith's dial lock is turned clockwise from stop to stop with a tik, stepping three tumblers through successive gate alignments. At certain alignments the dial can be pressed inward with a shup, shifting the fence onto a side ledge and leaving the main sequence.",
+  "advance": "zurv",
+  "branch": "kremp",
+  "sound": [
+    "tik",
+    "shup"
+  ],
+  "paths": [
+    [
+      "canted",
+      "seated",
+      "lifted",
+      "staggered",
+      "flush",
+      "overhung",
+      "wedged",
+      "skewed"
+    ],
+    [
+      "centered",
+      "offset",
+      "proud",
+      "inboard",
+      "crossed",
+      "hooked",
+      "slanted"
+    ],
+    [
+      "parallel",
+      "opposed",
+      "inverted",
+      "upright",
+      "outboard",
+      "bolted",
+      "fanned",
+      "nested",
+      "angled"
+    ]
+  ],
+  "outlets": [
+    [
+      3
+    ],
+    [
+      4
+    ],
+    [
+      2
+    ]
+  ],
+  "counter": 6
+}
