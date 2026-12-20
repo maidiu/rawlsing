@@ -1,0 +1,56 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -260,6 +260,10 @@
+         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+     cues.extend(loan_rows)
+     env.extend(c['operation'] for c in loan_rows)
++    from .bodily_vulnerability import support_access
++    supports=support_access(world,actor,location)
++    cues.extend(supports);receipts.extend(c['id'] for c in supports)
++    if supports:env.append('USE_BODILY_SUPPORT')
+     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+ 
+ 
+@@ -837,6 +841,12 @@
+     for operation in ARTIFACT_LOAN_ACTIONS:
+         if operation in actions and not loan_alternatives(constitution,access,operation):
+             del actions[operation]
++    from .bodily_vulnerability import present_support_alternatives
++    if present_support_alternatives(constitution,access):
++        actions.setdefault('USE_BODILY_SUPPORT',{'action':'USE_BODILY_SUPPORT','score':.045,
++            'basis':['PRESENT_MATERIAL_BODILY_SUPPORT'],
++            'opportunity':'MATERIAL_BODILY_MEANS_NOT_ASSUMED_PURPOSE'})
++    else:actions.pop('USE_BODILY_SUPPORT',None)
+     for a,q in actions.items():
+         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
+             q['score']*=.45
+@@ -878,6 +888,8 @@
+              option['action'],access.location)
+         option['practical_alternatives']=practical_alternatives(
+             constitution,attention['focus_access'],option)
++        if option['action']=='USE_BODILY_SUPPORT':
++            option['practical_alternatives']=present_support_alternatives(constitution,attention['focus_access'])
+         # A learned relation of distributed practical power can add a real
+         # future *invitation* alternative. The Other's policy remains their own.
+         option['practical_alternatives']+=conditional_assistance_options(
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -745,6 +745,9 @@
+                         if a['project_id'] is None),None)
+                 else:
+                     selected_alternative=None
++            if action=='USE_BODILY_SUPPORT' and (option_id is None or selected_alternative is None
++                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_PRESENT_BODILY_SUPPORT'):
++                raise ValueError('BODILY_SUPPORT_EXACT_ACTOR_OPTION_REQUIRED')
+             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
+                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
+@@ -1193,6 +1196,8 @@
+         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+         if requested_action is None and principal.action in RESIDENCE_OPERATIONS and (target is not None or object_ref is not None):
+             raise ValueError('RESIDENCE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
++        if requested_action is None and principal.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):
++            raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')
+         if requested_action is None and principal.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
+             raise ValueError('DEPENDENT_CARRY_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .dependent_care import OPERATIONS as CARE_OPERATIONS

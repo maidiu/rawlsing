@@ -1,0 +1,184 @@
+"""One checkpoint can condition later activity on a formation not yet acquired."""
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.types import digest
+from modern_generation_port_r28 import ConditionalPolicy,policy_check,ModernDevelopmentOwner,ModernGeneration,RecursionRefusal,bind_checkpoint_expectation_sources
+from um_sorok_organism.live_psychological_llm import ExplicitDevelopmentalCheckpointProvider,ExplicitLiveTurnProvider,expand_live_wire_request
+from live_turn_port_r38 import LiveTurnSession
+from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
+from test_inference_course_affect_dependencies import CourseAffectDependencies,policy as course_policy
+
+
+from test_modern_generation_port_r28 import event,retro,action,policy
+from developmental_recursion.contracts import digest as checkpoint_digest
+
+
+class ProspectiveAcquiredAffect(unittest.TestCase):
+    def test_checkpoint_formation_then_cold_live(self):
+        results=[]
+        for profile in (SONNET,DEEP):
+            for admit in (True,False):
+                with self.subTest(profile=profile.family,admit=admit),TemporaryDirectory() as tmp:
+                    root=Path(tmp);db=root/'life.sqlite'
+                    old=CourseAffectDependencies().arm(db,False,through=3)[0]
+                    eid=old['expectation_ref'];matches=[{'ref':old['id'],'orientation':'APPROACH'},
+                        {'expectation_ref':eid,'orientation':'WITHHOLD'}]
+                    conditional=course_policy(matches);policy_check(conditional)
+                    rt=ConstitutiveRuntime(str(db));calls=[]
+                    def hist(wire):
+                        req=body(wire);calls.append(req)
+                        self.assertIn('expectation_ref,orientation',system(wire))
+                        if req['mode']=='TERMINAL':return reply(profile,{'retrospective':retro(req),'prospective':None})
+                        self.assertEqual(req['mode'],'BOOTSTRAP');ctx=req['context'];clock=ctx['clock']
+                        rows=[a for e in rt.ledger.actor('a')[1]['expectations'] for a in e.get('affective_organizations',[])]
+                        self.assertEqual(rows,[old])
+                        appraisal={'offer':'historically_possible_delayed_appraisals','construct':'DELAYED_APPRAISAL',
+                            'match':{'expectation_ref':eid},'augment':{'appraisal':'MEANING_UNRESOLVED'}}
+                        affect={'offer':'historically_possible_activity_affects','construct':'ACTIVITY_AFFECT',
+                            'match':{'expectation_ref':eid,'object_affect_ref':None},
+                            'augment':{'affect_name':'unease','personal_sense':'Rest carries another significance.',
+                                       'course_orientation':'WITHHOLD'}}
+                        policies=[policy([action('REST')],[appraisal]),policy([action('REST')],[affect] if admit else []),conditional]
+                        return reply(profile,{'retrospective':None,'prospective':[
+                            event(ctx,'affect-'+str(i),clock+i+1,'a',{'a':p}) for i,p in enumerate(policies)]})
+                    hp=ExplicitDevelopmentalCheckpointProvider(**opts(profile),sourcefree_checkpoint_attested=True,transport=hist)
+                    owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+                    g=ModernGeneration(owner,hp,root/'batch.sqlite',root/'cycle.json')
+                    try:
+                        batch=g.bootstrap();expected='REST' if admit else 'WAIT'
+                        self.assertEqual([r['objective']['attempt'] for r in batch['records']],['REST','REST',expected])
+                        self.assertTrue(all(r['consequences']['remote_calls_during_event']==0 for r in batch['records']))
+                        self.assertEqual(batch['records'][-1]['consequences']['conditional_routes']['checkpoint_course_affects_'+('matched' if admit else 'unmet')],1)
+                        self.assertEqual(owner.checkpoint_receipts()[0]['prospective_expectation_source_count'],1)
+                        g.finish();g.terminal_handoff();self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
+                        self.assertEqual(len(calls),2)
+                    finally:g.close();rt.close()
+                    rt=ConstitutiveRuntime(str(db));rt.cue(kind='ordinary_contact',tags=['rest'],description='A sign.',lasting_ticks=4)
+                    live_calls=[]
+                    def live(wire):
+                        req=expand_live_wire_request(body(wire));live_calls.append(req)
+                        self.assertIn('expectation_ref,orientation',system(wire));p=req['principal_packet']
+                        if admit:
+                            # Two syntactically different selectors cannot spend the same affect twice.
+                            bad=course_policy([{'ref':old['id'],'orientation':'APPROACH'},
+                                               {'expectation_ref':eid,'orientation':'APPROACH'}])
+                            self.assertEqual(ConditionalPolicy({'a':bad}).propose('actor_attempt',p)['action'],'WAIT')
+                            # Ambiguous actual affect identity cannot be resolved by order.
+                            bad=deepcopy(p)
+                            for roster in (bad['practical_options'],*[o['practical_alternatives'] for o in bad['options'] if 'practical_alternatives' in o],
+                                           *[o['practical_alternatives'] for o in bad['situated']['candidate_actions'] if 'practical_alternatives' in o]):
+                                for row in roster:
+                                    if row.get('project_id')=='rest' and row['operation']=='REST':
+                                        a=deepcopy(next(a for a in row['course_affective_organizations'] if a['course_orientation']=='WITHHOLD'));a['id']='ambiguous';row['course_affective_organizations'].append(a)
+                            self.assertEqual(ConditionalPolicy({'a':conditional}).propose('actor_attempt',bad)['action'],'WAIT')
+                        return reply(profile,{'policies':{'a':conditional}})
+                    lp=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=live)
+                    session=LiveTurnSession(rt,lp,root/'live.sqlite',sourcefree_attested=True)
+                    try:
+                        session.continue_independent();self.assertEqual(rt.ledger.latest_event()['envelope']['payload']['attempt']['action'],expected)
+                        self.assertEqual(len(live_calls),1);self.assertEqual(lp.usage_snapshot()['total'],1)
+                        self.assertTrue(rt.verify()['valid']);results.append(digest({'actors':rt.ledger.actors(),'world':rt.ledger.world(),'events':rt.ledger.events()}))
+                    finally:session.close();rt.close()
+        self.assertEqual(results[:2],results[2:]);self.assertNotEqual(*results[:2])
+
+    def test_checkpoint_issue_source_is_native_and_actor_local(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);db=root/'life.sqlite'
+            old=CourseAffectDependencies().arm(db,False,through=3)[0]
+            eid=old['expectation_ref']
+            rt=ConstitutiveRuntime(str(db))
+            owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+            try:
+                ctx=owner.context();clock=ctx['clock'];before=owner.snapshot()
+                actual=course_policy([{'expectation_ref':eid,'orientation':'WITHHOLD'}])
+                req={'mode':'BOOTSTRAP','context':ctx,'previous':None}
+                def response(p):
+                    return {'retrospective':None,'prospective':[
+                        event(ctx,'issue-'+str(i),clock+i+1,'a',{'a':p}) for i in range(3)]}
+                self.assertEqual(bind_checkpoint_expectation_sources(req,response(actual),owner),1)
+                bad=course_policy([{'expectation_ref':'unissued-future-expectation','orientation':'WITHHOLD'}])
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED'):
+                    bind_checkpoint_expectation_sources(req,response(bad),owner)
+                moved=deepcopy(req)
+                moved['context']['actor_contexts']['a']['exact_analytic_domain_index']['expectations']['digest']='forged'
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_DOMAIN_MOVED'):
+                    bind_checkpoint_expectation_sources(moved,response(actual),owner)
+                foreign=response(actual)
+                foreign['prospective'][0]['circumstances']['policies']={'not-a':actual}
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_ACTOR'):
+                    bind_checkpoint_expectation_sources(req,foreign,owner)
+                self.assertEqual(owner.snapshot(),before)
+                class Provider:
+                    def call(self,request):return response(bad)
+                g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
+                try:
+                    with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED'):
+                        g.provider.call(req)
+                    self.assertEqual(owner.checkpoint_receipts()[-1]['outcome'],'RESPONSE_REJECTED')
+                    self.assertEqual(owner.snapshot(),before)
+                    self.assertTrue(rt.verify()['valid'])
+                finally:g.close()
+            finally:rt.close()
+
+    def test_selective_read_recruits_existing_expectation_in_next_checkpoint(self):
+        # This is a genuinely continued sourcefree native history, not an
+        # assertion that the mock model's proposal is sufficient psychology.
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);db=root/'life.sqlite'
+            old=CourseAffectDependencies().arm(db,False,through=3)[0]
+            eid=old['expectation_ref']
+            rt=ConstitutiveRuntime(str(db))
+            reads=[{'kind':'ACTOR_DOMAIN_SELECT','actor':'a','domain':'expectations',
+                    'equals':{'id':eid},'contains':{},'offset':0,'limit':1}]
+            calls=[]
+            def model(req):
+                calls.append(req['mode']);ctx=req['context'];clock=ctx['clock']
+                if req['mode']=='TERMINAL':
+                    return {'retrospective':retro(req),'prospective':None}
+                if req['mode']=='BOOTSTRAP':
+                    plan=[event(ctx,'read-first-'+str(i),clock+i+1,'a',
+                            {'a':policy([action('REST')],[])}) for i in range(3)]
+                    plan[-1]['circumstances']['next_analytic_reads']=reads
+                    return {'retrospective':None,'prospective':plan}
+                self.assertEqual(req['mode'],'ORDINARY')
+                self.assertEqual(len(ctx['selected_exact_analytic_reads']),1)
+                source=ctx['selected_exact_analytic_reads'][0]
+                self.assertEqual(source['request'],reads[0])
+                self.assertTrue(source['analyst_only_not_actor_self_knowledge'])
+                selected=source['value']
+                self.assertEqual(selected['matched_count'],1)
+                self.assertIsNone(selected['next_offset'])
+                native=next(e for e in rt.ledger.actor('a')[1]['expectations'] if e['id']==eid)
+                self.assertEqual(selected['rows'][0]['value'],native)
+                self.assertEqual(selected['rows'][0]['row_digest'],checkpoint_digest(native))
+                self.assertTrue(selected['exact_predicate_not_relevance_or_actor_access'])
+                # The actual acquired orientation must still be recruited
+                # against each new current option; the selected row is no action.
+                conditional=course_policy([{'expectation_ref':native['id'],'orientation':'APPROACH'}])
+                return {'retrospective':retro(req),'prospective':[
+                    event(ctx,'read-next-'+str(i),clock+i+1,'a',{'a':conditional})
+                    for i in range(3)]}
+            class Provider:
+                def call(self,request):return model(request)
+            owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+            g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
+            try:
+                g.bootstrap()
+                first=owner.snapshot()
+                second=g.advance()
+                self.assertEqual(len(second['records']),3)
+                self.assertTrue(all(r['consequences']['remote_calls_during_event']==0 for r in second['records']))
+                self.assertEqual([r['objective']['attempt'] for r in second['records']],['REST']*3)
+                self.assertTrue(all(r['consequences']['conditional_routes']['checkpoint_course_affects_matched']==1 for r in second['records']))
+                self.assertEqual(owner.checkpoint_receipts()[1]['prospective_expectation_source_count'],1)
+                self.assertNotEqual(owner.snapshot().state_hash,first.state_hash)
+                g.finish();g.terminal_handoff()
+                self.assertEqual(calls,['BOOTSTRAP','ORDINARY','TERMINAL'])
+                self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
+            finally:g.close();rt.close()
+            rt=ConstitutiveRuntime(str(db))
+            try:self.assertTrue(rt.verify()['valid'])
+            finally:rt.close()

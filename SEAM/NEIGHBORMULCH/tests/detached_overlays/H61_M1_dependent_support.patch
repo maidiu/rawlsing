@@ -1,0 +1,11 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -261,7 +261,7 @@
+     cues.extend(loan_rows)
+     env.extend(c['operation'] for c in loan_rows)
+     from .bodily_vulnerability import support_access
+-    supports=support_access(world,actor,location)
++    supports=support_access(world,actor,location,cues)
+     cues.extend(supports);receipts.extend(c['id'] for c in supports)
+     if supports:env.append('USE_BODILY_SUPPORT')
+     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)

@@ -1,0 +1,22 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -449,10 +449,18 @@
+                         'project_courses':copy(care.get('project_courses',[])),
+                         'practical_alternatives':alternatives})
+         if requested_action is None and requesting_actor is None:
+-            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives
++            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives,received_care_offer_alternatives
+             for o in options:
+                 if o['action'] in CARE_OPERATIONS:
+                     o['practical_alternatives']=care_arrangement_alternatives(world,actor,e,o)
++            for op in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
++                rows=received_care_offer_alternatives(world,actor,e,op)
++                if not rows:continue
++                option=next((o for o in options if o['action']==op),None)
++                if option is None:
++                    option={'action':op,'score':.045,'basis':['PERSONALLY_RECEIVED_CARE_TERMS'],'project_courses':[],'practical_alternatives':[]}
++                    options.append(option)
++                option.setdefault('practical_alternatives',[]).extend(rows)
+             options=[o for o in options if o['action'] not in CARE_OPERATIONS or o['practical_alternatives']]
+         if requested_action is None and requesting_actor is None and (world['sites'].get(e.location,{}).get('ordinary_product_forms') is not None or any(p.get('material_product_form_ref') is not None for p in actor.get('projects',[]))):
+             from .material_objects import ordinary_product_alternatives

@@ -1,0 +1,11 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1228,7 +1228,7 @@
+             raise ValueError('AMBIENT_ORIENTATION_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS,bound_activity as bound_occasion_activity
+         if requested_action is None and (principal.action in OCCASION_OPERATIONS or bound_occasion_activity(world,principal)
+-                or (principal.action in ('SING','REST') and isinstance(object_ref,str) and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
++                or (principal.action in ('SING','REST','INSPECT') and isinstance(object_ref,str) and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
+             raise ValueError('ORDINARY_OCCASION_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .dependent_care import OPERATIONS as CARE_OPERATIONS
+         if requested_action is None and principal.action in CARE_OPERATIONS and (target is not None or object_ref is not None):

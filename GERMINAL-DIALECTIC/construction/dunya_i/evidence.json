@@ -1,0 +1,546 @@
+{
+  "all_six_checks_passed": true,
+  "checks": {
+    "1_frozen_control_parity": {
+      "engine_authority": "DUNYA_I_PARTICIPANT_V1",
+      "frozen_file_sha256": {
+        "astra_r102/germ.py": "b18d7f30c4160a56abe1f2831f67ab97968dd40801f2fde67fbe26e808a475ea",
+        "astra_r102/person.py": "51eb81cace53452064d03bc66eb841bcb19ed15b1cb79559362577802dfb8eb8",
+        "astra_r102/ruh.py": "590f68a30e9c703c00d76cf1ec5573c60526ed313c11fc0771ed2ba77a7d25e0",
+        "astra_reciprocal/material.py": "d87ef74f932b488c8b428788db833cdddbd35d4fba1a55eee5391159a66c7384",
+        "astra_reopen/nucleus.py": "d739dff2e40731d2c96cc90d1d612b4b71c72a47858b17c1328f854d92f4a33e",
+        "astra_reopen/surfaces.py": "b8ee88ae7f628d8ffedf663ba95ed00e863b8d64960f07da404892a077eb8144",
+        "astra_smr/household.py": "e6ed83d782b1162d31f1ca966bc67767a3b95c9091370d063e305e0ed377467a",
+        "astra_smr/passage.py": "c6e8ac3198fe13b26f711cb2cb0607285d9e2be09346800ab85a3ad42642972d"
+      },
+      "git_diff_bytes_against_cdd68bb7": 0,
+      "participant_class_module": "nucleus",
+      "pinned_graduation_sha": "cdd68bb7a5f4f1801d25c90949dca95dd8acebbb",
+      "pinned_owner_sha": "20011085314017b997bc0ec93e328d0b5980ce02",
+      "verified": true
+    },
+    "2_wp3_wp2_wp1_and_permutation_invariance": {
+      "collection_permutation_count": 6,
+      "collection_permutation_sha256": "e4eb30b484d3bf0d93b7298229caca9aec381acd228b19908f0a3e66d42e328c",
+      "collection_permutation_unique_digests": 1,
+      "salwa_treadle_contention_verified": true,
+      "sequential_order_matrix": [
+        {
+          "arithmetic_issued": true,
+          "budget_minutes": 30,
+          "first_presented": "arithmetic_first",
+          "paid_sewing_accepted": false,
+          "remaining_minutes": 15
+        },
+        {
+          "arithmetic_issued": false,
+          "budget_minutes": 30,
+          "first_presented": "sewing_first",
+          "paid_sewing_accepted": true,
+          "remaining_minutes": 10
+        },
+        {
+          "arithmetic_issued": true,
+          "budget_minutes": 40,
+          "first_presented": "arithmetic_first",
+          "paid_sewing_accepted": true,
+          "remaining_minutes": 5
+        },
+        {
+          "arithmetic_issued": true,
+          "budget_minutes": 40,
+          "first_presented": "sewing_first",
+          "paid_sewing_accepted": true,
+          "remaining_minutes": 5
+        }
+      ],
+      "wp1_unreached_bound_audit": {
+        "issued_under_bound_100": [
+          "16/48"
+        ],
+        "telemetry": {
+          "drifted_against_refs": [
+            33,
+            40
+          ],
+          "flag": "WP1_SAMPLE_DRIFT_WITHOUT_LOCAL_GRAPH_CHANGE",
+          "place": "same",
+          "sample": [
+            16,
+            100,
+            48,
+            0
+          ]
+        }
+      },
+      "wp2_four_field_comparison": {
+        "bell_lamp_cart_present": {
+          "issued": [
+            "16/48",
+            "21/43",
+            "26/38",
+            "31/33",
+            "36/28",
+            "41/23",
+            "46/18",
+            "51/13"
+          ],
+          "telemetry": {
+            "course_cue_derivation_ambiguous": {
+              "16/48 21/43 26/38 31/33 36/28 41/23 46/18 51/13": false,
+              "16/48 26/38 36/28 46/18 56/8": true
+            },
+            "final_resolution_state": "unique_course",
+            "historical_conjunction_present": {
+              "16/48 21/43 26/38 31/33 36/28 41/23 46/18 51/13": true,
+              "16/48 26/38 36/28 46/18 56/8": true
+            },
+            "surviving_precedence_contenders": 1
+          }
+        },
+        "bell_lamp_present": {
+          "issued": [
+            "16/48"
+          ],
+          "telemetry": {
+            "course_cue_derivation_ambiguous": {
+              "16/48 21/43 26/38 31/33 36/28 41/23 46/18 51/13": false,
+              "16/48 26/38 36/28 46/18 56/8": true
+            },
+            "final_resolution_state": "shared_beginning_rivalry",
+            "historical_conjunction_present": {
+              "16/48 21/43 26/38 31/33 36/28 41/23 46/18 51/13": false,
+              "16/48 26/38 36/28 46/18 56/8": true
+            },
+            "surviving_precedence_contenders": 2
+          }
+        }
+      },
+      "wp3_two_regime_audit": {
+        "flag": "WP3_HETEROGENEOUS_SURFACE_BOUNDARY",
+        "links_contenders": [
+          [
+            "hub",
+            "cloth:perm_cloth_a",
+            "cloth:perm_cloth_c"
+          ],
+          [
+            "hub",
+            "page10:perm_page_b"
+          ]
+        ],
+        "links_routes": [
+          2,
+          6
+        ],
+        "links_shared_start": [
+          "hub"
+        ],
+        "non_field_issued": [],
+        "non_field_routes": [],
+        "packet_practical_options_count": 0,
+        "view_digest_inputs": {
+          "links_field": {
+            "beside": [],
+            "handles": [
+              "hub"
+            ],
+            "matter": [],
+            "milieu": [
+              "graphite",
+              "linen",
+              "scraping stool",
+              "soft tread"
+            ],
+            "place": "home:field",
+            "pulse": [],
+            "sample": [
+              "hub",
+              "cloth:perm_cloth_a",
+              "+4",
+              "cloth:perm_cloth_c",
+              "hub",
+              "+1/-1",
+              "page1:perm_page_b",
+              "hub",
+              "+10/-10",
+              "page10:perm_page_b",
+              "hub",
+              "+4",
+              "cloth:perm_cloth_a",
+              "hub",
+              "+rest",
+              "rest:mat"
+            ],
+            "x": [
+              0,
+              0
+            ],
+            "y": [
+              0,
+              0
+            ]
+          },
+          "non_field": {
+            "beside": [],
+            "handles": [
+              "engage:perm_cloth_a",
+              "engage:perm_cloth_c",
+              "engage:perm_page_b",
+              "engage:rest_mat"
+            ],
+            "matter": [],
+            "milieu": [
+              "graphite",
+              "linen",
+              "scraping stool",
+              "soft tread"
+            ],
+            "place": "home:non_field",
+            "pulse": [],
+            "sample": [],
+            "x": [
+              0,
+              1,
+              0,
+              2
+            ],
+            "y": [
+              0,
+              2,
+              1,
+              3
+            ]
+          }
+        }
+      }
+    },
+    "3_two_layer_hem_and_c117_six_stage": {
+      "idempotent_retry_conserved": true,
+      "reversible_exercise_surgery": {
+        "before_sha256": "bd23bf5cfa7f2ef9085295fc223dc8ae0b5f20a943ab9d1a60680a7be018ed2d",
+        "cut_receipt_ref": 25,
+        "cut_sha256": "54852c1d1ba3bbf586f20837e593cecb7f95264876fa739f5d8449754ddc81d7",
+        "restored_sha256": "bd23bf5cfa7f2ef9085295fc223dc8ae0b5f20a943ab9d1a60680a7be018ed2d"
+      },
+      "reworked_hem_c117": {
+        "1_available_organization": [
+          2
+        ],
+        "2_recruited_in_preparation": {
+          "blocked": [],
+          "parents": [
+            2,
+            4
+          ],
+          "via": [
+            2
+          ]
+        },
+        "3_attempted_movement": {
+          "contenders": [
+            [
+              "0",
+              "4",
+              "8",
+              "12",
+              "16",
+              "20",
+              "24"
+            ]
+          ],
+          "rivals": [
+            [
+              "0",
+              "4",
+              "8",
+              "12",
+              "16",
+              "20",
+              "24"
+            ]
+          ],
+          "target": [
+            "0",
+            "4",
+            "8",
+            "12",
+            "16",
+            "20",
+            "24"
+          ]
+        },
+        "4_issued_activity": {
+          "issued": [
+            "0",
+            "4",
+            "8",
+            "12",
+            "16",
+            "20",
+            "24"
+          ],
+          "layer1_physical_made": true,
+          "layer2_commercial_accepted": true,
+          "minutes_spent": 20
+        },
+        "5_incorporated_exercise_delta": {
+          "2": [
+            25
+          ]
+        },
+        "6_subsequent_causal_use_of_prior_exercises": [
+          2,
+          4
+        ]
+      },
+      "single_writer_foreign_authority_refused": true,
+      "slipped_hem_c117": {
+        "1_available_organization": [
+          2
+        ],
+        "2_recruited_in_preparation": {
+          "blocked": [],
+          "parents": [
+            2,
+            4
+          ],
+          "via": [
+            2
+          ]
+        },
+        "3_attempted_movement": {
+          "contenders": [
+            [
+              "0",
+              "4",
+              "8",
+              "12",
+              "16",
+              "20",
+              "24"
+            ]
+          ],
+          "rivals": [
+            [
+              "0",
+              "4",
+              "8",
+              "12",
+              "16",
+              "20",
+              "24"
+            ]
+          ],
+          "target": [
+            "0",
+            "4",
+            "8",
+            "12",
+            "16",
+            "20",
+            "24"
+          ]
+        },
+        "4_issued_activity": {
+          "issued": [
+            "0",
+            "4",
+            "8",
+            "12",
+            "16",
+            "20",
+            "24"
+          ],
+          "layer1_physical_made": true,
+          "layer2_commercial_accepted": false,
+          "minutes_spent": 20
+        },
+        "5_incorporated_exercise_delta": {
+          "2": [
+            24
+          ]
+        },
+        "6_subsequent_causal_use_of_prior_exercises": [
+          2,
+          4
+        ]
+      },
+      "time_exhausted_via_without_exercise_c117": {
+        "1_available_organization": [
+          6
+        ],
+        "2_recruited_in_preparation": {
+          "blocked": [],
+          "parents": [
+            6,
+            8
+          ],
+          "via": [
+            6
+          ]
+        },
+        "3_attempted_movement": {
+          "contenders": [
+            [
+              "16/48",
+              "26/38",
+              "36/28",
+              "46/18",
+              "56/8"
+            ]
+          ],
+          "rivals": [
+            [
+              "16/48",
+              "26/38",
+              "36/28",
+              "46/18",
+              "56/8"
+            ]
+          ],
+          "target": [
+            "16/48",
+            "26/38",
+            "36/28",
+            "46/18",
+            "56/8"
+          ]
+        },
+        "4_issued_activity": {
+          "issued": [],
+          "layer1_physical_made": false,
+          "layer2_commercial_accepted": null,
+          "minutes_spent": 0
+        },
+        "5_incorporated_exercise_delta": {},
+        "6_subsequent_causal_use_of_prior_exercises": [
+          6,
+          8
+        ]
+      }
+    },
+    "4_three_arm_rima_witnessing": {
+      "arm1_vs_arm2_distinguished_witnessed_movement_from_static_product": true,
+      "arm3_had_zero_unearned_notebook_receipt_at_branch": true,
+      "arms": {},
+      "mariam_mid_germ_sha256": {
+        "arm1_witness": "007643b85c4f78a9ce858ae6908bb0ef64764dede95996eb73d6d576706a069d",
+        "arm2_product_only": "b2f736e70cee92c654476d3cb43a7533193764279dbd5e6d440091c209f70e64",
+        "arm3_no_evidence": "c2a17620fecd0c0bd8603f85defc26d7b2d666bb45004a9745ea3f78f5869ca5"
+      },
+      "mariam_mid_last_receipt": {
+        "arm1_witness": {
+          "beside": [
+            "19/32",
+            "29/22",
+            "39/12",
+            "49/2"
+          ],
+          "compared": false,
+          "issued": [],
+          "matter": [
+            "19/32",
+            "29/22",
+            "39/12",
+            "49/2"
+          ],
+          "place": "rima_notebook_19_32",
+          "ref": 25
+        },
+        "arm2_product_only": {
+          "beside": [],
+          "compared": false,
+          "issued": [],
+          "matter": [
+            "19/32",
+            "29/22",
+            "39/12",
+            "49/2"
+          ],
+          "place": "rima_notebook_19_32",
+          "ref": 25
+        },
+        "arm3_no_evidence": {
+          "beside": [],
+          "compared": false,
+          "issued": [
+            "5",
+            "9",
+            "13",
+            "17",
+            "21",
+            "25",
+            "29",
+            "33"
+          ],
+          "matter": [],
+          "place": "mariam_remnant_1",
+          "ref": 24
+        }
+      },
+      "rima_germ_sha256": {
+        "arm1_witness": "71869f1e27e1de5f7dd2a4752494df107b77a8d3be307e752143373710056014",
+        "arm2_product_only": "71869f1e27e1de5f7dd2a4752494df107b77a8d3be307e752143373710056014",
+        "arm3_no_evidence": "71869f1e27e1de5f7dd2a4752494df107b77a8d3be307e752143373710056014"
+      },
+      "rima_identical_across_all_three_arms": true,
+      "rima_independent_issued": [
+        "19/32",
+        "29/22",
+        "39/12",
+        "49/2"
+      ],
+      "subsequent_encounter": {
+        "arm1_witness": {
+          "followup_compared": false,
+          "followup_issued": [],
+          "followup_parents": [],
+          "followup_target": [],
+          "mariam_final_germ_sha256": "3bc1716b6605dcad45114098104393abd2580632bbe99e1b25168deea6b8423e",
+          "mariam_receipt_count": 26
+        },
+        "arm2_product_only": {
+          "followup_compared": false,
+          "followup_issued": [],
+          "followup_parents": [],
+          "followup_target": [],
+          "mariam_final_germ_sha256": "3cb314d6c46f1b83c13572b87c048f0d460cc1cd92703dc25a2558748af40fd5",
+          "mariam_receipt_count": 26
+        },
+        "arm3_no_evidence": {
+          "followup_compared": false,
+          "followup_issued": [],
+          "followup_parents": [],
+          "followup_target": [],
+          "mariam_final_germ_sha256": "b2f736e70cee92c654476d3cb43a7533193764279dbd5e6d440091c209f70e64",
+          "mariam_receipt_count": 25
+        }
+      }
+    },
+    "5_neighbor_continuity_and_zero_llm_custody": {
+      "custody_local_turn_outcomes": [
+        "ACTUAL_LOCAL_TURN_COMMITTED",
+        "ACTUAL_LOCAL_TURN_COMMITTED"
+      ],
+      "final_clock": 20,
+      "h196_no_auto_fatigue_heal_verified": true,
+      "impersonation_refused": true,
+      "mariam_purse_after_absence_lbp": 2100,
+      "mariam_purse_before_absence_lbp": 1950,
+      "mii_schema": "SOROK_MII_SURFACE@1",
+      "transition_count": 4,
+      "zero_private_leakage_verified": true
+    },
+    "6_cold_reopen_parity": {
+      "cold_equals_continuous_actors_and_participants": true,
+      "cold_equals_continuous_world": true,
+      "events_committed": 9,
+      "final_actors_sha256": "6f117fa2851e320da059a15ae69e6608922d3955e7f716fb0622bd5a4ec4216c",
+      "final_chain_hash": "fdb975a4f1e3bda5c75caa87662cce22a4e274f30f227c00130b204fdce1a242",
+      "final_world_sha256": "82c3d709af216f38e16d05779df2446f9c1f9f3c611c4d55fa48556b30af3af7"
+    }
+  },
+  "deliverable": "DUNYA_I_DELIVERABLE_1_CONTINUING_SMR_HOUSEHOLD",
+  "engine_authority": "DUNYA_I_PARTICIPANT_V1"
+}

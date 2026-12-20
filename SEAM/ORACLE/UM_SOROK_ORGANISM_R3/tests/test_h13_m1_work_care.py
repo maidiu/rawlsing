@@ -1,0 +1,105 @@
+"""Actual work/care -> new concern -> focal nomination and later conduct."""
+import tempfile,unittest
+from pathlib import Path
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.types import adult,newborn,blank_world,copy
+from um_sorok_organism.constitution import materialize,actor_access,compose
+from um_sorok_organism.development import InvalidDevelopment
+from um_sorok_organism.historical_work_care import work_care_standing
+
+class WorkCareLife(unittest.TestCase):
+    def arm(self,path,mode):
+        state={'stage':'work','offers':[],'frames':[]}
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if task=='actor_attempt':
+                if p['actor']['id']!='mother':return {'task':task,'action':'WAIT'}
+                stage=state['stage']
+                if stage=='later':state['frames'].append(copy(p['situated']['attention_frame']))
+                desired={'work':('WORK','work'),'care':('CARE','care'),'later':('WORK','work'),'care_again':('CARE','care')}.get(stage)
+                if desired:
+                    rows=[o for o in p['practical_options'] if (o['operation'],o.get('project_id'))==desired]
+                    if stage=='care_again':rows=[o for o in rows if o.get('binding_status')=='QUALIFIED_AS_PRESENT' and o['world_request']['addressed_party_ref']=='nadia']
+                    if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
+                return {'task':task,'action':'WAIT'}
+            if task=='development':
+                offers=p.get('historically_possible_work_care_concerns',[])
+                if p['actor']['id']!='mother' or state['stage']!='care' or not offers:return {'task':task,'candidates':[]}
+                self.assertEqual(len(offers),1);o=offers[0];state['offers'].append(copy(o))
+                self.assertNotIn('episode_digest',o);self.assertNotIn('bodily_cost_rest_delta',str(o))
+                if mode=='abstain':return {'task':task,'candidates':[]}
+                tendencies=[{'action':'CARE','polarity':'APPROACH'},{'action':'WORK','polarity':'WITHHOLD'}]
+                if mode=='ambivalent':tendencies.append({'action':'WORK','polarity':'APPROACH'})
+                if mode=='sustain':tendencies[-1]['polarity']='APPROACH'
+                c={'kind':'ADD_FORM','work_care_basis_ref':o['id'] if mode!='forged' else 'invented',
+                    'formation_basis':{'experience_ref':p['experience']['ref'],'cue_refs':[o['care_sign_ref'],o['recipient_presence_ref']],
+                        'prior_episode_refs':[o['work_episode_ref']],'source_form_refs':[]},
+                    'form':{'id':'work_care','kind':'TENSION','content':'Making a living and attending to Nadia both matter.',
+                        'cues':['nadia'],'enables':['WORK','CARE'],'scope':{'locations':['workshop'],'counterpart':'nadia'},
+                        'tendencies':tendencies},'activity_refs':o['project_refs']}
+                return {'task':task,'candidates':[c]}
+            raise AssertionError(task)
+        svc=ValidatingSemanticService(CallbackLLMProvider(policy));rt=ConstitutiveRuntime(str(path),semantic=svc)
+        try:
+            w=blank_world();w['accounts']['workshop_steward']=100.
+            a=adult('mother','Mother','workshop');a['body']['rest']=.99
+            a['projects']=[{'id':'work','object':'livelihood','means':['WORK'],'status':'active'},
+                {'id':'care','object':'Nadia care','means':['CARE'],'addressed_party_ref':'nadia','status':'active'}]
+            n=newborn('nadia','Nadia','workshop');n['body']['comfort']=.1
+            rt.ledger.initialize(w,[a,n,*[adult('a_other'+str(i),'Other','home') for i in range(9)]])
+            r=rt.step('mother',requested_action='WORK') if mode=='injected' else rt.step('mother')
+            self.assertEqual((r['attempt'],r['status']),('WORK','PERFORMED'))
+            state['stage']='care';before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+            if mode=='forged':
+                with self.assertRaisesRegex(InvalidDevelopment,'WORK_CARE_UNQUALIFIED_SOURCE'):rt.step('mother')
+                self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']));return
+            r=rt.step('mother');self.assertEqual((r['attempt'],r['status']),('CARE','PERFORMED'))
+            self.assertEqual(len(state['offers']),int(mode!='injected'))
+            formed=mode not in ('abstain','injected');stored=rt.ledger.actor('mother')[1]
+            self.assertEqual('work_care' in stored['forms'],formed)
+            # Objective care remains the same even when no new concern forms.
+            state['stage']='quiet';rt.step('mother',requested_action='REST')
+            for i in range(9):self.assertEqual(rt.step('a_other'+str(i),requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED')
+            rt.close();rt=ConstitutiveRuntime(str(path),semantic=svc)
+            world=rt.ledger.world()[1];actor=rt.ledger.actor('mother')[1]
+            def read(a=actor,w=world):return compose(materialize(a,w),actor_access(a,w))
+            sit=read();self.assertEqual('work_care' in {f['id'] for f in sit.recruited},formed)
+            nominations=sit.attention_frame.get('work_care_attention_nominations',[])
+            self.assertEqual(bool(nominations),formed)
+            # Same crowded field, actual changed focal allocation. All cues
+            # are still accessible; nomination is not an experienced notice.
+            presence=next(c['id'] for c in actor_access(actor,world).cues if c.get('kind')=='coactor_present' and c.get('source_actor')=='nadia')
+            self.assertEqual(presence in sit.attention_frame['focally_eligible_cue_refs'],formed)
+            if formed:
+                b=actor['forms']['work_care']['historical_formation']['work_care_basis'];self.assertTrue(work_care_standing(actor,b))
+                e=actor_access(actor,world)
+                for c in e.cues:c['tags']=[]
+                self.assertIn('work_care',{f['id'] for f in compose(materialize(actor,world),e).recruited})
+                self.assertTrue(any(x.get('kind')=='HISTORICALLY_RECRUITED_WORK_CARE_CONCERN' for x in sit.currents))
+                self.assertIn(nominations[0]['cue_ref'],sit.attention_frame['focally_eligible_cue_refs'])
+                self.assertLessEqual(len(sit.attention_frame['focally_eligible_cue_refs']),sit.attention_frame['focal_capacity_provisional'])
+                self.assertTrue(sit.attention_frame['accessible_but_not_focally_selected_refs'])
+                self.assertTrue(sit.attention_frame['nonselected_cues_not_conclusively_unnoticed'])
+                for field in ('evidence_paths','participation_history','lived_genesis_episodes','care_contribution_episodes'):
+                    bad=copy(actor);bad[field]=[];s=read(bad)
+                    self.assertNotIn('work_care',{f['id'] for f in s.recruited});self.assertFalse(s.attention_frame.get('work_care_attention_nominations'))
+                absent=copy(world);absent['positions']['nadia']='home';s=read(actor,absent)
+                self.assertFalse(s.attention_frame.get('work_care_attention_nominations'));self.assertTrue(work_care_standing(actor,b))
+                unrelated=copy(actor);unrelated['projects'].append({'id':'other_work','object':'another course','means':['WORK'],'status':'active'})
+                self.assertNotIn('work_care',{f['id'] for f in read(unrelated).recruited})
+                if mode=='ambivalent':self.assertTrue(any(x['action']=='WORK' for x in sit.antagonisms))
+            state['stage']='later';money=world['accounts']['mother'];r=rt.step('mother')
+            self.assertEqual(r['attempt'],'WAIT' if mode=='withhold' else 'WORK')
+            self.assertEqual(rt.ledger.world()[1]['accounts']['mother']>money,mode!='withhold')
+            state['stage']='quiet';rt.step('mother',requested_action='REST')
+            state['stage']='care_again';r=rt.step('mother')
+            self.assertEqual(r['attempt'],'CARE' if formed else 'WAIT')
+            if formed:self.assertEqual((r['status'],rt.ledger.world()[1]['public_history'][-1]['target']),('PERFORMED','nadia'))
+            self.assertTrue(rt.verify()['valid'])
+        finally:rt.close()
+    def test_independent_work_care_and_later_activity(self):
+        for mode in ('withhold','ambivalent','sustain','abstain','injected'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db',mode)
+    def test_forged_basis_atomic(self):
+        with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life.db','forged')
