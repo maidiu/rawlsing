@@ -1,0 +1,359 @@
+{
+  "advisories": [
+    "Do not treat older branch commits before d33d4bd402 as sanitized; current branch HEAD tree is clean of the flagged classes, history residual requires principal decision.",
+    "Do not treat worker summaries/status as independent acceptance; inspect receipts and current owner records.",
+    "Private empirical outputs and counts remain in local private estate and are not copied to shared Drive/GitHub.",
+    "No overwriting: use new paths/branches/revisions only."
+  ],
+  "commission": {
+    "drive_copies": [
+      "commission/PYAT EMPIRICAL PRODUCTION COMMISSION.txt",
+      "commission/PYAT EMPIRICAL PRODUCTION COMMISSION FIRST MESSAGES.rtf"
+    ],
+    "note": "Copies are in the Drive handoff folder; not committed to GitHub because they contain internal Drive/local references.",
+    "source_local_rtf": {
+      "bytes": 203562,
+      "path": "/Users/matthewsmith/Downloads/PYAT EMPIRICAL PRODUCTION COMMISSION FIRST MESSAGES.rtf",
+      "sha256": "5a546caeea97404e12a63bbd90cf1bfe4680a37708de16b7864bd483dd1c7e57"
+    },
+    "source_local_txt": {
+      "bytes": 23406,
+      "path": "/Users/matthewsmith/Downloads/PYAT EMPIRICAL PRODUCTION COMMISSION.txt",
+      "sha256": "2e904dfc723a793929b15a2d8c9105a20b2f0375c9937eba34002b4b1f1df541"
+    }
+  },
+  "do_not_overwrite_existing_estate": true,
+  "generated_at_utc": "2026-12-20T17:11:41Z",
+  "github": {
+    "handoff_branch": {
+      "base_commit": "3a6d28aed778cc3e991c0335e9d94edc43644067",
+      "name": "agent/pyat-carbon-hq-handoff-20261220-r1",
+      "note": "This handoff branch is additive and does not modify existing branches.",
+      "url": "https://github.com/maidiu/rawlsing/tree/agent/pyat-carbon-hq-handoff-20261220-r1/WORKER_RETURNS/PYAT_CARBON_HQ_HANDOFF_20261220"
+    },
+    "key_commits": [
+      {
+        "note": "hostile review remediation report and residual caveat",
+        "sha": "3a6d28aed778cc3e991c0335e9d94edc43644067"
+      },
+      {
+        "note": "sanitized branch HEAD, supersession, env-configurable implementation",
+        "sha": "d33d4bd402a41c51b679294ebedf61e7ff64f1e0"
+      },
+      {
+        "note": "WVS7 Drive layout/source verification",
+        "sha": "ec6db70bc9fcbbb39fbf28ec5188aae28df7d748"
+      },
+      {
+        "note": "A124/SOROK integration reverification 40 passed",
+        "sha": "5f4169f048dbd826c24cb9496afbc38ad6d9d510"
+      },
+      {
+        "note": "seven-country SRC04 execution status and optional prior receipt",
+        "sha": "5d2da51756daec6accaba88d0b35b942db3620f5"
+      },
+      {
+        "note": "oldMac host repair pin updates",
+        "sha": "2ff6430b139245e7da1deb139153b21508b22b6b"
+      },
+      {
+        "note": "generalized Q103 issuance/persistence to all seven countries",
+        "sha": "06f1fe0c2830770ffcb2fd741d1f5d209878c26d"
+      },
+      {
+        "note": "first shareable SRC04 implementation",
+        "sha": "7b061db3d433c1aa35805613094143b3d9cf5f21"
+      },
+      {
+        "note": "prior WVS7 continuation request/status",
+        "sha": "521ef38b537083c6fe898e1ce5eb80ea59df5447"
+      },
+      {
+        "note": "original handoff baseline report",
+        "sha": "dfc2446f3576817adbb173852e640bd981e13a34"
+      }
+    ],
+    "report_branch": {
+      "head": "3a6d28aed778cc3e991c0335e9d94edc43644067",
+      "name": "agent/pyat-production-report-20261217-r1",
+      "report_files": [
+        {
+          "bytes": 7175,
+          "path": "00_REPORT.md",
+          "sha256": "4b9350d534d132a1a684c8b14c4ad89d092707c129199fb99d5df0eb944d5bff"
+        },
+        {
+          "bytes": 6063,
+          "path": "01_STATUS.json",
+          "sha256": "9c87a01662ce23ad22292cdbafa6354f620af51f508e0779ee6a9574b7dbb3e1"
+        },
+        {
+          "bytes": 8458,
+          "path": "02_SRC04_DECISION_REQUEST.md",
+          "sha256": "e756326127c13c14ed39b742c7c71b98288148b90690ec6577ecda06807dcdb7"
+        },
+        {
+          "bytes": 6716,
+          "path": "03_FIELD_AUTHORITY_RECIPE_REQUEST.json",
+          "sha256": "799b7c5bc901693c67cfdc5354973583eed4fc6b47eb89f2a5c7be927006089e"
+        },
+        {
+          "bytes": 2345,
+          "path": "04_SOROK_HANDOFF_FOR_CEI_A.md",
+          "sha256": "746be3270858364f56a27f97c1293a72c9600ff2ee203c7acb10dae8aabb075a"
+        },
+        {
+          "bytes": 2349,
+          "path": "05_WVS7_CONSOLIDATED_CONTINUATION_REQUEST.md",
+          "sha256": "c38edbb529dec60d5e4d3519654ce997c81f10c7864d4cb1147564df9b0a74dd"
+        },
+        {
+          "bytes": 10254,
+          "path": "06_WVS7_CONSOLIDATED_CONTINUATION_REQUEST.json",
+          "sha256": "caa899ec3b71aa29d20fa4dec3ca40751a38676b6360863d1ff220e64e726ede"
+        },
+        {
+          "bytes": 3123,
+          "path": "07_PRINCIPAL_DECISION_EXECUTION_STATUS.md",
+          "sha256": "5b350905e267f61e917b10bdf68fcc17d6c284fd402d0f8b2f89712bf8f9d29c"
+        },
+        {
+          "bytes": 3558,
+          "path": "08_CONTINUATION_STATUS_20261217.md",
+          "sha256": "2895e72e019ac0bf611da0351d60d98e0d4fbfbac4c0ddf1cb5a14bffe325ca2"
+        },
+        {
+          "bytes": 2561,
+          "path": "09_CONTINUATION_EXECUTION_STATUS_20261217.md",
+          "sha256": "7e849e5ff422874af9a9d07424ea3fa49c8db01d6b28eabe2fbcacf81154dbf9"
+        },
+        {
+          "bytes": 20808,
+          "path": "10_EXECUTION_AGENDA_R2_20261217.md",
+          "sha256": "7ddbb19c5160cde9cf1a9499206149f2524e6a09359fd2105ee26273f5bdcc03"
+        },
+        {
+          "bytes": 24418,
+          "path": "11_EXECUTION_AGENDA_R3_20261217.md",
+          "sha256": "e885783b3980107281838db36eebdd864cbecf6b5ddbe0c5dcff41ae1ff6e02a"
+        },
+        {
+          "bytes": 3576,
+          "path": "13_EXTERNAL_AVAILABILITY_RECON_20261217.md",
+          "sha256": "8d700b79c79f8c5ac648732653e0fb6bd8919c160b6d72278bce8236aab1ec61"
+        },
+        {
+          "bytes": 1855,
+          "path": "14_A124_SOROK_REVERIFY_20261218.md",
+          "sha256": "4473a12bd8e0f182b2cbcf9bfb063f65e05a485e77d5904a24569968819e21dd"
+        },
+        {
+          "bytes": 1337,
+          "path": "15_WVS7_DRIVE_LAYOUT_MAP_20261218.md",
+          "sha256": "4b85d887c40c34721c31dc10ba51c09eedf2c581f0484480f0807168d2c84d87"
+        },
+        {
+          "bytes": 3849,
+          "path": "16_HOSTILE_REVIEW_REMEDIATION_20261218.md",
+          "sha256": "45ba32606309f106a3798d5076d93ea3f45aa05f472d7944d19f306738c9b640"
+        },
+        {
+          "bytes": 16923,
+          "path": "GOLDDEEP.md",
+          "sha256": "230f5f5525b26ee8575817c0bff433a88a3dfb68684bab46dbfa1a4ea63c129b"
+        },
+        {
+          "bytes": 2349,
+          "path": "IMPLEMENTATION/README.md",
+          "sha256": "8fb55edac23c069efcc864872ea376fc960dd0e5c28668c3b882b44bfbb40b49"
+        },
+        {
+          "bytes": 7828,
+          "path": "IMPLEMENTATION/operator/pyat_country_issued_packet_r5.py",
+          "sha256": "a3c7f8f5b37682d2ec38bf22bdea06ce600cafb559753c02c63bc027aa51cbff"
+        },
+        {
+          "bytes": 125277,
+          "path": "IMPLEMENTATION/operator/pyat_durable_empirical_closure_r5.py",
+          "sha256": "ae570e6d469bf98a60d3c328b60763a43a9bb16b9e033dbe63d38531ceab0a21"
+        },
+        {
+          "bytes": 16118,
+          "path": "IMPLEMENTATION/operator/pyat_forge_tranche_r5_compat.py",
+          "sha256": "dd36d226f0170de619445bc94aff0084dcd5a39a2d011c3dbc499592bc5e6aab"
+        },
+        {
+          "bytes": 64815,
+          "path": "IMPLEMENTATION/operator/pyat_saved_durable_delivery_r5.py",
+          "sha256": "69fc57475528462faabfd8827bf0cfd295da41a782bd74ce99d5a52b683035e2"
+        },
+        {
+          "bytes": 27422,
+          "path": "IMPLEMENTATION/operator/recorded_response_q103.py",
+          "sha256": "9289bd5156a7824ba433a4bae685622fcf77d3af5cab9dfe2a4d3c9abad1f426"
+        },
+        {
+          "bytes": 11977,
+          "path": "IMPLEMENTATION/src04_r13_investigate.py",
+          "sha256": "6d26a3d696397421e3c3d21a038689e0f51153c1504c77530f3d9db5d53855d7"
+        },
+        {
+          "bytes": 18948,
+          "path": "IMPLEMENTATION/src04_r13_issuance_request.py",
+          "sha256": "c22412d387a1dfce2bc2a23770b4e262717f0d22179d2f1a0d7b20a97c6a248a"
+        },
+        {
+          "bytes": 15419,
+          "path": "IMPLEMENTATION/src04_r13_issue_q103.py",
+          "sha256": "aa5b07e77c07932f351d59498143a3a49c6d23b9cd634c7e8c0489052eaac504"
+        },
+        {
+          "bytes": 17536,
+          "path": "IMPLEMENTATION/src04_r13_persist_q103.py",
+          "sha256": "84f79e650dcff26ee006d85fd60fdd13a6ef23ac93292e9bd96a87a47817f612"
+        },
+        {
+          "bytes": 7774,
+          "path": "IMPLEMENTATION/src04_reopen_verify.py",
+          "sha256": "24179383a470e79e817db09a15638c124c35fe5cd2885582af2e1bfbc57e4d36"
+        },
+        {
+          "bytes": 2293,
+          "path": "IMPLEMENTATION/tests/test_r13_country_parameterization.py",
+          "sha256": "181eb723ac13f3a393d426fd1fd9d82d7703494b2bfe94349fe175d17853b41d"
+        },
+        {
+          "bytes": 7633,
+          "path": "IMPLEMENTATION/tests/test_recorded_response_plan.py",
+          "sha256": "84b3ba1df1aee949809f68dfaf1563fa77454667f1017e701e4eb51f3f1c18bd"
+        }
+      ],
+      "url": "https://github.com/maidiu/rawlsing/tree/agent/pyat-production-report-20261217-r1/WORKER_RETURNS/PYAT_PRODUCTION_RUN_20261217"
+    },
+    "repository": "https://github.com/maidiu/rawlsing.git"
+  },
+  "latest_cei_sorok": {
+    "cei_a_branch": "agent/pyat-cei-common-20261213-r1",
+    "cei_a_observed_code_commit": "06fae4c46a6bff27429b016ea7f8211417ce981c",
+    "cei_a_observed_head": "eae63b44e04b643fd833f7056a6b8bdebfda1594",
+    "cei_a_previous_baseline": "4d22439147f3c85643f0145e8132935a3f7330be",
+    "sorok_commit": "460f61c7013341f69d5a9e834fc3ed7d2cf3528a",
+    "sorok_reverify_report": "WORKER_RETURNS/PYAT_PRODUCTION_RUN_20261217/14_A124_SOROK_REVERIFY_20261218.md",
+    "sorok_reverify_tests": {
+      "failed": 0,
+      "note": "integration tests, not actual continuing SOROK operation",
+      "skipped": 0,
+      "total_passed": 40
+    },
+    "sorok_worktree": "~/Desktop/Rawlsing/m2_wt_20261215/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+  },
+  "private_local_estate": {
+    "copied_to_shared_handoff": false,
+    "key_files": [
+      {
+        "bytes": 43975,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/production_status.json",
+        "sha256": "9c01f20ac1860c23903ae51e3d993b6b9d658016422518c38eecbaff81d3b7c8"
+      },
+      {
+        "bytes": 37944,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/REVIEWS/HOSTILE_REVIEW_SRC04_R13_20261218.md",
+        "sha256": "0862aa7da3b7613230d72513389021ad32665dfdbd479e7d785e13e81520c531"
+      },
+      {
+        "bytes": 1872,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/HOSTILE_REVIEW_REMEDIATION_VERIFY_20261218.json",
+        "sha256": "7bf38ff1b6c4ec4eac5e24c32807c58f53965b98f8cffe57b9659548457ab217"
+      },
+      {
+        "bytes": 26419,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/SRC04_ALL_COUNTRIES_Q103_EXECUTION_SUMMARY_20261217.json",
+        "sha256": "e47cb1a721d89741a95abfea5bc12271bb0745cd4db7d33f5158fbdd709d1088"
+      },
+      {
+        "bytes": 2758,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/CEI_A_A124_SOROK_REVERIFY_20261218.json",
+        "sha256": "09bc22d5919fc4bc6a2c5bad142dff9e1d2cfef5571444252a88c0fbe9389892"
+      },
+      {
+        "bytes": 15345,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/WVS7_DRIVE_LAYOUT_MAP_20261218.json",
+        "sha256": "8c1cc032d2e5eada4dab7dc033eeddd5644a4fe410a40f5d2770a08cd97f1706"
+      },
+      {
+        "bytes": 6185,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/OLDMAC_REPAIR_MANIFEST_VERIFICATION_20261218.json",
+        "sha256": "72bf4e72f1e2823e0559fd80e71e4b81d24fc4d4a2d0c6ab1ccfc610c672777a"
+      },
+      {
+        "bytes": 1366,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/C8_LEGACY_PLAN_COMPAT_20261218.json",
+        "sha256": "fab2036ceef295d148e4c5a1acb884e6b5d945487c145c6303a5118640e4c0de"
+      },
+      {
+        "bytes": 2229,
+        "path": "~/Desktop/PYAT_PRODUCTION_RUN_20261217/receipts/PARTIAL_OUTPUT_CLEANUP_LEDGER_20261218.json",
+        "sha256": "428f3cd8aed1ebee3f065bd68b78a0e6872dddccdba920a800898fe1d5381cad"
+      }
+    ],
+    "note": "Private source-derived products and full receipts remain local; see 04_PRIVATE_ESTATE_AND_BOUNDARIES.md.",
+    "root": "~/Desktop/PYAT_PRODUCTION_RUN_20261217"
+  },
+  "schema": "PYAT_CARBON_HQ_HANDOFF_INDEX@1",
+  "status": "ADDITIVE_HANDOFF_NOT_ACCEPTANCE_NOT_AUTHORITY",
+  "wvs1_src33_latest_observed": {
+    "drive_paths": [
+      {
+        "mtime": "2026-12-15 01:16:45",
+        "note": "source-first 10-field/8,687-entry residual bank",
+        "path": "<PRIVATE_DRIVE>/RAWLSING-SHARED/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/SRC33_SUBSIDIARY_SOURCE_FIRST_RESIDUAL_20261215_R1.zip",
+        "sha256": "f89887248ed23b48c6ed02ebbf6b099ddb64222e05adee4e9245f8cfaf25a47e"
+      },
+      {
+        "mtime": "2026-12-15 05:28:54",
+        "note": "distinct external review; reviewer recorded deepseek-v4.1-flash; SUPPORTED_AT_EXACT_SCOPE",
+        "path": "<PRIVATE_DRIVE>/RAWLSING-SHARED/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/SRC33_SUBSIDIARY_REVIEW_R1_20261215.zip",
+        "sha256": "19321c580aa61ee42cbe53019ed8ed0f3925446e288e9f34332942479e836008"
+      },
+      {
+        "mtime": "2026-12-15 14:41\u201314:42",
+        "note": "latest substantive corrective packet; construction suspended, diagnostics only, no acceptance/native/selection/protected authority",
+        "path": "<PRIVATE_DRIVE>/RAWLSING-SHARED/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/GOLDDUST_UNIVERSAL_A/2026.12.15.CORRECTIVE_RECONSTITUTION/"
+      },
+      {
+        "note": "HARMONIZER A WVS1/WVS4 candidates dated 2026-12-14/15",
+        "path": "<PRIVATE_DRIVE>/RAWLSING-SHARED/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/HARMONIZER/"
+      },
+      {
+        "note": "SRC33 registrar returns through 2026-12-08 16:42",
+        "path": "<PRIVATE_DRIVE>/RAWLSING-SHARED/GOLDDUST/REGISTRAR/RETURNS/SRC33/"
+      }
+    ],
+    "last_substantive_observed_utc": "2026-12-15T14:42:26Z",
+    "local_paths": [
+      "~/Desktop/MINE_FOREMAN_PRIVATE_CUSTODY_2026-12-02/",
+      "~/Desktop/MINE_WVS1_BROWSER_B_V75_V88_REVIEW_R1.zip",
+      "~/Downloads/RAWLSING-MERGE/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/",
+      "~/Downloads/03_RAWLSING_MINE_WVS1_CONTINUITY_A.zip",
+      "~/Downloads/03_RAWLSING_MINE_WVS1_CONTINUITY_B.zip"
+    ],
+    "source_sav": [
+      {
+        "bytes": 6358941,
+        "path": "~/Desktop/Rawlsing/source_files/Rawlsing 35 waves of savs & dtas/Source savs & dtas/WVS Wave 1.sav",
+        "sha256": "051bf450568f44181559a5b2bfbe58b4f05b58bc806643d0c63353c937ff0824"
+      },
+      {
+        "bytes": 6358941,
+        "path": "<PRIVATE_DRIVE>/RAWLSING-SHARED/Sources/Source savs & dtas/WVS Wave 1.sav",
+        "sha256": "051bf450568f44181559a5b2bfbe58b4f05b58bc806643d0c63353c937ff0824"
+      }
+    ],
+    "unresolved_at_handoff": [
+      "WP00\u2013WP11 programme bytes path/hash/owner not located in searched trees",
+      "confirmed repaired A successor identity not resolved from files",
+      "V95 conflicting transition source not located in searched summaries",
+      "F02 reader/consumer/acceptance-condition/authority records require owner resolution"
+    ]
+  }
+}
