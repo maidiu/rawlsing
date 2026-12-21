@@ -1,0 +1,32 @@
+CASES = (
+    {
+        "context": "In a stilt-house loft, two relatives alternate turns stitching one shared sash.",
+        "people": ("Mira", "Tomas"),
+        "first": ("awl-pierces-linen", "floss-drawn-taut", "loop-tucked-under"),
+        "second": ("hoop-shifted-right", "couching-stitch-laid", "shears-trim-end"),
+        "rival": ("basket-lid-lifted", "grain-poured-onto-mat", "fingers-sort-seeds"),
+        "site": "stilt-house embroidery loft",
+        "resource": "indigo cotton sash",
+        "minutes": (12, 9),
+    },
+    {
+        "context": "In a harbor radio booth, two volunteers alternate turns speaking on one live microphone.",
+        "people": ("Noor", "Joss"),
+        "first": ("microphone-clicked-on", "fader-pushed-up", "call-sign-spoken"),
+        "second": ("cart-slotted-in", "knob-turned-left", "prompt-read-aloud"),
+        "rival": ("broom-swept-across", "dustpan-tilted", "bin-lid-latched"),
+        "site": "harbor community-radio booth",
+        "resource": "shared microphone and tape cart",
+        "minutes": (15, 8),
+    },
+    {
+        "context": "On a terraced hillside, two neighbors alternate turns tending one shared irrigation gate.",
+        "people": ("Ayu", "Bram"),
+        "first": ("gate-plank-lifted", "berm-mud-packed", "channel-lip-seated"),
+        "second": ("stones-stacked-along-edge", "silt-scooped-from-basin", "rope-knotted-at-post"),
+        "rival": ("sickle-swept-through-stalks", "cut-stems-gathered", "sheaf-tied-with-straw"),
+        "site": "terraced hillside irrigation channel",
+        "resource": "shared mud-and-stone sluice gate",
+        "minutes": (10, 16),
+    },
+)

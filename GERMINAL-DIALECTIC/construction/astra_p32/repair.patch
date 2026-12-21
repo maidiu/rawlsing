@@ -1,0 +1,818 @@
+diff --git a/GERMINAL-DIALECTIC/construction/astra_engage_iii/chronicle.py b/GERMINAL-DIALECTIC/construction/astra_engage_iii/chronicle.py
+new file mode 100644
+--- /dev/null
++++ b/GERMINAL-DIALECTIC/construction/astra_engage_iii/chronicle.py
+@@ -0,0 +1,130 @@
++"""Ordered local inputs. Recompute choices, masks and all derived organization on replay."""
++from copy import deepcopy
++from dataclasses import asdict
++from functools import wraps
++from inspect import signature
++
++from germ import View, Result, digest
++from .types_p3 import StrainVector, PrivateTipAct, SomaticEnvelopeP3
++
++
++def pack(value):
++    if isinstance(value, (View, Result, StrainVector, PrivateTipAct)):
++        return [type(value).__name__, pack(asdict(value))]
++    if isinstance(value, dict):
++        return ['map', [[k, pack(v)] for k,v in value.items()]]
++    if isinstance(value, (tuple, list)):
++        return ['tuple' if isinstance(value, tuple) else 'list', [pack(v) for v in value]]
++    return value
++
++
++def unpack(row):
++    if not isinstance(row, list):
++        return row
++    kind, data = row
++    if kind == 'map':
++        return {k:unpack(v) for k,v in data}
++    if kind in ('tuple','list'):
++        return (tuple if kind == 'tuple' else list)(map(unpack,data))
++    return {t.__name__:t for t in (View,Result,StrainVector,PrivateTipAct)}[kind](**unpack(data))
++
++
++def record(fn):
++    sig = signature(fn)
++
++    @wraps(fn)
++    def apply(self, *args, **kw):
++        journal = getattr(self,'trace',None)
++        if journal is None or journal.busy:
++            return fn(self,*args,**kw)
++        journal.sync()
++        data = sig.bind(self,*args,**kw).arguments
++        data.pop('self')
++        data.update(data.pop('kwargs',{}))
++        attempt = data.pop('attempt',None)
++        decision = data.pop('decision',None)
++        if data.get('somatic') is journal.p.somatic:
++            data.pop('somatic')
++        if data.get('somatic') is not None:
++            raise ValueError('EXTERNAL_ENVELOPE')
++        entry = dict(op=fn.__name__, inputs=pack(data))
++        if attempt is not None:
++            entry.update(view=pack(attempt.view), proposal=pack(attempt.proposal),
++                         attempt=digest(asdict(attempt)))
++        if decision is not None and not (data.get('episode') or {}).get('available'):
++            entry['surfaces'] = pack(tuple(a.view for a in decision.attempts.values()))
++        journal.busy = True
++        try:
++            result = fn(self,*args,**kw)
++        finally:
++            journal.busy = False
++        journal.rows.append(entry)
++        journal.last = asdict(journal.p.somatic)
++        return result
++    return apply
++
++
++class Chronicle:
++    """Host body changes enter at the boundary before the affected act."""
++    def __init__(self,p,legacy=None):
++        self.p = p
++        self.legacy = legacy
++        self.busy = False
++        self.rows = []
++        self.last = asdict(p.somatic)
++
++    def sync(self):
++        now = asdict(self.p.somatic)
++        changes = {k:v for k,v in now.items() if self.last[k] != v}
++        if changes:
++            self.rows.append(dict(op='boundary', inputs=pack(changes)))
++            self.last = now
++
++    def export(self):
++        self.sync()
++        return dict(legacy=deepcopy(self.legacy), operations=deepcopy(self.rows),
++                    check=digest([self.p.state(),self.last]))
++
++    def replay(self, rows):
++        p = self.p
++        allowed = {fn.__name__: fn for fn in (
++            p.settle, p.issue_with_mask, p.reenter_private_tip, p.couple_field_via_bond,
++            p.step_power_field_normalization, p.step_material_reputational_gravity,
++            p.settle_embodied_solidarity_sharing, p.sediment_period_p3,
++            p.germ.link_centers, p.germ.reactivate_subordinated_exclusion)}
++        masked = None
++        self.busy = True
++        try:
++            for row in rows:
++                op = row['op']
++                data = unpack(row['inputs'])
++                if op == 'boundary':
++                    p.somatic = SomaticEnvelopeP3(**{**asdict(p.somatic), **data})
++                    continue
++                if op not in allowed:
++                    raise ValueError('UNKNOWN_LOCAL_OPERATION')
++                if 'attempt' in row:
++                    v, proposal = unpack(row['view']), unpack(row['proposal'])
++                    episode = data.get('episode') or {}
++                    d = None
++                    if 'available' in episode:
++                        d = p.engage(p.room_of(episode))
++                    elif 'surfaces' in row:
++                        from .types_p3 import SituationP3
++                        d = p.engage(SituationP3(unpack(row['surfaces'])))
++                    if d is not None:
++                        data['decision'] = d
++                    a = (d.attempts[v.place] if d is not None and proposal is None
++                         else p.prepare(v,proposal))
++                    if masked is not None and op == 'settle' and digest(asdict(masked)) == row['attempt']:
++                        a = masked
++                    if digest(asdict(a)) != row['attempt']:
++                        raise ValueError('UNREPRODUCIBLE_ACT')
++                    data['attempt'] = a
++                result = allowed[op](**data)
++                masked = result[0] if op == 'issue_with_mask' else None
++        finally:
++            self.busy = False
++        self.rows = deepcopy(rows)
++        self.last = asdict(p.somatic)
++        return p
+diff --git a/GERMINAL-DIALECTIC/construction/astra_engage_iii/germ_p3.py b/GERMINAL-DIALECTIC/construction/astra_engage_iii/germ_p3.py
+--- a/GERMINAL-DIALECTIC/construction/astra_engage_iii/germ_p3.py
++++ b/GERMINAL-DIALECTIC/construction/astra_engage_iii/germ_p3.py
+@@ -138,8 +138,12 @@
+     *,
+     quiet_decay: bool = False,
++    restoring: bool = False,
+ ) -> bool:
+     """Brake B2: bistable hysteresis preventing single-encounter washout of deep RootEdges."""
+     if quiet_decay and load_delta == 0 and acute_shock < 0.25:
+         edge.accumulated_counter_load = int(edge.accumulated_counter_load * 85 // 100)
++        return False
++    # Further evidence in the same direction cannot undo its own consequence.
++    if edge.active == restoring:
+         return False
+     edge.accumulated_counter_load += max(0, int(load_delta))
+@@ -166,5 +170,7 @@
+     if f_mass >= 6:
+         known_sigs = {signature(p) for c in g.centers.values() for p, _ in g.openings(c)}
+-        verified = tuple(m for m in candidate_matches if not known_sigs or signature(m) in known_sigs)
++        verified = tuple(m for m in candidate_matches if signature(m) in known_sigs)
++        if not verified:
++            return ('BRAKE_B4_REJECTED_NOISE', ())
+         return ('FALSIFICATION_VERIFIED_SYNTHESIS', verified)
+     if f_mass < 6 and anomie_opacity >= 0.65 and receiver_crisis >= 0.60:
+@@ -190,4 +196,7 @@
+ 
+ 
++from .chronicle import record
++
++
+ class GermP3(History):
+     def __init__(self):
+@@ -237,5 +246,7 @@
+         )
+         embodied_friction = (
+-            sum(1 for sv in self.strain_records.values() if sv.total_triple[1] > 0)
++            len({tuple(self.history[i].motion.via) for i,sv in self.strain_records.items()
++                 if sv.total_triple[1] and i in self.history and self.history[i].motion.via
++                 and self.history[i].motion.compared})
+             + len(self.relief)
+             + sum(1 for row in self.encounters.values() if row.get('experienced_obstruction'))
+@@ -277,4 +288,5 @@
+         return round(min(1.0, max(0.0, val)), 4)
+ 
++    @record
+     def link_centers(
+         self,
+@@ -343,5 +355,6 @@
+             if not edge.active:
+                 continue
+-            if edge.kind == 'SUPPORTS' and effective_drive >= 0.45:
++            if (edge.kind == 'SUPPORTS' and effective_drive >= 0.45
++                    and edge.source_center in active_centers):
+                 if edge.source_center in self.centers and edge.source_center not in out:
+                     out.append(edge.source_center)
+@@ -416,5 +429,5 @@
+                 )
+                 root_weight = max_mass // 45 + (12 if violated_by_winner else 0)
+-                load = max(token_load, 4 + root_weight)
++                load = 4 + root_weight
+             rec = ContenderAfterlife(
+                 ref=ref,
+@@ -486,9 +499,11 @@
+                     token_slot_disgust = centrality_gain_rate * (0.50 + 0.60 * max(kin_counter_shelter, field_ruh_synchrony))
+                 else:
+-                    # Isolated low-shelter actor takes extractive mascot slot
+-                    state.posture = 'EXTRACTIVE_TOKEN_CAPTURE'
+-                    edge.active = False
+-                    state.effective_bridge = round(min(1.0, vulgar_bridge + centrality_gain_rate), 4)
+-                    return state
++                    # The narrow opening contributes pressure over time, like a broad one.
++                    escalator_boost = centrality_gain_rate * (1.0 - access_breadth)
++                    state.dominant_habit_mass += 30 * escalator_boost
++                    if state.dominant_habit_mass >= max(1.,state.oppositional_root_mass):
++                        state.posture = 'EXTRACTIVE_TOKEN_CAPTURE'
++                        edge.active = False
++                        return state
+ 
+         eff_bridge = min(1.0, vulgar_bridge + teleo_bridge + 0.55 * escalator_boost)
+@@ -579,4 +594,6 @@
+     ) -> MaterialGravityStepP3:
+         """Remont 6.4: continuous material/reputational gravity, complicity afterlife drip, & molten kappa_AB ignition."""
++        if center_id not in self.centers:
++            raise ValueError('UNKNOWN_CENTER')
+         step_idx = len(self.gravity_ledger) + 1
+         patron_cutoff_drag = max(0.0, (escalation_level - 0.30) * patron_extraction_sensitivity)
+@@ -608,5 +625,5 @@
+             )
+ 
+-        stored_total = self.undiscounted_afterlife_load()
++        stored_total = self.undiscounted_afterlife_load((center_id,))
+         afterlife_pressure = (stored_total / 100.0) * (0.35 + 0.45 * max(0.0, visceral_kappa_heat - 1.0))
+         net_drive = effective_root_force + afterlife_pressure - effective_stay_gravity
+@@ -630,8 +647,8 @@
+                         )
+                     )
+-                    stored_total = self.undiscounted_afterlife_load()
++                    stored_total = self.undiscounted_afterlife_load((center_id,))
+         elif net_drive > 0.05 and latent_root_strength >= 0.30:
+             outcome = 'MOLTEN_ROOT_RUPTURE'
+-            self.discharge_afterlife(fraction=1.0)
++            self.discharge_afterlife(fraction=1.0, targets=(center_id,))
+         elif reputational_stay_pull < -0.40 and effective_stay_gravity < 0.30 and latent_root_strength < 0.30:
+             outcome = 'PERFORMATIVE_LEGACY_SALVAGE'
+@@ -651,6 +668,15 @@
+         return rec
+ 
+-    def undiscounted_afterlife_load(self) -> int:
+-        return sum(c.residual_load for c in self.afterlife if not c.discharged)
++    def implicated(self, targets):
++        # A shared object or an actual one-hop dependence. Do not turn the
++        # entire connected graph into one interchangeable receptacle.
++        keys = set(targets)
++        return keys | {e.target_center for e in self.active_roots_for(targets, kind='SUPPORTS')
++                       if e.source_center in keys}
++
++    def undiscounted_afterlife_load(self, targets=None):
++        scope = None if targets is None else self.implicated(targets)
++        return sum(c.residual_load for c in self.afterlife if not c.discharged
++                   and (scope is None or c.center in scope))
+ 
+     def is_center_iceberg_rooted(self, center_id: int, *, mass_floor: int = 540) -> bool:
+@@ -666,10 +692,12 @@
+         fraction: float = 1.0,
+         tip_only_synthesis: bool = False,
++        targets: tuple[int,...] = (),
+     ) -> int:
+         """Dynamic per-Center discharge: pure Tip synthesis resolves unrooted intellectual puzzles (85%) but barely dents deep Iceberg roots (12%)."""
+         discharged_total = 0
+         updated = []
++        scope = self.implicated(targets)
+         for rec in self.afterlife:
+-            if rec.discharged:
++            if rec.discharged or rec.center not in scope:
+                 updated.append(rec)
+                 continue
+@@ -741,5 +769,5 @@
+         inverted = 0
+         if voluntary_ordeal_or_confession and peak > before and after < before:
+-            discharged = self.discharge_afterlife(fraction=1.0)
++            discharged = self.discharge_afterlife(fraction=1.0, targets=r.motion.via)
+         elif gauge_uncoupled and strain_vec.enclosure_saturation[1] >= 12:
+             self.prohibition_inversions.append(r.ref)
+@@ -798,4 +826,5 @@
+         )
+ 
++    @record
+     def reactivate_subordinated_exclusion(
+         self,
+@@ -805,9 +834,13 @@
+     ) -> bool:
+         self.sync_exclusions()
+-        if center_id not in self.centers:
++        witness = self.history.get(witness_ref)
++        if (center_id not in self.centers or witness is None or not witness.issued
++                or not witness.result.made):
+             return False
+         changed = False
+         for entry in self.subordinated_exclusions.get(center_id, ()):
+-            if entry.suppressed_act == tuple(act) and entry.dormant:
++            if (entry.suppressed_act == tuple(act) and entry.dormant
++                    and witness_ref > entry.cause_ref and witness.issued == tuple(act)
++                    and set(entry.cue) <= set(witness.view.milieu)):
+                 entry.dormant = False
+                 entry.reactivated_ref = int(witness_ref)
+@@ -815,5 +848,7 @@
+         if changed:
+             c = self.centers[center_id]
+-            c.exclusions = [row for row in c.exclusions if tuple(row[2]) != tuple(act)]
++            released = {(e.cause_ref,e.cue,e.suppressed_act)
++                        for e in self.subordinated_exclusions[center_id] if not e.dormant}
++            c.exclusions = [row for row in c.exclusions if row not in released]
+         return changed
+ 
+diff --git a/GERMINAL-DIALECTIC/construction/astra_engage_iii/participant_p3.py b/GERMINAL-DIALECTIC/construction/astra_engage_iii/participant_p3.py
+--- a/GERMINAL-DIALECTIC/construction/astra_engage_iii/participant_p3.py
++++ b/GERMINAL-DIALECTIC/construction/astra_engage_iii/participant_p3.py
+@@ -7,4 +7,5 @@
+ """
+ from copy import deepcopy
++from .chronicle import Chronicle, record
+ from dataclasses import asdict, replace
+ 
+@@ -52,4 +53,5 @@
+         self.private_tip_refs: set[int] = set()
+         self.somatic = SomaticEnvelopeP3()
++        self.trace = self.germ.trace = Chronicle(self)
+ 
+     def prepare(
+@@ -149,4 +151,15 @@
+         return None
+ 
++    @staticmethod
++    def room_of(row):
++        return SituationP3(
++            surfaces=tuple(map(view_of, row['available'])),
++            products=tuple(ps for raw in row.get('products', ())
++                           if (ps := _coerce_product_surface(raw)) is not None),
++            somatic=tuple(row.get('somatic', ())),
++            world_hazard=float(row.get('world_hazard', 0.0)),
++            threat_cues=tuple(row.get('threat_cues', ())),
++            communal_synchrony=float(row.get('communal_synchrony',0.0)))
++
+     def verify_settle_selection(self, decision: DecisionP3, attempt: Attempt) -> None:
+         place = attempt.view.place
+@@ -157,7 +170,8 @@
+                 raise ValueError('UNSELECTED_OR_UNREPLAYABLE_LOCAL_ATTEMPT')
+         else:
+-            if decision.selected is not None and decision.selected != place:
++            if (decision.selected != place or attempt != self.prepare(attempt.view, attempt.proposal)):
+                 raise ValueError('PROPOSAL_OVERRIDES_DETERMINED_SELECTION')
+ 
++    @record
+     def settle(
+         self,
+@@ -174,24 +188,8 @@
+         replayed_decision = decision
+         if row and 'available' in row:
+-            raw_products = tuple(
+-                ps
+-                for raw in row.get('products', ())
+-                if (ps := _coerce_product_surface(raw)) is not None
+-            )
+-            room = SituationP3(
+-                surfaces=tuple(map(view_of, row['available'])),
+-                products=raw_products,
+-                somatic=tuple(row.get('somatic', ())),
+-                world_hazard=float(row.get('world_hazard', 0.0)),
+-                threat_cues=tuple(row.get('threat_cues', ())),
+-            )
+-            replayed_decision = self.engage(room)
+-            if decision is not None:
+-                self.verify_settle_selection(decision, attempt)
+-            elif attempt.proposal is None:
+-                if replayed_decision.attempts.get(attempt.view.place) != attempt:
+-                    raise ValueError('UNSELECTED_OR_UNREPLAYABLE_LOCAL_ATTEMPT')
+-                if replayed_decision.selected is not None and replayed_decision.selected != attempt.view.place:
+-                    raise ValueError('UNSELECTED_OR_UNREPLAYABLE_LOCAL_ATTEMPT')
++            replayed_decision = self.engage(self.room_of(row))
++            if decision is not None and digest(asdict(decision)) != digest(asdict(replayed_decision)):
++                raise ValueError('STALE_SELECTION')
++            self.verify_settle_selection(replayed_decision, attempt)
+         elif decision is not None:
+             self.verify_settle_selection(decision, attempt)
+@@ -357,4 +355,5 @@
+         raise ValueError('blocked')
+ 
++    @record
+     def reenter_private_tip(
+         self,
+@@ -374,4 +373,9 @@
+                 raise ValueError(f'UNGROUNDED_PRIVATE_SOURCE:{sref}')
+         valid_centers = tuple(c for c in act.target_centers if c in self.germ.centers)
++        if (not act.source_refs or not act.composed_words or not valid_centers
++                or len(valid_centers) != len(act.target_centers)
++                or any(not set(act.source_refs).intersection(self.germ.centers[c].members)
++                       for c in valid_centers)):
++            raise ValueError('UNBOUND_PRIVATE_ACTIVITY')
+         v = View(
+             (),
+@@ -401,7 +405,7 @@
+             # Dynamic per-Center resolution: solves unrooted intellectual/Tip puzzles (85%), but requires embodied stake to discharge deep Iceberg roots!
+             if embodied_stake:
+-                self.germ.discharge_afterlife(fraction=0.65)
++                self.germ.discharge_afterlife(fraction=0.65, targets=valid_centers)
+             else:
+-                self.germ.discharge_afterlife(tip_only_synthesis=True)
++                self.germ.discharge_afterlife(tip_only_synthesis=True, targets=valid_centers)
+         elif act.kind == 'SELF_PERSUASION' and len(valid_centers) >= 2:
+             persuasion_mass = int(round(180 + 360 * max(0.0, min(1.0, material_incentive_gain)) + (120 if embodied_stake else 0)))
+@@ -416,4 +420,5 @@
+         return r
+ 
++    @record
+     def settle_embodied_solidarity_sharing(
+         self,
+@@ -445,5 +450,5 @@
+         lo = int(round(reserve_after * 1000))
+         hi = int(round(reserve_before * 1000))
+-        v = View((), (), ('embodied_shared_provision', co_actor_id), f'{place}:shared_provision', matter=tuple(shared_words))
++        v = View((), (), (co_actor_id,), place, matter=tuple(shared_words))
+         m = Motion(tuple(shared_words), (center_id,), (), effort=1)
+         att = Attempt(v, m, tuple(shared_words))
+@@ -462,5 +467,5 @@
+             self.germ.link_centers(center_id, center_id, 'SUPPORTS', r.ref, mass_minutes=180 + forged_mass)
+ 
+-        self.germ.discharge_afterlife(fraction=min(1.0, 0.40 + 0.50 * share_ratio))
++        self.germ.discharge_afterlife(fraction=min(1.0, 0.40 + 0.50 * share_ratio), targets=(center_id,))
+         rec = EmbodiedSharingReceiptP3(
+             ref=r.ref,
+@@ -477,4 +482,5 @@
+         return rec
+ 
++    @record
+     def couple_field_via_bond(
+         self,
+@@ -541,4 +547,5 @@
+         )
+         # High cushion narrows generic baseline kappa into abstract Tip topic ONLY when no concrete/transitive RŪḤ bond or root exists!
++        rooted = rooted and has_explicit_group_bond
+         if not rooted and not has_explicit_group_bond and insulating_cushion > 0.35:
+             eff_kappa = round(raw_kappa * max(0.20, 1.0 - 0.72 * insulating_cushion), 4)
+@@ -581,8 +588,10 @@
+         }
+ 
++    @record
+     def step_power_field_normalization(self, edge_id: str, **kwargs) -> NormalizationStateP3:
+         """Remont 6.3 wrapper advancing multi-period normalization/radicalization drift on self.germ."""
+         return self.germ.step_normalization_drift(edge_id, self.somatic, **kwargs)
+ 
++    @record
+     def step_material_reputational_gravity(self, center_id: int, **kwargs) -> MaterialGravityStepP3:
+         """Remont 6.4 wrapper evaluating continuous material/reputational gravity & molten contagion on self.germ."""
+@@ -626,4 +635,5 @@
+         return restore
+ 
++    @record
+     def issue_with_mask(
+         self,
+@@ -687,4 +697,5 @@
+         return masked_attempt, mask
+ 
++    @record
+     def sediment_period_p3(
+         self,
+@@ -868,3 +879,6 @@
+                 somatic=asdict(self.somatic),
+             )
++        if self.germ.strain_records or self.germ.prohibition_inversions:
++            state['typed_strain'] = {i:asdict(s) for i,s in self.germ.strain_records.items()}
++            state['inversions'] = list(self.germ.prohibition_inversions)
+         return state
+diff --git a/GERMINAL-DIALECTIC/construction/astra_engage_iii/ruh_p3.py b/GERMINAL-DIALECTIC/construction/astra_engage_iii/ruh_p3.py
+--- a/GERMINAL-DIALECTIC/construction/astra_engage_iii/ruh_p3.py
++++ b/GERMINAL-DIALECTIC/construction/astra_engage_iii/ruh_p3.py
+@@ -235,11 +235,10 @@
+             )
+         ]
+-        all_foreclosed = bool(high_mass_centers) and all(
+-            any(
+-                g.centers[cid].closed(v)
+-                for v in (situation.surfaces or (View((), (), ('foreclosed',)),))
+-            )
+-            for cid in high_mass_centers
+-        )
++        def foreclosed(cid):
++            c = g.centers[cid]
++            relevant = [v for v in situation.surfaces
++                        if cid in g.routes(v) or c.closed(v)]
++            return bool(relevant) and all(c.closed(v) for v in relevant)
++        all_foreclosed = bool(high_mass_centers) and all(map(foreclosed,high_mass_centers))
+         no_vitality = len(g.vitality_routes) == 0
+         latest_strain_end = 0
+diff --git a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/abduction_p3.py b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/abduction_p3.py
+--- a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/abduction_p3.py
++++ b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/abduction_p3.py
+@@ -192,5 +192,18 @@
+     roster = actor_evidence_roster(blind_pkt)
+     q_keys = {str(k).casefold() for k in survey_answers}
+-    roster_text = repr(roster).casefold()
++    roster_text = repr((roster,blind_pkt['actor'])).casefold()
++    def leaves(obj):
++        if isinstance(obj, dict):
++            for k,v in obj.items():
++                yield from leaves(k)
++                yield from leaves(v)
++        elif isinstance(obj,(tuple,list)):
++            for v in obj:
++                yield from leaves(v)
++        else:
++            yield str(obj).casefold()
++    if any(str(v).casefold() in set(leaves((roster,blind_pkt['actor'])))
++           for v in survey_answers.values()):
++        raise ValueError('BLIND_TARGET_VALUE')
+     leaked = sorted(k for k in q_keys if k in roster_text)
+     if leaked or not blind_pkt['actor']['source_measurement_answers_excluded'] or not roster:
+diff --git a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/encounter_p3.py b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/encounter_p3.py
+--- a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/encounter_p3.py
++++ b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/encounter_p3.py
+@@ -133,4 +133,6 @@
+     ) -> dict:
+         """Remont 6.5b: DUNYĀ bodily scarce-ration halving fusing Tip -> Body -> Turbo-Charged RŪḤ across both subjects."""
++        if giver_id == receiver_id or participants_by_id[giver_id] is participants_by_id[receiver_id]:
++            raise ValueError('SELF_TRANSFER')
+         site = world['positions'].get(giver_id)
+         if not site or world['positions'].get(receiver_id) != site:
+@@ -146,5 +148,9 @@
+             raise ValueError('INVALID_NUTRITION_SHARE')
+ 
+-        giver['body']['nutrition'] = round(max(0.02, g_nut_before - shared_nutrition_delta), 5)
++        if (not 0 < shared_nutrition_delta <= min(g_nut_before - .02, 1 - r_nut_before)
++                or round(shared_nutrition_delta,5) != shared_nutrition_delta
++                or giver_center_id not in p_g.germ.centers):
++            raise ValueError('NONCONSERVING_TRANSFER')
++        giver['body']['nutrition'] = round(g_nut_before - shared_nutrition_delta,5)
+         receiver['body']['nutrition'] = round(min(1.0, r_nut_before + shared_nutrition_delta), 5)
+ 
+diff --git a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/room.py b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/room.py
+--- a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/room.py
++++ b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/room.py
+@@ -98,5 +98,6 @@
+             holder = art.get('custodian')
+             site_here = art.get('location') == loc
+-            if holder == aid or site_here:
++            if ((holder == aid or (holder is None and site_here))
++                    and cls.marks_accessible(w, actor, art_id, art)):
+                 ps = perceptual_product_surface(art_id, art, portable=True)
+                 products.append(ps)
+@@ -155,15 +156,16 @@
+             synchrony = float(w.get('communal_synchrony', {}).get(loc, 0.0))
+             for c in observer_participant.germ.centers.values():
+-                # 1. Embodied communal RŪḤ synchrony or shared co-subjectivity with an exercised Center
+-                if synchrony >= 0.65 and c.exercise and observer_participant.somatic.co_subjectivity.get(speaker_id, 0.0) >= 0.50:
+-                    recognized_relation = True
+-                    break
++                # Synchrony may broaden correspondence, but never names the
++                # structure. Even a widened reading needs a witnessed pattern.
++                attuned = (synchrony >= 0.65 and c.exercise and
++                           observer_participant.somatic.co_subjectivity.get(speaker_id,0.) >= .50)
+                 # 2. Structural opening signature homology across distinct surface vocabularies
+                 for path, _ in observer_participant.germ.openings(c):
+                     sig = signature(path)
+-                    if len(probe) >= 3 and any(
+-                        signature(f) == sig
+-                        for idx in range(len(probe) - 1)
+-                        for f in apprehend_features(probe[idx : idx + 1], probe, aperture=1.0)
++                    content = tuple(x for x in path if x is not None)
++                    if len(probe) >= 3 and content and any(
++                        signature(f) == sig and len(set(x for x in f if x is not None)) >= 2
++                        for idx in range(len(probe))
++                        for f in apprehend_features(probe[idx:idx+1], probe, aperture=1.5 if attuned else 1.)
+                     ):
+                         recognized_relation = True
+@@ -233,4 +235,5 @@
+         world_hazard=room.world_hazard,
+         threat_cues=list(room.threat_cues),
++        communal_synchrony=room.communal_synchrony,
+         more=more,
+     )
+diff --git a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/runtime.py b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/runtime.py
+--- a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/runtime.py
++++ b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/runtime.py
+@@ -34,27 +34,23 @@
+ 
+ def save_p3(actor: dict, p: ParticipantP3) -> None:
+-    base_roots = []
+-    for _, edge in sorted(p.germ.roots.items()):
+-        row = asdict(edge)
+-        period_mass = sum(
+-            sed.root_mass_delta
+-            for sed in p.germ.periods.values()
+-            if sed.after_ref >= edge.origin_ref and sed.center in (edge.source_center, edge.target_center)
+-        )
+-        row['mass_minutes'] = edge.mass_minutes - period_mass
+-        base_roots.append(row)
+-    actor['dunya_participant'] = dict(
+-        log=deepcopy(p.log),
+-        periods=deepcopy(p.periods_log),
+-        roots=base_roots,
+-        somatic=asdict(p.somatic),
+-        cover_log=deepcopy(p.cover_log),
+-        replay_digest=digest(p.state()),
+-        implementation=AUTH,
+-    )
++    actor['dunya_participant'] = dict(implementation=AUTH, format=2, **p.trace.export())
+ 
+ 
+ def load_p3(actor: dict) -> ParticipantP3:
++    from astra_engage_iii.chronicle import Chronicle
+     record = actor['dunya_participant']
++    if record['implementation'] != AUTH:
++        raise ValueError('UNKNOWN_PERSON')
++    if record.get('format') == 2:
++        base = record['legacy']
++        if base is not None and 'format' in base:
++            raise ValueError('NESTED_BASE')
++        p = load_p3({'dunya_participant':base}) if base else ParticipantP3()
++        p.trace.replay(record['operations'])
++        if digest([p.state(),asdict(p.somatic)]) != record['check']:
++            raise ValueError('COLD_PARTICIPANT_MISMATCH')
++        return p
++    # The old reader is confined to the frozen prefix. Never decorate its earlier
++    # decisions with the somatic state of a later continuation.
+     p = ParticipantP3.replay(
+         record['log'],
+@@ -74,4 +70,5 @@
+     if record['implementation'] != AUTH or record['replay_digest'] != digest(p.state()):
+         raise ValueError('COLD_PARTICIPANT_MISMATCH')
++    p.trace = p.germ.trace = Chronicle(p, deepcopy(record))
+     return p
+ 
+@@ -242,5 +239,9 @@
+     hh = w['dunya_household']
+     hh['free_minutes'][aid] -= minutes
+-    tray = w['trays'][sid]
++    tray = w['trays'].get(sid)
++    if tray is None:
++        item = w['portable_artifacts'][sid]
++        item.update(marks=list(sheet['marks']), maker=aid, completed=w['clock'], as_surface=False)
++        tray = dict(sheets=[sheet],done=[])
+     tray['sheets'].pop(0)
+     tray['done'].append(sheet)
+@@ -273,5 +274,8 @@
+             )
+         else:
+-            hh['rework_queue'].append([sid, len(tray['done']) - 1])
++            if sid in w['trays']:
++                hh['rework_queue'].append([sid, len(tray['done']) - 1])
++            else:
++                w['portable_artifacts'][sid]['needs_rework'] = True
+ 
+ 
+@@ -374,4 +378,6 @@
+         row = json.loads(json.dumps(row))
+         changed = {k: a for k, a in actors.items() if digest(a) != old[k]}
++        for actor in changed.values():
++            load_p3(actor)
+         payload = dict(operation=operation, inputs=inputs, summary=row, retry=req)
+         kind = row.pop('_event_kind', 'DUNYA_OCCASION')
+@@ -579,6 +585,14 @@
+                 source = w['meal_tables'][w['positions'][aid]]
+                 return dict(row, **_settle_meal_p3(self, w, actors, aid, p, a, source, False, choice))
+-            tray = w['trays'][sid]
+-            sheet = deepcopy(tray['sheets'][0])
++            tray = w['trays'].get(sid)
++            item = w.get('portable_artifacts',{}).get(sid)
++            if tray is not None and item is not None:
++                raise ValueError('AMBIGUOUS_SURFACE')
++            if tray is None:
++                if not item or not item.get('as_surface') or not S.marks_accessible(w,actor,sid,item):
++                    raise ValueError('INACCESSIBLE_PORTABLE')
++                sheet = dict(deepcopy(item),site=w['positions'][aid])
++            else:
++                sheet = deepcopy(tray['sheets'][0])
+             act, minutes, failures = _cost(w, aid, sheet, a.words)
+             _apply_surface_marks_p3(sheet, a.words)
+diff --git a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/schedules_p3.py b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/schedules_p3.py
+--- a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/schedules_p3.py
++++ b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/schedules_p3.py
+@@ -48,12 +48,10 @@
+     cap = remaining_food if ration_cap_meals is None else min(remaining_food, max(0, int(ration_cap_meals)))
+ 
+-    has_learned_meal = bool(p.germ.relief)
+-    if hearth_view is not None and sim_nutrition < threshold:
+-        has_learned_meal = p.maintenance(hearth_view, {'nutrition': round(sim_nutrition * 1000)}, MEAL) is not None
+-
+     for day_idx in range(1, total_days + 1):
+         # Modeled basal daily metabolic nutrition draw
+         sim_nutrition = round(max(0.0, sim_nutrition - 0.09), 5)
+-        if has_learned_meal and sim_nutrition < threshold and len(meal_days) < cap:
++        if (hearth_view is not None and hearth_view.sample and sim_nutrition < threshold
++                and len(meal_days) < cap and p.maintenance(
++                    hearth_view, {'nutrition':round(sim_nutrition*1000)}, MEAL) is not None):
+             meal_days.append(day_idx)
+             sim_nutrition = round(min(1.0, sim_nutrition + 0.32), 5)
+@@ -97,5 +95,7 @@
+ ) -> dict:
+     """Endogenous Mode-2 period compression conserving zero fake episodic receipts and reopening cleanly on warrant."""
+-    if days <= 0:
++    if type(practice_minutes_total) is not int or practice_minutes_total < 0:
++        raise ValueError('INVALID_DOSE')
++    if type(days) is not int or days <= 0:
+         raise ValueError('INVALID_PERIOD_DAYS')
+ 
+@@ -107,5 +107,13 @@
+             raise ValueError('UNREGISTERED_PERIOD_PRACTICE')
+         loc = w['positions'][aid]
+-        h_view = hearth(w, actor) if loc in w.get('meal_tables', {}) else None
++        if reg.get('site') != loc:
++            raise ValueError('PRACTICE_SITE_CHANGED')
++        hh = w['dunya_household']
++        free = hh['free_minutes']
++        practiced = 0
++        per_day = min(1440, reg['minutes_per_session'])
++        machine = reg.get('machine')
++        if reg.get('kind') != 'QUALIFIED_PRACTICE':
++            raise ValueError('UNQUALIFIED_PRACTICE')
+ 
+         realized_days = 0
+@@ -129,8 +137,27 @@
+                     )
+                 break
++            # Only spend authorized time. No implicit replenishment on a day tick.
++            allowed = min(per_day, free.get(aid,0), practice_minutes_total - practiced)
++            gate = w.get('institutional_gates', {}).get(loc, {})
++            if ('PRACTICE' in gate.get('governed_operations',())
++                    and aid not in gate.get('authorized_workers',())):
++                allowed = 0
++            if machine:
++                obj = w['material_objects'].get(machine,{})
++                if (obj.get('location') != loc or obj.get('custodian',aid) != aid
++                        or aid not in obj.get('authorized_users',())
++                        or aid not in hh['machine_access_actors']
++                        or any(k!=aid and job.get('machine')==machine for k,job in w['occupied'].items())):
++                    allowed = 0
++                allowed = min(allowed,hh['machine_minutes'])
++                hh['machine_minutes'] -= allowed
++            free[aid] -= allowed
++            practiced += allowed
+             realized_days += 1
+             w['day'] += 1
+             w['clock'] += 2
+             settle_boundary(w)
++            h_view = (hearth(w, actor) if w.get('meal_tables', {}).get(loc)=='SHARED_SITE_FOOD'
++                      and not ('EAT' in gate.get('governed_operations',()) and aid not in gate.get('authorized_workers',())) else None)
+             meals_today, _ = solicit_endogenous_period_meals(
+                 p,
+@@ -151,9 +178,5 @@
+             apply_rest_or_analgesic(actor, p.somatic, kind=rest_kind)
+ 
+-        scaled_minutes = (
+-            practice_minutes_total
+-            if realized_days == days
+-            else int(practice_minutes_total * realized_days // days)
+-        )
++        scaled_minutes = practiced
+         receipts_before = len(p.germ.history)
+         if scaled_minutes > 0:
+@@ -172,4 +195,6 @@
+         save_p3(actor, p)
+         return {
++            'requested_minutes': practice_minutes_total,
++            'unrealized_minutes': practice_minutes_total - practiced,
+             'period_id': period_id,
+             'status': 'REOPENED_ON_WARRANT' if reopen_warrant else 'COMPLETED_COMPRESSED',
+@@ -198,4 +223,5 @@
+     def setup_conditions(w, actors):
+         w['dunya_household']['cloth_stock_pieces'] = 12
++        w['dunya_household']['free_minutes'][M] = 720
+         w['sites']['home']['food'] = 6
+         w['holdings'][M]['food'] = 0
+diff --git a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/semantic_p3.py b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/semantic_p3.py
+--- a/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/semantic_p3.py
++++ b/GERMINAL-DIALECTIC/construction/dunya_ii_pass3/semantic_p3.py
+@@ -113,4 +113,9 @@
+         expanded = expand_adult_history_decisions(packet, response)
+         plan = expanded['historical_organization']
++        # Only derived technical identifiers must be free of literal targets.
++        for entry in plan['formations'] + plan['periods']:
++            identifier = str(entry.get('form',entry)['id']).casefold()
++            if any(str(v).casefold() == identifier for v in survey_answers.values()):
++                raise ValueError('UNBLINDED_IDENTIFIER')
+ 
+         constraints = packet['issued_practice_constraints']
+@@ -131,6 +136,6 @@
+                 cues_lower = {str(t).casefold() for t in c['cue_terms']}
+                 has_concrete_person = any(
+-                    tok.startswith('concrete_kin_')
+-                    or tok.startswith('caregiver_')
++                    (tok.startswith('concrete_kin_') and bool(tok[13:].strip('_ ')))
++                    or (tok.startswith('caregiver_') and bool(tok[10:].strip('_ ')))
+                     or tok.endswith('_elder')
+                     or tok.endswith('_aunt')
+@@ -216,5 +221,5 @@
+         *,
+         somatic: SomaticEnvelopeP3 | None = None,
+-    ) -> tuple[dict, DecisionP3, tuple[int, ...]]:
++    ) -> tuple[dict | None, DecisionP3, tuple[int, ...]]:
+         """AD-01..AD-04 & AD-08: Python ParticipantP3.engage() selects which candidate_branch actualizes + bike-wheel overflow."""
+         branches = event_row['circumstances']['candidate_branches']
+@@ -246,13 +251,5 @@
+         chosen_place = decision.selected
+         if chosen_place is None:
+-            ranked = sorted(
+-                views,
+-                key=lambda vw: (
+-                    -len(decision.attempts[vw.place].words),
+-                    -len(decision.attempts[vw.place].motion.contenders),
+-                    vw.place,
+-                ),
+-            )
+-            chosen_place = ranked[0].place
++            return None, decision, ()
+         chosen_branch = by_place[chosen_place]
+         active_via = decision.attempts[chosen_place].motion.via
+@@ -329,4 +326,6 @@
+         if disp != 'REHEARSE':
+             raise ValueError(f'INVALID_RETROSPECTIVE_DISPOSITION:{disp}')
++        if not source_refs or not target_centers:
++            raise ValueError('UNGROUNDED_REHEARSAL')
+         words = tuple(str(w) for w in str(text).strip().split()[:12])
+         if not words:
