@@ -1,0 +1,551 @@
+{
+  "alternatives": {
+    "missing_witness": true,
+    "modes": {
+      "shut": {
+        "mode": "TRAPPED_STRAIN_TERMINATION",
+        "selected": null,
+        "via": {
+          "closed_room": []
+        },
+        "words": {
+          "closed_room": []
+        }
+      },
+      "together": {
+        "mode": "TRAPPED_STRAIN_TERMINATION",
+        "selected": null,
+        "via": {
+          "closed_room": [],
+          "open": [
+            2
+          ]
+        },
+        "words": {
+          "closed_room": [],
+          "open": [
+            "try_open",
+            "knock"
+          ]
+        }
+      },
+      "usable": {
+        "mode": "ORDINARY",
+        "selected": "open",
+        "via": {
+          "open": [
+            2
+          ]
+        },
+        "words": {
+          "open": [
+            "try_open",
+            "knock"
+          ]
+        }
+      }
+    },
+    "reactivated": true
+  },
+  "contest": {
+    "choices": [
+      [
+        "forum_h1"
+      ],
+      [
+        "forum_h3"
+      ]
+    ],
+    "contract2": [
+      {
+        "chosen": [
+          "forum_h1"
+        ],
+        "grounds": "unresolved_rivalry",
+        "ids": [
+          "a",
+          "z"
+        ],
+        "selected": null,
+        "warrant": true
+      },
+      {
+        "chosen": [
+          "forum_h3"
+        ],
+        "grounds": "unresolved_rivalry",
+        "ids": [
+          "z",
+          "a"
+        ],
+        "selected": null,
+        "warrant": true
+      }
+    ],
+    "grounds": "unresolved_rivalry",
+    "settle": {
+      "current": "UNSELECTED_OR_UNREPLAYABLE_LOCAL_ATTEMPT",
+      "omitted": {
+        "issued": [
+          "forum_h1"
+        ],
+        "replay": true
+      },
+      "stale": {
+        "issued": [
+          "forum_h1"
+        ],
+        "replay": true
+      }
+    }
+  },
+  "contract1": {
+    "anonymous": "LAW_L15_MISSING_CONCRETE_PERSON_PRIMARY_MEDIATION",
+    "canary": {
+      "marker": "autonomous_reform",
+      "official": {
+        "acquired_non_questionnaire_centers": 2,
+        "evidence_roster_count": 8,
+        "leaked_survey_keys": []
+      },
+      "packet_contains": true,
+      "roster_contains": true
+    },
+    "concrete_kin_": {
+      "min_mundane_formation_floor": 0.6798,
+      "mode2_routine_share": 0.7598,
+      "warrant_crossroads_share": 0.2402
+    },
+    "concrete_kin_aunt": {
+      "min_mundane_formation_floor": 0.6798,
+      "mode2_routine_share": 0.7598,
+      "warrant_crossroads_share": 0.2402
+    },
+    "plain": {
+      "marker": "autonomous_reform",
+      "official": {
+        "acquired_non_questionnaire_centers": 2,
+        "evidence_roster_count": 8,
+        "leaked_survey_keys": []
+      },
+      "packet_contains": false,
+      "roster_contains": false
+    }
+  },
+  "contract3": {
+    "INTERPRET_ONLY": {
+      "made": null,
+      "receipts": 0
+    },
+    "REHEARSE": {
+      "made": true,
+      "receipts": 1
+    }
+  },
+  "direct_calls": {
+    "apply_mask_and_rumination_tax": [],
+    "apply_reproduction_slack_tax": [],
+    "apply_retrospective_tip": [],
+    "apprehend_features": [
+      "ruh_p3.py:73",
+      "ruh_p3.py:123",
+      "ruh_p3.py:81",
+      "room.py:167"
+    ],
+    "apprehend_referent_frame": [],
+    "beloussov_hysteresis_gate": [],
+    "classify_metabolic_direction": [],
+    "compute_endogenous_routine_share": [
+      "semantic_p3.py:161"
+    ],
+    "conserve_defeated_contenders": [
+      "participant_p3.py:201"
+    ],
+    "couple_field_via_bond": [],
+    "dispatch_if_warranted": [
+      "runtime.py:565",
+      "schedules_p3.py:171"
+    ],
+    "evaluate_material_reputational_gravity": [
+      "participant_p3.py:589"
+    ],
+    "falsification_aperture_brake": [],
+    "issue_with_mask": [],
+    "observe_projection": [],
+    "project_actor_tip_packet": [],
+    "reactivate_subordinated_exclusion": [],
+    "reenter_private_tip": [
+      "participant_p3.py:826",
+      "semantic_p3.py:342"
+    ],
+    "resolve_branch_via_participant": [],
+    "settle_cookout_shelter": [],
+    "settle_scarce_sharing_solidarity": [],
+    "settle_strain_dynamics": [
+      "participant_p3.py:203"
+    ],
+    "step_layer3_and_layer5_dissociation": [],
+    "step_material_reputational_gravity": [],
+    "step_normalization_drift": [
+      "participant_p3.py:585"
+    ],
+    "step_power_field_normalization": [],
+    "validate_and_expand": [
+      "abduction_p3.py:77"
+    ],
+    "validate_prospective_batch": []
+  },
+  "friction": {
+    "high_sync": {
+      "claim_type": "TESTIMONIAL_UTTERANCE",
+      "heard_tokens": [
+        "unencountered-noise"
+      ],
+      "observer": "Mariam",
+      "recognized_structural_significance": true,
+      "seen_marks": [],
+      "source_actor": "Rima"
+    },
+    "low_sync": {
+      "claim_type": "TESTIMONIAL_UTTERANCE",
+      "heard_tokens": [
+        "unencountered-noise"
+      ],
+      "observer": "Mariam",
+      "recognized_structural_significance": false,
+      "seen_marks": [],
+      "source_actor": "Rima"
+    },
+    "narrow": [
+      {
+        "active": false,
+        "breadth": 0.079,
+        "posture": "EXTRACTIVE_TOKEN_CAPTURE"
+      },
+      {
+        "active": true,
+        "breadth": 0.08,
+        "posture": "ACTIVE_OPPOSITION"
+      }
+    ],
+    "one_token": 24,
+    "propagated": [
+      6,
+      2
+    ],
+    "repeated_shock": [
+      true,
+      false,
+      true
+    ],
+    "rooted": 2,
+    "twenty_tokens": 62,
+    "unconnected_start": 6,
+    "unknown_at_root": "ICEBERG_RUH_ACTIVATED",
+    "unknown_elsewhere": "PROPOSITIONAL_TIP_ONLY"
+  },
+  "hidden": {
+    "cold": {
+      "aperture": 1.41,
+      "brake": "DUAL_LOCK_APOPHENIC_CLOSURE",
+      "kept": 1,
+      "mass": 1,
+      "new_readings": 1,
+      "state": "4f59b7b3789fc331d88ccc7ca78180e9d1a1e5118c88d13a504abb7daad1b9f9",
+      "strains": 0
+    },
+    "live": {
+      "aperture": 1.26,
+      "brake": "FALSIFICATION_VERIFIED_SYNTHESIS",
+      "kept": 1,
+      "mass": 6,
+      "new_readings": 0,
+      "state": "4f59b7b3789fc331d88ccc7ca78180e9d1a1e5118c88d13a504abb7daad1b9f9",
+      "strains": 5
+    },
+    "without_vector": {
+      "aperture": 1.41,
+      "brake": "DUAL_LOCK_APOPHENIC_CLOSURE",
+      "kept": 1,
+      "mass": 1,
+      "new_readings": 1,
+      "state": "4f59b7b3789fc331d88ccc7ca78180e9d1a1e5118c88d13a504abb7daad1b9f9",
+      "strains": 0
+    }
+  },
+  "ledgers": {
+    "b2f-encounter": {
+      "actor": "Mariam",
+      "delta": 0,
+      "events": 2,
+      "head": "2d143f73b8172f82ae14d0d4569c9b265f806f6b382da07a79313ff14b0695fa",
+      "operations": {
+        "-": 1,
+        "occasion": 1
+      },
+      "selected": null,
+      "step": "UNRESOLVED",
+      "valid": true,
+      "verified_after": true
+    },
+    "bm1-decreation": {
+      "actor": "Mariam",
+      "delta": 0,
+      "events": 2,
+      "head": "3c27efc2d7b058bcf2395443fca6017d48ee8c7b29542121c95b374eb1e8f176",
+      "operations": {
+        "-": 1,
+        "bm1_court": 1
+      },
+      "selected": null,
+      "step": "UNRESOLVED",
+      "valid": true,
+      "verified_after": true
+    },
+    "bm2-crisis-fusion": {
+      "actor": "Mariam",
+      "delta": 0,
+      "events": 2,
+      "head": "c6d91cba13dc7a509ddf50e3d829d9fcefd3e2fb468b47a4e2ebbe1373ff251f",
+      "operations": {
+        "-": 1,
+        "bm2_court": 1
+      },
+      "selected": null,
+      "step": "UNRESOLVED",
+      "valid": true,
+      "verified_after": true
+    },
+    "bm3-cookout-polyphony": {
+      "actor": "Mariam",
+      "delta": 0,
+      "events": 2,
+      "head": "1afccd03af48f579abd94fe1188205cc74ca806c5d747d260c8ff388278d09c3",
+      "operations": {
+        "-": 1,
+        "bm3_court": 1
+      },
+      "selected": null,
+      "step": "UNRESOLVED",
+      "valid": true,
+      "verified_after": true
+    },
+    "bm5-synthetic-abduction": {
+      "actor": "synth_poly_01",
+      "delta": 0,
+      "events": 1,
+      "head": "7218637c82c33e776d055f5b263dea637b0f7872db5a6a952da20cd95255d4f0",
+      "operations": {
+        "-": 1
+      },
+      "selected": null,
+      "step": "UNRESOLVED",
+      "valid": true,
+      "verified_after": true
+    },
+    "compressed-21d-p3": {
+      "actor": "Mariam",
+      "delta": 1,
+      "events": 5,
+      "head": "e0c43091187c7aba96f1ec592eb0dc43a44ed0088b348c62dff1a0690da17b2c",
+      "operations": {
+        "-": 1,
+        "compressed_period_p3": 1,
+        "motor_demonstration": 1,
+        "occasion": 1,
+        "seed_border_p3": 1
+      },
+      "selected": "home:hearth_table",
+      "step": "BLOCKED",
+      "valid": true,
+      "verified_after": true
+    },
+    "detailed-21d-p3": {
+      "actor": "Mariam",
+      "delta": 1,
+      "events": 25,
+      "head": "32dfd9938592cbf6e43716ac0125cb262080cf3e23b15483e7c5be2d449af42c",
+      "operations": {
+        "-": 1,
+        "compressed_period_p3": 21,
+        "motor_demonstration": 1,
+        "occasion": 1,
+        "seed_border_p3": 1
+      },
+      "selected": "home:hearth_table",
+      "step": "BLOCKED",
+      "valid": true,
+      "verified_after": true
+    },
+    "reopen-warrant-p3": {
+      "actor": "Mariam",
+      "delta": 0,
+      "events": 5,
+      "head": "79d9ac93358c31bb06c38a831bc9a197f3ea86c0062209f79a41345a58ad2531",
+      "operations": {
+        "-": 1,
+        "compressed_period_p3": 1,
+        "motor_demonstration": 1,
+        "occasion": 1,
+        "seed_border_p3": 1
+      },
+      "selected": null,
+      "step": "UNRESOLVED",
+      "valid": true,
+      "verified_after": true
+    },
+    "split-3x7d-p3": {
+      "actor": "Mariam",
+      "delta": 1,
+      "events": 7,
+      "head": "6c6f868405d108ffbe495e7c6c050b36f81ad5706e758a294a09bf740a97ecad",
+      "operations": {
+        "-": 1,
+        "compressed_period_p3": 3,
+        "motor_demonstration": 1,
+        "occasion": 1,
+        "seed_border_p3": 1
+      },
+      "selected": "home:hearth_table",
+      "step": "BLOCKED",
+      "valid": true,
+      "verified_after": true
+    }
+  },
+  "mask": {
+    "failure": "COLD_PARTICIPANT_MISMATCH",
+    "issued": [
+      "23/19"
+    ],
+    "private": [
+      "0",
+      "4",
+      "8",
+      "12",
+      "16",
+      "20",
+      "24"
+    ],
+    "stage": "reopen",
+    "wm": [
+      0.8,
+      0.755
+    ]
+  },
+  "material": [
+    {
+      "cold": true,
+      "credited": 0,
+      "food": 1,
+      "free": 0,
+      "machine": 0,
+      "meals": 1,
+      "nutrition": 0.56,
+      "preview": "home:hearth_table",
+      "requested": 0,
+      "table": true
+    },
+    {
+      "cold": true,
+      "credited": 1800,
+      "food": 1,
+      "free": 0,
+      "machine": 0,
+      "meals": 1,
+      "nutrition": 0.56,
+      "preview": "home:hearth_table",
+      "requested": 1800,
+      "table": true
+    },
+    {
+      "cold": true,
+      "credited": 1800,
+      "food": 1,
+      "free": 0,
+      "machine": 0,
+      "meals": 1,
+      "nutrition": 0.56,
+      "preview": null,
+      "requested": 1800,
+      "table": false
+    },
+    {
+      "cold": true,
+      "credited": 1800,
+      "food": 0,
+      "free": 0,
+      "machine": 0,
+      "meals": 0,
+      "nutrition": 0.24,
+      "preview": null,
+      "requested": 1800,
+      "table": false
+    }
+  ],
+  "portable": [
+    {
+      "access": false,
+      "local_marks": [],
+      "product_marks": [
+        "0",
+        "4"
+      ],
+      "selected": null,
+      "step": "UNRESOLVED"
+    },
+    {
+      "access": true,
+      "local_marks": [
+        "0",
+        "4"
+      ],
+      "product_marks": [
+        "0",
+        "4"
+      ],
+      "selected": "portable",
+      "step": "KeyError('portable')"
+    }
+  ],
+  "second_open": {
+    "gravity": {
+      "chain_valid": true,
+      "reopen": "COLD_PARTICIPANT_MISMATCH"
+    },
+    "normalization": {
+      "chain_valid": true,
+      "reopen": "COLD_PARTICIPANT_MISMATCH"
+    },
+    "root": {
+      "chain_valid": true,
+      "reopen": "exact"
+    },
+    "sharing": {
+      "chain_valid": true,
+      "reopen": "unearned exercise"
+    }
+  },
+  "social": {
+    "before": [
+      0.768,
+      0.78
+    ],
+    "care": "PERFORMED",
+    "coactor_actions": [],
+    "cold": true,
+    "self_share": [
+      0.818,
+      0.78
+    ],
+    "self_sharing_records": 1
+  },
+  "unrelated": {
+    "after_unrelated_rupture": 0,
+    "after_unrelated_synthesis": 2,
+    "baseline": "HELD_BELOW_THRESHOLD",
+    "before": 16,
+    "driven": "MOLTEN_ROOT_RUPTURE",
+    "stored_at": 2,
+    "targeted": 6
+  }
+}
