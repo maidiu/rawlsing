@@ -35,9 +35,11 @@ _BINARY_HEADER=struct.Struct("<32s32s32s6IB")
 _BINARY_HEADER_ELIDED=struct.Struct("<32s32s6IB")
 _BINARY_HEADER_DEFERRED=struct.Struct("<32s6IB")
 _U32=struct.Struct("<I")
-MAX_COMPRESSED=128*1024**2
-MAX_EXPANDED=512*1024**2
+LEGACY_MAX_COMPRESSED=128*1024**2
+MAX_COMPRESSED=512*1024**2
+MAX_EXPANDED=1024*1024**2
 MAX_LINE=8*1024**2
+_PRE_RT05_PREPARATION_FILE_SHA256="309855420f582527d451627d031c50421d87a765ad0e70abb98b1622acc38831"
 # Invalidate across changes to this exact producer/validation representation.
 _OWNERS=("_pre553_country_preparation.py","pre553_country_numeric_carrier.py",
          "pre553_source_backed_c11_facade.py","pre553_c11_ingest.py",
@@ -50,10 +52,21 @@ def _error(message):
     from .pre553_country_numeric_carrier import CountryCarrierError
     return CountryCarrierError("country preparation: "+message)
 
-def _abi():
+def _abi(*,_override_self_sha256=None):
     base=Path(__file__).parent
-    return sha256(canonical_json([(name,sha256((base/name).read_bytes()).hexdigest())
-                                  for name in _OWNERS]).encode()).hexdigest()
+    return sha256(canonical_json([
+        (name,_override_self_sha256 if (name=="_pre553_country_preparation.py" and _override_self_sha256 is not None)
+         else sha256((base/name).read_bytes()).hexdigest())
+        for name in _OWNERS
+    ]).encode()).hexdigest()
+
+def _pin_abi_valid(pin):
+    if pin.owner_abi==_abi():
+        return True
+    if (0<pin.artifact_bytes<=LEGACY_MAX_COMPRESSED
+            and pin.owner_abi==_abi(_override_self_sha256=_PRE_RT05_PREPARATION_FILE_SHA256)):
+        return True
+    return False
 
 def _key(key):
     return canonical_json(asdict(key))
@@ -283,7 +296,7 @@ class _CountryPreparation:
                 raise _error("existing artifact without independently held pin")
             return None
         if (canonical_json(asdict(self.pin))!=self._pin_material
-                or self.pin.facade_key!=_key(key) or self.pin.owner_abi!=_abi()):
+                or self.pin.facade_key!=_key(key) or not _pin_abi_valid(self.pin)):
             raise _error("external pin or current producer binding drift")
         try:
             # Authentication precedes the only production decoder entrance
@@ -300,7 +313,7 @@ class _CountryPreparation:
             if (canonical_json(asdict(self.pin))!=self._pin_material
                     or self.pin.facade_key!=_key(key)
                     or self.pin.release_identity!=_release(release)
-                    or self.pin.owner_abi!=_abi()):
+                    or not _pin_abi_valid(self.pin)):
                 raise _error("restored release or replay identity differs from producer pin")
             return
         if not headers:

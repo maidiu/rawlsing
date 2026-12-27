@@ -162,24 +162,92 @@ def _typed_raw_key(value: Any) -> tuple[str, Any]:
 
 
 def _normalise_label_text(value: str) -> str:
-    text = value.lower().replace("\u00b4", "'").replace("\u2019", "'")
+    text = (
+        value.lower()
+        .replace("\u00b4", "'")
+        .replace("\u2019", "'")
+        .replace("\u0060", "'")
+        .replace("\u2018", "'")
+    )
     return " ".join(text.split())
+
+
+_DECLARED_MISSING_OFF_SCALE_SPECIAL_EXACT = frozenset({
+    "none", "ninguno", "ninguna", "no studies", "respondent is studying",
+    "i don't have a job", "see codebook", "can't choose", "cannot choose",
+})
+
+_SUBSTANTIVE_PARTIAL_QUALIFIER_RE = re.compile(
+    r"(?:"
+    r"don't know, no way to find out"
+    r"|\b(?:don't|dont|do not|does not|doesn't)\s+know\s+(?:which|when|how\s+long)\b"
+    r"|(?:,\s*)(?:don't\s+know|no\s+answer)\s+year\b"
+    r"|\b(?:not\s+)?found,\s*(?:no\s+answer|iap|inap|dk|don't\s+know)\b"
+    r"|\b1\s+or\s+more,\s*number\s+unknown\b"
+    r"|\bnot\s+married,\s*missing\s+on\s+cohabitating\b"
+    r"|\bnames\s+two\s+or\s+more\s+countries,\s*can't\s+choose\b"
+    r"|\b(?:correct|wrong)\s*-\s*don't\s+know\b"
+    r"|\brefused\s+phone\s+number\b"
+    r"|\band\s+(?:don't|dont|do not|does not|doesn't)\s+know\s+if\b.*$"
+    r"|\bnot\s+available\s+where\s+i\s+(?:live|shop)\b"
+    r")"
+)
+
+_REFUSAL_WORD_RE = re.compile(
+    r"(?:\brefused\b|\brefusal\b|\brefusals\b|\brefuses\b|\brefusing\b|\brefuse\s+to\b)"
+)
 
 
 def _response_state_from_label(label: str) -> str:
     text = _normalise_label_text(label)
-    if "don't know" in text or "dont know" in text or "do not know" in text:
+    if text in ("uncodeable", "not imputable"):
+        return "SOURCE_SPECIFIC_SPECIAL"
+    probe = _SUBSTANTIVE_PARTIAL_QUALIFIER_RE.sub("", text).strip()
+    if not probe:
+        return "SUBSTANTIVE_RESPONSE"
+    # Guard parborn partial parental knowledge where at least one parent's status is known (yes/no)
+    if ("mother" in probe and "father" in probe
+            and any(w in probe for w in (" yes", " no"))):
+        return "SUBSTANTIVE_RESPONSE"
+    has_compound_abbrev = any(tok in probe for tok in (
+        "ns/nc", "ns / nc", "dnk/dna", "dnk / dna", "dk/na", "dk / na",
+        "dk, na, iap", "dk,na,iap",
+    ))
+    has_dk = any(tok in probe for tok in (
+        "don't know", "dont know", "do not know", "does not know", "doesn't know",
+        "no sabe",
+    )) or has_compound_abbrev
+    has_refusal = bool(_REFUSAL_WORD_RE.search(probe)) or any(
+        tok in probe for tok in ("rechaz", "se niega")
+    )
+    has_no_answer = any(tok in probe for tok in (
+        "no answer", "no asnwer", "don't answer", "dont answer", "do not answer",
+        "does not answer", "doesn't answer", "does not respond",
+        "no contesta", "no responde",
+    ))
+    if (has_dk and (has_no_answer or has_refusal)) or has_compound_abbrev:
+        return "SOURCE_SPECIFIC_SPECIAL"
+    if any(tok in probe for tok in (
+        "person not known", "doesn't have these services", "does not have these services",
+    )):
+        return "SOURCE_SPECIFIC_SPECIAL"
+    if has_dk:
         return "DK"
-    if "no answer" in text or "no contesta" in text:
-        return "MISSING"
-    if "refus" in text:
+    if has_refusal:
         return "REFUSAL"
-    if ("not applicable" in text or "inapplicable" in text
-            or re.search(r"\binap\b", text)):
+    if has_no_answer:
+        return "MISSING"
+    if ("not applicable" in probe or "inapplicable" in probe
+            or "no applicable" in probe or "not aplicable" in probe or "not applicab\u00f1e" in probe
+            or "no aplica" in probe or "no aplicable" in probe
+            or re.search(r"\b(?:inap|iap)\b", probe)):
         return "INAPPLICABLE"
-    if "not asked" in text or "not available" in text:
+    if ("not asked" in probe or "not available in this year" in probe
+            or "not available in this release" in probe or "not available in this wave" in probe
+            or "skipped on web" in probe or "no preguntada" in probe or "no preguntado" in probe):
         return "NOT_ASKED"
-    if "missing" in text or "unknown" in text or "no data" in text:
+    if ("missing" in probe or "unknown" in probe or "no data" in probe
+            or "no documentado" in probe or "sin dato" in probe or "no disponible" in probe):
         return "MISSING"
     return "SUBSTANTIVE_RESPONSE"
 
@@ -512,6 +580,11 @@ def _semantic_state_from_exact_label(label: str | None, *, declared_missing: boo
             return explicit, "EXACT_EXPLICIT_NATIVE_DISPOSITION"
         derived = _response_state_from_label(label)
         if derived == "SUBSTANTIVE_RESPONSE":
+            norm_lbl = _normalise_label_text(label)
+            if declared_missing and norm_lbl in _DECLARED_MISSING_OFF_SCALE_SPECIAL_EXACT:
+                return "SOURCE_SPECIFIC_SPECIAL", "EXACT_DECLARED_MISSING_OFF_SCALE_SPECIAL"
+            if declared_missing and "not available" in norm_lbl:
+                return "NOT_ASKED", "EXACT_NATIVE_LABEL"
             return "INVALID_UNRESOLVED", "EXACT_LABEL_DOES_NOT_DECLARE_SPECIAL_STATE"
         return derived, "EXACT_NATIVE_LABEL"
     if declared_missing:
@@ -1236,7 +1309,8 @@ __all__ = [
 
 def verify_effective_od_local_binding(document, extraction, *, expected_extraction_sha256,
                                       expected_config_sha256, expected_source_sha256,
-                                      parent_document, expected_parent_sha256):
+                                      parent_document, expected_parent_sha256,
+                                      expected_input_sha256=None):
     """Validate one externally pinned full-source H1/H2 extraction at native input.
 
     This is a source-local construction guard, not a scientific grant, comparison
@@ -1260,10 +1334,18 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
         plan=document['evidence'].get('received_od')
         need(isinstance(plan,Mapping),'CONTINUING_COMPILED_PLAN_REQUIRED')
         need(document['binding']['source_sha256']==expected_source_sha256,'SOURCE_PIN')
+        input_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+                    if x.get('kind')=='RECEIVED_OD_EFFECTIVE_READER']
+        plan_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+                   if x.get('kind')=='RECEIVED_OD_COMPILED_PLAN']
+        expected_input=plan.get('input_sha256') if expected_input_sha256 is None else expected_input_sha256
+        need(isinstance(expected_input,str) and plan.get('input_sha256')==expected_input
+             and input_pins==[expected_input]
+             and plan_pins==[canonical_sha256(plan)],'CONTINUING_COMPILED_INPUT_PIN')
         r=extraction['receipt']
         result=_compile_continuing_received_od(copy.deepcopy(dict(parent_document)),extraction,
             expected_receipt_id=r['id'],expected_receipt_artifact_sha256=r['source_sha'],
-            expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=plan['input_sha256'])
+            expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=expected_input)
         # Python equality collapses distinct canonical numeric representations.
         # Compare the already checked candidate pin to the reconstructed identity.
         need(expected_config_sha256==canonical_sha256(result['document']),
@@ -1468,6 +1550,30 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
         roles=q['item_evidence']['source_native_documentary']['empirical_roles']
         need((('response',field) in seen_slots)==('RESPONDENT_EVENT' in roles)
              and (('coordinate',field) in seen_slots)==('EMPIRICAL_COORDINATE' in roles), 'ROLE_SLOT_ANTI_JOIN',field)
+    plan=document['evidence'].get('received_od')
+    need(isinstance(plan,Mapping),'HISTORICAL_COMPILED_PLAN_REQUIRED')
+    input_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+                if x.get('kind')=='RECEIVED_OD_EFFECTIVE_READER']
+    plan_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+               if x.get('kind')=='RECEIVED_OD_COMPILED_PLAN']
+    canonical_bytes=json.dumps(extraction,sort_keys=True,separators=(',',':'),
+                               ensure_ascii=False,allow_nan=False).encode()
+    expected_input=(hashlib.sha256(canonical_bytes).hexdigest()
+                    if expected_input_sha256 is None else expected_input_sha256)
+    need(isinstance(expected_input,str) and plan.get('input_sha256')==expected_input
+         and input_pins==[expected_input]
+         and plan_pins==[canonical_sha256(plan)],'HISTORICAL_COMPILED_INPUT_PIN')
+    recompiled=compile_received_od(copy.deepcopy(dict(parent_document)),canonical_bytes,
+        expected_parent_canonical_sha256=canonical_sha256(parent_document),
+        expected_source_sha256=expected_source_sha256,
+        expected_inheritance_sha256=hashlib.sha256(canonical_bytes).hexdigest(),
+        expected_receipt_id=receipt['id'],
+        expected_receipt_artifact_sha256=receipt['source_sha'],
+        expected_documentary_codebook_sha256=successor['codebook_sha256'])
+    recompiled_plan=recompiled['document']['evidence']['received_od']
+    need(canonical_sha256({k:v for k,v in plan.items() if k!='input_sha256'})
+         ==canonical_sha256({k:v for k,v in recompiled_plan.items() if k!='input_sha256'}),
+         'HISTORICAL_SELECTED_PARENT_EFFECT_MISMATCH')
     return {'scope':'H1_H2_SOURCE_STATIC_GUARD_NOT_NATIVE_AUTHORITY', 'fields':len(fields),
             'field_rule_refs':nrefs,'group_refs':ngroups,'qualifications':nquals,'S_domain_holds':nheld,
             'shared_objects':len(pool),'actual_slot_state_checks':stats,

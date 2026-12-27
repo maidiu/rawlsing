@@ -500,7 +500,8 @@ def verify_bound_effective_od(profile, config):
         expected_extraction_sha256=canonical_sha256(extraction),
         expected_config_sha256=profile['qualified_config_canonical_sha256'],
         expected_source_sha256=config.active_source_sha256,
-        parent_document=parent,expected_parent_sha256=canonical_sha256(parent))
+        parent_document=parent,expected_parent_sha256=canonical_sha256(parent),
+        expected_input_sha256=profile['effective_od_file_sha256'])
 
 
 def load_bound_profile(path,expected):
