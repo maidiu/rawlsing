@@ -194,7 +194,8 @@ _SUBSTANTIVE_PARTIAL_QUALIFIER_RE = re.compile(
 )
 
 _REFUSAL_WORD_RE = re.compile(
-    r"(?:\brefused\b|\brefusal\b|\brefusals\b|\brefuses\b|\brefusing\b|\brefuse\s+to\b)"
+    r"(?:\brefused\b|\brefusal\b|\brefusals\b|\brefuses\b|\brefusing\b|\brefuse\s+to\b"
+    r"|\bdeclin(?:e|ed|es|ing)\s+to\s+(?:answer|respond)\b)"
 )
 
 
@@ -563,6 +564,43 @@ def _explicit_literal_state(label, disposition):
     if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and _normalise_label_text(label) == "decline to answer":
         return "REFUSAL"
     return None
+
+
+def _historical_1476_response_state_from_label(label: str) -> str:
+    """Historical #1476 (d9a0b3779ff4) label precedence for frozen accepted_objects receipts."""
+    text = label.lower().replace("\u00b4", "'").replace("\u2019", "'")
+    text = " ".join(text.split())
+    if "don't know" in text or "dont know" in text or "do not know" in text:
+        return "DK"
+    if "no answer" in text or "no contesta" in text:
+        return "MISSING"
+    if "refus" in text:
+        return "REFUSAL"
+    if ("not applicable" in text or "inapplicable" in text
+            or re.search(r"\binap\b", text)):
+        return "INAPPLICABLE"
+    if "not asked" in text or "not available" in text:
+        return "NOT_ASKED"
+    if "missing" in text or "unknown" in text or "no data" in text:
+        return "MISSING"
+    return "SUBSTANTIVE_RESPONSE"
+
+
+def _historical_1476_semantic_state_from_exact_label(
+    label: str | None, *, declared_missing: bool, disposition=None
+) -> tuple[str, str]:
+    """Preserve exact #1476 slot semantics on historical accepted_objects EffectiveOD receipts."""
+    if label is not None:
+        explicit = _explicit_literal_state(label, disposition) if not declared_missing else None
+        if explicit is not None:
+            return explicit, "EXACT_EXPLICIT_NATIVE_DISPOSITION"
+        derived = _historical_1476_response_state_from_label(label)
+        if derived == "SUBSTANTIVE_RESPONSE":
+            return "INVALID_UNRESOLVED", "EXACT_LABEL_DOES_NOT_DECLARE_SPECIAL_STATE"
+        return derived, "EXACT_NATIVE_LABEL"
+    if declared_missing:
+        return "MISSING", "DECLARED_USER_MISSING_WITHOUT_NATIVE_LABEL"
+    return "INVALID_UNRESOLVED", "NO_NATIVE_LABEL"
 
 
 def _semantic_state_from_exact_label(label: str | None, *, declared_missing: bool, disposition=None) -> tuple[str, str]:
@@ -1513,7 +1551,7 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
                 need(v is not None and v['missing_state'].startswith('FORMAT_USER_MISSING_'), 'MISSING_STATE_OMITTED_OR_PROMOTED',f+':'+str(key))
                 if kind=='response':
                     if key not in holds:
-                        expected,_=_semantic_state_from_exact_label(labels.get(key),declared_missing=True)
+                        expected,_=_historical_1476_semantic_state_from_exact_label(labels.get(key),declared_missing=True)
                         need(v['response_state']==expected,'RESPONSE_STATE_MEANING',f+':'+str(key))
                 else:
                     need(v['coordinate_state'] in ('MISSING','NOT_LAWFULLY_CONDITIONABLE'), 'COORDINATE_MISSING_PROMOTED',f+':'+str(key))
@@ -2324,7 +2362,7 @@ def compile_received_od(parent_config: Mapping[str, Any], inheritance_bytes: byt
                 need(declaration is not None,'NATIVE_MISSING_DECLARATION '+f+':'+raw)
                 physical_state='FORMAT_USER_MISSING_RANGE' if declaration['kind']=='range' else 'FORMAT_USER_MISSING_VALUE'
                 held=_is_semantic_hold(issues.get(float(raw)))
-                state,reason=('INVALID_UNRESOLVED','SOURCE_ISSUE_SEMANTIC_HOLD') if held else _semantic_state_from_exact_label(labels.get(raw),declared_missing=True)
+                state,reason=('INVALID_UNRESOLVED','SOURCE_ISSUE_SEMANTIC_HOLD') if held else _historical_1476_semantic_state_from_exact_label(labels.get(raw),declared_missing=True)
                 hits=[v for v in sec['values'] if v['raw_value']==float(raw) and v['missing_state']==physical_state and v.get('source_missing_declaration')==declaration]
                 need(len(hits)==1,'MISSING_RESPONSE_KEY '+f+':'+raw)
                 if state=='INVALID_UNRESOLVED':held_labels.append(raw)
