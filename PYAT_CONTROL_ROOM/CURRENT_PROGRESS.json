@@ -1,9 +1,9 @@
 {
   "schema": "RAWLSING_CROSS_HQ_PROGRESS@1",
   "owner": "Pyat",
-  "revision": 26,
-  "revision_note": "R26 candidate (Track A19) -- Terminal Phase-1 Four-Family closure across all 16 non-deferred waves / 212 unique country partitions (ArabBar 5 waves / 47 partitions incl. SRC05/06/07 31/31 RT07 cold-reopened on conserved carriers; WVS 3 waves / 117 partitions incl. SRC35 66/66 terminally accepted + unmodified RT07 0-drift static pass; Latino 3 waves / 43 partitions; NORC GSS 5 waves / 5 partitions; SRC18-20 explicitly deferred); Draft PR #1532 advanced to RT07 with hosted R61 CI green; Candidate R13 estate & Pack #30 staged.",
-  "report_status": "PYAT_REV26_16WAVE_212PARTITION_FOUR_FAMILY_PHASE1_CANDIDATE__AWAITING_REVIEWER_B_F11_COURT",
+  "revision": 27,
+  "revision_note": "R27 candidate (Order 5 C1-C3 R11 + T1 C3-certified isolated receiving; preserves Track A19 R26 continuity) -- Order 5 (C1-C3) completed at immutable 882-file R11 candidate tree (Merkle 6afc7417326044d420e687ad1c88e0c08d5c64bc73e973af8a3d1a1c42d83e3d, isolated engine branch agent/cei-orders-0-to-5-r11-t1-c3-certified-20261228-r1 @ 4d3d6581bd0085b5899ddb503820da1bfe386d25) with T1 (f328f3f70ebaa30f474d5180a05632ef39625072492d69109216783c37e24d6f) and Carbon Round-2k independent certification (912/912 dual-seed PASS incl. 17/17 live external carriers). Grade EXECUTED_AT_SHA and INDEPENDENTLY_REVIEWED; receiving status remains HQ_CURRENTNESS_HOLD pending Empirical Production HQ clearance of Law #13 QUALITY_REMEDIATION_HOLD (REM-01..REM-06) and owner fast-forward promotion of #1532 -> #1476, #1451, #1527, and #1446.",
+  "report_status": "PYAT_REV27_ORDER5_R11_T1_C3_CERTIFIED_ISOLATED_RECEIVING__EXECUTED_AT_SHA__INDEPENDENTLY_REVIEWED__HQ_CURRENTNESS_HOLD",
   "activity_mode": "GOLDDUST_UNIVERSAL_SOURCE_TO_C11_PRIORITY__FORGE_PAUSED__FIELD_AUTHORITY_ODCRISJ_INDEPENDENT",
   "publication_branch": "integration/pre-main-reconciliation-r1",
   "canonical_read_cut": "6a5c12f04323d74001f9632063ec907f4fc4468e",
@@ -4998,5 +4998,92 @@
         "receipt_or_disposition_sha256": "bd3d50ace330211ba0f46cfcf1c8f01b20cc8cdc5aaac6b830b887a23194fe58"
       }
     ]
+  },
+  "order5_r11_t1_c3_certified_rev27_receiving_20261228": {
+    "schema": "PYAT_G4_ORDER5_R11_T1_C3_CERTIFIED_RECEIVING@1",
+    "recorded_at_utc": "2026-12-28T23:32:00Z",
+    "prior_revision": 26,
+    "revision": 27,
+    "demonstrated_grade": "EXECUTED_AT_SHA",
+    "review_status": "INDEPENDENTLY_REVIEWED",
+    "receiving_status": "HQ_CURRENTNESS_HOLD",
+    "engine_branch": "agent/cei-orders-0-to-5-r11-t1-c3-certified-20261228-r1",
+    "engine_commit_oid": "4d3d6581bd0085b5899ddb503820da1bfe386d25",
+    "engine_base_pr1527_oid": "eae63b44e04b643fd833f7056a6b8bdebfda1594",
+    "candidate_path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
+    "candidate_files": 882,
+    "candidate_python_overlays": 97,
+    "candidate_882_merkle_sha256": "6afc7417326044d420e687ad1c88e0c08d5c64bc73e973af8a3d1a1c42d83e3d",
+    "sibling_receipt_dir": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/C3_ORDER5_R11_T1_RECEIVING_20261228",
+    "pinned_artifacts_sha256": {
+      "ORDER5_R11_T1_CARBON_HANDOFF.zip": "c968cc9a9720d850dc198e0a7d19b6981cc6d50b93ea3ad0fc4f1213e907f1bb",
+      "ORDERS_0_TO_5_CONVERGED_RT07_R13_CANDIDATE_R11.zip": "ca59018140079ab5db7cfeb4e6bf6f7c2c4089c7cad0d36c7a5c6abf20ce15bb",
+      "test_REVIEWER_B_C3_ROUND2C_ORDER5_R1.py": "f328f3f70ebaa30f474d5180a05632ef39625072492d69109216783c37e24d6f",
+      "C3_ROUND2C_OFFERSCOPE_TEST_R1.patch": "85f249e1e3d948701576bce586f809aa9fe585bab9649924df9367d868d3149d",
+      "CARBON_C3_ROUND2K_INDEPENDENT_REVIEW_OF_R11_T1.zip": "345bb89f37ec00f4304cbb36c2c5f745c9ffdbdfff238071cece2d6a96cd8cf4",
+      "CARBON_ORDERS_0_TO_5_C3_ROUND2K_VERDICT_R11_T1.json": "9786b2edcc6dbfc0ede7732f585a76f8deb85d175270942fee7f9c6b477d8cc4",
+      "CARBON_C3_ROUND2K_DIGEST_R11_T1.md": "8633e0b5a6161243d929d7508528c682624354fe588a34dc36c1d3957453844b",
+      "test_REVIEWER_CARBON_C3_ROUND2K_ORDER5_R11.py": "068771efdcb4b5aa92ecbbfb2ad3b18c8b70c4a611b5dbc73a28cd769a434661",
+      "ORDER5_R11_T1_BRANCH_RECEIVING_RECEIPT.json": "b5adca55b674e0d40eb8320ba6ff64e4121b344d6b7321013afa50a92524dc83"
+    },
+    "carbon_round2k_independent_verdict": {
+      "verdict": "PASS_INDEPENDENT_C3_CERTIFIED_AT_PINNED_R11_SHA_WITH_T1_APPROVED",
+      "candidate_edits": 0,
+      "dual_seed_total_per_seed": "912/912 PASS (851/851 local + 17/17 live external carriers + 44/44 Carbon Round-2k tenth-order probes; 0 failures, 0 errors, 0 skips)",
+      "external17_digests": {
+        "external17_5.json": "503d2b7875f11bef61b15ab0c8cd3b1056518415711879bc2a7b0472dce88daf",
+        "external17_5.xml": "f420fc17d387a2beca5a8dcc1f0e2cfa0beb40dbdd988165e945290677c7602a",
+        "external17_89.json": "76cfba0124ca8ec4f35010178311d1561a1783669b686b834fa5a655cd57bcc3",
+        "external17_89.xml": "ad2031599878c8d58df089a56c7c66bf6b10360552d7c0cb8a644e5a8508f520"
+      }
+    },
+    "antigravity_local_replay_verification": {
+      "seed_5_B": {
+        "static_review_5_modules": "PASS (0 Assert, 0 Div, 0 float_literals, coupled_loaded=[])",
+        "t1_round2c_r1": "126/126 PASS",
+        "carbon_round2k_probes": "44/44 PASS",
+        "t1_witness_jsonl_sha256": "ebe39b0882aae4466fd09e3e213ab5d34d6e1a46b3883e95e29cfa61c090f653",
+        "external17": "17/17 EXECUTED_AT_SHA_BY_CARBON_ROUND2K"
+      },
+      "seed_89_B_O": {
+        "static_review_5_modules": "PASS (0 Assert, 0 Div, 0 float_literals, coupled_loaded=[])",
+        "t1_round2c_r1": "126/126 PASS",
+        "carbon_round2k_probes": "44/44 PASS",
+        "t1_witness_jsonl_sha256": "ebe39b0882aae4466fd09e3e213ab5d34d6e1a46b3883e95e29cfa61c090f653",
+        "external17": "17/17 EXECUTED_AT_SHA_BY_CARBON_ROUND2K"
+      }
+    },
+    "unified_plan_section9_order5_receiving_facts": {
+      "fact_1_operative_n9_and_n10e_change_on_cold_n10w_reader": "Both qualified N9 (BHR 2006-2009 J04/PRE-V3 position + 36-panel structural estate + F6/F7) and N10E (real SRC04 Country 8 BHR q101 x q103 conditional slice, 435 rows) operatively changed the cold-reopened N10W reader (CF-1..CF-5).",
+      "fact_2_conservation_without_scalar_scoring": "Surviving alternatives, minority/DK branches, and exact F8 walkback specificity loss are conserved without scalar scoring.",
+      "fact_3_seam_write_rejection_and_chamber_isolation": "Eligible boundary WRITE requests are rejected at the SEAM policy gate (WRITE -> REJECTED / ARCHITECTURE_ADMISSION_CLOSED, effect_count = 0) and synthetic-twin sys.addaudithook chamber isolation holds.",
+      "fact_4_grade_and_hq_currentness_hold_conditions": "Grade is EXECUTED_AT_SHA and INDEPENDENTLY_REVIEWED; receiving status remains HQ_CURRENTNESS_HOLD pending (a) Empirical Production HQ clearance of Law #13 QUALITY_REMEDIATION_HOLD (REM-01..REM-06, including 5,631 stale non-selected memberships in R14 and single-wave O/D / R6 items) and (b) owner fast-forward promotion of #1532 -> #1476, #1451, #1527, and #1446."
+    },
+    "upstream_pointers_and_shared_pr_heads_untouched": {
+      "pr_1476_head": "d9a0b3779ff4bb45602bfc549e90e15d435a0614",
+      "pr_1451_head": "8c6c3638f9c92a59712de1b53d7faa7eb218b748",
+      "pr_1527_head": "eae63b44e04b643fd833f7056a6b8bdebfda1594",
+      "pr_1446_head": "f66d102ff09d76b6a125307e775669222b363b1a",
+      "pr_1532_rt07_verified_anchor": "ffb8f97f907debc7938e245d201fae126ed24207",
+      "pr_1532_live_head_rt08_observed": "8aad06186babdf2598e74c13320a3b30aa81016a",
+      "h_r13_candidate_oid": "c6c0eae85461674ce8fb0e9f3ce44a65d95f51e1",
+      "h_r13_sqlite_pin_sha256": "88af3c82a5d2e6903d10bea4b3bc76098f74edcccdae0659969d57ad6684c049",
+      "h_registrar_r5_pin_sha256": "6d29bcec94a1d9f3cb0733b054093f6d30d7478f482360983ad170ae87fb1c0a",
+      "p_rev26_parent_oid": "8f5f706c0ab627e3b417e55ae856408441a9d139",
+      "concurrent_isolated_rev27_phase2_c11_branch_disclosed": "agent/pyat-g4-current-progress-rev27-20261228-r1 @ 00b93d428fccbacf3c9e9a1f86cdb0c500490306 (must be reconciled during Phase 2 promotion)"
+    },
+    "standing_hard_gates": {
+      "PYAT_TO_SOROK_ARCHITECTURE_ADMISSION": "CLOSED",
+      "A124_UPSTREAM_ADMISSION": "NONE_PROVEN",
+      "THREE_RESPONDENTS": "OBSERVED_RAW_SAMPLE_MODALITY__NOT_PERSONAL_TRAIT",
+      "ASTRA_WP6_41_FILE_MODEL_FREEZE_JSON_SHA256": "3db2ccbe213e9ce0567c028e7ace4ac5c0129d846307c0433d4d486adf2f5f74",
+      "temporal_method_candidate_py": "TEST_ONLY_ZERO_PRODUCTION_AUTHORITY",
+      "WP3_SEALED_ROOT_LOCK": {
+        "contracts_sha256": "cabdfe33212601041a075d436ccad697e5e431af5daf66245f4c2889c58dffe1",
+        "integral_sha256": "d539b8053cac457673ef23fc3638178fc1e0f42136e2d813b968c64ea3f52aef",
+        "contract0_sha256": "65358cad81dd0cd6d4cac30ee7b35403774f5eae377cb340ffef5f8e9156f28b",
+        "contract1_sha256": "463d82bd26817be125a3dad56d621a611425b5f92783e095b20768a21dd5fb24"
+      }
+    }
   }
 }
