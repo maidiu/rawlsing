@@ -953,3 +953,20 @@ def test_continuing_od_preserves_selected_source_geometry(routing_state, weighte
         changed["weight_slots"][0]["values"][0]["exact_value"]=3.0
         with pytest.raises(SourceMappingMetadataError,match="CONTINUING_SLOT_RULE_CHANGED"):
             verify_received_od_projection(changed)
+
+
+def test_rt04_gss2010_issp_unavailability_and_ownstock_partial_dk_guards():
+    from rawlsing_next.pre553_source_mapping_metadata import (
+        _response_state_from_label,
+        _semantic_state_from_exact_label,
+    )
+    # Substantive respondent reports of local market/service unavailability or known non-ownership
+    assert _response_state_from_label("not available") == "SUBSTANTIVE_RESPONSE"
+    assert _response_state_from_label("recycling not available where i live") == "SUBSTANTIVE_RESPONSE"
+    assert _response_state_from_label("no, i do not own and do not know if my company has stock") == "SUBSTANTIVE_RESPONSE"
+    # True respondent epistemic DK on ownstock:5 and survey-admin NOT_ASKED remain special
+    assert _response_state_from_label("i do not know if i own stock in my company") == "DK"
+    assert _semantic_state_from_exact_label("i do not know if i own stock in my company", declared_missing=False)[0] == "DK"
+    assert _response_state_from_label("not available in this year") == "NOT_ASKED"
+    assert _response_state_from_label("not available in this release") == "NOT_ASKED"
+    assert _semantic_state_from_exact_label("not available", declared_missing=True)[0] == "NOT_ASKED"

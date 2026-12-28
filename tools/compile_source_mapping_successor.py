@@ -209,7 +209,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             expected_extraction_sha256=canonical_config_hash(extraction),
             expected_config_sha256=canonical_config_hash(document),
             expected_source_sha256=args.expected_source_sha256,
-            parent_document=incidence, expected_parent_sha256=canonical_config_hash(incidence))
+            parent_document=incidence, expected_parent_sha256=canonical_config_hash(incidence),
+            expected_input_sha256=args.expected_inheritance_sha256)
         verify_received_od_projection(document)
         result["independent_incidence_parent_file_sha256"] = args.expected_incidence_parent_file_sha256
         result["consumer_guard"] = guard

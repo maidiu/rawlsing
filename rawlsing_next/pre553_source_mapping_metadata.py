@@ -162,24 +162,103 @@ def _typed_raw_key(value: Any) -> tuple[str, Any]:
 
 
 def _normalise_label_text(value: str) -> str:
-    text = value.lower().replace("\u00b4", "'").replace("\u2019", "'")
+    text = (
+        value.lower()
+        .replace("\u00b4", "'")
+        .replace("\u2019", "'")
+        .replace("\u0060", "'")
+        .replace("\u2018", "'")
+    )
     return " ".join(text.split())
+
+
+_DECLARED_MISSING_OFF_SCALE_SPECIAL_EXACT = frozenset({
+    "none", "ninguno", "ninguna", "no studies", "respondent is studying",
+    "i don't have a job", "see codebook", "can't choose", "cannot choose",
+    "none of these", "no substance in answer", "don't remember", "can't remember",
+    "no record", "insufficient info",
+})
+
+_SUBSTANTIVE_PARTIAL_QUALIFIER_RE = re.compile(
+    r"(?:"
+    r"don't know, no way to find out"
+    r"|\b(?:don't|dont|do not|does not|doesn't)\s+know\s+(?:which|when|how\s+long)\b"
+    r"|(?:,\s*)(?:don't\s+know|no\s+answer)\s+year\b"
+    r"|\b(?:not\s+)?found,\s*(?:no\s+answer|iap|inap|dk|don't\s+know)\b"
+    r"|\b1\s+or\s+more,\s*number\s+unknown\b"
+    r"|\bnot\s+married,\s*missing\s+on\s+cohabitating\b"
+    r"|\bnames\s+two\s+or\s+more\s+countries,\s*can't\s+choose\b"
+    r"|\b(?:correct|wrong)\s*-\s*don't\s+know\b"
+    r"|\brefused\s+phone\s+number\b"
+    r"|\band\s+(?:don't|dont|do not|does not|doesn't)\s+know\s+if\b.*$"
+    r"|\bnot\s+available\s+where\s+i\s+(?:live|shop)\b"
+    r"|agnostic\s*\(\s*do\s+not\s+know\s+if\s+there\s+is\s+a\s+god\s*\)"
+    r"|\b(?:don't|dont|do\s+not|does\s+not|doesn't)\s+know\s+(?:how\s+to\s+(?:get|pay|report)\b|how\s+(?:taxes|money)\s+will\s+be\s+used\b|much\s+about\s+their\s+political\s+views\b)"
+    r"|\bcriminal\s+unknown\b"
+    r"|\brefusal\s+to\s+pay\b"
+    r")"
+)
+
+_REFUSAL_WORD_RE = re.compile(
+    r"(?:\brefused\b|\brefusal\b|\brefusals\b|\brefuses\b|\brefusing\b|\brefuse\s+to\b"
+    r"|\bdeclin(?:e|ed|es|ing)\s+to\s+(?:answer|respond)\b)"
+)
 
 
 def _response_state_from_label(label: str) -> str:
     text = _normalise_label_text(label)
-    if "don't know" in text or "dont know" in text or "do not know" in text:
+    if text in ("uncodeable", "not imputable"):
+        return "SOURCE_SPECIFIC_SPECIAL"
+    probe = _SUBSTANTIVE_PARTIAL_QUALIFIER_RE.sub("", text).strip()
+    if not probe:
+        return "SUBSTANTIVE_RESPONSE"
+    # Guard parborn partial parental knowledge where at least one parent's status is known (yes/no)
+    if ("mother" in probe and "father" in probe
+            and any(w in probe for w in (" yes", " no"))):
+        return "SUBSTANTIVE_RESPONSE"
+    has_compound_abbrev = any(tok in probe for tok in (
+        "ns/nc", "ns / nc", "dnk/dna", "dnk / dna", "dk/na", "dk / na",
+        "dk, na, iap", "dk,na,iap",
+    ))
+    has_dk = any(tok in probe for tok in (
+        "don't know", "dont know", "do not know", "does not know", "doesn't know",
+        "no sabe",
+    )) or has_compound_abbrev
+    has_refusal = bool(_REFUSAL_WORD_RE.search(probe)) or any(
+        tok in probe for tok in ("rechaz", "se niega")
+    )
+    has_no_answer = any(tok in probe for tok in (
+        "no answer", "no asnwer", "no response", "don't answer", "dont answer", "do not answer",
+        "does not answer", "doesn't answer", "does not respond",
+        "no contesta", "no responde",
+    ))
+    has_compound_dk_partner = any(tok in probe for tok in (
+        "incl. missing", "no further answer", "don't understand", "dont understand", "do not understand",
+    ))
+    if (has_dk and (has_no_answer or has_refusal or has_compound_dk_partner)) or has_compound_abbrev:
+        return "SOURCE_SPECIFIC_SPECIAL"
+    if any(tok in probe for tok in (
+        "person not known", "doesn't have these services", "does not have these services",
+    )):
+        return "SOURCE_SPECIFIC_SPECIAL"
+    if has_dk:
         return "DK"
-    if "no answer" in text or "no contesta" in text:
-        return "MISSING"
-    if "refus" in text:
+    if has_refusal:
         return "REFUSAL"
-    if ("not applicable" in text or "inapplicable" in text
-            or re.search(r"\binap\b", text)):
+    if has_no_answer:
+        return "MISSING"
+    if ("not applicable" in probe or "inapplicable" in probe
+            or "no applicable" in probe or "not aplicable" in probe or "not applicab\u00f1e" in probe
+            or "no aplica" in probe or "no aplicable" in probe
+            or re.search(r"\b(?:inap|iap)\b", probe)):
         return "INAPPLICABLE"
-    if "not asked" in text or "not available" in text:
+    if ("not asked" in probe or "not available in this year" in probe
+            or "not available in this release" in probe or "not available in this wave" in probe
+            or "skipped on web" in probe or "no preguntada" in probe or "no preguntado" in probe):
         return "NOT_ASKED"
-    if "missing" in text or "unknown" in text or "no data" in text:
+    if ("missing" in probe or "mising" in probe or "misisng" in probe or "mssing" in probe
+            or "unknown" in probe or "no data" in probe
+            or "no documentado" in probe or "sin dato" in probe or "no disponible" in probe):
         return "MISSING"
     return "SUBSTANTIVE_RESPONSE"
 
@@ -485,16 +564,74 @@ def _is_semantic_hold(reason: str | None) -> bool:
     return reason is not None and _SOURCE_ISSUE_REASONS.get(reason) == "SEMANTIC_HOLD"
 
 
+_EXPLICIT_ELICITED_UNCERTAINTY_SPECIAL_LABELS = frozenset({
+    "can't choose", "cannot choose", "unclassifiable/can't choose",
+    "hard to say", "can't remember", "don't remember", "nothing/can't say",
+})
+
+_EXPLICIT_NAMED_CATEGORY_SPECIAL_LABELS = frozenset({
+    "do not understand", "do not understand question", "do not understand the question",
+    "don't understand the question", "don not understand the question",
+    "do not understand question/democracy",
+    "do not understand question /do not understand what 'democracy' is",
+    "don't understand/indifferent",
+    "can't determine", "could not determine",
+    "no further reply", "no further response",
+})
+
+
 def _explicit_literal_state(label, disposition):
     # Exact disposition + literal conjunction, not a generic substring rule.
-    # These two acquired alternatives are otherwise misclassified as substantive.
+    # These acquired alternatives are otherwise misclassified as substantive.
     if label is None:
         return None
-    if disposition == "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING" and _normalise_label_text(label) == "not sure":
+    norm = _normalise_label_text(label)
+    if disposition == "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING" and norm == "not sure":
         return "DK"
-    if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and _normalise_label_text(label) == "decline to answer":
+    if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and norm == "decline to answer":
         return "REFUSAL"
+    if disposition == "ELICITED_UNCERTAINTY_NOT_USER_MISSING" and norm in _EXPLICIT_ELICITED_UNCERTAINTY_SPECIAL_LABELS:
+        return "SOURCE_SPECIFIC_SPECIAL"
+    if disposition == "NAMED_CATEGORY_NOT_USER_MISSING" and norm in _EXPLICIT_NAMED_CATEGORY_SPECIAL_LABELS:
+        return "SOURCE_SPECIFIC_SPECIAL"
     return None
+
+
+def _historical_1476_response_state_from_label(label: str) -> str:
+    """Historical #1476 (d9a0b3779ff4) label precedence for frozen accepted_objects receipts."""
+    text = label.lower().replace("\u00b4", "'").replace("\u2019", "'")
+    text = " ".join(text.split())
+    if "don't know" in text or "dont know" in text or "do not know" in text:
+        return "DK"
+    if "no answer" in text or "no contesta" in text:
+        return "MISSING"
+    if "refus" in text:
+        return "REFUSAL"
+    if ("not applicable" in text or "inapplicable" in text
+            or re.search(r"\binap\b", text)):
+        return "INAPPLICABLE"
+    if "not asked" in text or "not available" in text:
+        return "NOT_ASKED"
+    if "missing" in text or "unknown" in text or "no data" in text:
+        return "MISSING"
+    return "SUBSTANTIVE_RESPONSE"
+
+
+def _historical_1476_semantic_state_from_exact_label(
+    label: str | None, *, declared_missing: bool, disposition=None
+) -> tuple[str, str]:
+    """Preserve exact #1476 slot semantics on historical accepted_objects EffectiveOD receipts."""
+    if label is not None:
+        explicit = _explicit_literal_state(label, disposition) if not declared_missing else None
+        if explicit is not None:
+            return explicit, "EXACT_EXPLICIT_NATIVE_DISPOSITION"
+        derived = _historical_1476_response_state_from_label(label)
+        if derived == "SUBSTANTIVE_RESPONSE":
+            return "INVALID_UNRESOLVED", "EXACT_LABEL_DOES_NOT_DECLARE_SPECIAL_STATE"
+        return derived, "EXACT_NATIVE_LABEL"
+    if declared_missing:
+        return "MISSING", "DECLARED_USER_MISSING_WITHOUT_NATIVE_LABEL"
+    return "INVALID_UNRESOLVED", "NO_NATIVE_LABEL"
 
 
 def _semantic_state_from_exact_label(label: str | None, *, declared_missing: bool, disposition=None) -> tuple[str, str]:
@@ -512,6 +649,11 @@ def _semantic_state_from_exact_label(label: str | None, *, declared_missing: boo
             return explicit, "EXACT_EXPLICIT_NATIVE_DISPOSITION"
         derived = _response_state_from_label(label)
         if derived == "SUBSTANTIVE_RESPONSE":
+            norm_lbl = _normalise_label_text(label)
+            if declared_missing and norm_lbl in _DECLARED_MISSING_OFF_SCALE_SPECIAL_EXACT:
+                return "SOURCE_SPECIFIC_SPECIAL", "EXACT_DECLARED_MISSING_OFF_SCALE_SPECIAL"
+            if declared_missing and "not available" in norm_lbl:
+                return "NOT_ASKED", "EXACT_NATIVE_LABEL"
             return "INVALID_UNRESOLVED", "EXACT_LABEL_DOES_NOT_DECLARE_SPECIAL_STATE"
         return derived, "EXACT_NATIVE_LABEL"
     if declared_missing:
@@ -1236,7 +1378,8 @@ __all__ = [
 
 def verify_effective_od_local_binding(document, extraction, *, expected_extraction_sha256,
                                       expected_config_sha256, expected_source_sha256,
-                                      parent_document, expected_parent_sha256):
+                                      parent_document, expected_parent_sha256,
+                                      expected_input_sha256=None):
     """Validate one externally pinned full-source H1/H2 extraction at native input.
 
     This is a source-local construction guard, not a scientific grant, comparison
@@ -1260,10 +1403,18 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
         plan=document['evidence'].get('received_od')
         need(isinstance(plan,Mapping),'CONTINUING_COMPILED_PLAN_REQUIRED')
         need(document['binding']['source_sha256']==expected_source_sha256,'SOURCE_PIN')
+        input_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+                    if x.get('kind')=='RECEIVED_OD_EFFECTIVE_READER']
+        plan_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+                   if x.get('kind')=='RECEIVED_OD_COMPILED_PLAN']
+        expected_input=plan.get('input_sha256') if expected_input_sha256 is None else expected_input_sha256
+        need(isinstance(expected_input,str) and plan.get('input_sha256')==expected_input
+             and input_pins==[expected_input]
+             and plan_pins==[canonical_sha256(plan)],'CONTINUING_COMPILED_INPUT_PIN')
         r=extraction['receipt']
         result=_compile_continuing_received_od(copy.deepcopy(dict(parent_document)),extraction,
             expected_receipt_id=r['id'],expected_receipt_artifact_sha256=r['source_sha'],
-            expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=plan['input_sha256'])
+            expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=expected_input)
         # Python equality collapses distinct canonical numeric representations.
         # Compare the already checked candidate pin to the reconstructed identity.
         need(expected_config_sha256==canonical_sha256(result['document']),
@@ -1431,7 +1582,7 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
                 need(v is not None and v['missing_state'].startswith('FORMAT_USER_MISSING_'), 'MISSING_STATE_OMITTED_OR_PROMOTED',f+':'+str(key))
                 if kind=='response':
                     if key not in holds:
-                        expected,_=_semantic_state_from_exact_label(labels.get(key),declared_missing=True)
+                        expected,_=_historical_1476_semantic_state_from_exact_label(labels.get(key),declared_missing=True)
                         need(v['response_state']==expected,'RESPONSE_STATE_MEANING',f+':'+str(key))
                 else:
                     need(v['coordinate_state'] in ('MISSING','NOT_LAWFULLY_CONDITIONABLE'), 'COORDINATE_MISSING_PROMOTED',f+':'+str(key))
@@ -1468,6 +1619,30 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
         roles=q['item_evidence']['source_native_documentary']['empirical_roles']
         need((('response',field) in seen_slots)==('RESPONDENT_EVENT' in roles)
              and (('coordinate',field) in seen_slots)==('EMPIRICAL_COORDINATE' in roles), 'ROLE_SLOT_ANTI_JOIN',field)
+    plan=document['evidence'].get('received_od')
+    need(isinstance(plan,Mapping),'HISTORICAL_COMPILED_PLAN_REQUIRED')
+    input_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+                if x.get('kind')=='RECEIVED_OD_EFFECTIVE_READER']
+    plan_pins=[x.get('sha256') for x in document['evidence']['pinned_inputs']
+               if x.get('kind')=='RECEIVED_OD_COMPILED_PLAN']
+    canonical_bytes=json.dumps(extraction,sort_keys=True,separators=(',',':'),
+                               ensure_ascii=False,allow_nan=False).encode()
+    expected_input=(hashlib.sha256(canonical_bytes).hexdigest()
+                    if expected_input_sha256 is None else expected_input_sha256)
+    need(isinstance(expected_input,str) and plan.get('input_sha256')==expected_input
+         and input_pins==[expected_input]
+         and plan_pins==[canonical_sha256(plan)],'HISTORICAL_COMPILED_INPUT_PIN')
+    recompiled=compile_received_od(copy.deepcopy(dict(parent_document)),canonical_bytes,
+        expected_parent_canonical_sha256=canonical_sha256(parent_document),
+        expected_source_sha256=expected_source_sha256,
+        expected_inheritance_sha256=hashlib.sha256(canonical_bytes).hexdigest(),
+        expected_receipt_id=receipt['id'],
+        expected_receipt_artifact_sha256=receipt['source_sha'],
+        expected_documentary_codebook_sha256=successor['codebook_sha256'])
+    recompiled_plan=recompiled['document']['evidence']['received_od']
+    need(canonical_sha256({k:v for k,v in plan.items() if k!='input_sha256'})
+         ==canonical_sha256({k:v for k,v in recompiled_plan.items() if k!='input_sha256'}),
+         'HISTORICAL_SELECTED_PARENT_EFFECT_MISMATCH')
     return {'scope':'H1_H2_SOURCE_STATIC_GUARD_NOT_NATIVE_AUTHORITY', 'fields':len(fields),
             'field_rule_refs':nrefs,'group_refs':ngroups,'qualifications':nquals,'S_domain_holds':nheld,
             'shared_objects':len(pool),'actual_slot_state_checks':stats,
@@ -2218,7 +2393,7 @@ def compile_received_od(parent_config: Mapping[str, Any], inheritance_bytes: byt
                 need(declaration is not None,'NATIVE_MISSING_DECLARATION '+f+':'+raw)
                 physical_state='FORMAT_USER_MISSING_RANGE' if declaration['kind']=='range' else 'FORMAT_USER_MISSING_VALUE'
                 held=_is_semantic_hold(issues.get(float(raw)))
-                state,reason=('INVALID_UNRESOLVED','SOURCE_ISSUE_SEMANTIC_HOLD') if held else _semantic_state_from_exact_label(labels.get(raw),declared_missing=True)
+                state,reason=('INVALID_UNRESOLVED','SOURCE_ISSUE_SEMANTIC_HOLD') if held else _historical_1476_semantic_state_from_exact_label(labels.get(raw),declared_missing=True)
                 hits=[v for v in sec['values'] if v['raw_value']==float(raw) and v['missing_state']==physical_state and v.get('source_missing_declaration')==declaration]
                 need(len(hits)==1,'MISSING_RESPONSE_KEY '+f+':'+raw)
                 if state=='INVALID_UNRESOLVED':held_labels.append(raw)
