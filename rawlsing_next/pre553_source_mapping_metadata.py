@@ -175,6 +175,8 @@ def _normalise_label_text(value: str) -> str:
 _DECLARED_MISSING_OFF_SCALE_SPECIAL_EXACT = frozenset({
     "none", "ninguno", "ninguna", "no studies", "respondent is studying",
     "i don't have a job", "see codebook", "can't choose", "cannot choose",
+    "none of these", "no substance in answer", "don't remember", "can't remember",
+    "no record", "insufficient info",
 })
 
 _SUBSTANTIVE_PARTIAL_QUALIFIER_RE = re.compile(
@@ -190,6 +192,10 @@ _SUBSTANTIVE_PARTIAL_QUALIFIER_RE = re.compile(
     r"|\brefused\s+phone\s+number\b"
     r"|\band\s+(?:don't|dont|do not|does not|doesn't)\s+know\s+if\b.*$"
     r"|\bnot\s+available\s+where\s+i\s+(?:live|shop)\b"
+    r"|agnostic\s*\(\s*do\s+not\s+know\s+if\s+there\s+is\s+a\s+god\s*\)"
+    r"|\b(?:don't|dont|do\s+not|does\s+not|doesn't)\s+know\s+(?:how\s+to\s+(?:get|pay|report)\b|how\s+(?:taxes|money)\s+will\s+be\s+used\b|much\s+about\s+their\s+political\s+views\b)"
+    r"|\bcriminal\s+unknown\b"
+    r"|\brefusal\s+to\s+pay\b"
     r")"
 )
 
@@ -222,11 +228,14 @@ def _response_state_from_label(label: str) -> str:
         tok in probe for tok in ("rechaz", "se niega")
     )
     has_no_answer = any(tok in probe for tok in (
-        "no answer", "no asnwer", "don't answer", "dont answer", "do not answer",
+        "no answer", "no asnwer", "no response", "don't answer", "dont answer", "do not answer",
         "does not answer", "doesn't answer", "does not respond",
         "no contesta", "no responde",
     ))
-    if (has_dk and (has_no_answer or has_refusal)) or has_compound_abbrev:
+    has_compound_dk_partner = any(tok in probe for tok in (
+        "incl. missing", "no further answer", "don't understand", "dont understand", "do not understand",
+    ))
+    if (has_dk and (has_no_answer or has_refusal or has_compound_dk_partner)) or has_compound_abbrev:
         return "SOURCE_SPECIFIC_SPECIAL"
     if any(tok in probe for tok in (
         "person not known", "doesn't have these services", "does not have these services",
@@ -247,7 +256,8 @@ def _response_state_from_label(label: str) -> str:
             or "not available in this release" in probe or "not available in this wave" in probe
             or "skipped on web" in probe or "no preguntada" in probe or "no preguntado" in probe):
         return "NOT_ASKED"
-    if ("missing" in probe or "unknown" in probe or "no data" in probe
+    if ("missing" in probe or "mising" in probe or "misisng" in probe or "mssing" in probe
+            or "unknown" in probe or "no data" in probe
             or "no documentado" in probe or "sin dato" in probe or "no disponible" in probe):
         return "MISSING"
     return "SUBSTANTIVE_RESPONSE"
@@ -554,15 +564,36 @@ def _is_semantic_hold(reason: str | None) -> bool:
     return reason is not None and _SOURCE_ISSUE_REASONS.get(reason) == "SEMANTIC_HOLD"
 
 
+_EXPLICIT_ELICITED_UNCERTAINTY_SPECIAL_LABELS = frozenset({
+    "can't choose", "cannot choose", "unclassifiable/can't choose",
+    "hard to say", "can't remember", "don't remember", "nothing/can't say",
+})
+
+_EXPLICIT_NAMED_CATEGORY_SPECIAL_LABELS = frozenset({
+    "do not understand", "do not understand question", "do not understand the question",
+    "don't understand the question", "don not understand the question",
+    "do not understand question/democracy",
+    "do not understand question /do not understand what 'democracy' is",
+    "don't understand/indifferent",
+    "can't determine", "could not determine",
+    "no further reply", "no further response",
+})
+
+
 def _explicit_literal_state(label, disposition):
     # Exact disposition + literal conjunction, not a generic substring rule.
-    # These two acquired alternatives are otherwise misclassified as substantive.
+    # These acquired alternatives are otherwise misclassified as substantive.
     if label is None:
         return None
-    if disposition == "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING" and _normalise_label_text(label) == "not sure":
+    norm = _normalise_label_text(label)
+    if disposition == "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING" and norm == "not sure":
         return "DK"
-    if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and _normalise_label_text(label) == "decline to answer":
+    if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and norm == "decline to answer":
         return "REFUSAL"
+    if disposition == "ELICITED_UNCERTAINTY_NOT_USER_MISSING" and norm in _EXPLICIT_ELICITED_UNCERTAINTY_SPECIAL_LABELS:
+        return "SOURCE_SPECIFIC_SPECIAL"
+    if disposition == "NAMED_CATEGORY_NOT_USER_MISSING" and norm in _EXPLICIT_NAMED_CATEGORY_SPECIAL_LABELS:
+        return "SOURCE_SPECIFIC_SPECIAL"
     return None
 
 
