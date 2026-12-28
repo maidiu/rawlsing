@@ -25,12 +25,16 @@ def unrank(axes, order, rank):
 
 
 def plan(axes, panels, domains, offsets, *, budget, max_order, face_cap):
-    """Count every inspected scope, including absent faces and held budgets."""
+    """Count every inspected scope, including absent faces and held budgets.
+
+    The caller selects the maximum order; actual axes, scope budget and
+    face-cell cap bound the work, not a fixed scientific arity ceiling.
+    """
     axes=tuple(axes);panels=tuple(map(tuple,panels))
     if (len(set(axes))!=len(axes) or set(axes)!=set(domains)
             or any(len(set(p))!=len(p) or not set(p)<=set(axes) for p in panels)
             or type(budget) is not int or not 0<=budget<=256
-            or type(max_order) is not int or not 3<=max_order<=5
+            or type(max_order) is not int or max_order<3
             or type(face_cap) is not int or not 1<=face_cap<=4096
             or any(not d or len(set(d))!=len(d) for d in domains.values())):
         raise ValueError('bounded exact higher-order discovery grammar required')

@@ -1,0 +1,110 @@
+{
+  "schema": "PYAT_ORDER5_R11_T1_BRANCH_RECEIVING_RECEIPT@1",
+  "generated_at_utc": "2026-12-28T23:30:00Z",
+  "branch": "agent/cei-orders-0-to-5-r11-t1-c3-certified-20261228-r1",
+  "base_pr1527_commit_oid": "eae63b44e04b643fd833f7056a6b8bdebfda1594",
+  "base_candidate_files": 811,
+  "base_candidate_merkle_sha256": "6da29794e0f2fa3995353aac02e0c1e62bad61815452fae8376afcf56cf001f8",
+  "candidate_path": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CONSTITUTIVE_EXECUTION/RETURNS/A/A34_ACTUAL_RETAINED_COMPOUND/candidate",
+  "candidate_files": 882,
+  "candidate_python_overlays_applied": 97,
+  "candidate_882_merkle_sha256": "6afc7417326044d420e687ad1c88e0c08d5c64bc73e973af8a3d1a1c42d83e3d",
+  "candidate_pycache_or_pyc_count": 0,
+  "upstream_pinned_parents": {
+    "C_pr1527_head": "eae63b44e04b643fd833f7056a6b8bdebfda1594",
+    "R_pr1476_head": "d9a0b3779ff4bb45602bfc549e90e15d435a0614",
+    "R_pr1532_rt07_verified_anchor": "ffb8f97f907debc7938e245d201fae126ed24207",
+    "R_pr1532_rt07_pre553_source_mapping_metadata_sha256": "e82b43b5d246d6876955cae157aa395368a764c4851af9b066967ec79b9097c1",
+    "R_pr1532_rt07_owner_abi": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+    "R_pr1532_live_head_rt08_observed": "8aad06186babdf2598e74c13320a3b30aa81016a",
+    "H_pr1451_head": "8c6c3638f9c92a59712de1b53d7faa7eb218b748",
+    "H_r13_candidate_branch_oid": "c6c0eae85461674ce8fb0e9f3ce44a65d95f51e1",
+    "H_r13_sqlite_pin_sha256": "88af3c82a5d2e6903d10bea4b3bc76098f74edcccdae0659969d57ad6684c049",
+    "H_registrar_r5_pin_sha256": "6d29bcec94a1d9f3cb0733b054093f6d30d7478f482360983ad170ae87fb1c0a",
+    "P_pr1446_head": "f66d102ff09d76b6a125307e775669222b363b1a",
+    "P_rev26_candidate_branch_oid": "8f5f706c0ab627e3b417e55ae856408441a9d139"
+  },
+  "inbound_handoff_archives_verified": {
+    "ORDER5_R11_T1_CARBON_HANDOFF.zip": {
+      "bytes": 3284898,
+      "sha256": "c968cc9a9720d850dc198e0a7d19b6981cc6d50b93ea3ad0fc4f1213e907f1bb"
+    },
+    "ORDERS_0_TO_5_CONVERGED_RT07_R13_CANDIDATE_R11.zip": {
+      "bytes": 1523918,
+      "sha256": "ca59018140079ab5db7cfeb4e6bf6f7c2c4089c7cad0d36c7a5c6abf20ce15bb"
+    },
+    "CARBON_C3_ROUND2K_INDEPENDENT_REVIEW_OF_R11_T1.zip": {
+      "bytes": 406994,
+      "sha256": "345bb89f37ec00f4304cbb36c2c5f745c9ffdbdfff238071cece2d6a96cd8cf4"
+    }
+  },
+  "sibling_receipt_files_sha256": {
+    "test_REVIEWER_B_C3_ROUND2C_ORDER5_R1.py": "f328f3f70ebaa30f474d5180a05632ef39625072492d69109216783c37e24d6f",
+    "C3_ROUND2C_OFFERSCOPE_TEST_R1.patch": "85f249e1e3d948701576bce586f809aa9fe585bab9649924df9367d868d3149d",
+    "test_REVIEWER_CARBON_C3_ROUND2K_ORDER5_R11.py": "068771efdcb4b5aa92ecbbfb2ad3b18c8b70c4a611b5dbc73a28cd769a434661",
+    "CARBON_ORDERS_0_TO_5_C3_ROUND2K_VERDICT_R11_T1.json": "9786b2edcc6dbfc0ede7732f585a76f8deb85d175270942fee7f9c6b477d8cc4",
+    "CARBON_C3_ROUND2K_DIGEST_R11_T1.md": "8633e0b5a6161243d929d7508528c682624354fe588a34dc36c1d3957453844b"
+  },
+  "carbon_round2k_independent_pass_summary": {
+    "verdict": "PASS_INDEPENDENT_C3_CERTIFIED_AT_PINNED_R11_SHA_WITH_T1_APPROVED",
+    "dual_seed_total_per_seed": "912/912 PASS (851/851 local + 17/17 live external carriers + 44/44 Carbon Round-2k tenth-order probes; 0 failures, 0 errors, 0 skips)",
+    "external_carriers_17_status": "17/17 EXECUTED_AT_SHA_BY_CARBON_ROUND2K",
+    "external_carriers_17_round2k_digests": {
+      "external17_5.json": "503d2b7875f11bef61b15ab0c8cd3b1056518415711879bc2a7b0472dce88daf",
+      "external17_5.xml": "f420fc17d387a2beca5a8dcc1f0e2cfa0beb40dbdd988165e945290677c7602a",
+      "external17_89.json": "76cfba0124ca8ec4f35010178311d1561a1783669b686b834fa5a655cd57bcc3",
+      "external17_89.xml": "ad2031599878c8d58df089a56c7c66bf6b10360552d7c0cb8a644e5a8508f520"
+    }
+  },
+  "antigravity_local_dual_seed_verification": {
+    "seed_5_B": {
+      "python_mode": "PYTHONHASHSEED=5 python3 -B (PYTHONDONTWRITEBYTECODE=1)",
+      "static_review_5_modules": {
+        "status": "PASS",
+        "ast_assert": 0,
+        "ast_div": 0,
+        "float_literals": 0,
+        "coupled_loaded": [],
+        "rt06_control_untouched": true,
+        "rvb05_preserved": true
+      },
+      "t1_round2c_r1": "126/126 PASS (0 failures, 0 errors, 0 skips)",
+      "t1_witness_jsonl_sha256": "ebe39b0882aae4466fd09e3e213ab5d34d6e1a46b3883e95e29cfa61c090f653",
+      "carbon_round2k_probes": "44/44 PASS (0 failures, 0 errors, 0 skips)",
+      "external_carriers_17": "17/17 EXECUTED_AT_SHA_BY_CARBON_ROUND2K (external carriers not mounted in remote sandbox)"
+    },
+    "seed_89_B_O": {
+      "python_mode": "PYTHONHASHSEED=89 python3 -B -O (PYTHONDONTWRITEBYTECODE=1)",
+      "static_review_5_modules": {
+        "status": "PASS",
+        "ast_assert": 0,
+        "ast_div": 0,
+        "float_literals": 0,
+        "coupled_loaded": [],
+        "rt06_control_untouched": true,
+        "rvb05_preserved": true
+      },
+      "t1_round2c_r1": "126/126 PASS (0 failures, 0 errors, 0 skips)",
+      "t1_witness_jsonl_sha256": "ebe39b0882aae4466fd09e3e213ab5d34d6e1a46b3883e95e29cfa61c090f653",
+      "carbon_round2k_probes": "44/44 PASS (0 failures, 0 errors, 0 skips)",
+      "external_carriers_17": "17/17 EXECUTED_AT_SHA_BY_CARBON_ROUND2K (external carriers not mounted in remote sandbox)"
+    }
+  },
+  "standing_hard_gates": {
+    "PYAT_TO_SOROK_ARCHITECTURE_ADMISSION": "CLOSED",
+    "A124_UPSTREAM_ADMISSION": "NONE_PROVEN",
+    "THREE_RESPONDENTS": "OBSERVED_RAW_SAMPLE_MODALITY__NOT_PERSONAL_TRAIT",
+    "ASTRA_WP6_41_FILE_MODEL_FREEZE_JSON_SHA256": "3db2ccbe213e9ce0567c028e7ace4ac5c0129d846307c0433d4d486adf2f5f74",
+    "temporal_method_candidate_py": "TEST_ONLY_ZERO_PRODUCTION_AUTHORITY",
+    "WP3_SEALED_ROOT_LOCK": {
+      "contracts_sha256": "cabdfe33212601041a075d436ccad697e5e431af5daf66245f4c2889c58dffe1",
+      "integral_sha256": "d539b8053cac457673ef23fc3638178fc1e0f42136e2d813b968c64ea3f52aef",
+      "contract0_sha256": "65358cad81dd0cd6d4cac30ee7b35403774f5eae377cb340ffef5f8e9156f28b",
+      "contract1_sha256": "463d82bd26817be125a3dad56d621a611425b5f92783e095b20768a21dd5fb24"
+    }
+  },
+  "demonstrated_grade": "EXECUTED_AT_SHA",
+  "review_status": "INDEPENDENTLY_REVIEWED",
+  "receiving_status": "HQ_CURRENTNESS_HOLD",
+  "phase2_gate_disclosure": "Remains HQ_CURRENTNESS_HOLD pending Empirical Production HQ clearance of Law #13 QUALITY_REMEDIATION_HOLD (REM-01..REM-06) and owner fast-forward promotion of #1532 -> #1476, #1451, #1527, and #1446."
+}

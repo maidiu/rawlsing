@@ -11,15 +11,30 @@ import json
 from mastra.inquiry import Study, Panel, Question, Finding, Reading
 from mastra.families import Range, Held
 from rawlsing_next.pre553_empirical_objects import canonical_json, semantic_hash, exact_ref
-from rawlsing_next.pre553_saved_durable_delivery import ColdSavedProduct
+from rawlsing_next.pre553_saved_durable_delivery import (
+    ColdSavedProduct, _OriginalCountryDeliveryScope,
+)
 
 
 def _material(value):
     return json.loads(canonical_json(value))
 
 
+def _admitted_scope(owner):
+    if type(owner) is not ColdSavedProduct or not owner.complete:
+        return False
+    scope = owner._record.scope
+    if scope == 'TEST_ONLY_SOURCEFREE':
+        return True
+    return (
+        scope == 'ORIGINAL_SOURCE_GRANTED'
+        and type(owner._country_scope) is _OriginalCountryDeliveryScope
+        and owner._country_scope.action == 'LOCAL_RESULT_SERVE'
+    )
+
+
 def _root(owner):
-    if type(owner) is not ColdSavedProduct or not owner.complete or owner._record.scope != 'TEST_ONLY_SOURCEFREE':
+    if not _admitted_scope(owner):
         raise Held('complete admitted retained product required')
     owner._live()
     return owner._question_root()

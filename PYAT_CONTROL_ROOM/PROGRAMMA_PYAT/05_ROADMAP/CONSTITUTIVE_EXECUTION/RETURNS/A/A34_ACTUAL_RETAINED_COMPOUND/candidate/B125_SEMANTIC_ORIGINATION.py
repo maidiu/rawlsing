@@ -102,16 +102,20 @@ def _nominal_signal(result,panel,scope,cut):
 
 def originate(study, *, budget=24, max_targets=2, max_context=1,
               max_cells=4096, max_comparisons=4096, cursors=None,
-              bridge_budget=8, higher_budget=0, max_joint_order=4, face_cap=64):
+              bridge_budget=8, higher_budget=0, max_joint_order=4, face_cap=64,
+              allow_qualified_higher_limits=False):
     """Interleave target/context orders and retained panels; count every attempt.
 
     Single-block grouping is an exploratory stress test, not a declaration
     that all response states constitute one sociological concept.
     """
-    if (any(type(x) is not int or x < 0 for x in
-            (budget, max_targets, max_context, max_cells, max_comparisons, bridge_budget,
-             higher_budget))
-            or not 1 <= max_targets <= 3 or max_context > 2
+    target_cap = 8 if allow_qualified_higher_limits is True else 3
+    context_cap = 6 if allow_qualified_higher_limits is True else 2
+    if (type(allow_qualified_higher_limits) is not bool
+            or any(type(x) is not int or x < 0 for x in
+                   (budget, max_targets, max_context, max_cells, max_comparisons, bridge_budget,
+                    higher_budget))
+            or not 1 <= max_targets <= target_cap or max_context > context_cap
             or max_cells < 1):
         raise ValueError("bounded nominal discovery required")
     before = read_cut(study)

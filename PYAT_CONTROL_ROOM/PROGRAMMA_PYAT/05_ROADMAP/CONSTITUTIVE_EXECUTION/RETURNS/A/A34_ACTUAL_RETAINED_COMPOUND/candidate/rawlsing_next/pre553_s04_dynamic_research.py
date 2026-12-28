@@ -106,13 +106,25 @@ class S04DynamicResearchSession:
         A menu can choose among retained queries, not execute novel native queries.
         The cold product remains owner of CURRENT and exact archive admission.
         """
-        from rawlsing_next.pre553_saved_durable_delivery import ColdSavedProduct
+        from rawlsing_next.pre553_saved_durable_delivery import (
+            ColdSavedProduct, _OriginalCountryDeliveryScope,
+        )
+        valid_scope = (
+            type(product) is ColdSavedProduct
+            and product.complete
+            and (
+                product._record.scope == "TEST_ONLY_SOURCEFREE"
+                or (
+                    product._record.scope == "ORIGINAL_SOURCE_GRANTED"
+                    and type(product._country_scope) is _OriginalCountryDeliveryScope
+                    and product._country_scope.action == "LOCAL_RESULT_SERVE"
+                )
+            )
+        )
         if (cls is not S04DynamicResearchSession
                 or sourcefree_origin_assertion != SOURCEFREE_ONLY_ASSERTION
-                or type(product) is not ColdSavedProduct
-                or product._record.scope != "TEST_ONLY_SOURCEFREE"
-                or not product.complete):
-            raise S04DynamicResearchError("complete sourcefree retained product required")
+                or not valid_scope):
+            raise S04DynamicResearchError("complete admitted retained product required")
         product._live()
         obj = cls.__new__(cls)
         obj._executor = None
@@ -329,10 +341,11 @@ class S04DynamicResearchSession:
 
     def stats(self) -> dict[str, Any]:
         if hasattr(self,"_selected_routes"):
+            any_orig = any(src.original_delivery_current is not None for _, src in self._selected_routes.values())
             return {"original_native_i03_queries_executed":0,
                     "retained_s04_reads":self._selected_count,
-                    "retained_source_mode":"SELECTED_S2F_TEST_ONLY_SOURCEFREE",
-                    "inquiry_source_mode":"SELECTED_RETAINED_SOURCEFREE_ONLY__NO_NEW_I03",
+                    "retained_source_mode":("SELECTED_S2F_ORIGINAL_LOCAL_SERVE" if any_orig else "SELECTED_S2F_TEST_ONLY_SOURCEFREE"),
+                    "inquiry_source_mode":("SELECTED_RETAINED_ORIGINAL_LOCAL_SERVE_ONLY__NO_NEW_I03" if any_orig else "SELECTED_RETAINED_SOURCEFREE_ONLY__NO_NEW_I03"),
                     "selected_sources":tuple({"root_identity":r.archive.root,
                         "selected_unit_hashes":tuple(sorted(r.verified_units)),
                         "blobs_read":r.archive.blobs_read} for r in self._selected_readers.values()),
@@ -341,8 +354,13 @@ class S04DynamicResearchSession:
             "original_native_i03_queries_executed": self._executed,
             "sourcefree_verified_postings_sessions": 1 if self._opened and self._retained is None else 0,
             "retained_s04_reads": self._retained_reads,
-            "inquiry_source_mode": ("RETAINED_SOURCEFREE_ONLY__NO_NEW_I03" if self._retained is not None
-                                    else "DYNAMIC_VERIFIED_SOURCEFREE_I03"),
+            "inquiry_source_mode": (
+                ("RETAINED_ORIGINAL_LOCAL_SERVE_ONLY__NO_NEW_I03"
+                 if self._retained._record.scope == "ORIGINAL_SOURCE_GRANTED"
+                 else "RETAINED_SOURCEFREE_ONLY__NO_NEW_I03")
+                if self._retained is not None
+                else "DYNAMIC_VERIFIED_SOURCEFREE_I03"
+            ),
             "batch_cardinality_limit": None,
             "interpretation_current_check": (
                 "BOUND_EXACT_RESPONSE_SEMANTICS_PRE_POST__CALLER_RESOLVER_NOT_ISSUER"

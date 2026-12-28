@@ -250,6 +250,113 @@ def serve_intelligence(spec):
     )
 
 
+
+
+@dataclass(frozen=True)
+class WaveEstateSpec:
+    profile_path: str | Path
+    profile_sha256: str
+    disk_reserve_bytes: int = 8 * (1024 ** 3)
+    rss_cap_bytes: int = 6 * (1024 ** 3)
+    verify_od_binding: bool = True
+
+
+def open_wave_estate(spec: WaveEstateSpec):
+    """Open and authenticate any of the 36 GOLDDUST R157 / C11 survey wave estates."""
+    if type(spec) is not WaveEstateSpec:
+        raise OperatorInputError("WaveEstateSpec required")
+    from PYAT_WAVE_R157_ADAPTER import BoundWaveEstate
+    return BoundWaveEstate(
+        spec.profile_path,
+        spec.profile_sha256,
+        disk_reserve_bytes=spec.disk_reserve_bytes,
+        rss_cap_bytes=spec.rss_cap_bytes,
+        verify_od_binding=spec.verify_od_binding,
+    )
+
+
+@dataclass(frozen=True)
+class WavePartitionExecutionSpec:
+    profile_path: str | Path
+    profile_sha256: str
+    partition_selector: str | int
+    logical_root: str | Path
+    pin_root: str | Path
+    packet_path: str | Path
+    packet_sha256: str
+    decision_path: str | Path
+    decision_sha256: str
+    product_root: str | Path
+    recipe_binding: dict
+    result_use_current: object
+    host: str = "USER_LOCAL_MAC"
+    purpose: str = "PYAT_KLASSIK_UNIVERSAL_EMPIRICAL_INVESTIGATION"
+    verify_cold_reopen: bool = True
+    disk_reserve_bytes: int = 8 * (1024 ** 3)
+    rss_cap_bytes: int = 6 * (1024 ** 3)
+    estate: object | None = None
+    prepared: object | None = None
+
+    def __post_init__(self):
+        if not callable(self.result_use_current):
+            raise OperatorInputError("result_use_current must be callable")
+
+
+def execute_universal_wave_workload(spec: WavePartitionExecutionSpec):
+    """Prepare/reopen any R157 wave partition, execute issued F1-F4+I05 workload, retain S2-F, and reopen S04."""
+    if type(spec) is not WavePartitionExecutionSpec:
+        raise OperatorInputError("WavePartitionExecutionSpec required")
+    from PYAT_WAVE_R157_ADAPTER import BoundWaveEstate, PreparedPartitionContext, execute_wave_partition_pipeline
+    if spec.estate is not None:
+        if (
+            not isinstance(spec.estate, BoundWaveEstate)
+            or spec.estate.profile_sha256 != spec.profile_sha256
+            or spec.estate.profile_path != Path(spec.profile_path).resolve()
+        ):
+            raise OperatorInputError("PRE_SUPPLIED_ESTATE_PIN_OR_TYPE_MISMATCH")
+        estate = spec.estate
+    else:
+        estate = BoundWaveEstate(
+            spec.profile_path,
+            spec.profile_sha256,
+            disk_reserve_bytes=spec.disk_reserve_bytes,
+            rss_cap_bytes=spec.rss_cap_bytes,
+        )
+    if spec.prepared is not None:
+        sel_str = str(spec.partition_selector)
+        if (
+            not isinstance(spec.prepared, PreparedPartitionContext)
+            or spec.prepared.source_id != estate.source_id
+            or sel_str not in {
+                str(spec.prepared.partition_scalar),
+                spec.prepared.partition_key,
+                spec.prepared.partition_key_sha256,
+            }
+        ):
+            raise OperatorInputError("PRE_SUPPLIED_PREPARED_PARTITION_MISMATCH")
+        prepared = spec.prepared
+    else:
+        prepared = estate.prepare_or_reopen_partition(
+            spec.partition_selector,
+            logical_root=spec.logical_root,
+            pin_root=spec.pin_root,
+            verify_cold_reopen=spec.verify_cold_reopen,
+        )
+    return execute_wave_partition_pipeline(
+        estate,
+        prepared,
+        packet_path=spec.packet_path,
+        packet_sha256=spec.packet_sha256,
+        decision_path=spec.decision_path,
+        decision_sha256=spec.decision_sha256,
+        product_root=spec.product_root,
+        recipe_binding=spec.recipe_binding,
+        result_use_current=spec.result_use_current,
+        host=spec.host,
+        purpose=spec.purpose,
+    )
+
+
 def dependency_status():
     """Report exact external dependency bindings without mutating authority."""
     from SOROK_OWNER_DEPENDENCY import EXPECTED_SOROK_COMMIT, ENV_SOROK_ROOT
@@ -284,6 +391,30 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="command", required=True)
     sub.add_parser("dependencies", help="show exact external dependency bindings")
+    wpf = sub.add_parser("wave-preflight", help="authenticate any R157 wave bound profile and list partitions")
+    wpf.add_argument("--profile-file", type=Path, required=True)
+    wpf.add_argument("--profile-sha256", required=True)
+    wprep = sub.add_parser("wave-prepare", help="prepare or cold-reopen one R157 wave partition")
+    wprep.add_argument("--profile-file", type=Path, required=True)
+    wprep.add_argument("--profile-sha256", required=True)
+    wprep.add_argument("--partition", required=True)
+    wprep.add_argument("--logical-root", type=Path, required=True)
+    wprep.add_argument("--pin-root", type=Path, required=True)
+    wexe = sub.add_parser("wave-execute", help="execute issued multi-field workload, publish S2-F, and cold-reopen S04")
+    wexe.add_argument("--profile-file", type=Path, required=True)
+    wexe.add_argument("--profile-sha256", required=True)
+    wexe.add_argument("--partition", required=True)
+    wexe.add_argument("--logical-root", type=Path, required=True)
+    wexe.add_argument("--pin-root", type=Path, required=True)
+    wexe.add_argument("--issued-packet", type=Path, required=True)
+    wexe.add_argument("--issued-packet-sha256", required=True)
+    wexe.add_argument("--issued-decision", type=Path, required=True)
+    wexe.add_argument("--issued-decision-sha256", required=True)
+    wexe.add_argument("--result-use-grant", type=Path, required=True)
+    wexe.add_argument("--result-use-sha256", required=True)
+    wexe.add_argument("--product-root", type=Path, required=True)
+    wexe.add_argument("--host", default="USER_LOCAL_MAC")
+    wexe.add_argument("--purpose", default="PYAT_KLASSIK_UNIVERSAL_EMPIRICAL_INVESTIGATION")
     issue = sub.add_parser("r13-issuance-request", help="construct SRC04 R13 request-only dossier")
     issue.add_argument("--country", type=int, default=8)
     issue.add_argument("--output", type=Path)
@@ -311,6 +442,68 @@ def main(argv=None):
     forge.add_argument("--product-root", type=Path, required=True)
     forge.add_argument("--host", default="USER_LOCAL_MAC")
     args = ap.parse_args(argv)
+    if args.command == "wave-preflight":
+        estate = open_wave_estate(WaveEstateSpec(args.profile_file, args.profile_sha256))
+        print(json.dumps({
+            "source_id": estate.source_id,
+            "partition_variable": estate.partition_variable,
+            "partition_count": len(estate.carriers),
+            "partitions": estate.list_partitions(),
+        }, indent=2, default=str))
+        return 0
+    if args.command == "wave-prepare":
+        estate = open_wave_estate(WaveEstateSpec(args.profile_file, args.profile_sha256))
+        prep = estate.prepare_or_reopen_partition(
+            args.partition, logical_root=args.logical_root, pin_root=args.pin_root, verify_cold_reopen=True
+        )
+        print(json.dumps({
+            "source_id": prep.source_id,
+            "partition_scalar": prep.partition_scalar,
+            "partition_key_sha256": prep.partition_key_sha256,
+            "preparation_sha256": prep.pin.artifact_sha256,
+            "pin_sha256": prep.pin_sha256,
+            "release_identity": prep.release_identity.as_dict(),
+            "reused_existing_preparation": prep.reused_existing_preparation,
+        }, indent=2, default=str))
+        return 0
+    if args.command == "wave-execute":
+        import hashlib
+        from PYAT_WAVE_R157_ADAPTER import make_pinned_result_use_resolver
+        ru_path = Path(args.result_use_grant)
+        if not ru_path.is_file() or ru_path.is_symlink():
+            raise OperatorInputError("RESULT_USE_GRANT_MISSING_OR_SYMLINK")
+        ru_raw = ru_path.read_bytes()
+        if hashlib.sha256(ru_raw).hexdigest() != args.result_use_sha256:
+            raise OperatorInputError("RESULT_USE_GRANT_SHA256_MISMATCH")
+        ru_doc = json.loads(ru_raw)
+        if not isinstance(ru_doc, dict) or "recipe_binding" not in ru_doc:
+            raise OperatorInputError("RESULT_USE_GRANT_MISSING_RECIPE_BINDING")
+        ru_fn = make_pinned_result_use_resolver(ru_path, args.result_use_sha256)
+        res = execute_universal_wave_workload(WavePartitionExecutionSpec(
+            profile_path=args.profile_file,
+            profile_sha256=args.profile_sha256,
+            partition_selector=args.partition,
+            logical_root=args.logical_root,
+            pin_root=args.pin_root,
+            packet_path=args.issued_packet,
+            packet_sha256=args.issued_packet_sha256,
+            decision_path=args.issued_decision,
+            decision_sha256=args.issued_decision_sha256,
+            product_root=args.product_root,
+            recipe_binding=ru_doc["recipe_binding"],
+            result_use_current=ru_fn,
+            host=args.host,
+            purpose=args.purpose,
+        ))
+        print(json.dumps({
+            "source_id": res["source_id"],
+            "partition_scalar": res["partition_scalar"],
+            "root_identity": res["root_identity"],
+            "release_ref": res["release_ref"].as_dict(),
+            "execution_seconds": res["execution_seconds"],
+            "complete": res["cold_product"].complete,
+        }, indent=2, default=str))
+        return 0
     if args.command == "dependencies":
         print(json.dumps(dependency_status(), indent=2, default=str))
         return 0

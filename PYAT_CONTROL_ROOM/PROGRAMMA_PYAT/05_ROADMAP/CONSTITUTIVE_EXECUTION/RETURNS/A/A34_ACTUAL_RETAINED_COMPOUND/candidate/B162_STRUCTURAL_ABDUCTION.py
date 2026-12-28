@@ -57,7 +57,12 @@ def _probe_packet(s,admitted):
 
 
 def _probe(s,f,admitted):
-    return assess(s.inquiry,f,_probe_packet(s,admitted),admitted=admitted)
+    if type(s) is StructuralInquiry:
+        return assess(s.inquiry,f,_probe_packet(s,admitted),admitted=admitted)
+    # A122 relational consequences enter the same qualified scientific boundary.
+    from B198_RELATIONAL_SCIENCE import GraphInquiry, assess as graph_assess
+    if type(s) is GraphInquiry:return graph_assess(s,f,admitted=admitted)
+    raise ScienceHold('unrecognized structural observation owner')
 
 
 def _compile(packet,probes,node_cap):

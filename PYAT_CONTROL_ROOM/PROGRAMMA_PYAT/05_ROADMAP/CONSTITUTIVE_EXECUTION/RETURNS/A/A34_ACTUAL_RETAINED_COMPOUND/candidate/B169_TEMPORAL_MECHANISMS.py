@@ -64,6 +64,10 @@ BOOL = frozenset(('false', 'true'))
 
 
 def _scope(q, f, admitted):
+    if type(q) is not TemporalInquiry:
+        from B200_RELATIONAL_TIMELINE import Timeline, scope
+        if type(q) is Timeline:return scope(q,f,admitted)
+        raise ScienceHold('unrecognized temporal observation owner')
     if (type(admitted) is not tuple or type(q) is not TemporalInquiry or q not in admitted
             or not _text(q.warrant) or type(q.cuts) is not tuple or not 2 <= len(q.cuts) <= 16
             or type(q.bindings) is not tuple):

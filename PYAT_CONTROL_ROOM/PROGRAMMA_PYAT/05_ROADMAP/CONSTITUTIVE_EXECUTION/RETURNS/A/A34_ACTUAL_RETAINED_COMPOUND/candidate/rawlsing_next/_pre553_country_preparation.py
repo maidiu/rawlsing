@@ -35,9 +35,26 @@ _BINARY_HEADER=struct.Struct("<32s32s32s6IB")
 _BINARY_HEADER_ELIDED=struct.Struct("<32s32s6IB")
 _BINARY_HEADER_DEFERRED=struct.Struct("<32s6IB")
 _U32=struct.Struct("<I")
-MAX_COMPRESSED=128*1024**2
-MAX_EXPANDED=512*1024**2
+LEGACY_MAX_COMPRESSED=128*1024**2
+MAX_COMPRESSED=512*1024**2
+MAX_EXPANDED=1024*1024**2
 MAX_LINE=8*1024**2
+_PRE_RT05_PREPARATION_FILE_SHA256="309855420f582527d451627d031c50421d87a765ad0e70abb98b1622acc38831"
+_RT05_PREPARATION_FILE_SHA256="f1856cc878947e6001b947904874970f1b3ed160c2ce19949bd58e043bc18732"
+_A125_PRE_RT05_PREPARATION_FILE_SHA256="d9e066aeb46825ee0ad658a906fb62d54f95411ae29b78da72b13fea88da35b4"
+_ORDER3_R1_PREPARATION_FILE_SHA256="35d6a0bddc548442769c69b9fb99dcd422127441116a31e43bb9b6ddc6af579c"
+# Authenticated A124 -> #1476 peer hash pairs for the two A124-extended peer owners;
+# verified against live bytes on every call so any unauthenticated peer mutation fails closed.
+_A124_TO_1476_PEER_SHA256={
+    "pre553_empirical_authority.py":(
+        "17221cba49e86fdeb861c62e1fbfdd9fe69d3f08f55d0bb5498f676ad8273506",
+        "c32b96cd67274d2bcb44ca509afd87e085748bd2e32565716c10313b0609a29a",
+    ),
+    "pre553_empirical_objects.py":(
+        "bf10b0fb4671736fb1befa841463c175c83d480e64d652a83585e1d6fdd34672",
+        "88b17758eee4bcdb6ccc123fe49038f3aa4ae9570bbfd5c957aa652b558b2973",
+    ),
+}
 # Invalidate across changes to this exact producer/validation representation.
 _OWNERS=("_pre553_country_preparation.py","pre553_country_numeric_carrier.py",
          "pre553_source_backed_c11_facade.py","pre553_c11_ingest.py",
@@ -50,19 +67,50 @@ def _error(message):
     from .pre553_country_numeric_carrier import CountryCarrierError
     return CountryCarrierError("country preparation: "+message)
 
-LEGACY_OWNER_ABIS = {
-    "855509410f9b20bdcc9d0b1f621086426e1671dc6fadb996649e485d0522ad85": "R13_OWNER_SNAPSHOT_20261217",
-}
-
-
-def _abi():
+def _abi(*,_override_self_sha256=None,_project_1476_peers=None):
     base=Path(__file__).parent
-    return sha256(canonical_json([(name,sha256((base/name).read_bytes()).hexdigest())
-                                  for name in _OWNERS]).encode()).hexdigest()
+    use_1476=(_override_self_sha256 in (_PRE_RT05_PREPARATION_FILE_SHA256,_RT05_PREPARATION_FILE_SHA256)
+              if _project_1476_peers is None else bool(_project_1476_peers))
+    pairs=[]
+    for name in _OWNERS:
+        if name=="_pre553_country_preparation.py" and _override_self_sha256 is not None:
+            digest=_override_self_sha256
+        else:
+            digest=sha256((base/name).read_bytes()).hexdigest()
+            if use_1476 and name in _A124_TO_1476_PEER_SHA256:
+                a124_hex,rt_hex=_A124_TO_1476_PEER_SHA256[name]
+                if digest==a124_hex:
+                    digest=rt_hex
+        pairs.append((name,digest))
+    return sha256(canonical_json(pairs).encode()).hexdigest()
 
+def _is_hex64(value):
+    return type(value) is str and len(value)==64 and all(c in "0123456789abcdef" for c in value)
 
-def _abi_allowed(owner_abi):
-    return owner_abi == _abi() or owner_abi in LEGACY_OWNER_ABIS
+def _pin_abi_valid(pin):
+    if type(pin) is not CountryPreparationPin:
+        return False
+    if type(pin.artifact_bytes) is not int or not (0<pin.artifact_bytes<=MAX_COMPRESSED):
+        return False
+    if not (_is_hex64(pin.artifact_sha256) and _is_hex64(pin.owner_abi)
+            and (pin.routing_proof is None or _is_hex64(pin.routing_proof))):
+        return False
+    if any(type(x) is not str or not x for x in (pin.facade_key,pin.release_identity)):
+        return False
+    if pin.owner_abi==_abi():
+        return True
+    if pin.owner_abi==_abi(_override_self_sha256=_ORDER3_R1_PREPARATION_FILE_SHA256,_project_1476_peers=False):
+        return True
+    if pin.owner_abi==_abi(_override_self_sha256=_RT05_PREPARATION_FILE_SHA256,_project_1476_peers=True):
+        return True
+    if pin.artifact_bytes<=LEGACY_MAX_COMPRESSED:
+        if pin.owner_abi==_abi(_override_self_sha256=_PRE_RT05_PREPARATION_FILE_SHA256,_project_1476_peers=True):
+            return True
+        if pin.owner_abi==_abi(_override_self_sha256=_PRE_RT05_PREPARATION_FILE_SHA256,_project_1476_peers=False):
+            return True
+        if pin.owner_abi==_abi(_override_self_sha256=_A125_PRE_RT05_PREPARATION_FILE_SHA256,_project_1476_peers=False):
+            return True
+    return False
 
 def _key(key):
     return canonical_json(asdict(key))
@@ -292,7 +340,7 @@ class _CountryPreparation:
                 raise _error("existing artifact without independently held pin")
             return None
         if (canonical_json(asdict(self.pin))!=self._pin_material
-                or self.pin.facade_key!=_key(key) or not _abi_allowed(self.pin.owner_abi)):
+                or self.pin.facade_key!=_key(key) or not _pin_abi_valid(self.pin)):
             raise _error("external pin or current producer binding drift")
         try:
             # Authentication precedes the only production decoder entrance
@@ -309,7 +357,7 @@ class _CountryPreparation:
             if (canonical_json(asdict(self.pin))!=self._pin_material
                     or self.pin.facade_key!=_key(key)
                     or self.pin.release_identity!=_release(release)
-                    or not _abi_allowed(self.pin.owner_abi)):
+                    or not _pin_abi_valid(self.pin)):
                 raise _error("restored release or replay identity differs from producer pin")
             return
         if not headers:

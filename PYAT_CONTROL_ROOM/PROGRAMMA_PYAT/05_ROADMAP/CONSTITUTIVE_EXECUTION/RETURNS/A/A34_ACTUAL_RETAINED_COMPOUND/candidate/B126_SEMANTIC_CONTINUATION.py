@@ -76,7 +76,8 @@ _LABELS = {0:"INSUFFICIENT_SUPPORT",1:"PREDICTION_CONTRADICTED",
 
 
 def adjudicate(study, rivals, *, authorized_offers=(), cell_budget=8192,
-               timeout_ms=2000, max_focus=10, offer_cap=12, pair_budget=8):
+               timeout_ms=2000, max_focus=10, offer_cap=12, pair_budget=8,
+               allow_qualified_higher_limits=False):
     """Test predictions against one actual retained joint or all compatible laws.
 
     Rival survival is not causal identification, representativeness, material
@@ -86,8 +87,10 @@ def adjudicate(study, rivals, *, authorized_offers=(), cell_budget=8192,
     cut = read_cut(study)
     if not rivals:
         return dict(cut=cut["cut"],grade="NO_PROPOSAL",rivals=[],request=None)
-    if (any(type(v) is not int or v<1 for v in
-            (cell_budget,timeout_ms,max_focus,offer_cap)) or max_focus>16):
+    focus_cap = 32 if allow_qualified_higher_limits is True else 16
+    if (type(allow_qualified_higher_limits) is not bool
+            or any(type(v) is not int or v<1 for v in
+                   (cell_budget,timeout_ms,max_focus,offer_cap)) or max_focus>focus_cap):
         raise ValueError("bounded adjudication required")
     focus = tuple(a for a in study.refs if any(
         a in c["event"]["axes"]+c["given"]["axes"] for r in rivals
@@ -262,7 +265,9 @@ def _bank_record(cut,*,parent,authorized_offers,evaluation_options,research,reop
 def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
          authorized_offers=(), cell_budget=8192, timeout_ms=2000,
          bridge_budget=8, pair_budget=8, higher_budget=8, max_joint_order=4,
-         face_cap=64, reopen_budget=2, portfolio_cap=8):
+         face_cap=64, reopen_budget=2, portfolio_cap=8,
+         max_targets=2, max_context=1, max_focus=10,
+         allow_qualified_higher_limits=False):
     """One origin→abduction→falsification→revision step. Caller banks record.
 
     The explicitly supplied semantic callback receives JSON, not Study or
@@ -282,7 +287,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     if old:
         reassessment=adjudicate(study,old,authorized_offers=authorized_offers,
                                cell_budget=cell_budget,timeout_ms=timeout_ms,
-                               pair_budget=pair_budget)
+                               max_focus=max_focus,pair_budget=pair_budget,
+                               allow_qualified_higher_limits=allow_qualified_higher_limits)
     else:
         reassessment=None
     current=dict(panels=[dict(id=digest(p),axes=list(p[0])) for p in cut["pins"]],
@@ -304,7 +310,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
         try:
             prior,_=_reopen(study,origin,cut)
             exact=adjudicate(study,prior,authorized_offers=authorized_offers,
-                cell_budget=cell_budget,timeout_ms=timeout_ms,pair_budget=pair_budget)
+                cell_budget=cell_budget,timeout_ms=timeout_ms,max_focus=max_focus,
+                pair_budget=pair_budget,allow_qualified_higher_limits=allow_qualified_higher_limits)
         except Held as e:
             held_reopenings.append(dict(family=selected["family"],
                 origin_record_id=origin["id"],reason=str(e)))
@@ -320,10 +327,12 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     # A zero-budget scan retains exact cursor identity and does not lose unvisited work.
     deferred=solicitation.ready_discovery(history,cut,min(cell_budget,4096))
     origins=originate(study,budget=0 if deferred else scan_budget,
+                      max_targets=max_targets,max_context=max_context,
                       max_cells=min(cell_budget,4096),cursors=cursors,
                       bridge_budget=0 if deferred else bridge_budget,
                       higher_budget=0 if deferred else higher_budget,
-                      max_joint_order=max_joint_order,face_cap=face_cap)
+                      max_joint_order=max_joint_order,face_cap=face_cap,
+                      allow_qualified_higher_limits=allow_qualified_higher_limits)
     signals,solicitation_record=solicitation.choose(study,cut,history,origins["signals"],
         retested,limit=max_signals,max_cells=min(cell_budget,4096),scan_deferred=deferred,
         retest_context=retest_context,failed_families=tuple(r['family'] for r in held_reopenings))
@@ -373,7 +382,8 @@ def step(study, proposer, *, history=(), scan_budget=24, max_signals=12,
     if compiled["rivals"]:
         assessment=adjudicate(study,active,authorized_offers=authorized_offers,
                              cell_budget=cell_budget,timeout_ms=timeout_ms,
-                             pair_budget=pair_budget)
+                             max_focus=max_focus,pair_budget=pair_budget,
+                             allow_qualified_higher_limits=allow_qualified_higher_limits)
         assessment=concept_work.qualify(assessment,compiled.get("conceptual_diagnostics",()),current)
     else:
         assessment=reassessment or adjudicate(study,[])

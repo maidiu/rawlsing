@@ -398,6 +398,11 @@ def inject_recorded_index(repository, release, projection, plan: Mapping[str, An
     missing (system-missing raw None vs absent event), and transformed event
     count. Never changes release/sidecar bytes.
     """
+    if isinstance(plan, Mapping) and plan.get("schema") == "PYAT_UNIVERSAL_EFFECTIVE_OD_PLAN@1":
+        from PYAT_OD_HARMONIZER_COMPILER import inject_universal_recorded_index
+        return inject_universal_recorded_index(
+            repository, release, projection, plan, catalog_authorities=catalog_authorities
+        )
     if not isinstance(plan, Mapping) or plan.get("schema") != "SRC04_R13_RECORDED_RESPONSE_PLAN@1":
         raise RecordedPlanError("exact recorded response plan required")
     question_ref = exact_ref(plan["native_question_ref"], "native_question_ref")

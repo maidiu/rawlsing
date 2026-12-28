@@ -1,0 +1,83 @@
+--- a/test_REVIEWER_B_C3_ROUND2C_ORDER5_R1.py
++++ b/test_REVIEWER_B_C3_ROUND2C_ORDER5_R1.py
+@@ -164,8 +164,34 @@
+     off=deepcopy(r.public(world))
+     if part=="OfferEvidence":off["evidence"][0]["locator"]="isolated:offer-only"
+     if part=="OfferDependency":off["dependencies"][0]["version"]="offer-only"
+-    # Keep the public scope valid and distinct from the N9 and request scopes.
+-    if part=="OfferScope":off["scope"]["population_ref"]=h("offer-only-scope")
++    if part=="OfferScope":
++        # R1 retains the original mismatch as a separate rejection check. It
++        # cannot serve as the baseline for an invalidation test.
++        bad=deepcopy(off)
++        bad["scope"]["population_ref"]=h("offer-only-scope")
++        w.validate_offer(bad,store=world.store)
++        guard=n.VersionedPYATDecisionStore(world.tmp/"C04-mismatch")
++        with pytest.raises(n.N9N10WHoldError,match="^OFFER_REQUEST_SCOPE_OR_CUT_MISMATCH$"):
++            save(world,guard,d,bad)
++        check(not any(guard.cas_dir.iterdir()) and not any(guard.decisions_dir.iterdir()),
++              "mismatched scope wrote a record")
++        # Keep the root Offer aligned with the Request. Its linked public
++        # Offer carries a distinct, internally consistent, offer-only Scope.
++        inner=deepcopy(bad)
++        isolated=ref("Scope",inner["scope"])
++        for ev in inner["evidence"]:
++            ev["scope"]=deepcopy(inner["scope"])
++            ev["replay_scope_ref"]=isolated
++        check(w.offer_matches_request(inner,dict(d.request_record,scope=inner["scope"])),
++              "linked offer has inconsistent evidence")
++        baseline,_=world.store.public_record_closure("Offer",off)
++        check(isolated not in baseline,"scope already present before link")
++        inner_ref=world.store.put("Offer",inner)
++        off["evidence"][0]["source_ref"]=inner_ref
++        check(w.offer_matches_request(off,d.request_record),"root scope must match request")
++        refs,linked=world.store.public_record_closure("Offer",off)
++        check(isolated in refs and inner_ref in linked,"missing linked offer scope")
++        trace.update(mismatch_rejected=True,linked_offer=inner_ref)
+     w.validate_offer(off,store=world.store)
+     def wb(key):return world.store.require_typed_ref(key,frozenset({"Walkback"}))
+     wb0=wb(d.walkback_ref)
+@@ -182,23 +208,42 @@
+         OfferScope=ref("Scope",off["scope"]),OfferAlternative=ref("Alternative",off["payload"]),
+         OfferWalkbackLoss=pubwb["loss_ref"],unrelated=h("unrelated"))
+     key=roots[part]
++    if part=="OfferScope":
++        key=isolated
++        check(key!=roots["Scope"] and key!=ref("Scope",a.n9_record["scope"]),
++              "offer-only root is shared with request or N9")
+     st=newstore(world)
+     trace.update(root=key,decision=d.decision_ref,offer=ref("Offer",off))
+     if when=="before":
+         st.invalidate_dependency_and_descendants(key)
+         try:save(world,st,d,off)
+         except BLOCK as exc:
++            if part=="OfferScope":
++                check(str(exc)=="CANNOT_PERSIST_DECISION_WITH_INVALIDATED_DEPENDENCY:"+key,
++                      "wrong pre-persistence rejection "+str(exc))
+             check(part!="unrelated","spurious denial")
+             check(not list(st.cas_dir.iterdir()) and not list(st.decisions_dir.iterdir()),"CAS/envelope written before rejection")
+             trace["held"]=str(exc)
+             return
+     else:
+         save(world,st,d,off)
+-        check(len(access(st,d))==2,"failed baseline")
++        expected=3 if part=="OfferScope" else 2
++        check(len(access(st,d,child=part=="OfferScope"))==expected,"failed baseline")
++        if part=="OfferScope":
++            graph=st._load_dep_graph()
++            for scope_key in (roots["Scope"],key):
++                check(trace["offer"] in graph.get(scope_key,()),"missing direct scope to offer edge")
++            trace["baseline_readers"]=3
+         hit=st.invalidate_dependency_and_descendants(key)["transitive_invalidated_refs"]
+         trace.update(offer_invalid=trace["offer"] in hit,decision_invalid=d.decision_ref in hit)
+     readers=access(st,d,child=part.startswith("Offer") or part in ("unrelated","Evidence","Alternative"))
+     trace["readers"]=readers
++    if part=="OfferScope":
++        check(when=="after","invalidated scope was persisted")
++        check(not trace["decision_invalid"],"offer-only scope reached decision through another path")
++        reasons=trace.get("blocked",[])
++        check(len(reasons)==3 and all("ANCESTOR_DEPENDENCY_INVALIDATED:" in reason for reason in reasons),
++              "wrong reader rejection "+repr(reasons))
+     if part=="unrelated":
+         check(len(readers)==3,"unrelated denial")
+     else:
