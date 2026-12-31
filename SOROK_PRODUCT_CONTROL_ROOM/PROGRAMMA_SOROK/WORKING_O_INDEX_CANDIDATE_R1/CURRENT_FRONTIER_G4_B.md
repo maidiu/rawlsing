@@ -1,3 +1,17 @@
+# CURRENT FRONTIER — SOROK-G4-B (Independent Adversarial Constitutive Review)
+
+## 2026-12-31 — B07 Review Coverage Accounting for Drive-Synced Carriers (Strict `NOT_REVIEWED` Separation)
+
+- **Observed G4-A Head (`PR #1302`):** `3513a61fb02e0f717b82cf5906001310686a6721` (Round 162).
+- **Review Coverage Across All 7 CIC Dimensions** (`architectural_fidelity`, `implementation_correctness`, `causal_adequacy`, `integration`, `computational_economy`, `historical_inheritance`, `independent_review`):
+  - **WP-6 Frozen Comparator** (`agent/sorok-wp6-frozen-comparator-20261231-r1` @ `e932db219827`, `MODEL_FREEZE` `3db2ccbe...`): **`NOT_REVIEWED`** (0/7 dimensions independently verified at this SHA).
+  - **DUNYĀ II Pass 3.3.1 Hardened** (`agent/sorok-dunya-ii-pass3-3-1-hardened-20261231-r1` @ `1fbc54ec4d9b`): **`NOT_REVIEWED`** (0/7 dimensions independently verified at this SHA).
+  - **NEIGHBOR R4 Phases I–IV & DUNYĀ Ontogeny V1–V4:** **`NOT_REVIEWED`** / `HELD_UNKNOWN` (Drive master plan `1BP-iKtygWF2...` anchored; sealed code/handoff archives not yet uploaded to Drive).
+  - **`CIC-JOIN-01..03`:** **`NOT_REVIEWED`** (`HELD_CRITERION_SPECIFIC_WHOLE_TRAJECTORY`).
+- **Receipt:** `B07_DRIVE_SYNC_REVIEW_COVERAGE_RECEIPT.json`. Prior `B06` adversarial receipts preserved untouched.
+
+---
+
 # SOROK-G4-B — permanent continuation frontier
 
 2026-12-04 UTC | **TERMINAL STANDALONE ASSESSMENT — B69.** B68 predecessor [exact](https://github.com/maidiu/rawlsing/blob/37be239d5a9d3a4b76fe893c54a28b469813ae94/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CURRENT_FRONTIER_G4_B.md) blob b1812bec67fb4f8ce6fa46907be5145b9ee5e1f5; substantive f1596b7d15a74af8b810165c36942970c75fc524, CI 47417575839 SUCCESS there only. B65/B66/B67 selected common receiving confirmed; B68 finite split below.

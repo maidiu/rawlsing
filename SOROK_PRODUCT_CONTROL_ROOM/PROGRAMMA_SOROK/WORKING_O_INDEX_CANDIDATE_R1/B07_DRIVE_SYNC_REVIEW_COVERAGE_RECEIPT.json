@@ -1,0 +1,62 @@
+{
+  "schema": "SOROK_G4_B_ADVERSARIAL_REVIEW_COVERAGE_RECEIPT@1",
+  "receipt_id": "B07_DRIVE_SYNC_20261231_REVIEW_COVERAGE",
+  "recorded_utc": "2026-12-31T20:59:00Z",
+  "predecessor_pr1449_head": "89593cea1cf8",
+  "pr1302_g4_a_head_observed": "3513a61fb02e0f717b82cf5906001310686a6721",
+  "rule": "Never mark a newly landed producer commit REVIEWED_AT_SHA without an independent Reviewer B / G4-B verdict on that exact SHA.",
+  "targets": [
+    {
+      "deliverable": "WP-6 Frozen Runtime Comparator",
+      "branch": "agent/sorok-wp6-frozen-comparator-20261231-r1",
+      "sha": "e932db219827cfdb8c2efdb853a7be3d2cf0c892",
+      "drive_id": "1EnipGSBrgSeM_opATG5NTAbOHEPTVqNo",
+      "drive_sha256": "17dec4ade5719ecc5912d8b200e8b5e11b155e9a52abec428957baef8667990b",
+      "review_status": "NOT_REVIEWED",
+      "dimensions": {
+        "architectural_fidelity": "NOT_REVIEWED",
+        "implementation_correctness": "NOT_REVIEWED",
+        "causal_adequacy": "NOT_REVIEWED",
+        "integration": "NOT_REVIEWED",
+        "computational_economy": "NOT_REVIEWED",
+        "historical_inheritance": "NOT_REVIEWED",
+        "independent_review": "NOT_REVIEWED"
+      }
+    },
+    {
+      "deliverable": "DUNYA II Pass 3.3.1 Hardened",
+      "branch": "agent/sorok-dunya-ii-pass3-3-1-hardened-20261231-r1",
+      "sha": "1fbc54ec4d9bd1ea96dd54a20f8b3c7dd99fa9a3",
+      "drive_id": "1WOK3xK534jU0FVmhavvg8gWKvkTz-aHZ",
+      "drive_sha256": "ae78eb76cd6e2726ef52f40d458cc9b13986869adca7d0f3bbe94e02dd74f88c",
+      "review_status": "NOT_REVIEWED",
+      "dimensions": {
+        "architectural_fidelity": "NOT_REVIEWED",
+        "implementation_correctness": "NOT_REVIEWED",
+        "causal_adequacy": "NOT_REVIEWED",
+        "integration": "NOT_REVIEWED",
+        "computational_economy": "NOT_REVIEWED",
+        "historical_inheritance": "NOT_REVIEWED",
+        "independent_review": "NOT_REVIEWED"
+      }
+    },
+    {
+      "deliverable": "NEIGHBOR R4 Phases I-IV & DUNYA Ontogeny V1-V4",
+      "branch": null,
+      "sha": null,
+      "drive_plan_id": "1BP-iKtygWF2_hSUNkCJXfxwIr9DFJfO234uBRnCq2KI",
+      "review_status": "NOT_REVIEWED",
+      "availability": "HELD_UNKNOWN_PENDING_SEALED_DRIVE_UPLOAD",
+      "dimensions": {
+        "architectural_fidelity": "NOT_REVIEWED",
+        "implementation_correctness": "NOT_REVIEWED",
+        "causal_adequacy": "NOT_REVIEWED",
+        "integration": "NOT_REVIEWED",
+        "computational_economy": "NOT_REVIEWED",
+        "historical_inheritance": "NOT_REVIEWED",
+        "independent_review": "NOT_REVIEWED"
+      }
+    }
+  ],
+  "cic_join_01_03_review_status": "NOT_REVIEWED__HELD_CRITERION_SPECIFIC_WHOLE_TRAJECTORY"
+}
