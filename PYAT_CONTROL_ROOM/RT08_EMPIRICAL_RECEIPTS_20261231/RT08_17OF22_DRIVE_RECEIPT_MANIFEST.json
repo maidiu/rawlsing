@@ -1,0 +1,50 @@
+{
+  "schema": "PYAT_RT08_EMPIRICAL_WAVE_RECEIPT_MANIFEST@1",
+  "date": "2026-12-31",
+  "binary_transport_rule": "Large .sav and whole-wave .zip payloads remain in Google Drive RAWLSING-SHARED per 00_SHARED_WORKFLOW.md; only JSON courts, SHA-256 receipts, and manifests are committed to Git.",
+  "base_pr1532_sha": "8aad06186babdf2598e74c13320a3b30aa81016a",
+  "certified_waves_count": 17,
+  "total_waves_count": 22,
+  "certified_families": {
+    "GSS": "5/5",
+    "Latinobarometro": "3/3",
+    "Asian_Barometer": "3/3",
+    "Afrobarometer": "3/3",
+    "Arab_Barometer_REM05a": "3/5 (SRC05 ArabBar2, SRC06 ArabBar5, SRC07 ArabBar8)"
+  },
+  "drive_verified_anchors": {
+    "SRC05_ArabBar2_zip": {
+      "drive_id": "1GffPd1m6oGDGYNgVtMArIekIm7TCR5Q2",
+      "bytes": 5393025
+    },
+    "SRC05_ArabBar2_court": {
+      "drive_id": "1bazopMrZtVlcOLhm5AHIR3LoIoweZdJK",
+      "bytes": 28881,
+      "sha256": "98922a014844824bd986cdc617935b065ac100a48cb23594a7de749137a2eb37"
+    },
+    "SRC06_ArabBar5_zip": {
+      "drive_id": "1B2hWvFfCE6rh06tf_UjsYHwrEE-2_nG9",
+      "bytes": 4328430
+    },
+    "SRC06_ArabBar5_court": {
+      "drive_id": "1xc7WsFXdnvtjwhCuZ9itVXC85yknl5Uf",
+      "bytes": 34722,
+      "sha256": "60e35c13607c5a85445a1647e7a1aa82563388802305d03bb84188baeb2ad5c6"
+    }
+  },
+  "explicit_holds_conserved": {
+    "remaining_5_of_22_waves": [
+      "SRC04",
+      "SRC36",
+      "SRC33",
+      "SRC34",
+      "SRC35"
+    ],
+    "open_remediations": [
+      "REM-01 (SQLite rebind)",
+      "REM-06 (SHAMAYIM veins)"
+    ],
+    "wp3b_s4_empirical_closure": "HELD_UNTIL_22_OF_22_AND_REM01_REM06_CLOSE",
+    "r14_six_family_status": "CANDIDATE_SUBMITTED_AWAITING_REVIEWER_B_F11_COURT"
+  }
+}

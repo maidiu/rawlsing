@@ -1,0 +1,622 @@
+{
+  "ACCEPTED_PREDECESSOR_AUTHOR_PACKET_SHA256": "f3c01f221c7d7ce267407606fb1b2b1491bab1fea1626b51879aeb0e4cbf0c3a",
+  "ACCEPTED_PREDECESSOR_ID": "COMMISSION_R9_07B_SRC05_ARABBAR2_TRANCHE2_ORD157_312_LAW13_REMEDIATION_R1",
+  "ACCEPTED_PREDECESSOR_ZIP_SHA256": "fd5020cb70647f3ff973bfc33c67a8c9344c240a95816b82187e41d016761a05",
+  "ACCEPTED_R9_07A_T1_AUTHOR_PACKET_SHA256": "8ed2ca6da430a3bc0337474a71ca974bf9c8a8fbef6561b09238b927ccf05173",
+  "ACCEPTED_R9_07A_T1_ZIP_SHA256": "36faccea623cb235f181b381d01f483716a1e8bddddfad72c8bd775a5c84f842",
+  "ADVERSE_FINDINGS_AND_ESCALATIONS": [
+    {
+      "id": "SRC05_T3_AF01_Q1009_EGYPT_2001_UNLABELLED_HOLD_AND_WAVE_WIDE_CLOSED_MENU_HOLDS_C12",
+      "ordinals": [
+        12,
+        235,
+        450
+      ],
+      "severity": "RECONCILED_C12_UNLABELLED_OBSERVED_HELD",
+      "summary": "Across all 156 Tranche-3 columns (ordinals 313..468), q1009 (ordinal 450, end-of-service pension/gratuity, PDF p. 62) is the sole closed-menu column with an unlabelled raw code: 3 cells (0.0235% < 1.0% of 12,782 rows), 100% in 5:Egypt, carry raw code 2001.0 (held lawfully in C12_UNLABELLED_OBSERVED_HELD with 0 fabricated .sav labels; q1009 also skips 875/886 unemployed respondents at q1005=5 despite stem 'if retired or unemployed'). Wave-wide closed-menu unlabelled holds with open_domain=null total three variables: q104 (ord 12, 7 cells at 3501.0 in Jordan = 0.0548%), t52012 (ord 235, 1,034 integer rank 1..7 cells in Tunisia = 8.0895%, Page-1 f16 reconciled), and q1009 (ord 450, 3 cells at 2001.0 in Egypt = 0.0235%).",
+      "variables": [
+        "q104",
+        "t52012",
+        "q1009"
+      ]
+    },
+    {
+      "id": "SRC05_T3_AF02_OPEN_DOMAIN_INCOME_PDF_USD_MISPRINT_AGE_AND_WT_AC5_DISCLOSURE",
+      "ordinals": [
+        441,
+        456,
+        457,
+        458,
+        459,
+        468
+      ],
+      "severity": "DOCUMENTED_OPEN_DOMAIN_AND_AC5_WEIGHT_DISCLOSURE",
+      "summary": "Accounted for all remaining 6 unlabelled-cell columns in Tranche 3 (7 total): q1001 (ord 441, age: 12,732 integer cells 18..89 + 50 special 0/994/998/999; 0 sysmis); q1014 (ord 456, personal monthly income: 7,065 cells 10..7,000,000 across 10 unharmonized local currencies despite PDF p. 63 misprinting '(in 2011 US Dollars)'); v1014 (ord 457, nominal-FX 2011 USD personal income: 7,069 cells 0.0888..3,707,999.63, 4 more positive rows than q1014); q1015 (ord 458, household monthly income: 9,791 cells 20..9,500,000 in 10 local currencies despite PDF p. 64 USD misprint, splitting refusals across 9999997=25 and 9999999=1,676); v1015 (ord 459, nominal-FX 2011 USD household income: 9,792 cells 0.0392..1,672,999.67); and wt (ord 468, continuous weight across all 12,782 rows, 1,004 distinct floats 0.047615 in Algeria .. 16.482675 in Yemen, 0 exact 1.0 rows, per-country weight sums normalized to sample sizes 1,188..1,538, emitting 0 R157 weight_slots under AC5).",
+      "variables": [
+        "q1001",
+        "q1014",
+        "v1014",
+        "q1015",
+        "v1015",
+        "wt"
+      ]
+    },
+    {
+      "id": "SRC05_T3_AF03_Q700_TUNISIA_EGYPT_STEM_MISPRINT_Q701_SUDAN_CONTRADICTION_AND_T907_INVERSION",
+      "ordinals": [
+        329,
+        336,
+        352,
+        356,
+        357,
+        358,
+        362,
+        371,
+        417,
+        435,
+        439,
+        440
+      ],
+      "severity": "DOCUMENTED_INSTRUMENT_VS_SAV_DIVERGENCE",
+      "summary": "On q6101..q6107 vs t6101..t6107 (PDF p. 46), PDF omits the fifth zero-frequency option on pan-wave Q610 (0 cells at AC1 code 5 across 9 non-Tunisia countries) while printing that fifth option on Tunisia T610 (21..681 cells). On q7001..q7006 (PDF p. 48), both PDF and .sav variable labels hardcode 'between Egypt and [Insert]' even though q7001..q7004 were fielded in Egypt+Tunisia (2,415 rows) and q7005 (France) & q7006 (Israel) were fielded 100% in Tunisia (1,196 non-null, 0 in Egypt). On q7011..q7013, PDF p. 48 prints '(Not asked in Sudan)', yet .sav populates all 1,538 Sudan rows (10/10 countries). On Tunisia t907 (ord 417, PDF p. 57), PDF prints 99998=DK and 99999=Declined whereas .sav inverts them (99998=declined n=40, 99999=DK n=10, and 0 cells at PDF-only code 9); t9151/t9152 print '8. Other' in PDF vs .sav code 8=DK; eg816 & t918 truncate all 3 .sav labels identically at 83 chars, and t919 option 2 duplicates t918 option 2 verbatim.",
+      "variables": [
+        "q6101",
+        "t6101",
+        "q7001",
+        "q7005",
+        "q7006",
+        "q7011",
+        "q703",
+        "q7111",
+        "t907",
+        "t9151",
+        "t918",
+        "t919"
+      ]
+    },
+    {
+      "id": "SRC05_T3_AF04_DEMOGRAPHIC_ROUTING_LEAKS_PALESTINE_P712_P713_AND_IRAQ_IR2003_IR2004_ARTIFACTS",
+      "ordinals": [
+        374,
+        375,
+        385,
+        399,
+        446,
+        447,
+        448,
+        451,
+        463,
+        464,
+        466,
+        467
+      ],
+      "severity": "DOCUMENTED_ROUTING_AND_POSTCODING_ARTIFACT",
+      "summary": "Palestine p712/p713 exhibit 7 and 11 within-Palestine sysmis, 4-way compound 7011, and past-tense '7012. did not participate' on prospective p713. Egypt eg805 records 0 at AC1 '3. not applicable' vs Tunisia t904 n=282; eg8131..eg8134 leak 2 rows from eg812=0. Employment items q1006/q1008 leak 95 rows from q1004!=1, q1007 leaks 744 rows (661 DK), and housing item q1011 leaks 200 rows from q1010!=2. q10191 omits Palestine in addition to SA/YE (3,804 sysmis) while q10192 includes SA/YE (1,200 PS sysmis). Iraq sect items ir2003/ir2004 transliterate Kaka'i as '52. khaki', duplicate Sunni (5/50) and Shi'ite (6/51), and record 381 (30.9%) interviewer '999. declined' on visual sect guess ir2004.",
+      "variables": [
+        "p712",
+        "p713",
+        "eg805",
+        "eg8131",
+        "q1006",
+        "q1007",
+        "q1008",
+        "q1011",
+        "q10191",
+        "q10192",
+        "ir2003",
+        "ir2004"
+      ]
+    }
+  ],
+  "C12_DICTIONARY_CONSERVATION": {
+    "appendix_csv_bytes": 1397293,
+    "appendix_csv_sha256": "eb6a52504cb118541cd0be24ede62f2161fc1d68e54ef01c129a81ed1145ae62",
+    "byte_identical_to_r9_07b_r9_07a_and_a18_c12_baseline": true,
+    "codebook_csv_bytes": 1786548,
+    "codebook_csv_sha256": "d8497bf99e4b634682a1b3bcb9dcbbfdd96073a6977c6a4bedc796cb67f6be09",
+    "fabricated_sav_value_labels": 0,
+    "pruned_ac1_zero_incidence_dictionary_codes": 0,
+    "uniform_bundle_bytes": 268281,
+    "uniform_bundle_filename": "SRC05_ArabBar2_59col_uniform_bundle.zip",
+    "uniform_bundle_sha256": "d593a38b17b068291b0a678b09e5cc928a34c482d8ad818bc0fe3910a4c70958"
+  },
+  "CANDIDATE_DELIVERABLE_ARCHIVE": {
+    "archive_bytes": 5393025,
+    "archive_filename": "R9_07C_SRC05_ARABBAR2_WHOLE_WAVE_ORD001_468_RT08_CANDIDATE_R1.zip",
+    "archive_mib": 5.1432,
+    "archive_sha256": "21006542087f5caca0de5b190b53580a8fc3430e03a1c41733bcd2dc332056f2",
+    "drive_view_url": "https://drive.google.com/file/d/1GffPd1m6oGDGYNgVtMArIekIm7TCR5Q2/view?usp=drivesdk",
+    "member_count": 34,
+    "members": {
+      "ArabBar2 appendix.csv": {
+        "bytes": 1397293,
+        "sha256": "eb6a52504cb118541cd0be24ede62f2161fc1d68e54ef01c129a81ed1145ae62"
+      },
+      "ArabBar2 codebook.csv": {
+        "bytes": 1786548,
+        "sha256": "d8497bf99e4b634682a1b3bcb9dcbbfdd96073a6977c6a4bedc796cb67f6be09"
+      },
+      "MANIFEST.sha256": {
+        "bytes": 3474,
+        "sha256": "bbeec49b284c42835ff7aad9c06ddfad9a2d19cc872bfad2781a4f7c927b09d1"
+      },
+      "SRC05_AUTHOR_PACKET_R2_WHOLE_WAVE.json": {
+        "bytes": 9915241,
+        "sha256": "8df9edc78a5bf556c08baefe2750b635907a51dff0ee9a77e30caea86ae6111d"
+      },
+      "SRC05_ArabBar2_59col_uniform_bundle.zip": {
+        "bytes": 268281,
+        "sha256": "d593a38b17b068291b0a678b09e5cc928a34c482d8ad818bc0fe3910a4c70958"
+      },
+      "SRC05_ArabBar2_R12_CHAINED_GUARDED_DELTA.json": {
+        "bytes": 17011040,
+        "sha256": "5db9ce409af99ac891603ca3e0631bb7a02fab4f0f39348ca81ef745eadce15a"
+      },
+      "SRC05_B_GATE5_R4_WHOLE_WAVE_REPORT.json": {
+        "bytes": 2315,
+        "sha256": "bba6d674ebde2351a0c4e4bd8f116ab55bb1c03c798b97e01b2bc49295080376"
+      },
+      "SRC05_B_GATE5_R4_WHOLE_WAVE_UNSCOPED_REPORT.json": {
+        "bytes": 2316,
+        "sha256": "23e2c0c552eafa8262b56aa8fc583a795268a1964da4726c97e95403b7c4d1b2"
+      },
+      "SRC05_CANDIDATE_EFFECTIVE_OD.json": {
+        "bytes": 14839445,
+        "sha256": "6411281ad8c756b5abec3d8685a9430b17c3ee928752465e80d3d5bd42b01b41"
+      },
+      "SRC05_INCUMBENT_LOGICAL_CONFIG.json": {
+        "bytes": 6870016,
+        "sha256": "0650eb53866a3a905bc06bc764722bff4000653463b3a43bd34693b22601f974"
+      },
+      "SRC05_RT08_10COUNTRY_PINS_AND_COLD_REOPEN_LEDGER.json": {
+        "bytes": 34720,
+        "sha256": "dba4ebb597464fd4d1e9fe56e2ce8be1c2b6ee1a5748fae454e85056c4fefe45"
+      },
+      "SRC05_RT08_EFFECTIVE_OD_CONFIG.json": {
+        "bytes": 5620477,
+        "sha256": "6d3b86388b2ff3048e14f3b9a88982d895d7392f084d5a68b0d1ba1b8c42ed2f"
+      },
+      "SRC05_WHOLE_WAVE_FORENSIC_DISCREPANCIES_AND_HOLDS.json": {
+        "bytes": 12304,
+        "sha256": "30e7a305a5682b61cd965cf841ea5c3ecc44b480a37cf8a7babe198ab82d532b"
+      },
+      "SRC05_WHOLE_WAVE_FREEZE_AND_ZERO_ECHO_AUDIT.json": {
+        "bytes": 4696,
+        "sha256": "6038ad083a29ea153ee390a9c6d9d90dae425b011d747e0d7fc7065f1b7e9b29"
+      },
+      "pins/country_01_algeria/pin.json": {
+        "bytes": 1423,
+        "sha256": "dfcc5004d53b9e6d7ccfe37499041d2516ff1a552d53036ada274eb255f11fae"
+      },
+      "pins/country_01_algeria/prepare.receipt.json": {
+        "bytes": 1536,
+        "sha256": "b4890e486e6354ad6f4dc7c15920a7a87e833f7b4f5fea844230b6b41c196cd1"
+      },
+      "pins/country_05_egypt/pin.json": {
+        "bytes": 1423,
+        "sha256": "98cffc3709ad8a816115a542e723b51143aa636618be31b5d3cfff1fdea26310"
+      },
+      "pins/country_05_egypt/prepare.receipt.json": {
+        "bytes": 1534,
+        "sha256": "72395cdced9d433a5d1d95c9ebb57c9e36c87aa372e237ee21ab071da132ba9c"
+      },
+      "pins/country_07_iraq/pin.json": {
+        "bytes": 1423,
+        "sha256": "3caecd21d667236c7c62dc43fee2f366747046676273a93036e3e6e3a6a05c3a"
+      },
+      "pins/country_07_iraq/prepare.receipt.json": {
+        "bytes": 1533,
+        "sha256": "0e8327a871c87cfa167f77b476def66feb82272c0060521b4a272146c1cb9bad"
+      },
+      "pins/country_08_jordan/pin.json": {
+        "bytes": 1423,
+        "sha256": "af085b1cef67052ba6993661292bc462dd81b5110b51347a78656e8f94d11084"
+      },
+      "pins/country_08_jordan/prepare.receipt.json": {
+        "bytes": 1535,
+        "sha256": "1774624b66aeb90808b72c8270d40f786be7fa3d8c11400a6f7a32d25229b5ec"
+      },
+      "pins/country_10_lebanon/pin.json": {
+        "bytes": 1423,
+        "sha256": "5b10f7c183868a55851a4f980e262e59752b8829954a812f98ff0b3e52be6bed"
+      },
+      "pins/country_10_lebanon/prepare.receipt.json": {
+        "bytes": 1537,
+        "sha256": "58473d9c9aa486fcda3458196bc133a9af9298fa134bd3c8ad57270e0d27c922"
+      },
+      "pins/country_15_palestine/pin.json": {
+        "bytes": 1423,
+        "sha256": "14b298173256f4a6a4fae3c6af64ee6583c114c362eec23d5335d22b2f2ebda8"
+      },
+      "pins/country_15_palestine/prepare.receipt.json": {
+        "bytes": 1539,
+        "sha256": "b4436f3d95ec0ba3e66cac16e49f11a1e34a9f37a3324661bc39f96670261672"
+      },
+      "pins/country_17_saudi_arabia/pin.json": {
+        "bytes": 1423,
+        "sha256": "b588b9807c292e87e0f4dee8a9062a245f2070393b24b39659a46ac07f7d2552"
+      },
+      "pins/country_17_saudi_arabia/prepare.receipt.json": {
+        "bytes": 1542,
+        "sha256": "8a1f0c4a45682ba17918679d79cea325c08ab2728c3c56ee4538083e3cef0162"
+      },
+      "pins/country_19_sudan/pin.json": {
+        "bytes": 1423,
+        "sha256": "d9c3c87f62f33d4bd176e38d7276c8d292013937d303e5ff040e1fcafd1f78d1"
+      },
+      "pins/country_19_sudan/prepare.receipt.json": {
+        "bytes": 1535,
+        "sha256": "1999d95ccab3c916df9047aee9c296de9fe391c98eb45da8a731c3e8f8c02f86"
+      },
+      "pins/country_21_tunisia/pin.json": {
+        "bytes": 1423,
+        "sha256": "4baa3820e6b06288126655e95283801e8e1fb9f912ec57f4c484367c804a25d5"
+      },
+      "pins/country_21_tunisia/prepare.receipt.json": {
+        "bytes": 1537,
+        "sha256": "bfb3d423917b03b2c74737a9afe808d8fea333060f9da106c001e530375d3692"
+      },
+      "pins/country_22_yemen/pin.json": {
+        "bytes": 1423,
+        "sha256": "2f6ae9f3755b3c1da5239ff1055c08e0e472222c95efe6725ec28a521cb63ecc"
+      },
+      "pins/country_22_yemen/prepare.receipt.json": {
+        "bytes": 1535,
+        "sha256": "76c20519e59c8fd6b999d0549128ed7f4e3b3992d0e00e2f403078466d71cf9c"
+      }
+    },
+    "pin_json_member_count": 10,
+    "round_trip_bit_exact_parity_verified": true,
+    "round_trip_download_bytes": 5393025,
+    "round_trip_download_sha256": "21006542087f5caca0de5b190b53580a8fc3430e03a1c41733bcd2dc332056f2",
+    "size_cap_bytes": 7864320,
+    "under_size_cap": true
+  },
+  "COMMISSION_ID": "COMMISSION_R9_07C_SRC05_ARABBAR2_TRANCHE3_WHOLE_WAVE_ORD313_468_RT08_CLOSURE_R1",
+  "COMMISSION_SPEC_SHA256": "f291eedc8c287c9aa53068f84547f518d66f0f9d805c894f18b079e37047ae15",
+  "F11_FIREWALL_AND_ZERO_EDIT_CUSTODY": {
+    "b_f11_or_b_track_artifact_reads": 0,
+    "b_gate5_r4_validator_sha256": "c207cfc096d561967202ae11251f7eaf5a3728ebd3952d1919ed9657277741ba",
+    "declarative_only_court_verified": true,
+    "f11_dispositions_folder_queries_or_reads": 0,
+    "machinery_zip_sha256": "bdc5ad260d4dbbba7b7292e0d3088bcda257d4a9ef612f035f63689464f7d0f5",
+    "physical_carriers_in_candidate_zip": 0,
+    "python_engine_or_validator_edits": 0,
+    "rt08_country_preparation_abi_sha256": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+    "rt08_engine_zip_sha256": "94b373b89eb21f8f143266575e4a8b4d940d079640a3363a3e74499e40f7d071"
+  },
+  "GOVERNING_AUTHORITY_ID": "00_CARBON_HQ_MASTER_GROK_FRONT_DOOR_R9.md",
+  "GOVERNING_AUTHORITY_SHA256": "325627d91fc1d877a383d7c9bb08f386db42a26fb9507d11e5bf2ec0c43a2252",
+  "PINNED_INPUT_VERIFICATION": {
+    "a18_baseline_zip": {
+      "bytes": 5118540,
+      "filename": "SRC05_ARABBAR2_A18_BASELINE_FOR_R9_07A.zip",
+      "sha256": "c58ba2654f7c0d841ab04ea14aa189d17bb5ac5b180f97a96053ad3e612098fa"
+    },
+    "accepted_r9_07a_predecessor_zip": {
+      "bytes": 4764479,
+      "filename": "R9_07A_SRC05_ARABBAR2_TRANCHE1_ORD001_156_RT08_CANDIDATE_R1.zip",
+      "sha256": "36faccea623cb235f181b381d01f483716a1e8bddddfad72c8bd775a5c84f842"
+    },
+    "accepted_r9_07b_predecessor_zip": {
+      "bytes": 5058001,
+      "filename": "R9_07B_SRC05_ARABBAR2_TRANCHE2_ORD157_312_RT08_CANDIDATE_R1.zip",
+      "sha256": "fd5020cb70647f3ff973bfc33c67a8c9344c240a95816b82187e41d016761a05"
+    },
+    "b_gate5_r4_py": {
+      "bytes": 24315,
+      "filename": "B_GATE5_CELL_CONSERVATION_AND_ANTI_SAND_VALIDATOR_R4.py",
+      "sha256": "c207cfc096d561967202ae11251f7eaf5a3728ebd3952d1919ed9657277741ba"
+    },
+    "commission_spec": {
+      "bytes": 9162,
+      "filename": "COMMISSION_R9_07C_SRC05_ARABBAR2_T3_CLOSURE.md",
+      "sha256": "f291eedc8c287c9aa53068f84547f518d66f0f9d805c894f18b079e37047ae15"
+    },
+    "front_door_r9": {
+      "bytes": 65153,
+      "filename": "00_CARBON_HQ_MASTER_GROK_FRONT_DOOR_R9.md",
+      "sha256": "325627d91fc1d877a383d7c9bb08f386db42a26fb9507d11e5bf2ec0c43a2252"
+    },
+    "machinery_zip": {
+      "bytes": 2279070,
+      "filename": "PHASE2_TASK_MODE_MACHINERY_AND_R157_BASES_R1.zip",
+      "sha256": "bdc5ad260d4dbbba7b7292e0d3088bcda257d4a9ef612f035f63689464f7d0f5"
+    },
+    "physical_sav": {
+      "bytes": 7192678,
+      "filename": "Arab_Barometer_Wave_2.sav",
+      "sha256": "6529841b97bd56463490d810ad24ceaa4866066d12e4651a7081682d413606a1"
+    },
+    "questionnaire_pdf": {
+      "bytes": 2945704,
+      "filename": "Arab_Bar_W2_Questionnaire_English.pdf",
+      "sha256": "7087ea18ff4ab25377adb83587217cf82f7114719334ae53308063d558a75536"
+    },
+    "rt08_engine_zip": {
+      "bytes": 3181018,
+      "filename": "rawlsing_code_1476_rt08.zip",
+      "sha256": "94b373b89eb21f8f143266575e4a8b4d940d079640a3363a3e74499e40f7d071"
+    },
+    "uniform_bundle_zip": {
+      "bytes": 268281,
+      "filename": "SRC05_ArabBar2_59col_uniform_bundle.zip",
+      "sha256": "d593a38b17b068291b0a678b09e5cc928a34c482d8ad818bc0fe3910a4c70958"
+    }
+  },
+  "SCHEMA": "PYAT_CARBON_HQ_LAW13_WHOLE_WAVE_CLOSURE_RETURN_COURT@R9",
+  "STATUS": "CANDIDATE_SUBMITTED_AWAITING_REVIEWER_B_F11_COURT",
+  "WAVE_AND_CLOSURE_SCOPE": {
+    "first_tranche3_variable": "q6066",
+    "frozen_tranche1_ordinal_range": "1-156 (qid..q403)",
+    "frozen_tranche2_ordinal_range": "157-312 (q404..q6065)",
+    "last_tranche3_variable": "wt",
+    "law13_tranche_cap": 180,
+    "observed_countries_count": 10,
+    "physical_cells": 5981976,
+    "physical_columns": 468,
+    "physical_rows": 12782,
+    "source_id": "SRC05",
+    "survey_code": "ArabBar2",
+    "tranche3_ordinal_range": "313-468",
+    "tranche3_variable_count": 156,
+    "tranche_label": "TRANCHE_3_OF_3_AND_WHOLE_WAVE_CLOSURE",
+    "wave_name": "Arab Barometer Wave 2",
+    "whole_wave_authored_ordinal_range": "1-468",
+    "whole_wave_closure_halted_for_f11_court": true
+  },
+  "WS2_REMEDIATION_AND_BOUNDARY_FREEZE_METRICS": {
+    "a18_baseline_t3_harsh_stripped_o_limits_unique_ratio": "70/156 (44.87%)",
+    "a18_baseline_whole_wave_harsh_stripped_o_limits_unique_ratio": "169/468 (36.11%)",
+    "author_packet_canonical_sha256": "9e729a64c2c4ff611c6abd11b7cd9adeb987561cf1bcb3c24198dd544fa86652",
+    "author_packet_file_sha256": "8df9edc78a5bf556c08baefe2750b635907a51dff0ee9a77e30caea86ae6111d",
+    "author_packet_filename": "SRC05_AUTHOR_PACKET_R2_WHOLE_WAVE.json",
+    "chained_candidate_receipt_id": "ODCRISJ:ArabBar2:RECEIPT:OD:PARTIAL:133e32ee49a5403b3c9ce1eb16943d803a9fa7b445a22c8e2ff9ebf74e179cc7",
+    "frozen_accepted_t1_records": 442,
+    "frozen_accepted_t1_t2_records": 832,
+    "frozen_accepted_t2_records": 390,
+    "frozen_record_byte_diffs_vs_accepted_r9_07b": 0,
+    "frozen_t1_record_byte_diffs_vs_accepted_r9_07a": 0,
+    "g5d_prior_od_regressions_vs_a18_r1": 0,
+    "g5d_prior_od_regressions_vs_accepted_r9_07a": 0,
+    "g5d_prior_od_regressions_vs_accepted_r9_07b": 0,
+    "g5d_prior_od_regressions_vs_prior_r12": 0,
+    "previous_receipt_id": "ODCRISJ:ArabBar2:RECEIPT:OD:PARTIAL:239b7c6ee505e04d7e36b4f7b6be17180e31d6432d4a13435bcedf58faa7dd8e",
+    "r12_chained_delta_base_file_sha256": "1fd5af7bd3e2da4e1d6d332e9c08a18b09e5fe221575b78d86d8489cae0513b7",
+    "r12_chained_delta_change_rows": 4463,
+    "r12_chained_delta_two_pass_idempotent_apply_verified": true,
+    "r9_07c_t3_and_straddling_r6_countermodel_unique_ratio": "81/81 (100.00%)",
+    "r9_07c_t3_harsh_stripped_zero_echo_o_limits_unique_ratio": "156/156 (100.00%)",
+    "r9_07c_t3_min_ultra_hostile_stripped_chars": 143,
+    "r9_07c_t3_ultra_hostile_country_stripped_o_limits_unique_ratio": "156/156 (100.00%)",
+    "r9_07c_whole_wave_harsh_stripped_zero_echo_o_limits_unique_ratio": "468/468 (100.00%)",
+    "r9_07c_whole_wave_min_ultra_hostile_stripped_chars": 143,
+    "r9_07c_whole_wave_r6_countermodel_unique_ratio": "185/185 (100.00%)",
+    "r9_07c_whole_wave_ultra_hostile_country_stripped_o_limits_unique_ratio": "468/468 (100.00%)",
+    "remediated_tranche3_and_straddling_records": 474,
+    "remediated_tranche3_field_records": 312,
+    "remediated_tranche3_only_rule_records": 158,
+    "remediated_unlocked_straddling_rule_keys": [
+      "rule:q216:474204373950",
+      "rule:q60109:5e9c327c52cb"
+    ],
+    "remediated_unlocked_straddling_rule_records": 4,
+    "total_packet_records": 1306,
+    "whole_wave_bare_f16_unspecified_count": 0,
+    "whole_wave_documentation_not_accessed_count": 0,
+    "whole_wave_not_inspected_count": 0
+  },
+  "WS3_WHOLE_WAVE_B_GATE5_R4_AND_RT08_VERIFICATION": {
+    "cell_accounting_whole_wave_1_468": {
+      "authorized_source_defect_unresolved_cells": 0,
+      "compiler_compound_collapse_cells": 0,
+      "compiler_lexical_gap_cells_quarantined": 0,
+      "deferred_unauthored_tranche_cells": 0
+    },
+    "compiler_escalations_count": 0,
+    "extinct_r157_special_buckets": [],
+    "hard_failures_count": 0,
+    "high_impact_empirical_holds_ge_1pct": [
+      {
+        "details": [
+          {
+            "cells": 1034,
+            "code": "<UNLABELLED_C12>",
+            "kind": "C12_UNLABELLED_OBSERVED_HELD"
+          }
+        ],
+        "f16_status": "PRIMARY_PDF_RECONCILED__TUNISIA_Q520_INTEGER_RANKS_1_TO_7_HELD_C12",
+        "held_respondent_cells": 1034,
+        "pct_of_wave_rows": 8.09,
+        "var_name": "t52012"
+      }
+    ],
+    "live_rt_patch_07_decline_to_answer_refusal_rescue": {
+      "tranche3_cells_rescued_to_refusal": 5932,
+      "tranche3_leaves_rescued_to_refusal": 116,
+      "wave_wide_cells_rescued_to_refusal": 21791,
+      "wave_wide_leaves_rescued_to_refusal": 394
+    },
+    "r157_transition_ledger": {
+      "INVALID_UNRESOLVED -> DK": {
+        "cells": 156333,
+        "leaves": 389
+      },
+      "INVALID_UNRESOLVED -> INAPPLICABLE": {
+        "cells": 282,
+        "leaves": 2
+      },
+      "INVALID_UNRESOLVED -> MISSING": {
+        "cells": 5610,
+        "leaves": 390
+      },
+      "INVALID_UNRESOLVED -> REFUSAL": {
+        "cells": 21791,
+        "leaves": 394
+      },
+      "INVALID_UNRESOLVED -> SUBSTANTIVE_RESPONSE": {
+        "cells": 18745,
+        "leaves": 60
+      },
+      "MISSING -> MISSING": {
+        "cells": 0,
+        "leaves": 397
+      },
+      "SUBSTANTIVE_RESPONSE -> SUBSTANTIVE_RESPONSE": {
+        "cells": 2321161,
+        "leaves": 2566
+      }
+    },
+    "scoped_1_468_gate5_verdict": "PASS_PARTIAL_TRANCHE_OD__HALT_C11_UNTIL_WHOLE_WAVE_CLOSURE",
+    "scoped_authored_ordinals": "1-468",
+    "unscoped_whole_wave_gate5_verdict": "PASS_UPSTREAM_OD__PAGE1_HIGH_IMPACT_F16_DISCLOSURE_REQUIRED"
+  },
+  "WS4_RT08_10COUNTRY_PREPARE_AND_COLD_REOPEN_VERIFICATION": {
+    "countries_prepared": "10/10",
+    "disjoint_row_sum": 12782,
+    "distinct_pin_sha256_digests": 10,
+    "distinct_semantic_release_hashes": 10,
+    "fresh_subprocess_cold_reopen_witnesses": [
+      {
+        "country_code": 1,
+        "country_name": "Algeria",
+        "country_rows": 1216,
+        "forged_abi_tamper_refused_pre_parse": true,
+        "release_identity_parity": true,
+        "reopen_receipt_sha256": "7e79e3cb4fefb29279c4a075e62cf21257692ba2d641d11a31e6cda6deb9b55a",
+        "semantic_release_hash": "fd39e859ffc82802a507a40f13f9f8f535392c5fc0a8c38843f10c73dbf322fc",
+        "tampered_pin_sha_refused": true,
+        "witness_rationale": "First country code (1:Algeria, n=1,216) and wave-minimum continuous weight row (wt=0.047615)"
+      },
+      {
+        "country_code": 5,
+        "country_name": "Egypt",
+        "country_rows": 1219,
+        "forged_abi_tamper_refused_pre_parse": true,
+        "release_identity_parity": true,
+        "reopen_receipt_sha256": "7ac1ee14c4e10981c88f17e93c3bdd8eacdb5aa043f0c4284250dfa0b0917ea2",
+        "semantic_release_hash": "b4293c50f9778acaab6e2c38d9fa2b985fad3cc36a6c92e2b8d213c9875683e4",
+        "tampered_pin_sha_refused": true,
+        "witness_rationale": "Tranche-3 sole closed-menu unlabelled hold carrier (5:Egypt, n=1,219; q1009=2001.0 3-cell hold + Egypt-specific eg801..eg817 modules)"
+      },
+      {
+        "country_code": 8,
+        "country_name": "Jordan",
+        "country_rows": 1188,
+        "forged_abi_tamper_refused_pre_parse": true,
+        "release_identity_parity": true,
+        "reopen_receipt_sha256": "4599722e0257df7428d0726b4acf4d045ea4177d5f6cd90e2faac789aaf8e0a0",
+        "semantic_release_hash": "1098ac53fd149306f9bfc775cd782915a9defd3150dacf8552e89abf4a343870",
+        "tampered_pin_sha_refused": true,
+        "witness_rationale": "Tranche-1 closed-menu unlabelled hold carrier (8:Jordan, n=1,188; q104=3501.0 7-cell hold)"
+      },
+      {
+        "country_code": 21,
+        "country_name": "Tunisia",
+        "country_rows": 1196,
+        "forged_abi_tamper_refused_pre_parse": true,
+        "release_identity_parity": true,
+        "reopen_receipt_sha256": "b535957520fc46cca819a6fba9b7c949a6928249354d8d97cf475c20656549a5",
+        "semantic_release_hash": "2d1ecb8ee6b454755e18206d5b17e68bdaf3e2550a7eee7e68bda6f230edc2bf",
+        "tampered_pin_sha_refused": true,
+        "witness_rationale": "Tranche-2 Page-1 f16 high-impact hold carrier (21:Tunisia, n=1,196; t52012 1,034-cell integer rank 1..7 hold + Tranche-3 t901..t919 & q7005/q7006 Tunisia-only modules)"
+      }
+    ],
+    "fresh_subprocess_cold_reopen_witnesses_count": 4,
+    "owner_abi": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+    "partition_variable": "country",
+    "per_country_summary": [
+      {
+        "country_code": 1,
+        "country_name": "Algeria",
+        "country_rows": 1216,
+        "pin_archive_member": "pins/country_01_algeria/pin.json",
+        "pin_sha256": "dfcc5004d53b9e6d7ccfe37499041d2516ff1a552d53036ada274eb255f11fae",
+        "row_ordinal_span": "1..1216",
+        "semantic_release_hash": "fd39e859ffc82802a507a40f13f9f8f535392c5fc0a8c38843f10c73dbf322fc"
+      },
+      {
+        "country_code": 5,
+        "country_name": "Egypt",
+        "country_rows": 1219,
+        "pin_archive_member": "pins/country_05_egypt/pin.json",
+        "pin_sha256": "98cffc3709ad8a816115a542e723b51143aa636618be31b5d3cfff1fdea26310",
+        "row_ordinal_span": "1217..2435",
+        "semantic_release_hash": "b4293c50f9778acaab6e2c38d9fa2b985fad3cc36a6c92e2b8d213c9875683e4"
+      },
+      {
+        "country_code": 7,
+        "country_name": "Iraq",
+        "country_rows": 1234,
+        "pin_archive_member": "pins/country_07_iraq/pin.json",
+        "pin_sha256": "3caecd21d667236c7c62dc43fee2f366747046676273a93036e3e6e3a6a05c3a",
+        "row_ordinal_span": "2436..3669",
+        "semantic_release_hash": "2a169d38aec13595fa6f4edf502fdde3e0cc69bb4071f55547541185ab5c220f"
+      },
+      {
+        "country_code": 8,
+        "country_name": "Jordan",
+        "country_rows": 1188,
+        "pin_archive_member": "pins/country_08_jordan/pin.json",
+        "pin_sha256": "af085b1cef67052ba6993661292bc462dd81b5110b51347a78656e8f94d11084",
+        "row_ordinal_span": "3670..4857",
+        "semantic_release_hash": "1098ac53fd149306f9bfc775cd782915a9defd3150dacf8552e89abf4a343870"
+      },
+      {
+        "country_code": 10,
+        "country_name": "Lebanon",
+        "country_rows": 1387,
+        "pin_archive_member": "pins/country_10_lebanon/pin.json",
+        "pin_sha256": "5b10f7c183868a55851a4f980e262e59752b8829954a812f98ff0b3e52be6bed",
+        "row_ordinal_span": "4858..6244",
+        "semantic_release_hash": "f9c02e215c9dac99d0bda0e568d5afbf67db8fb7d06918f8e4f8f844dc6370ec"
+      },
+      {
+        "country_code": 15,
+        "country_name": "Palestine",
+        "country_rows": 1200,
+        "pin_archive_member": "pins/country_15_palestine/pin.json",
+        "pin_sha256": "14b298173256f4a6a4fae3c6af64ee6583c114c362eec23d5335d22b2f2ebda8",
+        "row_ordinal_span": "6245..7444",
+        "semantic_release_hash": "6bc6257f0537c71e480e98780777567d8b0c66f0b9c22a2af0ff66df8f33f380"
+      },
+      {
+        "country_code": 17,
+        "country_name": "Saudi Arabia",
+        "country_rows": 1404,
+        "pin_archive_member": "pins/country_17_saudi_arabia/pin.json",
+        "pin_sha256": "b588b9807c292e87e0f4dee8a9062a245f2070393b24b39659a46ac07f7d2552",
+        "row_ordinal_span": "7445..8848",
+        "semantic_release_hash": "581512c60afe78375a4e09e5e691fa3b69d68697661758b847ca4173f1fd38c5"
+      },
+      {
+        "country_code": 19,
+        "country_name": "Sudan",
+        "country_rows": 1538,
+        "pin_archive_member": "pins/country_19_sudan/pin.json",
+        "pin_sha256": "d9c3c87f62f33d4bd176e38d7276c8d292013937d303e5ff040e1fcafd1f78d1",
+        "row_ordinal_span": "8849..10386",
+        "semantic_release_hash": "4f0b76a474d10bfe7ed6213bfcec5c8c74ff55ea9950fc2bc6b995b67b474bc2"
+      },
+      {
+        "country_code": 21,
+        "country_name": "Tunisia",
+        "country_rows": 1196,
+        "pin_archive_member": "pins/country_21_tunisia/pin.json",
+        "pin_sha256": "4baa3820e6b06288126655e95283801e8e1fb9f912ec57f4c484367c804a25d5",
+        "row_ordinal_span": "10387..11582",
+        "semantic_release_hash": "2d1ecb8ee6b454755e18206d5b17e68bdaf3e2550a7eee7e68bda6f230edc2bf"
+      },
+      {
+        "country_code": 22,
+        "country_name": "Yemen",
+        "country_rows": 1200,
+        "pin_archive_member": "pins/country_22_yemen/pin.json",
+        "pin_sha256": "2f6ae9f3755b3c1da5239ff1055c08e0e472222c95efe6725ec28a521cb63ecc",
+        "row_ordinal_span": "11583..12782",
+        "semantic_release_hash": "c87889113c8d94d582a450a47ee6c20c91299766a8fbaf669977ecaddd64d541"
+      }
+    ],
+    "scratch_carriers_deleted_post_verification": true
+  }
+}

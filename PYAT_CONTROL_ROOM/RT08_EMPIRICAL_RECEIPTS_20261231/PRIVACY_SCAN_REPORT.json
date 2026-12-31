@@ -1,0 +1,48 @@
+{
+  "binary_attachments": 0,
+  "local_host_paths": 0,
+  "respondent_or_cell_counts": 0,
+  "scanned_files": [
+    {
+      "bytes": 156628,
+      "label": "PR1532/pre553_source_mapping_metadata.py",
+      "sha256": "3c94e1478d09eacf2da42df6dc9235faae7e2f5c7cea4bf3bc73d1675b848d76"
+    },
+    {
+      "bytes": 3921,
+      "label": "PR1532/test_pre553_source_mapping_rt08.py",
+      "sha256": "90ea915b33c85ef57671e2186a889b0ace0bcde43b28de7d23f3490c9e40c521"
+    },
+    {
+      "bytes": 31182,
+      "label": "R14/MINE_LATEST.json",
+      "sha256": "33e99293303da47be2d1b51a3d19d7f1aa41d3fa9ff7e18a8b1bf013ba091f7d"
+    },
+    {
+      "bytes": 3259,
+      "label": "R14/PR1451_R14_SYNC_RECEIPT.md",
+      "sha256": "ed5a4eb37f62d7ca0696d00305ab762408b02db8e3367fabdd0ee4433ceaefad"
+    },
+    {
+      "bytes": 295311,
+      "label": "REV27/CURRENT_PROGRESS.json",
+      "sha256": "07b515437b06c560735c338c184f193e1df43f7697f26bc09fe54c6a597e9868"
+    },
+    {
+      "bytes": 479880,
+      "label": "REV27/CURRENT_PROGRESS.md",
+      "sha256": "4ca61d07583fa27e31e1a3160facdb677307fc672c968a6d194b40bd0e0006bf"
+    },
+    {
+      "bytes": 8458,
+      "label": "REV27/ISSUE1097_22WAVE_334PARTITION_C11_RECEIPT.md",
+      "sha256": "624054f90ae777a8ced3f850da1e66551a70aad6f09605ac855b27c86e285f5d"
+    }
+  ],
+  "scanned_files_count": 7,
+  "schema": "PYAT_GITHUB_PRIVACY_SCAN_REPORT@R14",
+  "status": "PASS_ZERO_LEAKAGE",
+  "triple_hyphen_horizontal_rules": 0,
+  "violation_count": 0,
+  "violations": []
+}

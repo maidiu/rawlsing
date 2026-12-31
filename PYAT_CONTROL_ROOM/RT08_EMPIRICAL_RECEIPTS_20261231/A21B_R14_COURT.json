@@ -1,0 +1,1548 @@
+{
+  "adverse_findings_and_escalations": {
+    "blocking_defect_count": 0,
+    "informational_notes": [
+      {
+        "id": "INFO-A21B-01",
+        "scope": "SRC02, SRC09, SRC10 R13->R14 mining_ledger precondition rebase",
+        "severity": "NON_BLOCKING_INFORMATIONAL",
+        "summary": "The three scratch-wave Stage-A deltas (SRC02, SRC09, SRC10) carried scratch-seeded mining_ledger before-rows (allocated_worker Carbon_A3 / Carbon Worker A20B) rather than the unallocated R13 baseline row. Replaying into R14 rebased solely that single mining_ledger before-row per wave while preserving the exact R13 native_members_json, codebook_members_json, and wave identifiers; zero variables, survey_versions, survey_selection, O, D, or receipt transitions were altered."
+      },
+      {
+        "id": "INFO-A21B-02",
+        "scope": "Principal Cold-Reopen Witness Waiver (2026-12-27) & AC1-AC3 Zero-n Polities",
+        "severity": "NON_BLOCKING_INFORMATIONAL",
+        "summary": "All 63/63 empirical partitions completed RT08 prepare_country with 3/3 fresh-process cold-reopen witnesses (1 per wave, investigation_executed == false, exact prepare == reopen semantic_release_hash parity); the remaining 60 partitions carry PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227. Zero-n polities SRC02 Ethiopia (COUNTRY=29) and SRC10 Cambodia (COUNTRY=12) remain conserved in the 59-column dictionaries."
+      }
+    ]
+  },
+  "assigned_worker_office": "Worker A-1 (Neon on Google Antigravity)",
+  "commission_id": "COMMISSION_A21B_NEON_PHASE2_TERMINAL_63PARTITION_C11_R14_SIX_FAMILY_ESTATE_PACK31_HARMONIZER_AND_RT08_GITHUB_SYNC_R1",
+  "commission_sha256": "fc4d3ed03fa2619dd29ec63165c7327d8badf6faae6df7c663dd118bfe1e44ad",
+  "custody_and_cleanup_attestation": {
+    "ephemeral_sqlite_files_deleted": true,
+    "host_git_repository_clean": true,
+    "resource_guards_honored": "Peak aggregate RSS remained below 6 GiB ceiling and free disk remained above 8 GiB throughout execution.",
+    "zero_live_database_mutations": true,
+    "zero_shared_github_pr_head_mutations": true
+  },
+  "deliverables_roundtrip_verified_pre_court": {
+    "GITHUB_SYNC_RT08_AND_R14_CONTROL_ROOM_R1.zip": {
+      "bytes": 28062,
+      "drive_file_id": "1afB4U9bDQEtg2E-MUpGOyiYXwx_eLEDg",
+      "drive_url": "https://drive.google.com/file/d/1afB4U9bDQEtg2E-MUpGOyiYXwx_eLEDg/view",
+      "filename": "GITHUB_SYNC_RT08_AND_R14_CONTROL_ROOM_R1.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 28062,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "ba77ed35c15c84e4d915f3ea8fe207f88b73ffd51ff4dc630dca9a18b4378707",
+      "sha256": "ba77ed35c15c84e4d915f3ea8fe207f88b73ffd51ff4dc630dca9a18b4378707"
+    },
+    "HARMONIZER_AFRO_ASIAN_PHASE2_PACK31_H3_H4_RULE8_CANDIDATE_R1.zip": {
+      "bytes": 74430,
+      "drive_file_id": "1Xg4IzASvNKSrNLQ0YwGFf_-UN4lqN_TG",
+      "drive_url": "https://drive.google.com/file/d/1Xg4IzASvNKSrNLQ0YwGFf_-UN4lqN_TG/view",
+      "filename": "HARMONIZER_AFRO_ASIAN_PHASE2_PACK31_H3_H4_RULE8_CANDIDATE_R1.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 74430,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "dd71a78127d31540a53ec1b342f3a3d0e53805658f2f8e7ef235ab328a92e606",
+      "sha256": "dd71a78127d31540a53ec1b342f3a3d0e53805658f2f8e7ef235ab328a92e606"
+    },
+    "MINE_COMMON_20261228_R14_SIX_FAMILY_CANDIDATE.zip": {
+      "bytes": 195258552,
+      "drive_file_id": "1Qxd3yH6-dJ5XXqI_3sYski-07mgd6kpX",
+      "drive_url": "https://drive.google.com/file/d/1Qxd3yH6-dJ5XXqI_3sYski-07mgd6kpX/view",
+      "filename": "MINE_COMMON_20261228_R14_SIX_FAMILY_CANDIDATE.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 195258552,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "b8ee83429ee28f428ccbf5b69e251aa9612bde840e13fa4293c0ca90a2bb1c50",
+      "sha256": "b8ee83429ee28f428ccbf5b69e251aa9612bde840e13fa4293c0ca90a2bb1c50"
+    },
+    "SRC02_AFROBAR5_PHYSICAL_NATIVE_34_OF_34_R1.zip": {
+      "bytes": 8813889,
+      "drive_file_id": "1CGA9D1EusvtTrMXdtuSMStqV9vM_AKDa",
+      "drive_url": "https://drive.google.com/file/d/1CGA9D1EusvtTrMXdtuSMStqV9vM_AKDa/view",
+      "filename": "SRC02_AFROBAR5_PHYSICAL_NATIVE_34_OF_34_R1.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 8813889,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "d72caa4b7e3d0411a2c0e578d89827303e6504bef439c63c78a982cd618796e0",
+      "sha256": "d72caa4b7e3d0411a2c0e578d89827303e6504bef439c63c78a982cd618796e0"
+    },
+    "SRC02_R157_C11_LOGICAL_34_OF_34_R1_RT08.zip": {
+      "bytes": 585437864,
+      "drive_file_id": "1-ozEXmCtzhk0ctidwX9AbPxCqq4TMx50",
+      "drive_url": "https://drive.google.com/file/d/1-ozEXmCtzhk0ctidwX9AbPxCqq4TMx50/view",
+      "filename": "SRC02_R157_C11_LOGICAL_34_OF_34_R1_RT08.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 585437864,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "a081a7db9920bc65511777921e1003efbe0aedbd84b85b272d61156cdd6b61a6",
+      "sha256": "a081a7db9920bc65511777921e1003efbe0aedbd84b85b272d61156cdd6b61a6"
+    },
+    "SRC09_ASIANBAR4_PHYSICAL_NATIVE_14_OF_14_R1.zip": {
+      "bytes": 3245149,
+      "drive_file_id": "19gDdwVPIN9GEVBowkyGaIbRDmxr9ibZa",
+      "drive_url": "https://drive.google.com/file/d/19gDdwVPIN9GEVBowkyGaIbRDmxr9ibZa/view",
+      "filename": "SRC09_ASIANBAR4_PHYSICAL_NATIVE_14_OF_14_R1.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 3245149,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "7f445707080798c127415c77e38a95dc8e39bbbc5b9315339ab546664c6faf27",
+      "sha256": "7f445707080798c127415c77e38a95dc8e39bbbc5b9315339ab546664c6faf27"
+    },
+    "SRC09_R157_C11_LOGICAL_14_OF_14_R1_RT08.zip": {
+      "bytes": 227253759,
+      "drive_file_id": "1SVCEFXAuj-vWjfLDxAGN_W8aNEXPhJn1",
+      "drive_url": "https://drive.google.com/file/d/1SVCEFXAuj-vWjfLDxAGN_W8aNEXPhJn1/view",
+      "filename": "SRC09_R157_C11_LOGICAL_14_OF_14_R1_RT08.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 227253759,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "e49c1df36f938fb2131ba0fcd79558fea96521a210134e0188afc5ef301a4712",
+      "sha256": "e49c1df36f938fb2131ba0fcd79558fea96521a210134e0188afc5ef301a4712"
+    },
+    "SRC10_ASIANBAR5_PHYSICAL_NATIVE_15_OF_15_R1.zip": {
+      "bytes": 4568641,
+      "drive_file_id": "1NvS-2Y_57Sje8QasERUKQW5dzLVuN9_v",
+      "drive_url": "https://drive.google.com/file/d/1NvS-2Y_57Sje8QasERUKQW5dzLVuN9_v/view",
+      "filename": "SRC10_ASIANBAR5_PHYSICAL_NATIVE_15_OF_15_R1.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 4568641,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "a722f3cfac88fdfed9f6768ee366c994502db9a686ad04da61d12bb471ad6789",
+      "sha256": "a722f3cfac88fdfed9f6768ee366c994502db9a686ad04da61d12bb471ad6789"
+    },
+    "SRC10_R157_C11_LOGICAL_15_OF_15_R1_RT08.zip": {
+      "bytes": 252029086,
+      "drive_file_id": "1DKYCZ_STpcgN_kZcuG1kYIIbBMXWjepz",
+      "drive_url": "https://drive.google.com/file/d/1DKYCZ_STpcgN_kZcuG1kYIIbBMXWjepz/view",
+      "filename": "SRC10_R157_C11_LOGICAL_15_OF_15_R1_RT08.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 252029086,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "926f260f95459b4e8b601e49cc041ffb1a25a993afc82e9cf7351ad7b1efbf91",
+      "sha256": "926f260f95459b4e8b601e49cc041ffb1a25a993afc82e9cf7351ad7b1efbf91"
+    }
+  },
+  "engine_and_validator_pins": {
+    "b_rule8_r2_sha256": "99328d524e6fd46be09457913e923446159a8994162c8e1834828be7287059c15",
+    "local_rt08_pytest_passed": "25 passed (rt08, rt07, rt05)",
+    "rt08_archive": "rawlsing_code_1476_rt08.zip",
+    "rt08_archive_sha256": "94b373b89eb21f8f143266575e4a8b4d940d079640a3363a3e74499e40f7d071",
+    "rt08_owner_abi": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+    "rt08_pre553_source_mapping_metadata_sha256": "3c94e1478d09eacf2da42df6dc9235faae7e2f5c7cea4bf3bc73d1675b848d76",
+    "rt08_test_sha256": "90ea915b33c85ef57671e2186a889b0ace0bcde43b28de7d23f3490c9e40c521",
+    "rt08_zero_python_edits": true
+  },
+  "f11_firewall_attestation": {
+    "excluded_f11_file_id": "1pdRfohbycQdZg52QFdQTna9Myo22kspN",
+    "excluded_f11_filename": "B_F11_PRE_INSPECTION_EXPECTATIONS_PHASE2_TERMINAL_PACK31_AND_R14_SIX_FAMILY_R1.json",
+    "excluded_folder_id": "1nYLa3pZBJIkIqrMxq1Q4dMepfaVbMGLI",
+    "firewall_status": "STRICTLY_OBSERVED_ZERO_ACCESS",
+    "statement": "Worker A-1 fetched B_TRACK_A20A, B_TRACK_A20C, and B_TRACK_A20B exclusively by explicit Drive file ID and did not open, list, download, or inspect any B_F11 pre-inspection expectations file or the 04_REVIEW_DISPOSITIONS_B directory during Track A21B execution."
+  },
+  "generated_utc": "2026-12-28T09:07:20Z",
+  "schema": "PYAT_TRACK_A21B_SIX_FAMILY_334PARTITION_COURT@R1",
+  "status": "CANDIDATE_SUBMITTED_AWAITING_REVIEWER_B_F11_COURT (NOT_ACCEPTED_AUTHORITY)",
+  "ws1_63partition_physical_and_c11_closure": {
+    "all_prepare_and_reopen_investigation_executed_false": true,
+    "cumulative_phase2_summary": {
+      "a21a_part1_empirical_partitions": 59,
+      "a21b_empirical_partitions": 63,
+      "total_phase2_dictionary_slots": 124,
+      "total_phase2_empirical_partitions": 122,
+      "total_phase2_witnesses_verified": 6,
+      "zero_n_dictionary_conserved_polities": [
+        "SRC02:COUNTRY=29 Ethiopia",
+        "SRC10:COUNTRY=12 Cambodia"
+      ]
+    },
+    "empirical_partitions_closed_in_a21b": 63,
+    "total_rows_conserved_in_a21b": 99205,
+    "waves": {
+      "SRC02": {
+        "all_physical_carriers_mode_0444_and_immutable": true,
+        "all_prepare_investigation_executed_false": true,
+        "authoritative_effective_od_canonical_sha256": "6f5a9d846c6f15169676bdaa3cb3d695881fbf28718605a8de116e173497c9e6",
+        "authorizing_disposition": "B_TRACK_A20C_R1",
+        "authorizing_disposition_sha256": "44c3585e1b2f25b9df896f16ff0cd25e83dd88d5fe1b4da519eb55dfce4b0184",
+        "carrier_file_mode": "0444",
+        "country_count": 34,
+        "dictionary_zero_incidence_note": "34 empirically observed countries; Ethiopia (COUNTRY=29) retained at n=0 per AC1-AC3 dictionary conservation.",
+        "logical_zip": {
+          "bytes": 585437864,
+          "drive_file_id": "1-ozEXmCtzhk0ctidwX9AbPxCqq4TMx50",
+          "filename": "SRC02_R157_C11_LOGICAL_34_OF_34_R1_RT08.zip",
+          "sha256": "a081a7db9920bc65511777921e1003efbe0aedbd84b85b272d61156cdd6b61a6"
+        },
+        "max_single_process_rss_kib": 1505308,
+        "partitions": [
+          {
+            "cold_reopen_status": "WITNESS_FRESH_PROCESS_COLD_REOPEN_VERIFIED",
+            "country_name": "Benin",
+            "country_rows": 1200,
+            "country_slug": "01_1",
+            "headers_gz_bytes": 13520205,
+            "headers_gz_sha256": "466c87f434adebc5374309897079d7cffccfd040900b0b2d9e14486f961ae984",
+            "investigation_executed": false,
+            "physical_sha256": "55d94bb09fc1c9a554b32046b68bb428d486a8f9a6f54a954f7cccb86db73f8f",
+            "pin_json_sha256": "3aee52c5264ef748cfaad0514b8b437518d8ee1b3e9cb8131249e79de42bf6b0",
+            "semantic_release_hash": "abbc219fbfec153c85ef4aaee564aeb174eb6d42bdcfb33bb16e22ee2d29797f"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Botswana",
+            "country_rows": 1200,
+            "country_slug": "02_2",
+            "headers_gz_bytes": 13563916,
+            "headers_gz_sha256": "ca15f644e2e4465dd9d55cea089328c674c964d6a1ee433a2564778d0cb72cbf",
+            "investigation_executed": false,
+            "physical_sha256": "0e04fa403877628dcec7a97e3be387ab2840ee0183c7634dc597a1df3b807705",
+            "pin_json_sha256": "1287d5856727a8bca583f1d69206e0ec899cc97746ddc9bd46be5b65fab0f6d3",
+            "semantic_release_hash": "75f1b8796e01e2dec7e81dec3933e2146c33a7a9f5ed7efff249809ac7fdc42f"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Burkina Faso",
+            "country_rows": 1200,
+            "country_slug": "03_3",
+            "headers_gz_bytes": 13529560,
+            "headers_gz_sha256": "027aa3c1dc561d8ae62ae3d8d54ff6365ad0e35f532b073f504ff13ce88d3b21",
+            "investigation_executed": false,
+            "physical_sha256": "68bbedb6b149952e155777e08ecad3d2509d95f6a2ce8e31253026d725a510a6",
+            "pin_json_sha256": "190bdcff52fbe2a40fa79a4d9e256f3b1c0337e6c0947d8c55870c701b5155c7",
+            "semantic_release_hash": "00a5cbce089b6d94132cf8e206528d4dbf56810b4b73301befe235fbc0fb155e"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Cape Verde",
+            "country_rows": 1208,
+            "country_slug": "04_4",
+            "headers_gz_bytes": 13639397,
+            "headers_gz_sha256": "5482188282b70b6cefcfe849a23b0dcb582f207e87461c44f5c45b6a3b3ffcfe",
+            "investigation_executed": false,
+            "physical_sha256": "27fa866ba117facd877339bcb20e4f1a3785fe3c6ce6c158bb5b690df878e9a4",
+            "pin_json_sha256": "8df34662a258e656b3704174726e02d7fb7498e25a1eb0671609a4c5db9a8007",
+            "semantic_release_hash": "fb8ecada3642feb782b6624f40caffcc7f4024a17e776cdaf789d7c999a0712e"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Ghana",
+            "country_rows": 2400,
+            "country_slug": "05_5",
+            "headers_gz_bytes": 27285356,
+            "headers_gz_sha256": "1bac2572fd4ee02e0b63091e94d50b643423c735523a5862ca7b7710c5a7cbb8",
+            "investigation_executed": false,
+            "physical_sha256": "adffe32d722f69364199d10445525b1ab520194a94e4ae78f0762c7883629a5f",
+            "pin_json_sha256": "43ed480171fa0ae6624b734304dda50fd9aa80fab6cd49852af594cf3e191413",
+            "semantic_release_hash": "6b235ba944cf3ad455e0f771551e5bafd718d7e2015f1b87210a6a1d8bc71bd5"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Kenya",
+            "country_rows": 2399,
+            "country_slug": "06_6",
+            "headers_gz_bytes": 27338108,
+            "headers_gz_sha256": "57545dc6abc82de23f1c7e383faa1b313ab4cb831476fb093aaec3359a833bd8",
+            "investigation_executed": false,
+            "physical_sha256": "25157630c8fc6c4a15706c683dec20305fc7e90ca759d5a7066cc853ccd0c5c0",
+            "pin_json_sha256": "a56142c1db15ab767ec1f380d29d7dd20a6a4029a08582a29048d685c51ddbeb",
+            "semantic_release_hash": "faad68aa473e7e5f777877e3976560bd2b4af0bb05169a40fdd468967f8301ce"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Lesotho",
+            "country_rows": 1197,
+            "country_slug": "07_7",
+            "headers_gz_bytes": 13481682,
+            "headers_gz_sha256": "b7523ef49b2f282c3d95232303d77cc1542e129cadacdc42d3ada92f4db8333e",
+            "investigation_executed": false,
+            "physical_sha256": "c02274fbdb6f21945c9ca841c3d32d1274f11879c2a4d3d478f8ab26df507d22",
+            "pin_json_sha256": "45add135d0a53aa555dbf023731d990d05c3d1e48c93d4a8a04fbeb5653cc272",
+            "semantic_release_hash": "001b77ec735b8ffc19d73df871060c6e47f55413013ba698de4d8f757f827fae"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Liberia",
+            "country_rows": 1199,
+            "country_slug": "08_8",
+            "headers_gz_bytes": 13544563,
+            "headers_gz_sha256": "7bd2f32636bd62ef85e97978c3713f33d4725051325ff9da4ee5cbc0b364961a",
+            "investigation_executed": false,
+            "physical_sha256": "1ccb71301ad110e00d721e5f604ff201f73149cee22235b3c109a7337a97b470",
+            "pin_json_sha256": "4a4e2caa8bf48477547e6f72ec2e1a3555f93477e47e1c47870e8b4a56f21e98",
+            "semantic_release_hash": "26d30ae23d18a96420c2e86a834cf8d9294ed937a1158ea4e8ab2810076fa4e9"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Madagascar",
+            "country_rows": 1200,
+            "country_slug": "09_9",
+            "headers_gz_bytes": 13524552,
+            "headers_gz_sha256": "d67b7eb353064c1826df350f5d0c52423d3b4dcf90c335f9cb01d460f488c3bd",
+            "investigation_executed": false,
+            "physical_sha256": "18e8dd7f4d41d52310186c7b068eac794c523464957fbef3b18fab7c5f3414fe",
+            "pin_json_sha256": "cb70467648b1656727183b8a7ee4a2f7e323bec50b20367dcf20db5b0d25c318",
+            "semantic_release_hash": "8985229adf36abe4857a562cc160c4cbedd77bcac871ac90e655d8f728b8a66b"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Malawi",
+            "country_rows": 2407,
+            "country_slug": "10_10",
+            "headers_gz_bytes": 27420122,
+            "headers_gz_sha256": "675fe4f551110818e291d0a25402e9916264c5ce0248ccbd47f9a08223e7907d",
+            "investigation_executed": false,
+            "physical_sha256": "96e5b1629c1739b86730abdc60374e75ceba54ff71d733230629710bf6dcc905",
+            "pin_json_sha256": "478f100a4a44b311a5a35e139ee651a68af6de82f0dab2b800ce357f0c89aad9",
+            "semantic_release_hash": "42c0cfa26f54ade759d14b42176f900b3908601f63dbc1cf68b049a948825f01"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Mali",
+            "country_rows": 1200,
+            "country_slug": "11_11",
+            "headers_gz_bytes": 13516478,
+            "headers_gz_sha256": "455014d53530331f2a9cadbb9c1a6c1859f2b10d7c1a285b85c2df400d07864c",
+            "investigation_executed": false,
+            "physical_sha256": "2a32dc7d86ecf0f6f292697f38ba815f0869d4fe2ae8bc796c8aff33d9cc29ba",
+            "pin_json_sha256": "c552e52eb134fd10e213f2bc4f2d724efc862f8b37064d0d32e097f5a3f03498",
+            "semantic_release_hash": "656d321c091839601b271d8f253aebb418e785d06805758abe41c3a5f8b0f456"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Mozambique",
+            "country_rows": 2400,
+            "country_slug": "12_12",
+            "headers_gz_bytes": 27343425,
+            "headers_gz_sha256": "040247485b8a8613e6ce638a7c0e68b99227ebd69308ea55f582764a19a0e113",
+            "investigation_executed": false,
+            "physical_sha256": "cabd83f40d4d6880b8fa10e9a4f49e401a381bad48d523d3b21b3ccfdb8d13f1",
+            "pin_json_sha256": "bf04ded3d83d1b8184a7698d4dd0a84365e309f85bc2b0d0efb08c9756cb5f87",
+            "semantic_release_hash": "4d6572336434c9f562e1c46ef5c6db855acbbafaaa48697767d73ea184057292"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Namibia",
+            "country_rows": 1200,
+            "country_slug": "13_13",
+            "headers_gz_bytes": 13561928,
+            "headers_gz_sha256": "cbc20419739e462a275b0283f3dab7135454b309c12ea6ab901c1104837259e5",
+            "investigation_executed": false,
+            "physical_sha256": "18450785a2a2e30e6ef63804cf5c12ece76bce10f48bb3f500751a10ae938c61",
+            "pin_json_sha256": "f3af66ac9ec5b06c04d514278713d459235eca37c413d31ae1b9d856e2951731",
+            "semantic_release_hash": "0e2e17d5d53fd4d5e53c1211ef6cfdc780d0d5d4dfdd156394fef7b2ca1beaae"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Nigeria",
+            "country_rows": 2400,
+            "country_slug": "14_14",
+            "headers_gz_bytes": 27299303,
+            "headers_gz_sha256": "9278441bce6da6f5f71402bf515068a1a291db71f61ea1c871ae3e3636094015",
+            "investigation_executed": false,
+            "physical_sha256": "6c69b1c2b8209f1dddb9d728b335d163bbbc935241dadedf7d2a80aecd2c4f35",
+            "pin_json_sha256": "b9da852a29cb6c431af59179b0ce1baaeb8767f9fde6505222c80aa4618f2ee1",
+            "semantic_release_hash": "d9e43073e96c7b1b759700531591b776fe7354a496a18086a6a5e81152375a87"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Senegal",
+            "country_rows": 1200,
+            "country_slug": "15_15",
+            "headers_gz_bytes": 13547720,
+            "headers_gz_sha256": "561202df693ce28eb14f3f5c768545cbab492b026e538a4cc1b0f0fa6e6213fd",
+            "investigation_executed": false,
+            "physical_sha256": "cd70431a880e936f3521f284c244b82cdfa779cb9617350659e83d0cd93cdc3e",
+            "pin_json_sha256": "b39b5a3d78709607fffa267eab32eaaa798d80cd176a1742863fc1734f21c351",
+            "semantic_release_hash": "73e8d8a2cd497fb8dc9cd7c710bfa917e365ea37b404688a4f222f28f781ce4c"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "South Africa",
+            "country_rows": 2399,
+            "country_slug": "16_16",
+            "headers_gz_bytes": 27284438,
+            "headers_gz_sha256": "408ad02e61a0411d43bd21f0400d2547f7ea5af64852a13f217272dfc9c3dbf0",
+            "investigation_executed": false,
+            "physical_sha256": "dc98e599cb90f2f290aef821847f6ed9375f35fd9ac5182a89a7b8a443ad3585",
+            "pin_json_sha256": "b3f6d08e669bb704b76948e84a7d496151048f58e6d339c3e9c7da43c29a59bc",
+            "semantic_release_hash": "af01f29509ec5646b423547def2776fe76fcb20ecb36309f4eca972e89062021"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Tanzania",
+            "country_rows": 2400,
+            "country_slug": "17_17",
+            "headers_gz_bytes": 27301925,
+            "headers_gz_sha256": "41a311bb26c60fb1e3f90bac5c7cea4cd33b5c6ee392c401b04a0c593139b930",
+            "investigation_executed": false,
+            "physical_sha256": "2c34a61a4963a9aaaa480928cd6e60a86546228886a73cf7ef9feb27e5241ffb",
+            "pin_json_sha256": "c8ace1b7c3f2604f49d9348e0763bdb5672e884661e0221b7b97b0d14ed7418b",
+            "semantic_release_hash": "0bd3d4a581b7e360d55a996385b2037ee894a24029ba20b64333ff23db083141"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Uganda",
+            "country_rows": 2400,
+            "country_slug": "18_18",
+            "headers_gz_bytes": 27340601,
+            "headers_gz_sha256": "e2583c66c97d32549a0238b1c4dd3b16d44162771ff693f4732ae87b30f51f95",
+            "investigation_executed": false,
+            "physical_sha256": "4b1c0e95f67be8b400674b8d0cd8284222cdddee48e82c054d94b96397d69c24",
+            "pin_json_sha256": "a21bd94aac125d0b7825940ab06ecb13f6c46b898e9a3481d27b3ea1c6a6c837",
+            "semantic_release_hash": "5c8ef22ba9ad833ce9589a7d5ca3bae2250aa2e37a50ab96a0486a88582836e3"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Zambia",
+            "country_rows": 1200,
+            "country_slug": "19_19",
+            "headers_gz_bytes": 13565512,
+            "headers_gz_sha256": "2b398129bdd3f1553f171f5c49944df873b7b4af47640ef54d5a444ce4f53270",
+            "investigation_executed": false,
+            "physical_sha256": "2679b3824ce29e5904d864d8e97738011aba625ef1a0d108b1fefb045430d555",
+            "pin_json_sha256": "f701b72fccba521f1ae25f2470057eb8abb1fe59eaa95dd0b16b3f9d807ef43c",
+            "semantic_release_hash": "5f17254c930244ddd473501ff7a3eb2ed7c021a1020906c1aeeb2b7ed9f01a86"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Zimbabwe",
+            "country_rows": 2400,
+            "country_slug": "20_20",
+            "headers_gz_bytes": 27330922,
+            "headers_gz_sha256": "c043a971662754ec0c2b652d4fa8ccfa2e1ad21ba07a177e249fa0bd9bb67d68",
+            "investigation_executed": false,
+            "physical_sha256": "71107254a2ffbd2f53b1f2542db06c9af2235f176fa00954fde05d4cd920f859",
+            "pin_json_sha256": "69b57b73ed11cbdcba8ed89d9ba9c9552d5e9f845f3c29311445c7ab69b17a26",
+            "semantic_release_hash": "7f2f379e876bde25a991d1055eb9a5fecf25fd18cc14e54e7fe407191d96d967"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Mauritius",
+            "country_rows": 1200,
+            "country_slug": "21_21",
+            "headers_gz_bytes": 13517173,
+            "headers_gz_sha256": "c8e74a1a7d5e407096cac75161af9f6e1b84500db9a1dfeedda54dd758056500",
+            "investigation_executed": false,
+            "physical_sha256": "62dc3afbedfa373d412080b58b0ba703210b88e8652fcf389a0ebded34a9a64b",
+            "pin_json_sha256": "852555a9ba096c25da2d629bdee6dbdd09af6f908ab168ae48e3394a22077fce",
+            "semantic_release_hash": "85116d1ac0864574cfc043f6175b6cec93c360ca854d56f89f7b39c4ead952da"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Sierra Leone",
+            "country_rows": 1190,
+            "country_slug": "22_22",
+            "headers_gz_bytes": 13392637,
+            "headers_gz_sha256": "89a0d53cfd0af10ee51585234aae56a9861b0ab32c063efd9b6c3f16de0ad9b4",
+            "investigation_executed": false,
+            "physical_sha256": "836a0084ff0bcfda2a2902b205252c4a790b3f86f0d2248e97daa38ea23fe05e",
+            "pin_json_sha256": "76e3f96fc263b60474accb4ed06d9d69e8913f779fd4a88b73c752d6af61cec6",
+            "semantic_release_hash": "b4d3bda193922c496aac4f1f25286d6e1e994d47b352b986b95c748dedcf16e3"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Niger",
+            "country_rows": 1199,
+            "country_slug": "23_23",
+            "headers_gz_bytes": 13535270,
+            "headers_gz_sha256": "f277d6b112bcfd8bd860ba3dd0b0f13d998ae11aa8db72ae0b225b6d4fba31ac",
+            "investigation_executed": false,
+            "physical_sha256": "c9d09a152a87c428321c93a6ead1f3ad0acf205740aaeb27d98d204092acce09",
+            "pin_json_sha256": "eb6bfe973f1655a76db8d67ea0df7d47bfc81062b6e955142c26fd3876086f02",
+            "semantic_release_hash": "e813ec78f50ce1aa163ca9ebff45419e0e642d2a15c0f172e71b5dd71d1f264e"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Togo",
+            "country_rows": 1200,
+            "country_slug": "24_24",
+            "headers_gz_bytes": 13574286,
+            "headers_gz_sha256": "0efd1bfbe04d1ea87632ef1dc7cfa438e4ae624dbb2489abdb019664f9b22815",
+            "investigation_executed": false,
+            "physical_sha256": "19aac2215cb5e7f83d57d29242be7c0d382f074bae3fe0c7e188188922cdfd56",
+            "pin_json_sha256": "a0fbd4c530f6c8452d82cbabb5a64a88195bc29d2932ab004912078b2b404c51",
+            "semantic_release_hash": "f8a33321a4a8c7e0cc437467f11bfd4d3cb9ced4d29da9fec5c92f9a0970903a"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Burundi",
+            "country_rows": 1200,
+            "country_slug": "25_25",
+            "headers_gz_bytes": 13500041,
+            "headers_gz_sha256": "a530c002b6bee850edcf2c697fac8dc894c92ee1782cded2371b6d0cd41530dc",
+            "investigation_executed": false,
+            "physical_sha256": "c782382ae90876d198d581ccb121c1a573e3be08190a275dd994d5e9954e74d5",
+            "pin_json_sha256": "d86a11c9a9da8190bd93f9978ed82374cf5644fde2bcd78bd1fdaf288fb68e25",
+            "semantic_release_hash": "9880cdb9988fa8039b0480a82388492933ae93d87be8528f5a39853be3943acf"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Cameroon",
+            "country_rows": 1200,
+            "country_slug": "26_26",
+            "headers_gz_bytes": 13571741,
+            "headers_gz_sha256": "3183abd71c903559c8e5e2d9440e1f788ce5187482910431c5e1d1c13600ce8f",
+            "investigation_executed": false,
+            "physical_sha256": "2b280c2aa1abd9441ec829ca1e755fc3095f0db99104a127f950be6f59d60034",
+            "pin_json_sha256": "8ea52747c174f7e1a1eea8f137702388999bb4f581d0e10383a2be04c41fcab9",
+            "semantic_release_hash": "a33fd837dbd9f0d6f364cf7cf14e8af32d141efb55d46ae896c92a4317ed3da9"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Cote d’Ivoire",
+            "country_rows": 1200,
+            "country_slug": "27_27",
+            "headers_gz_bytes": 13525875,
+            "headers_gz_sha256": "99f7a531e115f9f850fc86450bc49dac167f65b4ea2bc13ab22d4ebebb3e3884",
+            "investigation_executed": false,
+            "physical_sha256": "11e578aee89f5fbce08e8a6f19cf964499d18dbe737c91a309eeb1346ed80481",
+            "pin_json_sha256": "ec158dae381a2cc5fc351b7de25ae26d05368c4fa79e862a515f406d55b772d6",
+            "semantic_release_hash": "3577a6a7fa28fa269c4028c4b0c2c86ea2952974df07dab048e688d97b99c05b"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Guinea",
+            "country_rows": 1200,
+            "country_slug": "28_28",
+            "headers_gz_bytes": 13513861,
+            "headers_gz_sha256": "1da1f8356349b42a0ffc7f44a1f214e9fbb4947de8bb98616d4dfd9e039d0efb",
+            "investigation_executed": false,
+            "physical_sha256": "d9b4e8d5e3f3c9b8a54f78a3b947eddac0b45477fdaba61d2afd5f75ea507e1c",
+            "pin_json_sha256": "bec8a3984d2e3de4b8b3b3f19fe0081b55a1296489ce7fbb5b59de5b1fb54a07",
+            "semantic_release_hash": "d29fb923f68a70576197eb68f9cf631f3cbf0af169bbf83e8bcfb2436358e202"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Swaziland",
+            "country_rows": 1200,
+            "country_slug": "29_30",
+            "headers_gz_bytes": 13506964,
+            "headers_gz_sha256": "9896a323f4978f0cca5b51c16f187f04b5b68500386cc100826505b53134ae5e",
+            "investigation_executed": false,
+            "physical_sha256": "12f1e26e2ef4c26b3db142906e2bc6f720b0530422dfb3bf87b41044e7f6c193",
+            "pin_json_sha256": "8dc04e6beb178342b22a8911e81afef04002c315dbe957bd63e4da79a4b65d42",
+            "semantic_release_hash": "1ed3dd810bfb17b8952541f49afb8418c1c0e8b2dca113a5463a629865c5308e"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Algeria",
+            "country_rows": 1204,
+            "country_slug": "30_31",
+            "headers_gz_bytes": 13513275,
+            "headers_gz_sha256": "b94153170b90df745f3416003f51e17e20284044accb30cfcfb10884db5ac3b9",
+            "investigation_executed": false,
+            "physical_sha256": "b13327718353c73541c16f859272fb00d1926a178a3cf848c44e60e09e4943c5",
+            "pin_json_sha256": "a1bc9f097f31f8650670cf2eb46463c447f2581f82e87112e48a9aa7db43a9d3",
+            "semantic_release_hash": "1e4cc878d8f3631ca84a9d8dc81adb18f4837ac6997a954bf343470acc1031c1"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Egypt",
+            "country_rows": 1190,
+            "country_slug": "31_32",
+            "headers_gz_bytes": 13391081,
+            "headers_gz_sha256": "4000b464fb7c141b1a63608ec7c863dec8525037aeca714d39ce3fcf5703905d",
+            "investigation_executed": false,
+            "physical_sha256": "4784ebe74f70a1306ed606bf82cce62b22f26e1cdac63e8affb20adaebdd0a66",
+            "pin_json_sha256": "587526dde940bfd7df7519ec9bd620e4aaabfbd6f180efbe03d6bb58c6bcf55c",
+            "semantic_release_hash": "fbdba2a213a04179fc69f2a36f2b972aa31aa0ea508e492568156f3b8feb4533"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Morocco",
+            "country_rows": 1196,
+            "country_slug": "32_33",
+            "headers_gz_bytes": 13473442,
+            "headers_gz_sha256": "619c9d0f74e909ed85c14c00cf381cb5f9e7faf6121d31db1115a23afce3f498",
+            "investigation_executed": false,
+            "physical_sha256": "8c738f478b486f3a2ff43ee74672b3d04b15286e35a496085affed77b294dbc1",
+            "pin_json_sha256": "5b8f233ee1a52b243f788854233f4561a240780c184e7dfe3244be54f0a9816a",
+            "semantic_release_hash": "7346b0f139fa25a6ebb8ec11c9a3214777b135e111dee9e21c7fbeae2e9a3956"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Sudan",
+            "country_rows": 1199,
+            "country_slug": "33_34",
+            "headers_gz_bytes": 13533615,
+            "headers_gz_sha256": "8c8466d31ad04f63a43ef8295a29c9ab0129852798519e56425b7b04c89173f0",
+            "investigation_executed": false,
+            "physical_sha256": "d33a9a52341ec89b4ecde3aafc82c9e50459559304af2668afaad486610e6590",
+            "pin_json_sha256": "83612554224018f021078abd71e819c10b8d53ffb18a324059a8cf5822d583d8",
+            "semantic_release_hash": "5ada1024d4fcaae9dcb65795891942f5f7e6570d274dfcc0cb1171254712cd64"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Tunisia",
+            "country_rows": 1200,
+            "country_slug": "34_35",
+            "headers_gz_bytes": 13550739,
+            "headers_gz_sha256": "81734a99b8aba9fbdb4e3916a7f299872804a165d61bb02ea4a9062f98a60cf1",
+            "investigation_executed": false,
+            "physical_sha256": "c9a8bf4eca5d0295e2c6b808d2ac54bf7b91e655fca3582aa975e6c6308dad04",
+            "pin_json_sha256": "85fe25351630b1a307c7107a100fd28778b0513cc91fbe77273a53d4a4bac102",
+            "semantic_release_hash": "0040e240cbea2e7548e41b5f757cd94bde8556dbb0b035859ad528c6f94cc7af"
+          }
+        ],
+        "physical_zip": {
+          "bytes": 8813889,
+          "drive_file_id": "1CGA9D1EusvtTrMXdtuSMStqV9vM_AKDa",
+          "filename": "SRC02_AFROBAR5_PHYSICAL_NATIVE_34_OF_34_R1.zip",
+          "sha256": "d72caa4b7e3d0411a2c0e578d89827303e6504bef439c63c78a982cd618796e0"
+        },
+        "principal_cold_reopen_waiver_applied": true,
+        "review_ingest_receipt_id": "ODCRISJ:AfroBar5:RECEIPT:OD:HOLD_EXACT_EVIDENCE_GAP:487f1b72d858db14ec3b218360cc76a6418e157427c0662a6d4b2b635974fed4",
+        "rt08_config_canonical_sha256": "b20976d6ef4bd30e0446cbcba9f3c49a891d15fd0bbe523d5e75aac0c203bc68",
+        "source_id": "SRC02",
+        "survey": "AfroBar5",
+        "total_rows": 51587,
+        "total_sidecar_bytes": 584039713,
+        "verify_full_passed": 34,
+        "witness_cold_reopen": {
+          "country_name": "Benin",
+          "country_rows": 1200,
+          "country_slug": "01_1",
+          "investigation_executed": false,
+          "owner_abi": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+          "prepare_reopen_semantic_parity": true,
+          "semantic_release_hash": "abbc219fbfec153c85ef4aaee564aeb174eb6d42bdcfb33bb16e22ee2d29797f"
+        }
+      },
+      "SRC09": {
+        "all_physical_carriers_mode_0444_and_immutable": true,
+        "all_prepare_investigation_executed_false": true,
+        "authoritative_effective_od_canonical_sha256": "3c6d3f16a41133db4f6dc18dccff575ea2472e075fcd912f6777a39691f7691b",
+        "authorizing_disposition": "B_TRACK_A20B_R1",
+        "authorizing_disposition_sha256": "7b5ad73577384dace0b76c3b58b7bb49301a2a015bdc93071d6b09811381e937",
+        "carrier_file_mode": "0444",
+        "country_count": 14,
+        "dictionary_zero_incidence_note": "All 14 dictionary polities empirically observed (including Cambodia n=1,200 and Myanmar n=1,620).",
+        "logical_zip": {
+          "bytes": 227253759,
+          "drive_file_id": "1SVCEFXAuj-vWjfLDxAGN_W8aNEXPhJn1",
+          "filename": "SRC09_R157_C11_LOGICAL_14_OF_14_R1_RT08.zip",
+          "sha256": "e49c1df36f938fb2131ba0fcd79558fea96521a210134e0188afc5ef301a4712"
+        },
+        "max_single_process_rss_kib": 1606712,
+        "partitions": [
+          {
+            "cold_reopen_status": "WITNESS_FRESH_PROCESS_COLD_REOPEN_VERIFIED",
+            "country_name": "Japan",
+            "country_rows": 1081,
+            "country_slug": "01_1",
+            "headers_gz_bytes": 11776300,
+            "headers_gz_sha256": "d37ea3c9ee726f24d6f256215a35104aa1469e74ce8254b72cfcde7cb0153009",
+            "investigation_executed": false,
+            "physical_sha256": "8cb01b1c73bd5fc253855492c619e3f36ad9bb87f759ce8fe823c441eb230bb4",
+            "pin_json_sha256": "c9675c3f40d58c94db02fa737e34d8df3579c71d49eb46dca86388b13bc5819f",
+            "semantic_release_hash": "0e083e58f3bc2961277e4035780df996a94bfc10d4005651045fd1b6606ba4bc"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Hong Kong",
+            "country_rows": 1217,
+            "country_slug": "02_2",
+            "headers_gz_bytes": 13204059,
+            "headers_gz_sha256": "1c2fcfa7f4ab5a352ce20455697a3ebb2b7a3ccb0a6e1d9857a49311487dc746",
+            "investigation_executed": false,
+            "physical_sha256": "aab400428ab7ae3a6c3f18b8a9ed78c7d40ee8616f78b014c10838a72e7214d1",
+            "pin_json_sha256": "35a2cd432ec6966c8e558ec082da20cda5cab12fa5a1688545df5286b2b16de0",
+            "semantic_release_hash": "3a36c62f29e4bbf00be8e37d8f08d4e3eff8cf71671172942fd768cb8a6be007"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Korea",
+            "country_rows": 1200,
+            "country_slug": "03_3",
+            "headers_gz_bytes": 13070845,
+            "headers_gz_sha256": "e104d33dccb10a5b2e0f1ec2e475a70041aeff521c195ac3e1a4bce05a6c46e7",
+            "investigation_executed": false,
+            "physical_sha256": "01a97413f63eb8ed05094014acd44b490a25c523b6c180e3a344f3399d16883a",
+            "pin_json_sha256": "fdcc8b7e533dfba044e835e8c1431f34765517c07e255a9acfc15b7a6a4cf60f",
+            "semantic_release_hash": "28dc75058da14bc0c4da7cd9bf2c5c711f02c5ef5ac2ad5eabf31ff3edbcee90"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "China",
+            "country_rows": 4068,
+            "country_slug": "04_4",
+            "headers_gz_bytes": 44733171,
+            "headers_gz_sha256": "c186f8ece6e7c52184615e5ffdc1852b212aaf77acdca095c19ff44c065e3163",
+            "investigation_executed": false,
+            "physical_sha256": "bce3d959f8ffc84317f029c26b80f459285ffaa4cd2a4d4f74b7eb94b0c2a1ee",
+            "pin_json_sha256": "a25cdff1b1e6c3702e01df60e07ec20eff410c1e80d7972c5a98a98a7e5bf0cf",
+            "semantic_release_hash": "db3ad55d2201bf83925c0dd289245da59310ec8b1efa06a765f7293589897971"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Mongolia",
+            "country_rows": 1228,
+            "country_slug": "05_5",
+            "headers_gz_bytes": 13407990,
+            "headers_gz_sha256": "d0bc6ce69d1dd9878820fd03ff763f627a47abd5ae882b87947bb94457eeb1f2",
+            "investigation_executed": false,
+            "physical_sha256": "1d2d223879478affe37718345a535985b9893d3a988c0f4a7b77a143e10bec8e",
+            "pin_json_sha256": "36276a3546abd0029be29c8a059a65e92dbe174c015b42c41048de974db88f01",
+            "semantic_release_hash": "d416f2b7a649cee1a4b3ffcb6115e152b1f632c1f988daf8ce4c92dad4fbcfba"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Philippines",
+            "country_rows": 1200,
+            "country_slug": "06_6",
+            "headers_gz_bytes": 13125834,
+            "headers_gz_sha256": "058c9bd8d0c0b654dc6ae63e5351b81777a3d79394646eba72b3c10dfe9342f1",
+            "investigation_executed": false,
+            "physical_sha256": "7d379a66535adfdf84927baf485e48e0c5cefaaab5066028c95ae2b114a278ee",
+            "pin_json_sha256": "d515bab2af11beb230e4091f23fe104a278fc3d4196b0fd04efecb0038de5c84",
+            "semantic_release_hash": "fd79e833e8ba3d0965dbb630781d492ce380d1657232103d078749f9c602d1fc"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Taiwan",
+            "country_rows": 1657,
+            "country_slug": "07_7",
+            "headers_gz_bytes": 18206670,
+            "headers_gz_sha256": "63ce31001ca70e6161662977bc4cc592513381b977cf7fad6cddb746e714bd23",
+            "investigation_executed": false,
+            "physical_sha256": "239df5863c03544e660dcf783c0f55fbb97bd4d34ea71e9c29bfad29e3776139",
+            "pin_json_sha256": "088d179f1798e5b02b6dc958be6b523610fadc8acee8b92db729717b9c2b90c8",
+            "semantic_release_hash": "c804cbd455ab6554282b9c20c48160e193c1eb5334183cf8ba7b51ae1d9a6702"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Thailand",
+            "country_rows": 1200,
+            "country_slug": "08_8",
+            "headers_gz_bytes": 13118516,
+            "headers_gz_sha256": "1d15f901c02fa1572bf3720bc157f175deef9a4ccae771eab0b162d49f4c6ec3",
+            "investigation_executed": false,
+            "physical_sha256": "f6ff6f25ef764da6b3a77918fe983d9c79d1df3fa9d2b33aa7e6a69f666d8f4f",
+            "pin_json_sha256": "4bbf10a676ce20184b9654c847e240a1469c564cc2cf6f03e04517a168342c5b",
+            "semantic_release_hash": "329c8664eb52290b6b9eefbbb4a9f98c08348904066089b67b190914cda99d9d"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Indonesia",
+            "country_rows": 1550,
+            "country_slug": "09_9",
+            "headers_gz_bytes": 16981776,
+            "headers_gz_sha256": "b2b5c13e9b93719c2710948304f8a2682d6c75b3ce10a0871f4b48e9b11bcd88",
+            "investigation_executed": false,
+            "physical_sha256": "14500ed01f7b6045a3a3a4ebc7129c4c524f9f73c84237657efb49627a02cee3",
+            "pin_json_sha256": "ee809f54eaec1a94f2cfb7aa9a7e358cefcb0d50d68d9d3a5e055fb064d41f94",
+            "semantic_release_hash": "8724b04f304f2d555457d964eea56d8a54c490848680100de0e223db520567be"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Singapore",
+            "country_rows": 1039,
+            "country_slug": "10_10",
+            "headers_gz_bytes": 11326789,
+            "headers_gz_sha256": "3ed5465eec2fb54d41ad10df5f4c8f12779acf3ceaefe0c8465d5df081234853",
+            "investigation_executed": false,
+            "physical_sha256": "f4917b6e3d4f42db8c49556bcb403f0e9903a37a1243bff13f2ef10a5c4e5f86",
+            "pin_json_sha256": "8e965f4778fe049881979db0ebf20fe7fb4eb31926a212adc336fd9876302a6c",
+            "semantic_release_hash": "efc4e4bddd5af3ba6d453a70f079bf92fe33d1396ebc4cbfba457013314a2af6"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Vietnam",
+            "country_rows": 1200,
+            "country_slug": "11_11",
+            "headers_gz_bytes": 13093453,
+            "headers_gz_sha256": "c4792206eb1f370bf6e90a699783055fe96bc619f09329ba1287b4ba050e816b",
+            "investigation_executed": false,
+            "physical_sha256": "d592702f168ce857892b148cd46cc6b36ee3c66c5f8c830d4aca0cf423096e3b",
+            "pin_json_sha256": "902e7ee739b47ba458ea0cc28b1f9f961fbfbdefb87ec476070fb3236c15d64f",
+            "semantic_release_hash": "dafc0ec115b337d77094adfc1de2aac1b010d5e64e73cdca281a2c40762162cc"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Cambodia",
+            "country_rows": 1200,
+            "country_slug": "12_12",
+            "headers_gz_bytes": 13075075,
+            "headers_gz_sha256": "a6af6c6cd8b7b3dbb53f6867fd33b05904f7b16cb32a301fc6fb7d7e56ec9ff6",
+            "investigation_executed": false,
+            "physical_sha256": "54383b0d883f7e35f12a3aba3fd91c7dfbc414889b3fc3a61b40eeedff16226c",
+            "pin_json_sha256": "7e5d6541c5c96e6cff7beea73c26e431c26e873abc0c3ab4a52f999ab58eeb1c",
+            "semantic_release_hash": "3750fbfa4df19ede46e80e9e68dff503a892722e78250aa270a5cc02e50021a0"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Malaysia",
+            "country_rows": 1207,
+            "country_slug": "13_13",
+            "headers_gz_bytes": 13172500,
+            "headers_gz_sha256": "62c782569cc08ec8ac5d7845ba0c3b26b188269e43141c363f4093073618982d",
+            "investigation_executed": false,
+            "physical_sha256": "ffbcd3d29e9ca001de73406e2a77856d630992b0e41f1d69a5a4544a7c7d8a10",
+            "pin_json_sha256": "638fca958a309153f548e1a452a0faa091a34165a911311719d8b3171d88bfc6",
+            "semantic_release_hash": "1cdd1a0af59239fb9b4c6f6f0eaf5b6c815e4bc5df4c5eb680ee22c1b51fb926"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Myanmar",
+            "country_rows": 1620,
+            "country_slug": "14_14",
+            "headers_gz_bytes": 17738033,
+            "headers_gz_sha256": "7930ceb9cff413be82c6f4a7d0f32007077ea32706baaef45274764ca49ac9cf",
+            "investigation_executed": false,
+            "physical_sha256": "5aab86c12ebb0060ed5045f76b4818270bbc2096cf133dc3a5e38c409a850bb2",
+            "pin_json_sha256": "9d02ff61f57504c5772ab520d09cefa5eee0e98f89f3177609a888360c193496",
+            "semantic_release_hash": "c87c25ec50f89a4d6afc2988bb463aeae10ee4cc932c5e1c2f903280f59c701e"
+          }
+        ],
+        "physical_zip": {
+          "bytes": 3245149,
+          "drive_file_id": "19gDdwVPIN9GEVBowkyGaIbRDmxr9ibZa",
+          "filename": "SRC09_ASIANBAR4_PHYSICAL_NATIVE_14_OF_14_R1.zip",
+          "sha256": "7f445707080798c127415c77e38a95dc8e39bbbc5b9315339ab546664c6faf27"
+        },
+        "principal_cold_reopen_waiver_applied": true,
+        "review_ingest_receipt_id": "ODCRISJ:AsianBar4:RECEIPT:OD:HOLD_EXACT_EVIDENCE_GAP:029f5f87ed3ab6f931401f745e9b926f2482f979f1fbc2e9d52a5f9e6b3a6c3c",
+        "rt08_config_canonical_sha256": "634253871ea212887c855d9c87d813d54a782c94e2a6e7f19713616cdb7c7d4e",
+        "source_id": "SRC09",
+        "survey": "AsianBar4",
+        "total_rows": 20667,
+        "total_sidecar_bytes": 226031011,
+        "verify_full_passed": 14,
+        "witness_cold_reopen": {
+          "country_name": "Japan",
+          "country_rows": 1081,
+          "country_slug": "01_1",
+          "investigation_executed": false,
+          "owner_abi": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+          "prepare_reopen_semantic_parity": true,
+          "semantic_release_hash": "0e083e58f3bc2961277e4035780df996a94bfc10d4005651045fd1b6606ba4bc"
+        }
+      },
+      "SRC10": {
+        "all_physical_carriers_mode_0444_and_immutable": true,
+        "all_prepare_investigation_executed_false": true,
+        "authoritative_effective_od_canonical_sha256": "f2861db373c1eb2c8381ea8fc80071e03f8a352c473b9f30dccc2f99cd84f09d",
+        "authorizing_disposition": "B_TRACK_A20B_R1",
+        "authorizing_disposition_sha256": "7b5ad73577384dace0b76c3b58b7bb49301a2a015bdc93071d6b09811381e937",
+        "carrier_file_mode": "0444",
+        "country_count": 15,
+        "dictionary_zero_incidence_note": "15 empirically observed countries; Cambodia (COUNTRY=12) retained at n=0 per AC1-AC3 dictionary conservation.",
+        "logical_zip": {
+          "bytes": 252029086,
+          "drive_file_id": "1DKYCZ_STpcgN_kZcuG1kYIIbBMXWjepz",
+          "filename": "SRC10_R157_C11_LOGICAL_15_OF_15_R1_RT08.zip",
+          "sha256": "926f260f95459b4e8b601e49cc041ffb1a25a993afc82e9cf7351ad7b1efbf91"
+        },
+        "max_single_process_rss_kib": 2383588,
+        "partitions": [
+          {
+            "cold_reopen_status": "WITNESS_FRESH_PROCESS_COLD_REOPEN_VERIFIED",
+            "country_name": "Japan",
+            "country_rows": 1045,
+            "country_slug": "01_1",
+            "headers_gz_bytes": 9605672,
+            "headers_gz_sha256": "abd67979786487e2305260e3d61ace6adff5ba4aa5fb7b09bb507a543c308bfa",
+            "investigation_executed": false,
+            "physical_sha256": "0bb680a872215913ea334b3e5d8fe4ce8e3b71049f58b91324a361a25f31ef78",
+            "pin_json_sha256": "758f470281c954693486d7bd58137add0d50096e811f4c201213b0ef4b63ee43",
+            "semantic_release_hash": "7e28146655028bec549cd55eb7c70249e405ff242b2596df97d7328f39dca74e"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Hong Kong",
+            "country_rows": 1200,
+            "country_slug": "02_2",
+            "headers_gz_bytes": 11087153,
+            "headers_gz_sha256": "515e438b47c053d79723a70f1f2a2f117cac72801250cdb254a291f2c7286bc8",
+            "investigation_executed": false,
+            "physical_sha256": "c7cb618f78dcfaef0f1c3066b7a13eb107ff07d186c969e574e3cf34322156ce",
+            "pin_json_sha256": "54f7c26a558a1362ba186eb7cf46c5a62702e0b65ba43480020797829df194eb",
+            "semantic_release_hash": "b219ba8324a09d5cce8c7964d94a4a997e245c4977595386ecf30d73acd66241"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Korea",
+            "country_rows": 1268,
+            "country_slug": "03_3",
+            "headers_gz_bytes": 11738755,
+            "headers_gz_sha256": "c95255d894442eda71a7d1cce2498ef6f05d0fda4186329a67db06cee3b07c1d",
+            "investigation_executed": false,
+            "physical_sha256": "0cc3a796c75b6142969ef221e00297396bb699ef483701ef99d0466caa597abe",
+            "pin_json_sha256": "2beefe4630cdb98c8d10db18bae66dbc977e65a88acf4bc9d88ebb1dacc04823",
+            "semantic_release_hash": "b6c5f38dcf91f11ab93554aff95a3fbe0df6fbe6453a964f61111f741e2ffee5"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "China",
+            "country_rows": 4941,
+            "country_slug": "04_4",
+            "headers_gz_bytes": 46238450,
+            "headers_gz_sha256": "f0b0f357ff9e59051c767f280f6a1361d2effe53186b7de3149fba241fd15211",
+            "investigation_executed": false,
+            "physical_sha256": "52470764871b5d7926d8bd12a100b0dc2db197d0fbb98b8016711d8277c085a0",
+            "pin_json_sha256": "692bffefacf0b9322e4ce87e852adc54448cc78e752e2fe5552b20037eb77353",
+            "semantic_release_hash": "2b8ef77a4d93c1abe0b413b210266a0bfc38cd0a9329a78f143a621a404463be"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Mongolia",
+            "country_rows": 1284,
+            "country_slug": "05_5",
+            "headers_gz_bytes": 11880698,
+            "headers_gz_sha256": "257877942dffb2e078a3214fb2505c848558a9b249890c00d4e5424986720ffc",
+            "investigation_executed": false,
+            "physical_sha256": "8345f586c4c7f62d1d791d70501a4e7eaefcc2fd007876a04f7e3dad9cb66a20",
+            "pin_json_sha256": "9f7c1ebb0ee627ad867ad2077ef7f024c5813f8b142b1846e04c3318252e944f",
+            "semantic_release_hash": "c33a6211c7093bec0aba4ae729b5017e66889b1d59e68d815d380f338bf19d31"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Philippines",
+            "country_rows": 1200,
+            "country_slug": "06_6",
+            "headers_gz_bytes": 11120120,
+            "headers_gz_sha256": "2a6be67084b188a6504ce789c195230e500ccb2eca9288a66a8c04309b52ee69",
+            "investigation_executed": false,
+            "physical_sha256": "fa2bd5df917ddceca8e912d90af3213235a419133a4920488799244759ef09a8",
+            "pin_json_sha256": "7c6b63f6ad2dbcbbb5667919765c6df4b474f874be4fc8c48d2e20ee55fbeba9",
+            "semantic_release_hash": "c4585c367f15071bf4b0982f4883ec809100dd9ed50c6a9f4bc77d1414f98676"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Taiwan",
+            "country_rows": 1259,
+            "country_slug": "07_7",
+            "headers_gz_bytes": 11647730,
+            "headers_gz_sha256": "8cdd35d57b9b5b34cc0331b55376a4f2d32b7ae82f2b463d1b6a471819b7c74f",
+            "investigation_executed": false,
+            "physical_sha256": "1479e6c035241a1f4cfe4083c759fbc75ebb293ab66e005af4729c5cbeb0a65d",
+            "pin_json_sha256": "f4214100089b4569495029425c0c73138a402851fd6a15a1f2a1383890e05dac",
+            "semantic_release_hash": "79f7a3ba53e15e4170dabbffc57ea1dbcabc570a642d74a8c81f12f1beda8fc8"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Thailand",
+            "country_rows": 1200,
+            "country_slug": "08_8",
+            "headers_gz_bytes": 11097162,
+            "headers_gz_sha256": "be69fa212573bd4bc4558d1db154fe558688a6a2f2e480ece0541c731947aa95",
+            "investigation_executed": false,
+            "physical_sha256": "7fac2f49d70ad19f5e5bda6a63d3c2bc74553c5934a4364099071727dd3d4691",
+            "pin_json_sha256": "e1dea6659224721ccbdcb2563c33d60e6a18d79646c937787bf5222013e90d92",
+            "semantic_release_hash": "0683c25bb6c51b58c7a9d95ceec8a59c6883caa7ebe46637dcd943e7b0a8aa9e"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Indonesia",
+            "country_rows": 1540,
+            "country_slug": "09_9",
+            "headers_gz_bytes": 14295569,
+            "headers_gz_sha256": "17533b942dcc0b648115433fc2c22f222d4e70c00ef75576db938afb93a35bca",
+            "investigation_executed": false,
+            "physical_sha256": "55a21f062e8c848440fe10ce0632add8730bcfb4ccaad2409d73116312da35ee",
+            "pin_json_sha256": "9d549ab7de84b890b7141691136cf2cbf8ba12ea23ae45036c1256a6820bbec4",
+            "semantic_release_hash": "71fdcaa624d992725d1459c1f62064e8c2db9b8a3f54b6f842d0faa7caa21f60"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Singapore",
+            "country_rows": 1002,
+            "country_slug": "10_10",
+            "headers_gz_bytes": 9288581,
+            "headers_gz_sha256": "bc10d6a6de2e99ccdb0a4f7bab8287ebb25d03cf98066bbb0693d38c0dd6f595",
+            "investigation_executed": false,
+            "physical_sha256": "7aedbd4a9654928680987ca409a5648276666b55b425d198363d75d51bad0652",
+            "pin_json_sha256": "dcd4c161f52edcce38a3d02b0f0b13a768ac7963545f378f7c3edc63b0cf2fa6",
+            "semantic_release_hash": "90a83a2dcbe8a47d0c988906dd658cb6d678f709e5549432861936a5695c788d"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Vietnam",
+            "country_rows": 1200,
+            "country_slug": "11_11",
+            "headers_gz_bytes": 11117976,
+            "headers_gz_sha256": "c76c33fdff39fc471f3c2bf3b9c0af7adb88a6ec572319ae726934de44978b62",
+            "investigation_executed": false,
+            "physical_sha256": "00acab25bd677f0b0b20ef6b809645737aecf5e6a1b2499cded8f99698d2264b",
+            "pin_json_sha256": "f4e66099e7e11687dfe74f86f337b4b9b2d1b4aafb40237287fa58baf377db67",
+            "semantic_release_hash": "6b04e3fe66722aca335b1b47846a1efed8fd21bbd1755325ab5ee0e16ab83988"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Malaysia",
+            "country_rows": 1237,
+            "country_slug": "12_13",
+            "headers_gz_bytes": 11472525,
+            "headers_gz_sha256": "1b564fe4c27439012725229acc18ae005befecf482a60950f14d8f6f64aec4a9",
+            "investigation_executed": false,
+            "physical_sha256": "f7216db68d4acb0682ea17498530c69c1b66a75b8f525bd876fb149a3e066a05",
+            "pin_json_sha256": "29268aea89b386c46b31cbb2d7c4f7dbe55c1fc22f77c79debc09aa9d4173c97",
+            "semantic_release_hash": "34281aadab9e9dcf41215989733cd26f3a6232cc458828a0e5642fcd22843433"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Myanmar",
+            "country_rows": 1627,
+            "country_slug": "13_14",
+            "headers_gz_bytes": 15133304,
+            "headers_gz_sha256": "70f8c6932c78749ba58c4e62a909cd34edc68698d5e7037bf050347bc9cc1452",
+            "investigation_executed": false,
+            "physical_sha256": "cc44e5594767f8ffd46f5fda3e0b70dd648cc6dcfe33984c7fc0a37aee88a03c",
+            "pin_json_sha256": "5e5f707e535d6c12a0ca9b2bc6ec933220aaa5132b91b79dfd43ac0e6b1ce44c",
+            "semantic_release_hash": "0561037206fc76dbea989b06ad2873ac53f9b484a894f302fe8c5f15747a2944"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "Australia",
+            "country_rows": 1630,
+            "country_slug": "14_15",
+            "headers_gz_bytes": 15037914,
+            "headers_gz_sha256": "e8cf95d9db3105eb322d5410dedd62a4425db02e0f2b984f70b690c491593b4e",
+            "investigation_executed": false,
+            "physical_sha256": "4ef237f8a11f8a3141860756d98dcfae0a4cb1f252b3dc7ddff66310fffb4d89",
+            "pin_json_sha256": "48cdbc9a6dbebada441c31c81e400831c4e46092ae0e894ddfea4dee991ce6e6",
+            "semantic_release_hash": "4335e6b93a6c658f675c6f1cc338b2d56300d0c917706ffc301c5f779628f77a"
+          },
+          {
+            "cold_reopen_status": "PREPARED_AND_PIN_VERIFIED__COLD_REOPEN_WAIVED_BY_PRINCIPAL_20261227",
+            "country_name": "India",
+            "country_rows": 5318,
+            "country_slug": "15_18",
+            "headers_gz_bytes": 49909388,
+            "headers_gz_sha256": "16ae1fa6f15f0b99e85a6966254956cda43a4bca7906402dde6be968e7ef4819",
+            "investigation_executed": false,
+            "physical_sha256": "6d561c4df4e5659adfe39054dde56e88fccd984c962ffdfe6157e6b0af6ba395",
+            "pin_json_sha256": "53723802e2549d8ed4ea98b2c73f8709946143f82516f36ba40bf9770cdcefa6",
+            "semantic_release_hash": "dc9ea7713662e8c649b88276f1f1c2bf8ed6cc32b33fd42bab9406041436fdaa"
+          }
+        ],
+        "physical_zip": {
+          "bytes": 4568641,
+          "drive_file_id": "1NvS-2Y_57Sje8QasERUKQW5dzLVuN9_v",
+          "filename": "SRC10_ASIANBAR5_PHYSICAL_NATIVE_15_OF_15_R1.zip",
+          "sha256": "a722f3cfac88fdfed9f6768ee366c994502db9a686ad04da61d12bb471ad6789"
+        },
+        "principal_cold_reopen_waiver_applied": true,
+        "review_ingest_receipt_id": "ODCRISJ:AsianBar5:RECEIPT:OD:HOLD_EXACT_EVIDENCE_GAP:326ab09d29db7da6e0a44a351f3747a6cf49d7f99c845064757d38470709a912",
+        "rt08_config_canonical_sha256": "418752c868f5bad63215dae76d205b779df41cdb0efd6c93846af9ffff6e7737",
+        "source_id": "SRC10",
+        "survey": "AsianBar5",
+        "total_rows": 26951,
+        "total_sidecar_bytes": 250670997,
+        "verify_full_passed": 15,
+        "witness_cold_reopen": {
+          "country_name": "Japan",
+          "country_rows": 1045,
+          "country_slug": "01_1",
+          "investigation_executed": false,
+          "owner_abi": "2f8a1130d62bb0c0567952a17778b60d9fa6ee1e936166faef1cf232b66aaa05",
+          "prepare_reopen_semantic_parity": true,
+          "semantic_release_hash": "7e28146655028bec549cd55eb7c70249e405ff242b2596df97d7328f39dca74e"
+        }
+      }
+    },
+    "witness_cold_reopens_verified": 3
+  },
+  "ws2_r14_six_family_estate_and_pack31": {
+    "edition_rebinding_report": {
+      "all_22_selected_surveys_stale_audit": {
+        "AfroBar1": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "AfroBar5": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "AfroBar9": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "ArabBar1": {
+          "stale_comparisons": 21,
+          "stale_memberships": 340
+        },
+        "ArabBar2": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "ArabBar5": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "ArabBar8": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "ArabBar9": {
+          "stale_comparisons": 495,
+          "stale_memberships": 681
+        },
+        "AsianBar1": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "AsianBar4": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "AsianBar5": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "GSS1972": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "GSS1973": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "GSS2010": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "GSS2016": {
+          "stale_comparisons": 24,
+          "stale_memberships": 365
+        },
+        "GSS2024": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "Latino1995": {
+          "stale_comparisons": 0,
+          "stale_memberships": 91
+        },
+        "Latino2011": {
+          "stale_comparisons": 0,
+          "stale_memberships": 0
+        },
+        "Latino2024": {
+          "stale_comparisons": 5,
+          "stale_memberships": 510
+        },
+        "WVS1": {
+          "stale_comparisons": 38,
+          "stale_memberships": 104
+        },
+        "WVS4": {
+          "stale_comparisons": 89,
+          "stale_memberships": 414
+        },
+        "WVS7": {
+          "stale_comparisons": 314,
+          "stale_memberships": 3126
+        }
+      },
+      "comparisons_deduplicated": 14,
+      "comparisons_rebound_total": 267,
+      "foreign_key_check_errors": 0,
+      "global_orphan_comparisons": 0,
+      "global_orphan_memberships": 0,
+      "harmonize_validate": true,
+      "memberships_deduplicated": 220,
+      "memberships_rebound_total": 929,
+      "post_rebinding_orphan_audit": {
+        "AfroBar1": {
+          "active_comparisons_on_59col": 23,
+          "active_memberships_on_59col": 106,
+          "stale_comparisons": 0,
+          "stale_memberships": 0,
+          "unmatched_var_ids": 0
+        },
+        "AfroBar9": {
+          "active_comparisons_on_59col": 212,
+          "active_memberships_on_59col": 470,
+          "stale_comparisons": 0,
+          "stale_memberships": 0,
+          "unmatched_var_ids": 0
+        },
+        "AsianBar1": {
+          "active_comparisons_on_59col": 32,
+          "active_memberships_on_59col": 353,
+          "stale_comparisons": 0,
+          "stale_memberships": 0,
+          "unmatched_var_ids": 0
+        }
+      },
+      "r13_pre_rebinding_legacy_counts": {
+        "comparisons_by_survey": {
+          "AfroBar1": 23,
+          "AfroBar9": 235,
+          "AsianBar1": 32
+        },
+        "memberships_by_survey": {
+          "AfroBar1": 106,
+          "AfroBar9": 678,
+          "AsianBar1": 365
+        }
+      },
+      "schema": "PYAT_R14_EDITION_REBINDING_REPORT@1",
+      "target_selected_versions": {
+        "AfroBar1": "AfroBar1@e79af2920a7b45f390de2225b0e1608c33544224f228913b38aa7624b2678eda",
+        "AfroBar9": "AfroBar9@9f858ab8180836b6d7757ffe942441a3107ea0215054bf1c763cafb562dfb902",
+        "AsianBar1": "AsianBar1@d8068ab6bf8e444d7ef6b369c216f279ceb1551680ba305b192b8251c6570b21"
+      }
+    },
+    "effective_od_22wave_parity": {
+      "all_22_exact_parity": true,
+      "post_pack31_reverified": true,
+      "report_sha256": "6ad05fa30f365605523f90e2776e516b35da25539b2a9ee7070159712fb6c038",
+      "waves": [
+        {
+          "effective_od_canonical_sha256": "3fb2e4ae816bbf0a8eb6876fd1e8f7523facb389c1f9d2ee6fc69452165e222c",
+          "exact_parity": true,
+          "fields_count": 181,
+          "source_id": "SRC04",
+          "survey": "ArabBar1"
+        },
+        {
+          "effective_od_canonical_sha256": "74c3218588ee9a1fca19a22cf2f274dd1c56aa3dcd64fea1404fd4b234aea542",
+          "exact_parity": true,
+          "fields_count": 468,
+          "source_id": "SRC05",
+          "survey": "ArabBar2"
+        },
+        {
+          "effective_od_canonical_sha256": "79abfddb30c15393a7d7fc26a7623efd0c4915cf0521cc251428f536d2f8f20e",
+          "exact_parity": true,
+          "fields_count": 359,
+          "source_id": "SRC06",
+          "survey": "ArabBar5"
+        },
+        {
+          "effective_od_canonical_sha256": "2db1a2d78992f0d677d6fd236b3e102070b0b017f269f3fa6aab10a0fa91222a",
+          "exact_parity": true,
+          "fields_count": 690,
+          "source_id": "SRC07",
+          "survey": "ArabBar8"
+        },
+        {
+          "effective_od_canonical_sha256": "eda4f67e807e265a9fb0c938b0993e3bc6ee1017ea47432749d6d3ab0a52a488",
+          "exact_parity": true,
+          "fields_count": 844,
+          "source_id": "SRC36",
+          "survey": "ArabBar9"
+        },
+        {
+          "effective_od_canonical_sha256": "728bdd198511be9a8c1afcce3cea09284433d70160820ed7aacd2952a13105c0",
+          "exact_parity": true,
+          "fields_count": 188,
+          "source_id": "SRC33",
+          "survey": "WVS1"
+        },
+        {
+          "effective_od_canonical_sha256": "238c87453a15d5eff945e6de8a8f811d30379c0c5322911f804132be5aae915d",
+          "exact_parity": true,
+          "fields_count": 418,
+          "source_id": "SRC34",
+          "survey": "WVS4"
+        },
+        {
+          "effective_od_canonical_sha256": "42a8cf82144067400067667c8035adb6e8b7d81cf9f065f4299edaa4f4238816",
+          "exact_parity": true,
+          "fields_count": 613,
+          "source_id": "SRC35",
+          "survey": "WVS7"
+        },
+        {
+          "effective_od_canonical_sha256": "f2745bdc4856e35b680706375e621c46ff95bdbf6997cdeb8d8d34a90d0a3847",
+          "exact_parity": true,
+          "fields_count": 203,
+          "source_id": "SRC24",
+          "survey": "Latino1995"
+        },
+        {
+          "effective_od_canonical_sha256": "4bc7066da1075bdf81ad637d6ecdf0dad30b8b4d84ac8042c2f637f8d3d69cad",
+          "exact_parity": true,
+          "fields_count": 414,
+          "source_id": "SRC25",
+          "survey": "Latino2011"
+        },
+        {
+          "effective_od_canonical_sha256": "967ac89998c1fc3ec73bccb6114f59f844d12ddce5bd72eb82fed03faa90c923",
+          "exact_parity": true,
+          "fields_count": 332,
+          "source_id": "SRC26",
+          "survey": "Latino2024"
+        },
+        {
+          "effective_od_canonical_sha256": "00a6e640a604da9eb32bc7cd430781b5943786d15c045f9d6917fe4067824990",
+          "exact_parity": true,
+          "fields_count": 216,
+          "source_id": "SRC16",
+          "survey": "GSS1972"
+        },
+        {
+          "effective_od_canonical_sha256": "cc0ee392d34a2191403a62e4e08412d935e2323036fce5ded43076c14708fc06",
+          "exact_parity": true,
+          "fields_count": 339,
+          "source_id": "SRC17",
+          "survey": "GSS1973"
+        },
+        {
+          "effective_od_canonical_sha256": "315de8c78f42f3037535b4c46711f2add50769319665e1283ac3571d29b24ece",
+          "exact_parity": true,
+          "fields_count": 922,
+          "source_id": "SRC21",
+          "survey": "GSS2010"
+        },
+        {
+          "effective_od_canonical_sha256": "f8680e8d1392b67e367838a9146692c2ad7a82650ba7d8a9656698ec3831c374",
+          "exact_parity": true,
+          "fields_count": 1018,
+          "source_id": "SRC22",
+          "survey": "GSS2016"
+        },
+        {
+          "effective_od_canonical_sha256": "be64de285b96b650701b0fd9b862bb74377eb427d202609e134211bb215fe560",
+          "exact_parity": true,
+          "fields_count": 980,
+          "source_id": "SRC23",
+          "survey": "GSS2024"
+        },
+        {
+          "effective_od_canonical_sha256": "60fe9dd836e0e9bce7ef21834d012a72af76acc3fd6fe26aecb7f70501c7d686",
+          "exact_parity": true,
+          "fields_count": 144,
+          "source_id": "SRC01",
+          "survey": "AfroBar1"
+        },
+        {
+          "effective_od_canonical_sha256": "6f5a9d846c6f15169676bdaa3cb3d695881fbf28718605a8de116e173497c9e6",
+          "exact_parity": true,
+          "fields_count": 348,
+          "source_id": "SRC02",
+          "survey": "AfroBar5"
+        },
+        {
+          "effective_od_canonical_sha256": "923b497fbc8fdb4a33a4d20bf43cc14da8150ae47a657ea6172310df7bfd7910",
+          "exact_parity": true,
+          "fields_count": 421,
+          "source_id": "SRC03",
+          "survey": "AfroBar9"
+        },
+        {
+          "effective_od_canonical_sha256": "f0885e32946a1776f834816a2317c892a44fc6d52baf286804d2b1e1a55655d5",
+          "exact_parity": true,
+          "fields_count": 217,
+          "source_id": "SRC08",
+          "survey": "AsianBar1"
+        },
+        {
+          "effective_od_canonical_sha256": "3c6d3f16a41133db4f6dc18dccff575ea2472e075fcd912f6777a39691f7691b",
+          "exact_parity": true,
+          "fields_count": 289,
+          "source_id": "SRC09",
+          "survey": "AsianBar4"
+        },
+        {
+          "effective_od_canonical_sha256": "f2861db373c1eb2c8381ea8fc80071e03f8a352c473b9f30dccc2f99cd84f09d",
+          "exact_parity": true,
+          "fields_count": 308,
+          "source_id": "SRC10",
+          "survey": "AsianBar5"
+        }
+      ],
+      "waves_verified": 22
+    },
+    "explicitly_deferred_waves": [
+      "SRC18",
+      "SRC19",
+      "SRC20"
+    ],
+    "force_hygiene_audit": {
+      "b_rule8_r2_post_pack31_db_status": "PASS",
+      "b_rule8_r2_post_pack31_db_violations": 0,
+      "contextual_force_count": 0,
+      "invalid_force_count": 0,
+      "membership_force_distribution": {
+        "derived_context": 115,
+        "direct": 7757,
+        "external_context": 14,
+        "instrument": 37,
+        "position_context": 1298,
+        "possible_bridge": 733,
+        "unreviewed_retrieval_lead": 3524
+      },
+      "node_edge_kind_distribution": {
+        "category_membership": 209,
+        "complementarity": 21,
+        "contrast": 18,
+        "narrower_issue": 121,
+        "related_issue": 192
+      },
+      "phase2_6wave_selected_edition_force_distribution": {
+        "AfroBar1": {
+          "direct": 26,
+          "instrument": 1,
+          "position_context": 6,
+          "possible_bridge": 12,
+          "unreviewed_retrieval_lead": 79
+        },
+        "AfroBar5": {
+          "direct": 23,
+          "instrument": 4,
+          "position_context": 5,
+          "possible_bridge": 5
+        },
+        "AfroBar9": {
+          "direct": 448,
+          "instrument": 2,
+          "position_context": 36,
+          "possible_bridge": 5
+        },
+        "AsianBar1": {
+          "derived_context": 1,
+          "direct": 266,
+          "instrument": 1,
+          "position_context": 75,
+          "possible_bridge": 21
+        },
+        "AsianBar4": {
+          "direct": 21,
+          "instrument": 4,
+          "position_context": 5,
+          "possible_bridge": 5
+        },
+        "AsianBar5": {
+          "derived_context": 1,
+          "direct": 19,
+          "instrument": 4,
+          "position_context": 5,
+          "possible_bridge": 4
+        }
+      },
+      "schema": "PYAT_00A_R2_S3_FORCE_HYGIENE_AUDIT_LEDGER@R14",
+      "sqlite_sha256": "af6089be97ddde1956e26fec013c35b7820a128a22db6d180a4eb030c4a43659",
+      "total_comparisons": 1882,
+      "total_memberships": 13478,
+      "total_node_edges": 561,
+      "total_nodes": 204
+    },
+    "pack31_harmonizer": {
+      "archive": {
+        "bytes": 74430,
+        "drive_file_id": "1Xg4IzASvNKSrNLQ0YwGFf_-UN4lqN_TG",
+        "drive_url": "https://drive.google.com/file/d/1Xg4IzASvNKSrNLQ0YwGFf_-UN4lqN_TG/view",
+        "filename": "HARMONIZER_AFRO_ASIAN_PHASE2_PACK31_H3_H4_RULE8_CANDIDATE_R1.zip",
+        "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+        "round_trip_bytes": 74430,
+        "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+        "round_trip_sha256": "dd71a78127d31540a53ec1b342f3a3d0e53805658f2f8e7ef235ab328a92e606",
+        "sha256": "dd71a78127d31540a53ec1b342f3a3d0e53805658f2f8e7ef235ab328a92e606"
+      },
+      "b_rule8_r2_delta_ledger": {
+        "status": "PASS",
+        "violation_count": 0
+      },
+      "b_rule8_r2_post_pack31_r14_db": {
+        "status": "PASS",
+        "total_comparisons": 1882,
+        "total_memberships": 13478,
+        "violation_count": 0
+      },
+      "delta_sha256": "52e0cf6ddf20219647bce26f2097f6b75cbb59419437137a6a9e37126e12d43e",
+      "ledger_sha256": "65e1864fc768e308914e0f486b7a1ccc1586be2818ea96412685b5cc39c8fe74",
+      "pass1_counts": {
+        "comparisons": 1882,
+        "memberships": 13478,
+        "node_edges": 561,
+        "nodes": 204,
+        "revisions": 275
+      },
+      "pass2_counts": {
+        "comparisons": 1882,
+        "memberships": 13478,
+        "node_edges": 561,
+        "nodes": 204,
+        "revisions": 275
+      },
+      "summary": {
+        "comparisons_added": 64,
+        "comparisons_by_vein": {
+          "VeinA": 17,
+          "VeinB": 16,
+          "VeinC": 23,
+          "VeinD": 8
+        },
+        "memberships_added": 155,
+        "memberships_by_vein": {
+          "VeinA": 37,
+          "VeinB": 40,
+          "VeinC": 33,
+          "VeinD": 45
+        },
+        "memberships_skipped_existing": 23,
+        "node_edges_added": 11,
+        "nodes_added": 3,
+        "revisions_added": 1,
+        "total_changes": 234
+      },
+      "two_pass_idempotent": true
+    },
+    "r14_common_estate_zip": {
+      "bytes": 195258552,
+      "drive_file_id": "1Qxd3yH6-dJ5XXqI_3sYski-07mgd6kpX",
+      "drive_url": "https://drive.google.com/file/d/1Qxd3yH6-dJ5XXqI_3sYski-07mgd6kpX/view",
+      "filename": "MINE_COMMON_20261228_R14_SIX_FAMILY_CANDIDATE.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 195258552,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "b8ee83429ee28f428ccbf5b69e251aa9612bde840e13fa4293c0ca90a2bb1c50",
+      "sha256": "b8ee83429ee28f428ccbf5b69e251aa9612bde840e13fa4293c0ca90a2bb1c50"
+    },
+    "r14_post_pack31_sqlite_sha256": "af6089be97ddde1956e26fec013c35b7820a128a22db6d180a4eb030c4a43659",
+    "r14_pre_pack31_sqlite_sha256": "010e96ad6c191abcdf166feff9606424fe17cb2d6684e6b017d754db9c4d5228",
+    "registered_active_empirical_partitions": 334,
+    "registered_dictionary_country_slots": 336,
+    "registered_non_deferred_waves": 22,
+    "registrar_r6_sha256": "36ec31a5c6ba090b12411e8f95c9e2a76eac78b2833fcadaf98bf313cd886d56"
+  },
+  "ws3_github_sync_and_privacy": {
+    "github_sync_zip": {
+      "bytes": 28062,
+      "drive_file_id": "1afB4U9bDQEtg2E-MUpGOyiYXwx_eLEDg",
+      "drive_url": "https://drive.google.com/file/d/1afB4U9bDQEtg2E-MUpGOyiYXwx_eLEDg/view",
+      "filename": "GITHUB_SYNC_RT08_AND_R14_CONTROL_ROOM_R1.zip",
+      "parent_folder_id": "1Kqern6ZAODVe9t65AtFHxhykqIrwufnB",
+      "round_trip_bytes": 28062,
+      "round_trip_parity": "EXACT_BIT_FOR_BIT_MATCH",
+      "round_trip_sha256": "ba77ed35c15c84e4d915f3ea8fe207f88b73ffd51ff4dc630dca9a18b4378707",
+      "sha256": "ba77ed35c15c84e4d915f3ea8fe207f88b73ffd51ff4dc630dca9a18b4378707"
+    },
+    "live_github_receipts": {
+      "issue1097_comment_url": "https://github.com/maidiu/rawlsing/issues/1097#issuecomment-8145205558",
+      "pr1532_branch": "agent/golddust-rt06-512mib-and-b01-guard-20261227-r1",
+      "pr1532_commit_sha": "8aad06186babdf2598e74c13320a3b30aa81016a",
+      "pr1532_hosted_r61_ci_conclusion": "success",
+      "pr1532_hosted_r61_ci_run_url": "https://github.com/maidiu/rawlsing/actions/runs/52235947706",
+      "pr1532_url": "https://github.com/maidiu/rawlsing/pull/1532",
+      "privacy_scan_status": "PASS_ZERO_LEAKAGE",
+      "r14_mine_latest_branch": "agent/mine-latest-r14-six-family-20261228-r1",
+      "r14_mine_latest_commit_sha": "c870e5bb5d9180a05ee44bd1905fa3854a2a23e8",
+      "r14_mine_latest_compare_url": "https://github.com/maidiu/rawlsing/compare/8c6c3638f9c9...agent/mine-latest-r14-six-family-20261228-r1",
+      "rev27_progress_branch": "agent/pyat-g4-current-progress-rev27-20261228-r1",
+      "rev27_progress_commit_sha": "00b93d428fccbacf3c9e9a1f86cdb0c500490306",
+      "rev27_progress_compare_url": "https://github.com/maidiu/rawlsing/compare/f66d102ff09d...agent/pyat-g4-current-progress-rev27-20261228-r1",
+      "schema": "PYAT_WS3_GITHUB_SYNC_RECEIPT@R14",
+      "shared_pr_heads_untouched": [
+        "#1476 (d9a0b3779ff4)",
+        "#1451 (8c6c3638f9c9)",
+        "#1446 (f66d102ff09d)",
+        "#1527 (eae63b44e04b)"
+      ]
+    },
+    "privacy_scan_report": {
+      "scanned_files_count": 7,
+      "status": "PASS_ZERO_LEAKAGE",
+      "violation_count": 0
+    }
+  }
+}
