@@ -1,5 +1,14 @@
 # CURRENT FRONTIER — SOROK-G4-A / HQ construction receiving
 
+## 2026-12-31 — Dual-Wing Drive-to-GitHub Receiving (WP-6, DUNYĀ II Pass 3.3.1, NEIGHBOR R4 Plan)
+
+- **WP-6 Frozen Comparator (`EXECUTED_AT_SHA`; G4-B `NOT_REVIEWED`):** Received producer branch `agent/sorok-wp6-frozen-comparator-20261231-r1` @ `e932db219827` (Drive `1EnipGSBrgSeM_opATG5NTAbOHEPTVqNo`, `WP6_BUNDLE_17dec4ade571.zip`, SHA-256 `17dec4ade5719ecc...`, `MODEL_FREEZE.json` `3db2ccbe213e9ce0...`). `41/41` frozen comparator files preserved with `0`-byte diff; `S4–S6` pending; `0` respondent rows attached.
+- **DUNYĀ II Pass 3.3.1 Hardened (`EXECUTED_AT_SHA`; G4-B `NOT_REVIEWED`):** Received producer branch `agent/sorok-dunya-ii-pass3-3-1-hardened-20261231-r1` @ `1fbc54ec4d9b` (Drive `1WOK3xK534jU0FVmhavvg8gWKvkTz-aHZ`, SHA-256 `ae78eb76cd6e2726...`, 22 files under `GERMINAL-DIALECTIC/construction/`).
+- **NEIGHBOR R4 & DUNYĀ Ontogeny V1–V4 (`IDENTIFIED` / `HELD_UNKNOWN`; G4-B `NOT_REVIEWED`):** Drive master plan `CANNOT_MISS_NEIGHBOR_R4_FACSEAMILE_GRIT_MASTER_PLAN_20261231.md` (`1BP-iKtygWF2_hSUNkCJXfxwIr9DFJfO234uBRnCq2KI`) recorded; Phase I–IV & Ontogeny code archives remain held pending sealed Drive upload.
+- **CIC Status (`58` obligations / `191` criteria = `114` CO + `77` NEIGHBOR):** Appended refinement round `CIC-CONSTRUCTION-RECEIVING-DRIVE-SYNC-WP6-DUNYA-II-20261231` (ordinal 162); `CIC-JOIN-01..03` remain honestly `HELD_CRITERION_SPECIFIC_WHOLE_TRAJECTORY` pending sealed NEIGHBOR R4 landing and G4-B independent review.
+
+---
+
 ## 2026-12-11 — R3.2 exact documentary execution receipt
 
 R3.2 exact executed documentary receipt: 53ff852812fcda52f4e7cd74a1afc943abeb8cef; both hosted checks and the dedicated revised Node court passed ([job 1](https://github.com/maidiu/rawlsing/actions/runs/48903023018/job/150398647722), [job 2](https://github.com/maidiu/rawlsing/actions/runs/48903015303/job/150398622232)). 35 JSON mutation cases plus actual role-file swap refused (36 scoped cases); 12 false accepts from R3.1 corrected. The initial R3.2 proposed pair incorrectly attached earlier R3.1 check URLs to a later parent commit; explicitly corrected here to actual R3.2 execution. No changes to roadmap, generator, launch prompts or full role bodies in this receipt-only transaction. Native adoption, builder feedback, independent review, package selection and protected receiving remain held.

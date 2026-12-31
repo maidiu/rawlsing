@@ -1,3 +1,9 @@
+## 2026-12-31 — Round 162 (`CIC-CONSTRUCTION-RECEIVING-DRIVE-SYNC-WP6-DUNYA-II-20261231`)
+
+- **Coverage Axes (Strictly Separated):** `191` criteria (`114` CO + `77` NEIGHBOR across `58` obligations). Implementation & Execution advanced for WP-6 (`e932db219827`, `MODEL_FREEZE` `3db2ccbe...`) and DUNYĀ II Pass 3.3.1 (`1fbc54ec4d9b`); Review coverage remains `NOT_REVIEWED` across all 7 dimensions pending SOROK-G4-B (`PR #1449`) independent verdict; `CIC-JOIN-01..03` remain `HELD_CRITERION_SPECIFIC_WHOLE_TRAJECTORY` until sealed NEIGHBOR R4 Phases I–IV + DUNYĀ Ontogeny V1–V4 land in Drive/Git.
+
+---
+
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
 ## 2026-12-09 — CIC162: existing recovery producer, reserve conservation and H196 actual adverse
