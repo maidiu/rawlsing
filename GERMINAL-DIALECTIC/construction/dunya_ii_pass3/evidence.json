@@ -1,0 +1,409 @@
+{
+  "architecture_admission": "CLOSED__SOURCEFREE_PRE_ADMISSION_BUILD",
+  "ast_noun_free_audit": {
+    "checked_host_modules": [
+      "__init__.py",
+      "abduction_p3.py",
+      "audit_p33_seams.py",
+      "controls.py",
+      "courts_p3.py",
+      "encounter_p3.py",
+      "ledger.py",
+      "organism_p3.py",
+      "release.py",
+      "room.py",
+      "runtime.py",
+      "schedules_p3.py",
+      "semantic_p3.py",
+      "substitution.py",
+      "verify.py"
+    ],
+    "checked_kernel_modules": [
+      "__init__.py",
+      "chronicle.py",
+      "germ_p3.py",
+      "participant_p3.py",
+      "ruh_p3.py",
+      "types_p3.py"
+    ],
+    "pure_algebraic_membrane_verified": true,
+    "zero_crusty_forms_monoliths_imported": true,
+    "zero_forbidden_imports": true
+  },
+  "astra_p33_seams_audit": {
+    "blocked": {
+      "cold_reopens": 2,
+      "first_cold": "ac2f8ca799b88a5cb6f0edc47d3fbb9eafb836a8716f507c1191f3690483048d",
+      "journal": "dac7d34c8a3be57717b46c28f71985fedbdbe5638ae9acda8b33366a7a7000a4",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "refs": [
+          1,
+          2
+        ]
+      },
+      "state": "70a9100c1cb2f84bfc2c00cc1f12b7d18f0b19e7ab9f90a7c4dfc089901fa20d",
+      "suffix_ops": 5,
+      "world_peer_drift": false
+    },
+    "contract": {
+      "cold_reopens": 2,
+      "first_cold": "2d004c1177d4b2f3191775406e8b04390c1ead5900824c476721fcc3cef3f9c0",
+      "journal": "71b4c081ce1696e7213c21dca96601139ffd4b5e76614c6db8f58720a28c325b",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "visible": [
+          "cover:self_tip"
+        ]
+      },
+      "state": "ac82edc61f178b64fe069e6fe26576745548ba09a2c6aa0b52c32af213f7f258",
+      "suffix_ops": 4,
+      "world_peer_drift": false
+    },
+    "critical": {
+      "cold_reopens": 2,
+      "first_cold": "829977bff9fec5aa8480ee17501ffc5631278007fdb0496b5a76c1b5fe4761d3",
+      "journal": "37d269d5b62ef4fdab82be28b2bb46da8d0c26424d2b3628cbbda1a388a461b1",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "residual": 344,
+        "tipped": true
+      },
+      "state": "f86f43764066db11ca3de358f5a751ce8dec672ad9054a5b378a9e983fde57a0",
+      "suffix_ops": 49,
+      "world_peer_drift": false
+    },
+    "edges": {
+      "cold_reopens": 2,
+      "first_cold": "0116d66a60808326abbb04d64d127dde61c88be9a60bb4843be51e5f3c3126ab",
+      "journal": "cdd337bfc3b071f9402895179bcca7d5d1106b9f4a0f014170eb8397b889ab91",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "active": true,
+        "ossification": 0.448
+      },
+      "state": "b7f2c8d2102c3d23844977cafbddb246ca47347ab870ad3a5b0ceda0e7001f6d",
+      "suffix_ops": 7,
+      "world_peer_drift": false
+    },
+    "horizon": {
+      "cold_reopens": 2,
+      "first_cold": "d2ab107c0488551834ca8ef14773e51dc31d22ca99ce2282411fca816d98fb7f",
+      "journal": "218804ea712eb828dd90fdb47c6b061d60d665cd375286381fd0223d215302a2",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "discharged": 24,
+        "ossification": 0.544
+      },
+      "state": "3ee66d22e026b234c648336f749c86704f56c48915604c2f8cd98859104681c4",
+      "suffix_ops": 16,
+      "world_peer_drift": false
+    },
+    "masks": {
+      "cold_reopens": 2,
+      "first_cold": "a03cc97fdc87f9a4480f2b16e4293dc225d4f308b7ccf33bb5687043f65d8882",
+      "journal": "f36d460530fae1735a737a6cca5d07337f58b70573b95641bac74e7671fc6de6",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "load": 22,
+        "wear": 0.093
+      },
+      "state": "2825cabd108252990d3fd7424f807bd2b2733419e71084b1a61000dc2f91b641",
+      "suffix_ops": 6,
+      "world_peer_drift": false
+    },
+    "proposed_mask": {
+      "cold_reopens": 2,
+      "first_cold": "0a2b61c7621c94b004aead81aa8fea2f78fe9e2c2f8706e60b30a456002d997a",
+      "journal": "c28725f788066d81afdf5b5446e87c2e705243cd27f08029dd06223c71d46459",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "masked": true,
+        "refused_tamper": true
+      },
+      "state": "0dee30672c452dbf9c3daba2e8b301d9f2587c97eb9fac2753fae08b06099c0b",
+      "suffix_ops": 6,
+      "world_peer_drift": false
+    },
+    "resolutions": {
+      "cold_reopens": 2,
+      "first_cold": "f6b3cb7dad81ec74103da566d7f59735806ee450170548af59b80047caeb3e80",
+      "journal": "a4a727bcebd1ed9527954b0766c0ee78fe9c4f745e29d5e1fc8f9ecd44be3e6d",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "horizon": 25,
+        "warrant": "ABSOLUTE_HORIZON_SYNTHESIS_WARRANT"
+      },
+      "state": "9999839c66d6f771ea589befd3698b67ac75283771bfbdf96e9bcce72fa056ad",
+      "suffix_ops": 6,
+      "world_peer_drift": false
+    },
+    "tipped_choice": {
+      "cold_reopens": 2,
+      "first_cold": "b3078af61403feaae82fdeb8ab9d5d275b34deb11bb6dc8eb28276a5fe828af8",
+      "journal": "48d5c1bb2e1e03f11d1354be4b71900b7640173057539ebc1b60ca5c369722b8",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "refused_tamper": true,
+        "regime": "SHI_CRITICAL_BAND_TIPPING"
+      },
+      "state": "aadac8030de7bc0034ea45b5abfca5af078e5a725f84dc79db53d3edca288687",
+      "suffix_ops": 47,
+      "world_peer_drift": false
+    },
+    "visible": {
+      "cold_reopens": 2,
+      "first_cold": "350e7e2786eed64b398f21a48e32a849a103cae89c7ccd53f92335a82d30a6ec",
+      "journal": "97482b860ffc44ffca7367485b2cf6fd1ded57d6995192ce571096fdab4225a2",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "accessible": 3
+      },
+      "state": "976abc92b085fc0c0b77304781fe7d7ade3c1440398b168c22fa4bbbd95f616a",
+      "suffix_ops": 6,
+      "world_peer_drift": false
+    },
+    "work": {
+      "cold_reopens": 2,
+      "first_cold": "d8561faf1ddd7957436b7a5fa2dcf8b57a729c52940e1f27692fde844278ed5f",
+      "journal": "3ed8ad6e15cdbca76fec13c9db0df58b671f538fefdcdc07f32e503a04d09fc6",
+      "prefix": "79015c770b613e5cd242d856047fc2b7410584ae4f9de2ebabf3facfee9498b5",
+      "result": {
+        "fluency": 2,
+        "scaffolds": 3
+      },
+      "state": "fa2bac977dcb7d61b4241c30e16fe03e7472d398174a4cfdbae8243eb89d1db5",
+      "suffix_ops": 13,
+      "world_peer_drift": false
+    }
+  },
+  "auth": "DUNYA_II_PASS3_V1",
+  "benchmarks_bm1_to_bm5": {
+    "BM1_prophetic_decreation": {
+      "clock": 3,
+      "decompression_fired": true,
+      "event_ref": "evt_ccb35f1c5a6bcde7e4bf",
+      "matured": [],
+      "origin_reassessed": true,
+      "receipt": "evt_ccb35f1c5a6bcde7e4bf",
+      "tip_vitality_flag": true
+    },
+    "BM2_wartime_fusion_and_symmetry": {
+      "chronic_decay_bounded": true,
+      "clock": 3,
+      "event_ref": "evt_8e1a90423b0e860945b1",
+      "home_intact": true,
+      "matured": [],
+      "onset_home_fused": true,
+      "partner_kappa_ab": 0.85,
+      "peacetime_decompression": true,
+      "receipt": "evt_8e1a90423b0e860945b1",
+      "weaponization_inverted_to_home": true
+    },
+    "BM3_cookout_polyphony_and_85pct_mundane": {
+      "clash_warranted_packet": true,
+      "clock": 3,
+      "distinct_voices": 3,
+      "event_ref": "evt_c0238c5eb5fced9e4056",
+      "forced_convergence": false,
+      "matured": [],
+      "mundane_beat_share": 0.9474,
+      "pain_dropped": true,
+      "receipt": "evt_c0238c5eb5fced9e4056"
+    },
+    "BM4_five_branch_post_differentiation": true,
+    "BM5_sourcefree_mock_unified_abduction": {
+      "ledger": {
+        "actor_ids": [
+          "synth_poly_01",
+          "synth_poly_02",
+          "synth_poly_03"
+        ],
+        "valid": true
+      },
+      "three_respondents_firewall": "UNTOUCHED_OBSERVED_RAW_SAMPLE_MODALITY_ONLY",
+      "zero_survey_key_leaks": true
+    }
+  },
+  "bucket2_fixes": {
+    "INV_B2A_zero_prefix_rivalry": true,
+    "INV_B2B_tiered_salience": true,
+    "INV_B2C_zero_tray_length_leak": true,
+    "INV_B2D_sleep_vs_anesthetic": true,
+    "INV_B2E_selection_replay_and_afterlife": true,
+    "INV_B2F_multi_actor_encounter_and_sparse_semantic": true
+  },
+  "gauntlet_30_figures": {
+    "all_passed": true,
+    "ledger": {
+      "T01": "PASS",
+      "T02A": "PASS",
+      "T02B": "PASS",
+      "T03A": "PASS",
+      "T03B": "PASS",
+      "T04A": "PASS",
+      "T04B": "PASS",
+      "T05A": "PASS",
+      "T05B": "PASS",
+      "T06A": "PASS",
+      "T06B": "PASS",
+      "T07A": "PASS",
+      "T07B": "PASS",
+      "T08A": "PASS",
+      "T08B": "PASS",
+      "T09": "PASS",
+      "T10": "PASS",
+      "T11": "PASS",
+      "T12": "PASS",
+      "T13": "PASS",
+      "T14": "PASS",
+      "T15A": "PASS",
+      "T15B": "PASS",
+      "T16": "PASS",
+      "T17": "PASS",
+      "T18": "PASS",
+      "T19": "PASS",
+      "T20": "PASS",
+      "T21": "PASS",
+      "T22": "PASS",
+      "T23": "PASS",
+      "T24": "PASS",
+      "T25": "PASS",
+      "T26": "PASS",
+      "T27": "PASS",
+      "T28": "PASS",
+      "T29A": "PASS",
+      "T29B": "PASS",
+      "T30": "PASS"
+    },
+    "total_figure_entries": 30,
+    "total_verified_trajectories": 39
+  },
+  "inherited_graduated": {
+    "confront": {
+      "cases": 12,
+      "cuts": 1,
+      "replays": 41
+    },
+    "inherit_all": "9c8d6aeef16b5aaf35858f317712e6675dd03c4febf4dc3cfb11b2e057887923",
+    "priority": {
+      "cases": 3,
+      "cuts": 4,
+      "replays": 39
+    },
+    "regression": {
+      "cases": 20,
+      "cuts": 5,
+      "replays": 68
+    }
+  },
+  "pass3_3_tamim_mulching_congealed_work_and_facseamile": {
+    "FACSEAMILE_m_mediate_and_stage_iii_obstructed_exercise_self_constitution": true,
+    "REMONT_6_10_tamim_quotient_self_tip_closeting_and_cosmos_mulching": true,
+    "REMONT_6_11_congealed_work_expropriation_vs_gift": true,
+    "REMONT_6_11_infant_caretaker_triadic_celebration_vs_separate_will": true,
+    "REMONT_6_11_mercenary_to_solidarity_vs_unmasked_banner_capture": true
+  },
+  "r3_contracts_and_discriminants": {
+    "exercised_checks": [
+      "different grounded choices",
+      "collateral",
+      "interpretation inert",
+      "invented rehearsal refused",
+      "projection keys",
+      "observer contrast",
+      "outer shape"
+    ],
+    "full_invariant_coverage": "unestablished"
+  },
+  "remont_continuous_laws": {
+    "REMONT_6_1_endogenous_4var_routine_share": true,
+    "REMONT_6_2_pure_algebraic_membrane_and_zero_monoliths": true,
+    "REMONT_6_3_normalization_drift_two_channel_bridge_and_escalator": true,
+    "REMONT_6_4_continuous_material_reputational_gravity_and_molten_ignition": true,
+    "REMONT_6_5_anti_propositional_scarce_halving_and_dynamic_tip_vs_iceberg_variability": true
+  },
+  "schedules_21d_p3": {
+    "commission_issued": [
+      "b1",
+      "b2",
+      "b3",
+      "b4",
+      "b5",
+      "b6"
+    ],
+    "day21_clock": 46,
+    "day21_nutrition": 0.33,
+    "endpoints_match": true,
+    "joined_realized_meals": 5,
+    "routine_21d_semantic_calls": 0,
+    "satiated_3d_meals_with_10_food": 0,
+    "surgery_cut_issued": [
+      "b1",
+      "b2",
+      "b3"
+    ],
+    "warrant_realized_days_before_handoff": 3,
+    "warrant_reopen_status": "REOPENED_ON_WARRANT"
+  },
+  "sources": {
+    "astra_engage_iii/__init__.py": "c66acd37d1cf829d468026a7e2404344f3335c4ca84bd706dcf26b6d60695175",
+    "astra_engage_iii/chronicle.py": "b7b73c8e275e80e9d17f8342ac6343418a0a3979bb033fc6f8d708afc9d54e41",
+    "astra_engage_iii/germ_p3.py": "5d02de394fc926c3208fafc01b76c18d826a9809c4a48cf3be0ef82beb5e40fc",
+    "astra_engage_iii/participant_p3.py": "86de852bd27c24f07b4da2d357af2b92e0a6a74413945643d053f17440906007",
+    "astra_engage_iii/ruh_p3.py": "07e3cbf9cc0267ce7219acc994cbdae7d878921d1e52ac8e427b46dd81fdc218",
+    "astra_engage_iii/types_p3.py": "437311c4e8c11bbef60f8e1024b190883d693970aa80afcce342246fcd460e26",
+    "dunya_ii_pass3/__init__.py": "596de24ae3ba0292ad07011ad9ae68544a59f7473a7f52410b83b8852c2af9f7",
+    "dunya_ii_pass3/abduction_p3.py": "dbb218c33dfbe15671380bb83dd0e4660bb240f8dd3e48b556809742e8e748ee",
+    "dunya_ii_pass3/audit_p33_seams.py": "3c593735717070de6d5bfd90206e727f9eee456f54788fef057976a5f0f2f2d0",
+    "dunya_ii_pass3/controls.py": "749ee7978212398c337bb31eceab1343fd2ed7188cd8c0c68852d3b0e3e52a73",
+    "dunya_ii_pass3/courts_p3.py": "d93ad5a14efb761d052e423701efcc24508040953d25aa120abf880bff96b694",
+    "dunya_ii_pass3/encounter_p3.py": "ac5e4f371e87f771d32c2e166f86ce095431a58b714b4461eed88ec347122486",
+    "dunya_ii_pass3/ledger.py": "5ffebc581bc830277b149474d25545cb07c51b95bb0366f464cf4db334cd0eac",
+    "dunya_ii_pass3/organism_p3.py": "121ba5e2dce340d0d55f2dd2ae7b467dfbbc1d634931169ad981a65da99f4620",
+    "dunya_ii_pass3/release.py": "18b86f2d523f477a1e40f683bb4189e7b18a5a2896099ae31b71f4fbe6a7d44c",
+    "dunya_ii_pass3/room.py": "f896da7d1c6604d65daed452f103a3994189bc3d05c9bc9e867edd98ba0dbec1",
+    "dunya_ii_pass3/runtime.py": "b9cf29b5d7428ee7ac5eacd296ec8a4552a60bbb55a0d11d86573d0dc20d8158",
+    "dunya_ii_pass3/schedules_p3.py": "fc3fbeb6009d541c9984619b5b311f98b07c435994216c608c7290c93f751c1f",
+    "dunya_ii_pass3/semantic_p3.py": "e15356d4bb425492e0381ab72cd8a7e87bece958946acd1c5752c82f76891227",
+    "dunya_ii_pass3/substitution.py": "dc517cd8e8a5a67098aa2f4b88c7b8f31e1e68363948bec831aeacc48afa5ae3",
+    "dunya_ii_pass3/verify.py": "5d42529c1f4fc9554719f2d01edd70916debaea21735b2bbda97e222e79075cf"
+  },
+  "trees": {
+    "20011085314017b997bc0ec93e328d0b5980ce02": {
+      "SEAM/NEIGHBORMULCH": "8ec894e81027fb89c0227ef57a49593b24adec3c",
+      "SEAM/ORACLE/UM_SOROK_ORGANISM_R3": "fe6e4f8185f99edf6fba419b178bca20b56f01a1"
+    },
+    "462ffae6dbe79faa5c36b2cdc1083c8c98d42440": {
+      "GERMINAL-DIALECTIC/construction/dunya_i": "63fec671a05e47da387aaf7edc40de616881e7f8"
+    },
+    "cdd68bb7a5f4f1801d25c90949dca95dd8acebbb": {
+      "GERMINAL-DIALECTIC/construction/astra_nucleus": "ca4db34873e2d69d4fe1f075d774420033ff981e",
+      "GERMINAL-DIALECTIC/construction/astra_r102": "ff9a9c3588d1a46a445ac15c5ef23dc1e223caa4",
+      "GERMINAL-DIALECTIC/construction/astra_reciprocal": "00128155e0e3c5435113da4d0023ed42d7f5d19b",
+      "GERMINAL-DIALECTIC/construction/astra_reopen": "db5d220ade677bc75676b46601e06dee362bcdad",
+      "GERMINAL-DIALECTIC/construction/astra_smr": "88c05b97eae2a2a222c6f0a318f935da0265eccc",
+      "GERMINAL-DIALECTIC/construction/carbon_confrontation": "ccef1010aafbd07d858327eb34e267195279c419"
+    }
+  },
+  "unlocks_and_brakes": {
+    "BRAKES_B1_THROUGH_B5_ACTIVE": true,
+    "SURG_U10_metabolic_directionality_and_kappa": true,
+    "SURG_U1_roots_and_inversion": true,
+    "SURG_U2_private_tip_reentry": true,
+    "SURG_U3_aperture_and_brake_b4": true,
+    "SURG_U4_non_deficit_decompression_and_5way_layer3": true,
+    "SURG_U5_dispositional_sediment_and_brake_b2": true,
+    "SURG_U6_cover_mask_and_involuntary_attach": true,
+    "SURG_U7_multimodal_strain_and_rebound": true,
+    "SURG_U8_subordinated_exclusions_and_cross_era": true,
+    "SURG_U9_disjoint_existential_boundary_and_brake_b5": true
+  },
+  "wave_g_bifurcation_and_horizon": {
+    "IBN_KHALDUN_GENERATIONAL_ASABIYYA_AND_SADRA_MOTION_VERIFIED": true,
+    "REMONT_6_6_ilyenkov_prophetic_horizon_center_genesis_and_post_victory_ossification": true,
+    "REMONT_6_7_open_tie_preservation_and_three_regime_bifurcation": true,
+    "REMONT_6_8_li_zehou_marx_security_ossification_vs_elder_plasticity": true,
+    "REMONT_6_9_wang_fuzhi_shi_prigogine_critical_band_prise": true
+  }
+}
