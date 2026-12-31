@@ -1,3 +1,20 @@
+# PYAT CURRENT_PROGRESS REV25 — ORDER 12 / R25, RT08 17/22 WAVES & MINE R14 PARITY (RECEIVING CANDIDATE; NOT PROTECTED)
+
+## 2026-12-31 — PYAT-G4 Rev 25 Drive-to-GitHub Reconciliation (Paired with `CURRENT_PROGRESS.json`)
+
+- **Receiving Owner:** `PYAT-G4` (PR `#1446`, branch `agent/pyat-g4-operational-currentness-receiving-r1`).
+- **Protected `pre-main` Base Pin (`integration/pre-main-reconciliation-r1` @ `a75b49ea80fbcd4c50654b982efce18009090687`):**
+  - `PYAT_CONTROL_ROOM/CURRENT_PROGRESS.md` base blob: `5343b9e1469aa8ef16ce03d7318bd4ceebbeb0f7`
+  - `PYAT_CONTROL_ROOM/CURRENT_PROGRESS.json` base blob: `0b31618f256a685046332450d099d2141e8b365e`
+  - `PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/00_PROGRAMMA_PYAT.md` base blob: `ba66785711893abf90f5b25b0a9643501edcfb27`
+  - `PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/REMAINING_REAL_PYAT_WORK.md` base blob: `72908b794f849ab140303a337ac482777151c91a`
+- **Order 12 / R25 (`INDEPENDENTLY_REVIEWED` & `EXECUTED_AT_SHA`):** Landed on `agent/pyat-cei-order12-r25-c3-certified-20261231-r1` @ `0899b941c614` from Drive `1Bf1CxZ--qfmY98qSR3tVXMMlRJ86LxX2` (`REVIEWER_B_C3_ORDER12_R24_VERDICT_AND_R25_REPAIR.zip`, `4,255,518 B`, SHA-256 `a27430305defd8f1f3bb12cfe2ebd26856d9fb024ddd82c548db687cef4d7517`); 898-file candidate Merkle `68814745...`; `3,110/3,110` dual-seed tests PASS; `70/75` tasks complete.
+- **GOLDDUST RT06/RT08 & PYAT CEI Frontiers (`EXECUTED_AT_SHA`):** PR `#1532` @ `8aad06186bab` (hosted R61 CI `success`, run `52235947706`); PR `#1527` @ `eae63b44e04b`; `MINE_LATEST.json` R14 Six-Family parity on PR `#1451` @ `1ddf36b33061` (byte-identical with Drive mirrors `1JMXIfrm...` & `16rw75nG...`, SHA-256 `2e30cb86...`; `PROPOSED`, awaiting Reviewer B F11 court).
+- **17/22 Certified Law #13 + RT08 Survey Waves (`EXECUTED_AT_SHA`):** JSON court receipts & SHA-256 manifest landed on `agent/pyat-rt08-17of22-wave-receipts-20261231-r1` @ `4b15316b6bec` (GSS `5/5`, Latinobarómetro `3/3`, Asian Barometer `3/3`, Afrobarometer `3/3`, Arab Barometer REM-05a `3/5` — `SRC05`, `SRC06`, `SRC07`; large `.sav`/`.zip` payloads remain in Drive `RAWLSING-SHARED` per `00_SHARED_WORKFLOW.md`).
+- **Explicit Holds Conserved:** Remaining `5/22` waves (`SRC04`, `SRC36`, `SRC33`, `SRC34`, `SRC35`), `REM-01` (SQLite rebind), `REM-06` (SHAMAYIM veins), `WP-3B / S4` empirical closure, and protected `pre-main` promotion remain explicitly `HELD`.
+
+---
+
 # PYAT CURRENT_PROGRESS REV24 — GOLDDUST UNIVERSAL SOURCE-TO-C11 (RECEIVING CANDIDATE; NOT PROTECTED)
 
 ## MANDATORY LIVE MINE PUBLICATION / CROSS-SURFACE CURRENTNESS — 2026-12-11

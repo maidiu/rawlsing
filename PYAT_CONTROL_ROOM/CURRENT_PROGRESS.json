@@ -1,9 +1,9 @@
 {
   "schema": "RAWLSING_CROSS_HQ_PROGRESS@1",
   "owner": "Pyat",
-  "revision": 24,
-  "revision_note": "R24 candidate — user-selected GOLDDUST universal source-to-retained-C11 priority; FORGE paused; FIELD-AUTHORITY ODCRISJ independent. Prior R24 sourcefree execution and protected documentary evidence conserved at original scope. No common executor or native profile promotion.",
-  "report_status": "PYAT_REV24_GOLDDUST_RECEIVING_CANDIDATE__NOT_PROTECTED_OR_G5_RECEIVED",
+  "revision": 25,
+  "revision_note": "R25 receiving candidate — Order 12 / R25 C3-certified (3,110/3,110 PASS), GOLDDUST RT06/RT08 (PR #1532), PYAT CEI (PR #1527), MINE_LATEST R14 parity (PR #1451), and 17/22 Law #13 + RT08 waves (5/22 + REM-01/06 + WP-3B/S4 HELD); NOT protected",
+  "report_status": "PYAT_REV25_ORDER12_RT08_17OF22_RECEIVING_CANDIDATE__NOT_PROTECTED",
   "activity_mode": "GOLDDUST_UNIVERSAL_SOURCE_TO_C11_PRIORITY__FORGE_PAUSED__FIELD_AUTHORITY_ODCRISJ_INDEPENDENT",
   "publication_branch": "integration/pre-main-reconciliation-r1",
   "canonical_read_cut": "6a5c12f04323d74001f9632063ec907f4fc4468e",
@@ -4743,8 +4743,7 @@
       "prior_snapshots_unchanged": true
     },
     "holds": "No automatic synchronization, distinct nonauthor review, cross-account access proof, protected receiving or native/scientific selection; actual PM selection unchanged. Project mutation explicitly refused. Do not treat dated R9 evidence as a permanent version pin."
-  }
-,
+  },
   "mine_executive_scoped_receiving_20261211_r1": {
     "grade": "EXECUTIVE_SCOPED_RECEIVING_REVIEW__NOT_OPERATIVE_RECEIPT_OR_PROTECTED_ADOPTION",
     "bank_url": "https://drive.google.com/file/d/1ZxicAfCoWkrPwsSgpHBJMc7lD0pGC55S/view",
@@ -4816,5 +4815,82 @@
       "#1448",
       "#1476"
     ]
+  },
+  "december_2026_reconciliation_r25": {
+    "reconciled_utc": "2026-12-31T20:47:00Z",
+    "receiving_owner": "PYAT-G4 (PR #1446, agent/pyat-g4-operational-currentness-receiving-r1)",
+    "protected_pre_main_pin": {
+      "branch": "integration/pre-main-reconciliation-r1",
+      "commit_sha": "a75b49ea80fbcd4c50654b982efce18009090687",
+      "base_blob_shas": {
+        "PYAT_CONTROL_ROOM/CURRENT_PROGRESS.md": "5343b9e1469aa8ef16ce03d7318bd4ceebbeb0f7",
+        "PYAT_CONTROL_ROOM/CURRENT_PROGRESS.json": "0b31618f256a685046332450d099d2141e8b365e",
+        "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/00_PROGRAMMA_PYAT.md": "ba66785711893abf90f5b25b0a9643501edcfb27",
+        "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/REMAINING_REAL_PYAT_WORK.md": "72908b794f849ab140303a337ac482777151c91a"
+      }
+    },
+    "order_12_r25": {
+      "evidence_grade": "INDEPENDENTLY_REVIEWED_AND_EXECUTED_AT_SHA",
+      "producer_branch": "agent/pyat-cei-order12-r25-c3-certified-20261231-r1",
+      "producer_commit_sha": "0899b941c61418d02332c8a126185bf77b9af38e",
+      "drive_file_id": "1Bf1CxZ--qfmY98qSR3tVXMMlRJ86LxX2",
+      "drive_filename": "REVIEWER_B_C3_ORDER12_R24_VERDICT_AND_R25_REPAIR.zip",
+      "drive_bytes": 4255518,
+      "drive_sha256": "a27430305defd8f1f3bb12cfe2ebd26856d9fb024ddd82c548db687cef4d7517",
+      "candidate_merkle_prefix": "68814745",
+      "candidate_files": 898,
+      "dual_seed_tests": "3,110/3,110 PASS",
+      "tasks_complete": "70/75"
+    },
+    "golddust_and_cei_frontiers": {
+      "pr1532_golddust_rt06_rt08": {
+        "branch": "agent/golddust-rt06-512mib-and-b01-guard-20261227-r1",
+        "commit_sha": "8aad06186babdf2598e74c13320a3b30aa81016a",
+        "evidence_grade": "EXECUTED_AT_SHA",
+        "ci_conclusion": "success (run 52235947706)"
+      },
+      "pr1527_pyat_cei_common": {
+        "branch": "agent/pyat-cei-common-20261213-r1",
+        "commit_sha": "eae63b44e04b643fd833f7056a6b8bdebfda1594",
+        "evidence_grade": "EXECUTED_AT_SHA"
+      },
+      "pr1451_mine_latest_r14_parity": {
+        "branch": "agent/mine-field-cross-account-20261201-r2",
+        "commit_sha": "1ddf36b330610d4acab913e0a75e683e98ec8d58",
+        "mine_latest_sha256": "2e30cb8675d42308b6c20395a4892423470942136db612815be5a601b5623ec9",
+        "r14_archive_sha256": "b8ee83429ee28f428ccbf5b69e251aa9612bde840e13fa4293c0ca90a2bb1c50",
+        "r14_sqlite_sha256": "af6089be97ddde1956e26fec013c35b7820a128a22db6d180a4eb030c4a43659",
+        "evidence_grade": "PROPOSED__AWAITING_REVIEWER_B_F11_COURT"
+      }
+    },
+    "empirical_production_17_of_22": {
+      "evidence_grade": "EXECUTED_AT_SHA",
+      "receipts_branch": "agent/pyat-rt08-17of22-wave-receipts-20261231-r1",
+      "receipts_commit_sha": "4b15316b6bec1573e6d3fa86259cf0844113accd",
+      "certified_waves": 17,
+      "total_waves": 22,
+      "certified_breakdown": {
+        "GSS": "5/5",
+        "Latinobarometro": "3/3",
+        "Asian_Barometer": "3/3",
+        "Afrobarometer": "3/3",
+        "Arab_Barometer_REM05a": "3/5 (SRC05 ArabBar2, SRC06 ArabBar5, SRC07 ArabBar8)"
+      },
+      "explicit_holds_conserved": {
+        "open_5_of_22_waves": [
+          "SRC04",
+          "SRC36",
+          "SRC33",
+          "SRC34",
+          "SRC35"
+        ],
+        "open_remediations": [
+          "REM-01 (SQLite rebind)",
+          "REM-06 (SHAMAYIM veins)"
+        ],
+        "wp3b_s4_empirical_closure": "HELD_UNTIL_22_OF_22_AND_REM01_REM06_CLOSE",
+        "protected_pre_main_promotion": "HELD_PRINCIPAL_ONLY"
+      }
+    }
   }
 }

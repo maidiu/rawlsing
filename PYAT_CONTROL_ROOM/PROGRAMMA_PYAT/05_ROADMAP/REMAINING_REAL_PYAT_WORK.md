@@ -1,3 +1,18 @@
+# PYAT — REV 25 PROTECTED PROPOSAL DELTA (2026-12-31; BASE `a75b49ea80fb` / BLOB `72908b794f849ab140303a337ac482777151c91a`)
+
+- **Status:** `PROPOSED` on PR `#1446` (`agent/pyat-g4-operational-currentness-receiving-r1`); NOT yet `PROTECTED_RECEIVED` on `integration/pre-main-reconciliation-r1`.
+- **Closed in December 2026 (Evidence-Backed):**
+  - Order 12 / R25 (`INDEPENDENTLY_REVIEWED` & `EXECUTED_AT_SHA`): `0899b941c614` (`3,110/3,110` dual-seed PASS, 898-file Merkle `68814745...`, Drive SHA-256 `a2743030...`, `70/75` tasks complete).
+  - GOLDDUST RT06/RT08 Guard (`EXECUTED_AT_SHA`): PR `#1532` @ `8aad06186bab` + receipts branch `4b15316b6bec` (`17/22` Law `#13` + RT08 waves, `100%` REM-05a).
+  - PYAT CEI Common (`EXECUTED_AT_SHA`): PR `#1527` @ `eae63b44e04b`.
+  - `MINE_LATEST.json` R14 Parity (`PROPOSED`, F11 held): PR `#1451` @ `1ddf36b33061` byte-identical to Drive mirrors (`2e30cb86...`).
+- **Remaining Real PYAT Work (Explicitly `HELD`):**
+  1. Complete remaining `5/22` empirical waves (`REM-05b` `SRC04`, `SRC36`; `WVS` `SRC33`, `SRC34`, `SRC35`).
+  2. Close `REM-01` (SQLite rebind) and `REM-06` (SHAMAYIM veins), plus Reviewer B F11 court on Candidate R14 Six-Family estate.
+  3. Close remaining `5/75` Plan R15 tasks and hold `WP-3B / S4` empirical closure until `22/22` waves + `REM-01`/`REM-06` close.
+
+---
+
 # PYAT — ONE EXECUTION AGENDA / WORKER PLAN WORKSPACE
 
 **2026-11-30 — GOLDDUST controlling priority (R24 receiving candidate; [direct user mandate](https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7294421602)).** One maintained source-to-retained-C11 pipeline, 35 governed source profiles; Agent A/B construct, G4 receives, FIELD-AUTHORITY ODCRISJ independent. **Immutable demonstrated reference** [R13 physical #1440](https://github.com/maidiu/rawlsing/commit/df8759163b5c51441b2829ddc7c916b95b9a40a3) + [R3 logical prepare/reopen](https://github.com/maidiu/rawlsing/commit/c1785c5c966b02593896cee77b0716408018d7a6); [actual MainMac return](https://github.com/maidiu/rawlsing/issues/1444#issuecomment-7251659431) 7/7 original country preparations/fresh-process identity matches, 7,337 rows × 181 physical slots, 60,068,049 core B, prepare 830.854s/reopen 202.833s, peak sampled tree RSS 260,710,400 B. No original I03 or new independent G5. Bank `/Rawlsing/GOLDDUST/2026.11.30.R3/` manifest 649a273de07eb63b45475708877b78afeffd689039dc18c9dd843fe69985b7de, 9/9 payloads verified; private underlying native archive not rerun. R4/R5 FORGE preserved paused, not GOLDDUST replacement. WVS7 country20 at 698a5e9ee82e81efefda8e266ff58f2e9e42def2 stopped at 8 GiB free disk reserve (62.46s, volume loss unattributed); v4 mapping author tested, two preparation ABI owners differ; no successful native prepare/reopen. Do not reuse old R3 pins under changed ABI, rebuild successful artifacts by default, or treat metadata 35/35 as 35 operational profiles. Existing S-C11 functional_succession_r3.golddust and operational_currentness_r1.source_specific resolve the reference, actual receipt, dependencies, source profiles, selection and holds. Common path not yet selected; A/B next real country20 prepare/reopen + SRC04 pinned and fresh regression with measured resource limits; no new registry or permission. `HQ_CURRENTNESS_HOLD__UNIVERSAL_R3_EQUIVALENT_NATIVE_EXECUTION_AND_DISK_ATTRIBUTION_PENDING`. Protected rev23 unchanged. Older downstream-first instructions below are historical, not current work priority.
