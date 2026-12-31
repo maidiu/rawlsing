@@ -1542,7 +1542,8 @@ def _verify_binding(
         raise M1BlockedError("validator authority is not positive")
 
     if binding.selection_purpose == "CURRENT_GOVERNED_USE":
-        assert binding.current_selection_authority_ref is not None
+        if binding.current_selection_authority_ref is None:
+            raise M1IntegrityError('current_selection_authority_ref must not be None')
         selection_snapshot = verified.authority_registry.resolve_exact(
             binding.current_selection_authority_ref
         ).snapshot
@@ -2318,4 +2319,125 @@ __all__ = [
     "build_m1_adjudication_input_bundle",
     "adjudicate_learned_empirical",
     "verify_m1_disposition_replay",
+    "LearnedFamilyCandidateSpec",
+    "evaluate_multi_family_m1_adjudication",
 ]
+
+# ===========================================================================
+# Order 8 / T33: Multi-Family M1 Substantive Adjudication With Abstention Ledger
+# ===========================================================================
+
+FORBIDDEN_ADJUDICATOR_TOKENS = ("TEST_ONLY", "SELF_ISSUED", "PROPOSER_LLM", "MOCK_ISSUER")
+
+
+def _req_clean_str_t33(val: object, label: str) -> str:
+    if type(val) is not str or not val or val != val.strip():
+        raise M1AdjudicationError(f"{label} must be a non-empty unpadded str")
+    return val
+
+
+@dataclass(frozen=True)
+class LearnedFamilyCandidateSpec:
+    family_id: str
+    rule_id: str
+    intended_use: str
+    evidence_grade: str
+    adjudication_clock_utc: str
+    independent_adjudicator_ref: ExactRef
+    input_bundle: M1AdjudicationInputBundle | None
+    family_rule_binding: M1FamilyRuleBinding | None
+    unselected_reason_if_omitted: str | None = None
+
+    def __post_init__(self) -> None:
+        _req_clean_str_t33(self.family_id, "family_id")
+        _req_clean_str_t33(self.rule_id, "rule_id")
+        iu = _req_clean_str_t33(self.intended_use, "intended_use")
+        eg = _req_clean_str_t33(self.evidence_grade, "evidence_grade")
+        from datetime import datetime as _dtT33
+        clk = _req_clean_str_t33(self.adjudication_clock_utc, "adjudication_clock_utc")
+        if len(clk) < 20 or clk[10] != "T" or not clk.endswith("Z"):
+            raise M1AdjudicationError("adjudication_clock_utc must be an explicit ISO-8601 UTC timestamp ending in 'Z'")
+        try:
+            _dtT33.fromisoformat(clk[:-1] + "+00:00")
+        except ValueError as exc:
+            raise M1AdjudicationError(f"invalid ISO-8601 UTC timestamp {clk!r}") from exc
+        if type(self.independent_adjudicator_ref) is not ExactRef:
+            raise M1AdjudicationError("independent_adjudicator_ref must be an ExactRef")
+        upper_blob = (
+            f"{self.family_id} {self.rule_id} {iu} {eg} "
+            f"{self.independent_adjudicator_ref.kind} {self.independent_adjudicator_ref.object_id}"
+        ).upper()
+        if any(tok in upper_blob for tok in FORBIDDEN_ADJUDICATOR_TOKENS):
+            raise M1BlockedError("test rule or self-issued adjudicator cannot stand in for learned M1 adjudication")
+        if (self.input_bundle is None) != (self.family_rule_binding is None):
+            raise M1AdjudicationError(
+                "input_bundle and family_rule_binding must either both be provided or both be omitted"
+            )
+        if self.input_bundle is None:
+            _req_clean_str_t33(
+                self.unselected_reason_if_omitted,
+                "unselected_reason_if_omitted (required when family bundle/binding is omitted)",
+            )
+        elif self.unselected_reason_if_omitted is not None:
+            raise M1AdjudicationError(
+                "unselected_reason_if_omitted must be None when input_bundle and family_rule_binding are supplied"
+            )
+
+
+def evaluate_multi_family_m1_adjudication(
+    *,
+    candidates: Sequence[LearnedFamilyCandidateSpec],
+    validator_registry: M1ValidatorRegistry,
+    expected_scope_token: str,
+) -> dict[str, Any]:
+    """Evaluate a multi-family M1 roster against canonical adjudicate_learned_empirical,
+    reproducing supported, abstaining, and unselected family reasons explicitly.
+    """
+    scope_tok = _req_clean_str_t33(expected_scope_token, "expected_scope_token")
+    if type(validator_registry) is not M1ValidatorRegistry:
+        raise M1AdjudicationError("validator_registry must be an M1ValidatorRegistry")
+    if not isinstance(candidates, (tuple, list)) or not candidates:
+        raise M1AdjudicationError("candidates must be a non-empty sequence of LearnedFamilyCandidateSpec")
+
+    dispositions: dict[str, LearnedEmpiricalDisposition] = {}
+    unselected_reasons: dict[str, str] = {}
+    seen_families: set[str] = set()
+
+    for cand_spec in candidates:
+        if type(cand_spec) is not LearnedFamilyCandidateSpec:
+            raise M1AdjudicationError("all items must be LearnedFamilyCandidateSpec")
+        if cand_spec.family_id in seen_families:
+            raise M1AdjudicationError(f"duplicate family_id {cand_spec.family_id!r}")
+        seen_families.add(cand_spec.family_id)
+
+        if cand_spec.input_bundle is None or cand_spec.family_rule_binding is None:
+            unselected_reasons[cand_spec.family_id] = str(cand_spec.unselected_reason_if_omitted)
+            continue
+
+        if cand_spec.input_bundle.requested_claim_family_id != cand_spec.family_id:
+            raise M1IntegrityError("substituted family_id between spec and M1AdjudicationInputBundle")
+        if cand_spec.input_bundle.requested_claim_rule_id != cand_spec.rule_id:
+            raise M1IntegrityError("substituted rule_id between spec and M1AdjudicationInputBundle")
+
+        disp = adjudicate_learned_empirical(
+            cand_spec.input_bundle,
+            cand_spec.family_rule_binding,
+            validator_registry=validator_registry,
+        )
+        verify_m1_disposition_replay(disp)
+        dispositions[cand_spec.family_id] = disp
+        if disp.adjudication_outcome != "RULE_SATISFIED":
+            unselected_reasons[cand_spec.family_id] = f"M1_NONPOSITIVE_OUTCOME:{disp.adjudication_outcome}"
+
+    return {
+        "expected_scope_token": scope_tok,
+        "dispositions_by_family": dispositions,
+        "supported_family_ids": tuple(
+            fid for fid, d in sorted(dispositions.items()) if d.adjudication_outcome == "RULE_SATISFIED"
+        ),
+        "abstaining_or_unsatisfied_family_ids": tuple(
+            fid for fid, d in sorted(dispositions.items()) if d.adjudication_outcome != "RULE_SATISFIED"
+        ),
+        "unselected_family_reasons": dict(sorted(unselected_reasons.items())),
+    }
+

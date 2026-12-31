@@ -774,6 +774,59 @@ def _condition_for(predicate,respondent,index,registry,used,used_auth,compiled,m
                            derived_branch_memberships=compiled)
 
 
+def _validate_and_register_sparse_cell(
+    plan: _TargetPlan,
+    cell: Any,
+    key: str,
+    raw_cells: dict[str, int],
+    cell_material: dict[str, Any],
+    weighted_cells: dict[str, Fraction] | None = None,
+) -> None:
+    from fractions import Fraction
+    from rawlsing_next._pre553_query_common import MAX_SPARSE_OBSERVED_CELLS
+    desc = plan.full_domain_descriptor or {}
+    if plan.arity == 1:
+        comp_keys = {canonical_json(v) for v in plan.components[0].domain}
+        in_dom = key in comp_keys
+    else:
+        in_dom = (
+            isinstance(cell, list)
+            and len(cell) == plan.arity
+            and all(
+                canonical_json(cell[i]) in {canonical_json(v) for v in plan.components[i].domain}
+                for i in range(plan.arity)
+            )
+        )
+    if not in_dom:
+        raise EmpiricalQueryExecutionError(
+            "realized exact target cell is OUT_OF_SCOPE of query-declared sparse component domains"
+        )
+    excl_keys = {canonical_json(x) for x in desc.get("structural_impossibility_cells", ())}
+    if key in excl_keys:
+        raise EmpiricalQueryExecutionError(
+            "realized exact target cell violates STRUCTURAL_IMPOSSIBILITY exclusion in sparse descriptor"
+        )
+    supp_keys = {canonical_json(x) for x in desc.get("suppressed_cells", ())}
+    if key in supp_keys:
+        raise EmpiricalQueryExecutionError(
+            "realized exact target cell hits SUPPRESSED cell policy in sparse descriptor"
+        )
+    if key not in raw_cells:
+        if len(raw_cells) >= MAX_SPARSE_OBSERVED_CELLS:
+            raise EmpiricalQueryExecutionError("sparse observed support exceeded MAX_SPARSE_OBSERVED_CELLS ceiling")
+        raw_cells[key] = 0
+        cell_material[key] = cell
+        if weighted_cells is not None:
+            weighted_cells[key] = Fraction(0, 1)
+
+
+def _plan_domain_nonempty(plan: _TargetPlan) -> bool:
+    if plan.sparse_observed_support:
+        desc = plan.full_domain_descriptor or {}
+        return int(desc.get("total_declared_domain_cardinality", 0)) > 0
+    return bool(plan.full_domain)
+
+
 def _evaluate_index_group_core(
     index: _ReleaseIndex,
     *,
@@ -859,7 +912,7 @@ def _evaluate_index_group_core(
         if not condition:
             continue
         denominator_members.append(respondent.ref)
-        if not plan.full_domain:
+        if not _plan_domain_nonempty(plan):
             continue
         if constituent_memo is None:
             resolved,cell=_target_configuration(respondent,index,plan=plan,registry=registry,
@@ -877,7 +930,9 @@ def _evaluate_index_group_core(
         if not resolved:
             continue
         key = canonical_json(cell)
-        if key not in raw_cells:
+        if plan.sparse_observed_support:
+            _validate_and_register_sparse_cell(plan, cell, key, raw_cells, cell_material)
+        elif key not in raw_cells:
             raise EmpiricalQueryExecutionError(
                 "realized exact target cell is absent from the query-declared full target domain"
             )
@@ -912,7 +967,7 @@ def _evaluate_index_group_core(
     elif raw_denominator == 0:
         state = "ZERO_SUPPORT"
         detail = "exact risk set is nonempty but the condition-selected denominator has zero members"
-    elif not plan.full_domain:
+    elif not _plan_domain_nonempty(plan):
         state = "VALID_EMPTY"
         detail = "query-declared exact target domain is empty"
     elif raw_resolved != raw_denominator:
@@ -986,7 +1041,11 @@ def _materialize_grouped_evaluation(
     used.extend(core.used_objects)
     used_auth = _UsedAuthorityAccumulator()
     used_auth.extend(core.used_authority_refs)
-    weighted_cells = {canonical_json(cell): Fraction(0, 1) for cell in plan.full_domain}
+    weighted_cells = (
+        {k: Fraction(0, 1) for k in core.raw_cells}
+        if plan.sparse_observed_support
+        else {canonical_json(cell): Fraction(0, 1) for cell in plan.full_domain}
+    )
     weighted_denominator = Fraction(0, 1)
     for member_ref in core.denominator_members:
         respondent = core.index.respondents[member_ref.key]
@@ -1153,7 +1212,7 @@ def _evaluate_index_group(
             )
             if weighted_denominator is not None:
                 weighted_denominator += weight
-            if not plan.full_domain:
+            if not _plan_domain_nonempty(plan):
                 continue
             resolved, cell = _target_configuration(
                 respondent,
@@ -1166,7 +1225,9 @@ def _evaluate_index_group(
             if not resolved:
                 continue
             key = canonical_json(cell)
-            if key not in raw_cells:
+            if plan.sparse_observed_support:
+                _validate_and_register_sparse_cell(plan, cell, key, raw_cells, cell_material, weighted_cells)
+            elif key not in raw_cells:
                 raise EmpiricalQueryExecutionError(
                     "realized exact target cell is absent from the query-declared full target domain"
                 )
@@ -1203,7 +1264,7 @@ def _evaluate_index_group(
     elif raw_denominator == 0:
         state = "ZERO_SUPPORT"
         detail = "exact risk set is nonempty but the condition-selected denominator has zero members"
-    elif not plan.full_domain:
+    elif not _plan_domain_nonempty(plan):
         state = "VALID_EMPTY"
         detail = "query-declared exact target domain is empty"
     elif raw_resolved != raw_denominator:
@@ -1368,6 +1429,10 @@ def _build_fact(
             "joint_order_semantics": plan.joint_order_semantics,
             "target_domain_identity": plan.domain_identity,
             "complete_cell_semantic_projection": list(_cell_projection(evaluation)),
+            **({
+                "representation_mode": "SPARSE_OBSERVED_SUPPORT@1",
+                "full_domain_descriptor": dict(plan.full_domain_descriptor),
+            } if plan.sparse_observed_support and plan.full_domain_descriptor is not None else {}),
             **({
                 "condition_membership_uncertainty": {
                     "state": "UNRESOLVED_CONDITION_MEMBERSHIP",

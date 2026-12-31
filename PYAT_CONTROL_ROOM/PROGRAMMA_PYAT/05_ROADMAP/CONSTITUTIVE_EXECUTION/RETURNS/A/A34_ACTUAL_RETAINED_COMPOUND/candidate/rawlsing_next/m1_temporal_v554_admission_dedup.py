@@ -333,3 +333,318 @@ def evaluate_m1_temporal_v554_admission_dedup(payload: Any) -> M1Evaluation:
     f1 = {"family": "F1", "state": "ELIGIBLE", "f1_id": f1_id, "canonical_basis_semantic_id": basis_id, "provenance_alias_refs": sorted({c["basis_ref"]["object_id"] for c in counting}), "authority_bundle_fingerprint": authority_fp, "material": f1_material}
     f2 = _f2(i["conditions"], f1_id); b1 = _b1(i, M1DecisionState.ELIGIBLE, f1_id, f2)
     return M1Evaluation(M1_CONTRACT_ID, M1DecisionState.ELIGIBLE, "all frozen M1 gates passed", i["use"], required.value, 1, basis_id, f1, f2, b1, _handoff(i, f1, f2, b1), tuple(sorted(set(rejected))))
+
+
+# ============================================================================
+# Order 9 (R18) T47 & T48 — Typed V553 Readiness, Deduplication & M1 Seed Admission
+# ============================================================================
+
+from types import MappingProxyType as _M1MappingProxyType
+
+
+class V553ReadinessToken(str, Enum):
+    READY = "V553_READY_COMPLETE"
+    READY_WITH_GAPS = "V553_READY_WITH_TYPED_GAPS"
+    ANCHOR = "V553_ANCHOR_BOUND"
+    LAWFUL_NONTEMPORAL = "DIRECT_LAWFUL_NONTEMPORAL"
+
+
+class M1SeedAdmissionError(ValueError):
+    """Fail-closed error for unauthorized, guessed, proxy, or review-only M1 seed inputs (T48)."""
+
+
+@dataclass(frozen=True)
+class AdmittedV554StructuralSeed:
+    readiness_token: V553ReadinessToken
+    evaluation: M1Evaluation
+    source_genealogy_refs: tuple[str, ...]
+    deduplicated_alias_refs: tuple[str, ...]
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.readiness_token, V553ReadinessToken):
+            raise M1SeedAdmissionError("readiness_token must be V553ReadinessToken")
+        if type(self.evaluation) is not M1Evaluation or self.evaluation.decision_state is not M1DecisionState.ELIGIBLE:
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed requires an ELIGIBLE M1Evaluation")
+        if not self.source_genealogy_refs:
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed must retain non-empty source_genealogy_refs")
+        try:
+            parsed = json.loads(self.payload_json)
+        except Exception as exc:
+            raise M1SeedAdmissionError(f"AdmittedV554StructuralSeed invalid JSON: {exc}") from exc
+        if not isinstance(parsed, dict):
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed payload must be JSON object")
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed payload/hash integrity mismatch")
+        if parsed.get("readiness_token") != self.readiness_token.value:
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed readiness_token mismatch with payload")
+        if tuple(parsed.get("source_genealogy_refs", ())) != self.source_genealogy_refs:
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed source_genealogy_refs mismatch with payload")
+        if tuple(parsed.get("deduplicated_alias_refs", ())) != self.deduplicated_alias_refs:
+            raise M1SeedAdmissionError("AdmittedV554StructuralSeed deduplicated_alias_refs mismatch with payload")
+
+    def material(self) -> Mapping[str, Any]:
+        return _M1MappingProxyType(json.loads(self.payload_json))
+
+
+def _build_m1_eq_key_t48(
+    *,
+    focal_prop: str,
+    rule_ref: Mapping[str, str],
+    semantic_tag: str,
+    scope_tag: str,
+    time_tag: str,
+    lineage_tag: str,
+    universe_tag: str,
+    estimand_tag: str,
+    weight_tag: str,
+    comparability_tag: str,
+    interp_tag: str,
+) -> dict[str, Any]:
+    return {
+        "focal_structural_proposition_ref": focal_prop,
+        "target_use": TARGET_USE,
+        "v554_rule_id": rule_ref["id"],
+        "v554_rule_version": rule_ref["version"],
+        "v554_rule_hash": rule_ref["hash"],
+        "rule_relevant_structural_semantic_identity_fingerprint": semantic_hash({"sem": semantic_tag}),
+        "native_scope_identity_fingerprint": semantic_hash({"scope": scope_tag}),
+        "rule_relevant_effective_time_semantics_fingerprint": semantic_hash({"time": time_tag}),
+        "originating_structural_empirical_admission_lineage_fingerprint": semantic_hash({"lineage": lineage_tag}),
+        "source_universe_fingerprint": semantic_hash({"universe": universe_tag}),
+        "estimand_fingerprint": semantic_hash({"estimand": estimand_tag}),
+        "measure_and_weight_authority_fingerprint": semantic_hash({"weight": weight_tag}),
+        "rule_relevant_source_relation_comparability_authority_fingerprint": semantic_hash({"comp": comparability_tag}),
+        "interpretation_critical_semantic_authority_fingerprint": semantic_hash({"interp": interp_tag}),
+    }
+
+
+def admit_measured_relations_into_v554_m1(
+    *,
+    readiness_token: str,
+    governed_use_id: str,
+    focal_proposition_ref: str,
+    v554_rule_ref: Mapping[str, str],
+    relation_candidates: Sequence[Mapping[str, Any]],
+    predecessor_v553_reader_ref: str | None = None,
+) -> AdmittedV554StructuralSeed:
+    """Map admitted relations into V554 under typed V553 readiness, deduplication & retained genealogy (T48)."""
+    if type(readiness_token) is not str:
+        raise M1SeedAdmissionError("readiness_token must be an exact str")
+    try:
+        typed_readiness = V553ReadinessToken(readiness_token)
+    except ValueError as exc:
+        raise M1SeedAdmissionError(f"Guessed or unrecognized V553 readiness token refused: {readiness_token!r}") from exc
+
+    use_id = _nonempty(governed_use_id, "governed_use_id")
+    prop_ref = _nonempty(focal_proposition_ref, "focal_proposition_ref")
+    rule = _rule(v554_rule_ref)
+
+    if isinstance(relation_candidates, (str, bytes)) or not isinstance(relation_candidates, Sequence) or not relation_candidates:
+        raise M1SeedAdmissionError("relation_candidates must be a non-empty Sequence")
+
+    is_temporal = typed_readiness in {
+        V553ReadinessToken.READY,
+        V553ReadinessToken.READY_WITH_GAPS,
+        V553ReadinessToken.ANCHOR,
+    }
+    if is_temporal and (type(predecessor_v553_reader_ref) is not str or not predecessor_v553_reader_ref.strip()):
+        raise M1SeedAdmissionError(
+            "Temporal V553 readiness requires locating actual predecessor_v553_reader_ref before adapting sparse route"
+        )
+
+    if typed_readiness is V553ReadinessToken.LAWFUL_NONTEMPORAL:
+        sig = SIG_001
+        scr_state = "V553_NOT_REQUIRED_FOR_THIS_USE"
+        temp_comp = TemporalCompleteness.COMPLETE_FOR_DIRECT_V554.value
+    elif typed_readiness is V553ReadinessToken.ANCHOR:
+        sig = SIG_002
+        scr_state = "V553_REQUIRED"
+        temp_comp = TemporalCompleteness.REQUIRES_V553_OWNED_TEMPORAL_MEANING.value
+    else:
+        sig = SIG_003
+        scr_state = "V553_REQUIRED"
+        temp_comp = TemporalCompleteness.REQUIRES_V553_OWNED_TEMPORAL_MEANING.value
+
+    m1_candidates: list[dict[str, Any]] = []
+    genealogy: list[str] = []
+    for idx, cand in enumerate(relation_candidates):
+        if not isinstance(cand, Mapping):
+            raise M1SeedAdmissionError(f"relation_candidates[{idx}] must be a Mapping")
+        # T48 negative law: reject country-year proxy, missing dependency, or REVIEW_ONLY parent
+        cyp_flag = cand.get("is_country_year_proxy", False)
+        is_proxy_flag = cand.get("is_proxy", False)
+        proxy_kind_u = str(cand.get("proxy_kind") or "").strip().upper()
+        if (
+            type(cyp_flag) is not bool
+            or cyp_flag
+            or type(is_proxy_flag) is not bool
+            or is_proxy_flag
+            or "PROXY" in proxy_kind_u
+            or "SURROGATE" in proxy_kind_u
+        ):
+            raise M1SeedAdmissionError("Country-year or surrogate proxy (or non-bool flag) cannot yield an admitted M1 structural seed (T48)")
+        parent_grade = str(cand.get("parent_authority_grade") or "").strip().upper()
+        if not parent_grade or "REVIEW_ONLY" in parent_grade or parent_grade != "CERTIFIED_ADMITTED":
+            raise M1SeedAdmissionError(f"REVIEW_ONLY or uncertified parent cannot yield an admitted M1 seed ({parent_grade!r})")
+        deps = cand.get("required_dependency_refs")
+        if isinstance(deps, (str, bytes)) or not isinstance(deps, Sequence) or not deps or any(not str(d).strip() for d in deps):
+            raise M1SeedAdmissionError("Missing required dependency refs on M1 candidate")
+        mdep_flag = cand.get("missing_dependency", False)
+        if type(mdep_flag) is not bool or mdep_flag:
+            raise M1SeedAdmissionError("Candidate flagged with missing_dependency (or non-bool flag) cannot yield an admitted M1 seed")
+        gen_refs = cand.get("source_genealogy_refs")
+        if isinstance(gen_refs, (str, bytes)) or not isinstance(gen_refs, Sequence) or not gen_refs:
+            raise M1SeedAdmissionError("Retained source_genealogy_refs required on every M1 candidate")
+        for gr in gen_refs:
+            genealogy.append(_nonempty(gr, "source_genealogy_ref"))
+
+        cid = _nonempty(cand.get("candidate_object_id"), f"candidate[{idx}].candidate_object_id")
+        sem_tag = _nonempty(cand.get("semantic_tag"), f"candidate[{idx}].semantic_tag")
+        scope_tag = _nonempty(cand.get("scope_tag"), f"candidate[{idx}].scope_tag")
+        time_tag = _nonempty(cand.get("effective_time_tag"), f"candidate[{idx}].effective_time_tag")
+
+        eq_key = _build_m1_eq_key_t48(
+            focal_prop=prop_ref,
+            rule_ref=rule,
+            semantic_tag=sem_tag,
+            scope_tag=scope_tag,
+            time_tag=time_tag,
+            lineage_tag="ADMITTED_LINEAGE_COMMON",
+            universe_tag=scope_tag,
+            estimand_tag=sem_tag,
+            weight_tag="EXACT_WEIGHT_AUTH",
+            comparability_tag="SEPARATELY_AUTHORIZED_COMPARABILITY",
+            interp_tag="QUALIFIED_INTERPRETATION_AUTH",
+        )
+        c_hash = semantic_hash({"cid": cid, "eq": eq_key})
+
+        if not is_temporal:
+            proj = {
+                "structural_empirical_admission_id": cid,
+                "structural_empirical_admission_content_hash": c_hash,
+                "admission_authority_id": "urn:rawlsing:m1:direct-admission-auth",
+                "admission_authority_version": "1.0.0",
+                "admission_authority_hash": semantic_hash({"auth": "direct"}),
+                "admission_decision_state": "ADMITTED",
+                "focal_structural_proposition_ref": prop_ref,
+                "structural_semantic_identity_refs": [f"sem:{sem_tag}"],
+                "native_scope_identity_refs": [f"scope:{scope_tag}"],
+                "target_use_permission_refs": [f"perm:{TARGET_USE}"],
+                "effective_time_or_interval_refs_required_by_target_use": [f"time:{time_tag}"],
+                "source_universe_refs": [f"univ:{scope_tag}"],
+                "estimand_refs": [f"est:{sem_tag}"],
+                "measure_and_weight_authority_refs": ["weight:exact"],
+                "applicable_negative_denial_noncomparability_refs": [],
+                "interpretation_critical_authority_refs": ["interp:exact"],
+                "producer_replay_locator_or_reference_root": f"replay:{cid}",
+            }
+            m1_candidates.append({
+                "basis_kind": BasisKind.DIRECT.value,
+                "basis_ref": {"kind": "DIRECT_ADMISSION", "object_id": cid, "content_hash": c_hash},
+                "equivalence_key": eq_key,
+                "projection": proj,
+                "projection_hash": semantic_hash(proj),
+                "selected_rule_relevant_basis_semantics": {"semantic_tag": sem_tag, "scope_tag": scope_tag, "readiness": typed_readiness.value},
+            })
+        else:
+            typed_gaps = list(cand.get("typed_gaps") or ())
+            if typed_readiness is V553ReadinessToken.READY_WITH_GAPS and not typed_gaps:
+                raise M1SeedAdmissionError("V553_READY_WITH_TYPED_GAPS requires explicit non-empty typed_gaps")
+            fams = (
+                ["TEMPORAL_KEY", "TEMPORAL_OBSERVATION"]
+                if typed_readiness is V553ReadinessToken.ANCHOR
+                else ["TEMPORAL_KEY", "TEMPORAL_RELATION"]
+            )
+            has_rel_refs = typed_readiness is not V553ReadinessToken.ANCHOR
+            proj_v553 = {
+                "v553_object_id": cid,
+                "v553_object_content_hash": c_hash,
+                "v553_object_family": fams[-1],
+                "originating_structural_empirical_admission_refs": list(gen_refs),
+                "focal_structural_proposition_ref": prop_ref,
+                "rule_relevant_temporal_semantic_refs": [f"tsem:{time_tag}"],
+                "native_scope_identity_refs": [f"scope:{scope_tag}"],
+                "source_universe_refs": [f"univ:{scope_tag}"],
+                "estimand_refs": [f"est:{sem_tag}"],
+                "measure_and_weight_authority_refs": ["weight:exact"],
+                "source_relation_comparability_authority_refs_where_required": ["comp:authorized"],
+                "applicable_temporal_limit_negative_refs": [],
+                "interpretation_critical_authority_refs": ["interp:exact"],
+                "producer_replay_locator_or_reference_root": predecessor_v553_reader_ref.strip(),
+            }
+            m1_candidates.append({
+                "basis_kind": BasisKind.V553.value,
+                "basis_ref": {"kind": "V553_OBJECT", "object_id": cid, "content_hash": c_hash},
+                "equivalence_key": eq_key,
+                "projection": proj_v553,
+                "projection_hash": semantic_hash(proj_v553),
+                "v553_families": fams,
+                "all_relation_required_support_limit_refs": has_rel_refs,
+                "selected_rule_relevant_basis_semantics": {
+                    "semantic_tag": sem_tag,
+                    "scope_tag": scope_tag,
+                    "time_tag": time_tag,
+                    "readiness": typed_readiness.value,
+                    "has_typed_gaps": bool(typed_gaps),
+                },
+            })
+
+    pub_hash = semantic_hash({"pub": use_id, "rule": rule})
+    origins_sorted = sorted(set(genealogy))
+    invocation = {
+        "use_owner": "V554",
+        "governed_use_id": use_id,
+        "target_use": TARGET_USE,
+        "signature_id": sig,
+        "focal_structural_proposition_ref": prop_ref,
+        "v554_rule_ref": rule,
+        "scr553_decision_state": scr_state,
+        "scr553_request_ref": {"kind": "SCR553_REQUEST", "object_id": f"scr553:{use_id}", "content_hash": pub_hash},
+        "required_temporal_operations": [] if sig == SIG_001 else ["V553_SPARSE_KEY_BINDING"],
+        "temporal_completeness": temp_comp,
+        "originating_admission_refs": origins_sorted,
+        "required_authority_snapshot_refs": [f"snap:{use_id}"],
+        "authority_bundle_material": {"governed_use_id": use_id, "readiness": typed_readiness.value},
+        "producer_reference_spine_fingerprint": semantic_hash({"spine": use_id, "origins": origins_sorted}),
+        "candidates": m1_candidates,
+        "conditions": [],
+        "publication_authority": {
+            "producer": "V554",
+            "publisher": "V557",
+            "governed_use_id": use_id,
+            "rule_ref": rule,
+            "decision": "AUTHORIZED",
+            "authority_id": "urn:rawlsing:v554:v557-direct-pub-auth",
+            "authority_version": "1.0.0",
+            "authority_hash": pub_hash,
+            "allowed_object_families": ["F1"],
+        },
+    }
+    ev = evaluate_m1_temporal_v554_admission_dedup(invocation)
+    if ev.decision_state is not M1DecisionState.ELIGIBLE or ev.f1 is None:
+        raise M1SeedAdmissionError(f"M1 V554 admission failed closed: {ev.decision_state.value} ({ev.reason})")
+
+    dedup_aliases = tuple(ev.f1["provenance_alias_refs"])
+    genealogy_sorted = tuple(sorted(set(genealogy)))
+    doc = {
+        "contract": "M1_V554_ADMITTED_STRUCTURAL_SEED@1.0.0",
+        "readiness_token": typed_readiness.value,
+        "signature_id": sig,
+        "governed_use_id": use_id,
+        "f1_id": ev.f1["f1_id"],
+        "canonical_basis_semantic_id": ev.canonical_basis_semantic_id,
+        "deduplicated_alias_refs": list(dedup_aliases),
+        "source_genealogy_refs": list(genealogy_sorted),
+        "predecessor_v553_reader_ref": None if not is_temporal else predecessor_v553_reader_ref.strip(),
+        "direct_v557_handoff_id": None if ev.direct_v557_handoff is None else ev.direct_v557_handoff["handoff_id"],
+    }
+    return AdmittedV554StructuralSeed(
+        readiness_token=typed_readiness,
+        evaluation=ev,
+        source_genealogy_refs=genealogy_sorted,
+        deduplicated_alias_refs=dedup_aliases,
+        payload_json=canonical_json(doc),
+        content_hash=semantic_hash(doc),
+    )

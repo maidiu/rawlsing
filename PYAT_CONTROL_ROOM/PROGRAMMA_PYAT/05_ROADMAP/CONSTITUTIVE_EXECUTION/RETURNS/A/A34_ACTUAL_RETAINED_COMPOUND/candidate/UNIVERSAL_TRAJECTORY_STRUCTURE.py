@@ -26,6 +26,46 @@ from UNIVERSAL_STRUCTURAL_EXPLANATION import (
 from UNIVERSAL_EVIDENCE_INTERFACE import EvidenceFabric, CanonicalValue, canonical, Entity, MODES
 
 
+_TEMPORAL_GRAIN_KINDS = ('POINT', 'POOLED_INTERVAL')
+
+
+@dataclass(frozen=True)
+class TemporalGrain:
+    """Explicit temporal observation grain: true point coordinate vs pooled interval."""
+    label: str
+    kind: str = 'POINT'
+    start: str | None = None
+    end: str | None = None
+
+    def __post_init__(self):
+        if type(self.label) is not str or not self.label.strip():
+            raise ValueError('nonempty temporal label required')
+        if self.kind not in _TEMPORAL_GRAIN_KINDS:
+            raise ValueError('temporal grain kind must be POINT or POOLED_INTERVAL')
+        if self.kind == 'POOLED_INTERVAL':
+            if (type(self.start) is not str or not self.start.strip()
+                    or type(self.end) is not str or not self.end.strip()
+                    or self.start > self.end):
+                raise ValueError('POOLED_INTERVAL requires ordered nonempty (start, end) bounds')
+        else:
+            if self.start is not None and (type(self.start) is not str or not self.start.strip()):
+                raise ValueError('optional POINT start must be nonempty string')
+            if self.end is not None and self.end != self.start:
+                raise ValueError('POINT grain cannot span distinct start and end bounds')
+
+
+@dataclass(frozen=True)
+class PointVelocitySummary:
+    account_id: str
+    from_time: str
+    to_time: str
+    variable: str
+    transitions: tuple
+    compatible_paths: int
+    complete: bool
+    status: str
+
+
 @dataclass(frozen=True)
 class TrajectoryPath:
     assignments: tuple
@@ -54,11 +94,28 @@ class TrajectoryOutcome:
 
 
 def _times(times):
-    if type(times) is not tuple or not times or any(type(t) is not str or not t for t in times):
+    if type(times) is not tuple or not times or any(type(t) is not str or not t.strip() for t in times):
         raise ValueError('explicit nonempty ordered time tuple required')
     if len(set(times)) != len(times):
         raise ValueError('time labels must be unique')
     return times
+
+
+def _validate_time_grains(times, time_grains):
+    if time_grains is None:
+        return {}
+    if type(time_grains) not in (tuple, list) or any(type(g) is not TemporalGrain for g in time_grains):
+        raise ValueError('time_grains must be sequence of TemporalGrain')
+    if not time_grains:
+        return {}
+    by_label = {}
+    for g in time_grains:
+        if g.label not in times:
+            raise ValueError('TemporalGrain label not in declared times')
+        if g.label in by_label and by_label[g.label] != g:
+            raise ValueError('conflicting TemporalGrain for time label')
+        by_label[g.label] = g
+    return by_label
 
 
 def _persistent(account, persistent):
@@ -84,15 +141,24 @@ def _schedule(account, times, interventions):
 
 
 def abduce_trajectory(account, observations, times, *, persistent=(),
-                      interventions=None, max_worlds=4096):
+                      interventions=None, max_worlds=4096,
+                      time_grains=(), allow_pooled_intervals=True):
     if type(account) is not StructuralAccount:
         raise ValueError('StructuralAccount required')
     times = _times(times)
+    grains = _validate_time_grains(times, time_grains)
+    if type(allow_pooled_intervals) is not bool:
+        raise ValueError('allow_pooled_intervals must be bool')
     persistent = _persistent(account, persistent)
     if type(observations) is not dict or not set(observations) <= set(times):
         raise ValueError('observations must be dict keyed by declared times')
     if type(max_worlds) is not int or not 1 <= max_worlds <= 1048576:
         raise ValueError('bounded max_worlds required')
+    if not allow_pooled_intervals and any(g.kind == 'POOLED_INTERVAL' for g in grains.values()):
+        return TrajectoryExplanation(
+            account.id, times, persistent, (), 0, True,
+            'HELD_POOLED_INTERVAL_DISALLOWED_FOR_POINT_TRAJECTORY',
+        )
     schedule = _schedule(account, times, interventions)
     checked = 0
     complete = True
@@ -143,6 +209,61 @@ def abduce_trajectory(account, observations, times, *, persistent=(),
                                  checked, complete, status)
 
 
+def derive_point_velocity(account, observations, times, variable, *,
+                          time_grains, from_time=None, to_time=None,
+                          persistent=(), interventions=None, max_worlds=4096):
+    """Derive point-to-point state transitions only when both endpoints are POINT grains.
+
+    Refuses inferred point velocity whenever either endpoint is a POOLED_INTERVAL
+    or lacks an explicit POINT grain declaration.
+    """
+    if type(account) is not StructuralAccount or variable not in account._domain_map:
+        raise ValueError('StructuralAccount and declared variable required')
+    times = _times(times)
+    if len(times) < 2:
+        raise ValueError('at least two ordered times required for point velocity')
+    t_from = times[0] if from_time is None else from_time
+    t_to = times[-1] if to_time is None else to_time
+    if t_from not in times or t_to not in times or times.index(t_from) >= times.index(t_to):
+        raise ValueError('ordered endpoint times within trajectory required')
+    grains = _validate_time_grains(times, time_grains)
+    g_from = grains.get(t_from)
+    g_to = grains.get(t_to)
+    if g_from is None or g_to is None:
+        raise ValueError('explicit TemporalGrain required for both velocity endpoints')
+    _schedule(account, times, interventions)
+    if type(observations) is not dict or not set(observations) <= set(times):
+        raise ValueError('observations must be dict keyed by declared times')
+    idx_from = times.index(t_from)
+    idx_to = times.index(t_to)
+    prev_coord = None
+    for t_lbl in times[idx_from:idx_to + 1]:
+        g_cur = grains.get(t_lbl)
+        if g_cur is not None and g_cur.kind == 'POINT' and g_cur.start is not None:
+            if prev_coord is not None and g_cur.start <= prev_coord:
+                raise ValueError('explicit POINT start coordinates must increase strictly along trajectory')
+            prev_coord = g_cur.start
+    if any(grains.get(t) is not None and grains[t].kind == 'POOLED_INTERVAL' for t in (t_from, t_to)):
+        return PointVelocitySummary(
+            account.id, t_from, t_to, variable, (), 0, True,
+            'HELD_POOLED_INTERVAL_NO_POINT_VELOCITY',
+        )
+    outcome = trajectory_intervention_bounds(
+        account, observations, times,
+        interventions,
+        variable, persistent=persistent, max_worlds=max_worlds,
+        time_grains=time_grains, allow_pooled_intervals=True,
+    )
+    pair_counts = Counter()
+    for seq, mult in outcome.sequences:
+        pair_counts[(seq[idx_from], seq[idx_to])] += mult
+    return PointVelocitySummary(
+        account.id, t_from, t_to, variable,
+        tuple(sorted(pair_counts.items())), outcome.compatible_paths, outcome.complete,
+        'EXACT_POINT_TRANSITIONS' if outcome.status == 'EXACT_COMPATIBLE_TRAJECTORIES' else outcome.status,
+    )
+
+
 def trajectory_observations(fabric, entity, times, *, context=None):
     if type(fabric) is not EvidenceFabric:
         raise ValueError('EvidenceFabric required')
@@ -165,16 +286,25 @@ def _count_trajectory_prefix(choices, count):
 
 
 def trajectory_intervention_bounds(account, observations, times, interventions, outcome, *,
-                                   persistent=(), max_worlds=4096):
+                                   persistent=(), max_worlds=4096,
+                                   time_grains=(), allow_pooled_intervals=True):
     if type(account) is not StructuralAccount or outcome not in account._domain_map:
         raise ValueError('StructuralAccount and declared outcome required')
     times = _times(times)
+    grains = _validate_time_grains(times, time_grains)
+    if type(allow_pooled_intervals) is not bool:
+        raise ValueError('allow_pooled_intervals must be bool')
     schedule = _schedule(account, times, interventions)
     persistent = _persistent(account, persistent)
     if type(observations) is not dict or not set(observations) <= set(times):
         raise ValueError('observations must be dict keyed by declared times')
     if type(max_worlds) is not int or not 1 <= max_worlds <= 1048576:
         raise ValueError('bounded max_worlds required')
+    if not allow_pooled_intervals and any(g.kind == 'POOLED_INTERVAL' for g in grains.values()):
+        return TrajectoryOutcome(
+            account.id, outcome, times, (), 0, True,
+            'HELD_POOLED_INTERVAL_DISALLOWED_FOR_POINT_TRAJECTORY',
+        )
     by_time = []
     complete = True
     for t in times:
@@ -873,3 +1003,131 @@ def restore_relational_mechanism_family(composition,fabric,checkpoint,key,*,rout
     _check_relational_mechanism_groups(public,inv.case_groups)
     result=RelationalMechanismInvestigation(spec,inv);_check_relational_mechanism_investigation(result)
     return result
+
+
+@dataclass(frozen=True)
+class SparseBitemporalWindowPressure:
+    evaluation_event_time: str
+    epistemic_knowledge_cut: str
+    sparse_keys: tuple[str, ...]
+    active_event_ids: tuple[str, ...]
+    withheld_future_event_ids: tuple[str, ...]
+    in_window_anchor_ids: tuple[str, ...]
+    typed_gaps: tuple[tuple[str, str, str], ...]
+    net_window_pressure_num: int
+    net_window_pressure_den: int
+    result_digest: str
+
+
+def bind_bitemporal_sparse_window_pressure(
+    *,
+    dated_institutional_events: tuple[dict, ...],
+    authorized_anchors: tuple[dict, ...],
+    sparse_keys: tuple[str, ...],
+    typed_gaps: tuple[tuple[str, str, str], ...],
+    evaluation_event_time: str,
+    epistemic_knowledge_cut: str,
+    allow_heuristic_pressure: bool = False,
+    allow_undocumented_interpolation: bool = False,
+    deduce_from_orientation_shift_only: bool = False,
+) -> SparseBitemporalWindowPressure:
+    """Bind dated structural events, authorized anchors, sparse temporal keys, effective windows and typed gaps."""
+    from fractions import Fraction as _Frac
+
+    if type(allow_heuristic_pressure) is not bool or allow_heuristic_pressure:
+        raise ValueError('heuristic temporal pressure is forbidden')
+    if type(allow_undocumented_interpolation) is not bool or allow_undocumented_interpolation:
+        raise ValueError('undocumented gap interpolation is forbidden')
+    if type(deduce_from_orientation_shift_only) is not bool or deduce_from_orientation_shift_only:
+        raise ValueError('orientation shift alone cannot create structural institutional change')
+    if type(evaluation_event_time) is not str or not evaluation_event_time.strip():
+        raise ValueError('evaluation_event_time required')
+    if type(epistemic_knowledge_cut) is not str or not epistemic_knowledge_cut.strip():
+        raise ValueError('epistemic_knowledge_cut required')
+    if type(sparse_keys) is not tuple or not sparse_keys or any(type(k) is not str or not k.strip() for k in sparse_keys):
+        raise ValueError('non-empty tuple of sparse_keys required')
+    if type(dated_institutional_events) is not tuple or not dated_institutional_events:
+        raise ValueError('dated_institutional_events tuple required')
+    if type(authorized_anchors) is not tuple or not authorized_anchors:
+        raise ValueError('authorized_anchors tuple required')
+
+    ev_t = evaluation_event_time.strip()
+    kn_t = epistemic_knowledge_cut.strip()
+
+    active_ids = []
+    withheld_ids = []
+    for ev in dated_institutional_events:
+        if type(ev) is not dict:
+            raise ValueError('each structural event must be a dict')
+        eid = str(ev.get('event_id') or '').strip()
+        eff = str(ev.get('effective_time') or '').strip()
+        kno = str(ev.get('known_at_time') or '').strip()
+        exp = ev.get('expiry_time')
+        prov = ev.get('provenance_id')
+        if not eid or not eff or not kno or type(prov) is not str or not prov.strip():
+            raise ValueError('structural event requires event_id, effective_time, known_at_time, provenance_id')
+        if kno > kn_t:
+            withheld_ids.append(eid)
+            continue
+        if eff <= ev_t and (exp is None or ev_t < str(exp).strip()):
+            active_ids.append(eid)
+
+    in_win_anchors = []
+    total_p = _Frac(0, 1)
+    for anc in authorized_anchors:
+        if type(anc) is not dict or anc.get('equivalence_authorized') is not True:
+            raise ValueError('all anchors require explicit equivalence_authorized=True')
+        aid = str(anc.get('anchor_id') or '').strip()
+        ws = str(anc.get('window_start') or '').strip()
+        we = str(anc.get('window_end') or '').strip()
+        ak = str(anc.get('known_at_time') or '').strip()
+        num = anc.get('pressure_num')
+        den = anc.get('pressure_den')
+        if not aid or not ws or not we or not ak or ws >= we or type(num) is not int or type(den) is not int or den <= 0:
+            raise ValueError('invalid anchor specification')
+        if ak > kn_t:
+            continue
+        if ws <= ev_t < we:
+            in_win_anchors.append(aid)
+            total_p += _Frac(num, den)
+
+    if not active_ids:
+        total_p = _Frac(0, 1)
+
+    norm_gaps = []
+    for g in typed_gaps:
+        if type(g) is not tuple or len(g) != 3 or any(type(x) is not str or not x.strip() for x in g):
+            raise ValueError('typed gap must be (gap_start, gap_end, gap_kind)')
+        if g[0].strip() >= g[1].strip():
+            raise ValueError('typed gap start must precede end')
+        norm_gaps.append((g[0].strip(), g[1].strip(), g[2].strip()))
+
+    s_keys = tuple(sorted({k.strip() for k in sparse_keys}))
+    a_ids = tuple(sorted(active_ids))
+    w_ids = tuple(sorted(withheld_ids))
+    anch_ids = tuple(sorted(in_win_anchors))
+    g_tup = tuple(sorted(norm_gaps))
+    payload = {
+        'ev_t': ev_t,
+        'kn_t': kn_t,
+        'keys': s_keys,
+        'active': a_ids,
+        'withheld': w_ids,
+        'anchors': anch_ids,
+        'gaps': g_tup,
+        'p_num': total_p.numerator,
+        'p_den': total_p.denominator,
+    }
+    res_hash = sha256(canonical(payload).encode('utf-8')).hexdigest()
+    return SparseBitemporalWindowPressure(
+        evaluation_event_time=ev_t,
+        epistemic_knowledge_cut=kn_t,
+        sparse_keys=s_keys,
+        active_event_ids=a_ids,
+        withheld_future_event_ids=w_ids,
+        in_window_anchor_ids=anch_ids,
+        typed_gaps=g_tup,
+        net_window_pressure_num=total_p.numerator,
+        net_window_pressure_den=total_p.denominator,
+        result_digest=res_hash,
+    )

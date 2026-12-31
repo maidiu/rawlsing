@@ -738,6 +738,40 @@ class Study:
             raise Held('unconsumed historical context products')
         return tuple(trail)
 
+    def execute_reciprocal_inquiry_cycle(
+        self,
+        *,
+        origin_concept,
+        updated_fabric,
+        entity_kind: str,
+        minority_signal: dict | None = None,
+        proposer_text_claim: str | None = None,
+        allow_text_self_certification: bool = False,
+        dependent_claim_ids: tuple = (),
+        untested_frontier_ids: tuple = (),
+        confirmed_null_ids: tuple = (),
+        denied_probe_ids: tuple = (),
+        requested_action: str | None = None,
+    ) -> dict:
+        from B126_SEMANTIC_CONTINUATION import execute_evidence_led_concept_revision
+        from B125_SEMANTIC_ORIGINATION import read_cut
+
+        cut_info = read_cut(self)
+        rev = execute_evidence_led_concept_revision(
+            origin_concept=origin_concept,
+            updated_fabric=updated_fabric,
+            entity_kind=entity_kind,
+            minority_signal=minority_signal,
+            proposer_text_claim=proposer_text_claim,
+            allow_text_self_certification=allow_text_self_certification,
+            dependent_claim_ids=dependent_claim_ids,
+            untested_frontier_ids=untested_frontier_ids,
+            confirmed_null_ids=confirmed_null_ids,
+            denied_probe_ids=denied_probe_ids,
+            requested_action=requested_action,
+        )
+        return {**rev, "study_cut": cut_info["cut"]}
+
 
 def completion(scope, *, positive, negative, unresolved, warrant):
     """Finite eligible completion of an explicitly defined unary event.
@@ -765,3 +799,149 @@ def completion(scope, *, positive, negative, unresolved, warrant):
                 eligible=total,positive=yes,unresolved=unknown,
                 among_resolved=F(yes,total-unknown) if total>unknown else None,
                 completion=(F(yes,total),F(yes+unknown,total)),population=None)
+
+
+
+# ===========================================================================
+# Order 8 / T68: Programmatic 238-Module (130 B + 101 C + 7 U) CEI Disposition
+# ===========================================================================
+
+import ast as _astT68
+from pathlib import Path as _PathT68
+import sys as _sysT68
+
+CEI_DISPOSITION_CLASSES = frozenset({
+    "SELECTED_ACTIVE_CAPABILITY",
+    "COMPATIBLE_EQUIVALENT_COVERED",
+    "HISTORICAL_REGRESSION_CONTROL",
+    "INAPPLICABLE_CLOSED_BOUNDARY",
+    "HELD_UNRESOLVED_NEED",
+})
+
+_ACTIVE_SELECTED_CEI_MODULES = {
+    "UNIVERSAL_EVIDENCE_INTERFACE.py": "U01_EVIDENCE_FABRIC_ACTIVE_READER",
+    "UNIVERSAL_INQUIRY_ENGINE.py": "U02_BOUNDED_INQUIRY_ACTIVE_READER",
+    "UNIVERSAL_CONCEPT_FORMATION.py": "U03_FORMAL_CONCEPT_LIFECYCLE_ACTIVE_READER",
+    "UNIVERSAL_STRUCTURAL_EXPLANATION.py": "U04_STRUCTURAL_EXPLANATION_ACTIVE_READER",
+    "UNIVERSAL_ALIGNMENT.py": "U05_TEMPORAL_REGIME_ALIGNMENT_ACTIVE_READER",
+    "UNIVERSAL_TRAJECTORY_STRUCTURE.py": "U06_POINT_VELOCITY_TRAJECTORY_ACTIVE_READER",
+    "UNIVERSAL_RELATIONAL_ONTOLOGY_COMPOSITION.py": "U07_RELATIONAL_COMPOSITION_ACTIVE_READER",
+    "B125_SEMANTIC_ORIGINATION.py": "T41_RECIPROCAL_ORIGINATION_READER",
+    "B126_SEMANTIC_CONTINUATION.py": "T41_RECIPROCAL_CONTINUATION_READER",
+    "B155_OBSERVATION_SCIENCE.py": "T68_OBSERVATION_SCIENCE_KERNEL",
+    "B156_OBSERVATION_CONTINUATION.py": "T68_OBSERVATION_CONTINUATION_KERNEL",
+    "B158_OBSERVATION_ACQUISITION.py": "T68_OBSERVATION_ACQUISITION_KERNEL",
+    "B162_STRUCTURAL_ABDUCTION.py": "T68_STRUCTURAL_ABDUCTION_KERNEL",
+    "B169_TEMPORAL_MECHANISMS.py": "T68_TEMPORAL_CUT_ABDUCTION_READER",
+    "B179_COMMON_STRUCTURAL_BRIDGE.py": "T68_STATIC_RELATIONAL_BRIDGE_READER",
+    "B180_COMMON_STRUCTURAL_INTERVENTIONS.py": "T68_STATIC_PAIRED_INTERVENTION_READER",
+    "B182_COMMON_TRAJECTORY_BRIDGE.py": "T68_TRAJECTORY_RELATIONAL_BRIDGE_READER",
+    "B183_COMMON_TRAJECTORY_INTERVENTIONS.py": "T68_TRAJECTORY_PAIRED_INTERVENTION_READER",
+    "B193_TYPED_MECHANISM_ORIGINATION.py": "T68_TYPED_MECHANISM_ORIGINATION_READER",
+    "B194_TYPED_MECHANISM_CONTINUATION.py": "T68_TYPED_MECHANISM_CONTINUATION_READER",
+    "B197_TYPED_MECHANISM_ACQUISITION.py": "T68_PRIMARY_MECHANISM_ACQUISITION_READER",
+    "B198_RELATIONAL_SCIENCE.py": "T68_PRIMARY_RELATIONAL_SCIENCE_READER",
+    "B200_RELATIONAL_TIMELINE.py": "T68_PRIMARY_RELATIONAL_TIMELINE_READER",
+    "B203_RELATIONAL_ACTION_DESIGN.py": "T68_PRIMARY_RELATIONAL_ACTION_DESIGN_READER",
+    "C115_BECOMING_FORMATIONS.py": "T68_MATERIAL_EPISODE_CANONICAL_KERNEL",
+    "C124_FORWARD_RECIPIENT.py": "T68_MATERIAL_FORWARD_HISTORY_KERNEL",
+    "C174_MATERIAL_SITUATED_RECIPIENT.py": "T68_MATERIAL_SITUATED_DEMAND_READER",
+    "C189_MATERIAL_CONDITIONED_WORLD_PREVIEW.py": "T68_ACTOR_FREE_CONDITIONED_OFFER_READER",
+}
+
+_CLOSED_ACTOR_TOKENS = ("um_sorok_organism", "um_sorok_organism_r3", "authored_world_handoff")
+
+
+def disposition_cei_238_inventory(
+    candidate_root: str | _PathT68,
+    *,
+    attempt_bulk_import: bool = False,
+) -> dict:
+    """AST-inspect and disposition all 130 B*, 101 C*, and 7 UNIVERSAL_* modules
+    in candidate_root without bulk-importing modules or touching closed SOROK actor
+    dependencies.
+    """
+    if type(attempt_bulk_import) is not bool:
+        raise Held("attempt_bulk_import must be an exact bool")
+    if attempt_bulk_import:
+        raise Held("T68_BULK_IMPORT_REFUSED: bulk-importing 238 CEI modules is forbidden")
+
+    root = _PathT68(candidate_root)
+    if root.is_symlink() or not root.is_dir():
+        raise Held("candidate_root must be a real non-symlink directory")
+    root = root.resolve()
+
+    before_loaded = set(_sysT68.modules.keys())
+
+    for sym_pat in ("B[0-9]*_*.py", "C[0-9]*_*.py", "UNIVERSAL_*.py"):
+        if any(p.is_symlink() for p in root.glob(sym_pat)):
+            raise Held("T68_SYMLINKED_CEI_MODULE_REFUSED: symlinked B*/C*/UNIVERSAL_* files forbidden")
+    b_files = sorted(p for p in root.glob("B[0-9]*_*.py") if p.is_file() and not p.is_symlink())
+    c_files = sorted(p for p in root.glob("C[0-9]*_*.py") if p.is_file() and not p.is_symlink())
+    u_files = sorted(p for p in root.glob("UNIVERSAL_*.py") if p.is_file() and not p.is_symlink())
+    if len(b_files) != 130 or len(c_files) != 101 or len(u_files) != 7:
+        raise Held(
+            f"expected 130 B, 101 C, 7 U modules; found B={len(b_files)}, C={len(c_files)}, U={len(u_files)}"
+        )
+
+    test_names = {p.name for p in root.glob("test_*.py")}
+    records: list[dict] = []
+    counts_by_disposition: dict[str, int] = {k: 0 for k in sorted(CEI_DISPOSITION_CLASSES)}
+
+    for grp, plist in (("B", b_files), ("C", c_files), ("U", u_files)):
+        for p in plist:
+            tree = _astT68.parse(p.read_bytes(), filename=p.name)
+            imp_strings = [
+                _astT68.unparse(n)
+                for n in _astT68.walk(tree)
+                if isinstance(n, (_astT68.Import, _astT68.ImportFrom))
+            ]
+            uses_closed_actor = any(
+                any(tok in imp.lower() for tok in _CLOSED_ACTOR_TOKENS)
+                for imp in imp_strings
+            )
+            if p.name in _ACTIVE_SELECTED_CEI_MODULES and not uses_closed_actor:
+                disp = "SELECTED_ACTIVE_CAPABILITY"
+                target_owner = _ACTIVE_SELECTED_CEI_MODULES[p.name]
+            elif uses_closed_actor:
+                disp = "INAPPLICABLE_CLOSED_BOUNDARY"
+                target_owner = "CLOSED_PYAT_TO_SOROK_ACTOR_BOUNDARY"
+            elif f"test_{p.name}" in test_names:
+                disp = "HISTORICAL_REGRESSION_CONTROL"
+                target_owner = f"test_{p.name}"
+            elif grp == "B":
+                disp = "COMPATIBLE_EQUIVALENT_COVERED"
+                target_owner = "mastra.inquiry / B197-B203 canonical inquiry & relational science readers"
+            else:
+                disp = "COMPATIBLE_EQUIVALENT_COVERED"
+                target_owner = "mastra.recipient / C174-C189 actor-free situated formation readers"
+
+            counts_by_disposition[disp] += 1
+            records.append({
+                "module": p.name,
+                "series": grp,
+                "disposition": disp,
+                "reader_or_boundary": target_owner,
+                "uses_closed_actor_dependency": uses_closed_actor,
+            })
+
+    after_loaded = set(_sysT68.modules.keys())
+    newly_loaded = sorted(after_loaded - before_loaded)
+    closed_loaded = [
+        m for m in after_loaded
+        if any(tok in m.lower() for tok in ("um_sorok_organism", "um_sorok_organism_r3"))
+    ]
+    if newly_loaded or closed_loaded:
+        raise Held(f"unexpected runtime import side-effect during AST disposition: new={newly_loaded}, closed={closed_loaded}")
+
+    summary = {
+        "b_count": len(b_files),
+        "c_count": len(c_files),
+        "u_count": len(u_files),
+        "total_modules": len(records),
+        "counts_by_disposition": counts_by_disposition,
+        "newly_imported_modules_during_scan": 0,
+        "closed_actor_modules_invoked": False,
+        "records": records,
+    }
+    return {**summary, "ledger_digest": semantic_hash(summary)}

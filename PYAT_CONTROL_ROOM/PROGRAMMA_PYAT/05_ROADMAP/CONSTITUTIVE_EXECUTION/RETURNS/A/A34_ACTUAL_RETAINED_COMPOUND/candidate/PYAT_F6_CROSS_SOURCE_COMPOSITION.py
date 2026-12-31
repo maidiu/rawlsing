@@ -1066,3 +1066,323 @@ class F6VersionedN9FieldCatalog:
             "consumer_decision": decision,
             "fabricated_replacement": None,
         }
+
+
+# ============================================================================
+# Order 9 (R18) T44 & T45 — Qualified Independent F6 Composition & Custody
+# ============================================================================
+
+from types import MappingProxyType as _F6MappingProxyType
+from rawlsing_next.pre553_s04_partially_identified_repertoire import (
+    complementary_binary_bounds,
+    verify_complementary_binary_bounds_against_independent_table,
+)
+from rawlsing_next.pre553_source_relations import (
+    F6TransportAndQSMDecisionReceipt,
+    SourceRelationError as _F6SourceRelationError,
+    guard_f6_qsm_estimand_and_transport,
+)
+
+
+@dataclass(frozen=True)
+class F6QualifiedIndependentCompositionReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise F6CompositionError("F6_RECEIPT_PAYLOAD_REQUIRED")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise F6CompositionError("F6_RECEIPT_HASH_REQUIRED")
+        parsed = json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise F6CompositionError("F6_QUALIFIED_RECEIPT_HASH_MISMATCH")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "F6_QUALIFIED_COMPOSITION_RECEIPT",
+            f"urn:pyat:f6:qualified-composition:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return _F6MappingProxyType(json.loads(self.payload_json))
+
+
+def compose_qualified_independent_f6_inputs(
+    left: F6SourceContribution,
+    right: F6SourceContribution,
+    *,
+    target_construct: str,
+    common_target_population: str,
+    common_territory_iso3: str,
+    common_period: str,
+    common_unit: str,
+    common_target_warrant: str | None,
+    qsm_decision: Mapping[str, Any],
+    estimand_decision: Mapping[str, Any],
+    transport_decision: Mapping[str, Any],
+    requested_inference_scope: str,
+    covered_subprobability: F = F(1, 1),
+    additional_constraints: Sequence[F6AdditionalConstraint] = (),
+    i07_use_authority_ref: AuthorityRef | None = None,
+    renormalize_uncovered_mass: bool = False,
+    attempt_sample_pooling: bool = False,
+    attempt_fictitious_respondent_pair: bool = False,
+) -> F6QualifiedIndependentCompositionReceipt:
+    """Bind distinct releases, universes, nonblank ancestry, QSM/estimand/transport & carry uncertainty separately (T44)."""
+    if type(left) is not F6SourceContribution or type(right) is not F6SourceContribution:
+        raise F6CompositionError("F6_REQUIRES_EXACT_SOURCE_CONTRIBUTIONS")
+    if type(renormalize_uncovered_mass) is not bool or renormalize_uncovered_mass:
+        raise F6CompositionError("F6_UNCOVERED_MASS_RENORMALIZATION_FORBIDDEN")
+
+    # Require nonblank distinct ancestry fingerprints so relabeled duplicate content cannot pass
+    left_anc = (left.ancestry_fingerprint or "").strip()
+    right_anc = (right.ancestry_fingerprint or "").strip()
+    if not left_anc or not right_anc:
+        raise F6CompositionError("F6_NONBLANK_ANCESTRY_REQUIRED_ON_BOTH_SOURCES")
+    if left_anc == right_anc:
+        raise F6CompositionError(f"DUPLICATE_SOURCE_ANCESTRY_NOT_INDEPENDENT:{left_anc}")
+    if left.raw_marginal == right.raw_marginal and left.proposition_name == right.proposition_name and left.survey == right.survey:
+        raise F6CompositionError("F6_DUPLICATE_CONTENT_UNDER_NEW_LABELS_FORBIDDEN")
+
+    try:
+        transport_guard: F6TransportAndQSMDecisionReceipt = guard_f6_qsm_estimand_and_transport(
+            left_universe_ref=left.source_universe_ref,
+            right_universe_ref=right.source_universe_ref,
+            qsm_decision=qsm_decision,
+            estimand_decision=estimand_decision,
+            transport_decision=transport_decision,
+            requested_inference_scope=requested_inference_scope,
+            i07_use_authority_ref=i07_use_authority_ref,
+        )
+    except _F6SourceRelationError as exc:
+        raise F6CompositionError(f"F6_QSM_ESTIMAND_OR_TRANSPORT_REFUSED:{exc}") from exc
+
+    composed = compose_f6_heterogeneous_sources(
+        left,
+        right,
+        target_construct=target_construct,
+        common_target_population=common_target_population,
+        common_territory_iso3=common_territory_iso3,
+        common_period=common_period,
+        common_unit=common_unit,
+        common_target_warrant=common_target_warrant,
+        covered_subprobability=covered_subprobability,
+        additional_constraints=additional_constraints,
+        attempt_sample_pooling=attempt_sample_pooling,
+        attempt_fictitious_respondent_pair=attempt_fictitious_respondent_pair,
+    )
+
+    comp_binary: dict[str, Any] | None = None
+    if composed["state"] == "PERMITTED_NONPOOLED_PARTIAL_IDENTIFICATION":
+        l_iv = f6_source_interval(composed["left_source"], composed["requested_common_target"], "LEFT")
+        r_iv = f6_source_interval(composed["right_source"], composed["requested_common_target"], "RIGHT")
+        comp_binary = complementary_binary_bounds(
+            l_iv,
+            r_iv,
+            covered_mass=_coerce_prob(covered_subprobability, "COVERED_SUBPROBABILITY"),
+            renormalize_uncovered_mass=False,
+        )
+
+    doc = {
+        "schema": "PYAT_F6_QUALIFIED_INDEPENDENT_COMPOSITION@1.0.0",
+        "state": composed["state"],
+        "common_territory_iso3": common_territory_iso3.strip().upper(),
+        "left_ancestry_fingerprint": left_anc,
+        "right_ancestry_fingerprint": right_anc,
+        "transport_and_qsm_guard_ref": transport_guard.ref.as_dict(),
+        "certified_transport_scope": transport_guard.material()["certified_transport_scope"],
+        "uncovered_target_mass": composed["uncovered_target_mass"],
+        "uncovered_mass_renormalized": False,
+        "source_disagreement_bounds": None if comp_binary is None else comp_binary["covered_disagreement_A_XOR_B"],
+        "frechet_bounds": composed["identification_bounds"],
+        "complementary_binary_bounds": comp_binary,
+        "sampling_uncertainty_separated": composed["sampling_parameter_bounds"],
+        "i07_use_authority_separated": {
+            "carried_separately_from_bounds": True,
+            "i07_use_authority_ref": (
+                None if i07_use_authority_ref is None else i07_use_authority_ref.as_dict()
+            ),
+        },
+        "composition": composed,
+    }
+    return F6QualifiedIndependentCompositionReceipt(canonical_json(doc), semantic_hash(doc))
+
+
+@dataclass(frozen=True)
+class F6ContentAddressedCustodyReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise F6CompositionError("F6_CUSTODY_PAYLOAD_REQUIRED")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise F6CompositionError("F6_CUSTODY_HASH_REQUIRED")
+        parsed = json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise F6CompositionError("F6_CUSTODY_HASH_INTEGRITY_MISMATCH")
+
+    def material(self) -> Mapping[str, Any]:
+        return _F6MappingProxyType(json.loads(self.payload_json))
+
+
+def _f6_custody_lineage_digest(comp_mat: Mapping[str, Any]) -> str:
+    raw_c = comp_mat["composition"]
+    return semantic_hash({
+        "left_source_id": raw_c["left_source"]["source_id"],
+        "right_source_id": raw_c["right_source"]["source_id"],
+        "left_release_hash": raw_c["left_source"]["release_ref"]["content_hash"],
+        "right_release_hash": raw_c["right_source"]["release_ref"]["content_hash"],
+        "left_universe_hash": raw_c["left_source"]["source_universe_ref"]["content_hash"],
+        "right_universe_hash": raw_c["right_source"]["source_universe_ref"]["content_hash"],
+        "left_ancestry": comp_mat["left_ancestry_fingerprint"],
+        "right_ancestry": comp_mat["right_ancestry_fingerprint"],
+        "frechet_bounds": comp_mat["frechet_bounds"],
+    })
+
+
+def mint_f6_reuse_custody_receipt(
+    *,
+    qualified_composition: F6QualifiedIndependentCompositionReceipt,
+    trusted_issuer_id: str,
+    authority_epoch: int,
+    cut_id: str,
+    parent_grant_refs: Sequence[str],
+    withdrawn_source_ids: Sequence[str] = (),
+) -> F6ContentAddressedCustodyReceipt:
+    """Mint a content-addressed F6 reuse-without-regeneration custody receipt bound to issuer, epoch, parents & cut (T45)."""
+    if type(qualified_composition) is not F6QualifiedIndependentCompositionReceipt:
+        raise F6CompositionError("F6_CUSTODY_REQUIRES_QUALIFIED_COMPOSITION_RECEIPT")
+    mat = qualified_composition.material()
+    if mat["state"] != "PERMITTED_NONPOOLED_PARTIAL_IDENTIFICATION":
+        raise F6CompositionError(f"F6_CUSTODY_REQUIRES_POSITIVE_PARTIAL_ID_STATE:{mat['state']}")
+    issuer = _require_f6_source_token(trusted_issuer_id, "trusted_issuer_id")
+    if type(authority_epoch) is not int or authority_epoch <= 0:
+        raise F6CompositionError("F6_CUSTODY_POSITIVE_INT_EPOCH_REQUIRED")
+    cut_tok = _require_f6_source_token(cut_id, "cut_id")
+    if isinstance(parent_grant_refs, (str, bytes)) or not isinstance(parent_grant_refs, Sequence) or len(parent_grant_refs) < 2:
+        raise F6CompositionError("F6_CUSTODY_REQUIRES_AT_LEAST_TWO_PARENT_GRANT_REFS")
+    grants = sorted({_require_f6_source_token(g, "parent_grant_ref") for g in parent_grant_refs})
+    if len(grants) < 2:
+        raise F6CompositionError("F6_CUSTODY_REQUIRES_TWO_DISTINCT_PARENT_GRANTS")
+
+    raw_c = mat["composition"]
+    issued_rcpt, _ = _lookup_issued_composition(raw_c)
+    left_sid = raw_c["left_source"]["source_id"]
+    right_sid = raw_c["right_source"]["source_id"]
+    withdrawn = {str(x).strip() for x in withdrawn_source_ids if str(x).strip()}
+    if left_sid in withdrawn or right_sid in withdrawn:
+        raise F6CompositionError("F6_CUSTODY_CANNOT_MINT_WITH_WITHDRAWN_PARENT_SOURCE")
+
+    lineage_hash = _f6_custody_lineage_digest(mat)
+    doc = {
+        "schema": "PYAT_F6_REUSE_WITHOUT_REGENERATION_CUSTODY_RECEIPT@1.0.0",
+        "qualified_composition_hash": qualified_composition.content_hash,
+        "composition_core_hash": issued_rcpt.core_hash,
+        "producer_ref": raw_c.get("producer_ref"),
+        "issued_constraints": [list(pair) for pair in issued_rcpt.constraints],
+        "issued_premises": list(issued_rcpt.premises),
+        "lineage_digest": lineage_hash,
+        "trusted_issuer_id": issuer,
+        "authority_epoch": authority_epoch,
+        "cut_id": cut_tok,
+        "common_territory_iso3": mat["common_territory_iso3"],
+        "parent_source_ids": [left_sid, right_sid],
+        "parent_release_hashes": [
+            raw_c["left_source"]["release_ref"]["content_hash"],
+            raw_c["right_source"]["release_ref"]["content_hash"],
+        ],
+        "parent_ancestry_fingerprints": [
+            mat["left_ancestry_fingerprint"],
+            mat["right_ancestry_fingerprint"],
+        ],
+        "parent_grant_refs": grants,
+        "numeric_frechet_bounds": mat["frechet_bounds"],
+        "uncovered_target_mass": mat["uncovered_target_mass"],
+    }
+    return F6ContentAddressedCustodyReceipt(canonical_json(doc), semantic_hash(doc))
+
+
+def verify_f6_reuse_custody_receipt(
+    *,
+    receipt_payload_json: str,
+    expected_receipt_hash: str,
+    composition_body_json: str | None,
+    trusted_issuers: Sequence[str],
+    minimum_active_epoch: int,
+    expected_cut_id: str,
+    active_grant_refs: Sequence[str],
+    withdrawn_source_ids: Sequence[str],
+) -> dict[str, Any]:
+    """Verify F6 reuse-without-regeneration custody receipt against CAS body, epoch, grants, ancestry & withdrawals (T45)."""
+    if composition_body_json is None or type(composition_body_json) is not str or not composition_body_json.strip():
+        raise F6CompositionError("F6_CUSTODY_MISSING_CAS_COMPOSITION_BODY")
+    receipt = F6ContentAddressedCustodyReceipt(receipt_payload_json, expected_receipt_hash)
+    rmat = receipt.material()
+
+    comp_parsed = json.loads(composition_body_json)
+    if canonical_json(comp_parsed) != composition_body_json:
+        raise F6CompositionError("F6_CUSTODY_NONCANONICAL_COMPOSITION_BODY")
+    comp_hash = semantic_hash(comp_parsed)
+    if comp_hash != rmat["qualified_composition_hash"]:
+        raise F6CompositionError("F6_CUSTODY_SELF_REHASHED_OR_MISMATCHED_COMPOSITION_BODY")
+
+    recomputed_lineage = _f6_custody_lineage_digest(comp_parsed)
+    if recomputed_lineage != rmat["lineage_digest"]:
+        raise F6CompositionError("F6_CUSTODY_ALTERED_ANCESTRY_OR_LINEAGE_MISMATCH")
+    if [comp_parsed["left_ancestry_fingerprint"], comp_parsed["right_ancestry_fingerprint"]] != list(rmat["parent_ancestry_fingerprints"]):
+        raise F6CompositionError("F6_CUSTODY_ALTERED_PARENT_ANCESTRY")
+
+    allowed_issuers = {str(x).strip() for x in trusted_issuers if str(x).strip()}
+    if rmat["trusted_issuer_id"] not in allowed_issuers:
+        raise F6CompositionError(f"F6_CUSTODY_UNTRUSTED_ISSUER:{rmat['trusted_issuer_id']}")
+    if type(minimum_active_epoch) is not int or rmat["authority_epoch"] < minimum_active_epoch:
+        raise F6CompositionError("F6_CUSTODY_STALE_EPOCH_OR_GRANT")
+    if rmat["cut_id"] != expected_cut_id:
+        raise F6CompositionError("F6_CUSTODY_CUT_MISMATCH")
+
+    active_grants = {str(x).strip() for x in active_grant_refs if str(x).strip()}
+    if not set(rmat["parent_grant_refs"]).issubset(active_grants):
+        raise F6CompositionError("F6_CUSTODY_STALE_OR_REVOKED_GRANT_REF")
+
+    withdrawn = {str(x).strip() for x in withdrawn_source_ids if str(x).strip()}
+    hit_withdrawn = sorted(set(rmat["parent_source_ids"]) & withdrawn)
+    if hit_withdrawn:
+        raise F6CompositionError(f"F6_CUSTODY_PARENT_SOURCE_WITHDRAWN:{','.join(hit_withdrawn)}")
+
+    anc_tuple = (str(rmat["parent_ancestry_fingerprints"][0]), str(rmat["parent_ancestry_fingerprints"][1]))
+    raw_comp_inner = comp_parsed["composition"]
+    recomputed_core = _composition_core_hash(raw_comp_inner, anc_tuple)
+    if recomputed_core != rmat["composition_core_hash"]:
+        raise F6CompositionError("F6_CUSTODY_CORE_HASH_MISMATCH")
+    if raw_comp_inner.get("producer_ref") != rmat["producer_ref"]:
+        raise F6CompositionError("F6_CUSTODY_PRODUCER_REF_MISMATCH")
+
+    # Cross-process reuse-without-regeneration: re-admit verified _CompositionReceipt into process-local boundary
+    readmitted_rcpt = _CompositionReceipt(
+        core_hash=recomputed_core,
+        ancestry=anc_tuple,
+        constraints=tuple((str(p[0]), str(p[1])) for p in rmat["issued_constraints"]),
+        premises=tuple(str(pr) for pr in rmat["issued_premises"]),
+    )
+    if rmat["producer_ref"] is not None:
+        _issued_compositions[("derived", str(rmat["producer_ref"]))] = readmitted_rcpt
+    else:
+        _issued_compositions[("plain", recomputed_core)] = readmitted_rcpt
+
+    return {
+        "receipt_hash": receipt.content_hash,
+        "qualified_composition_hash": comp_hash,
+        "lineage_digest": recomputed_lineage,
+        "common_territory_iso3": rmat["common_territory_iso3"],
+        "parent_source_ids": list(rmat["parent_source_ids"]),
+        "numeric_frechet_bounds": rmat["numeric_frechet_bounds"],
+        "uncovered_target_mass": rmat["uncovered_target_mass"],
+        "composition_bundle": {
+            "common_territory_iso3": comp_parsed["common_territory_iso3"],
+            "composition": comp_parsed["composition"],
+        },
+    }

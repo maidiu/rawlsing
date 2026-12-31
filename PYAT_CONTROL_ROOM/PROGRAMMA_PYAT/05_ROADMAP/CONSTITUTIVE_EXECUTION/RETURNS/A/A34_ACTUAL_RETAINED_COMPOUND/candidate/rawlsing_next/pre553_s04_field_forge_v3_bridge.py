@@ -572,6 +572,127 @@ def read_sourcefree_v3_handoff_private(
     return envelope
 
 
+# ============================================================================
+# Order 9 (R18) T36 — FFP032 Outcome Reconciliation (185 / 130 / 126 + 371)
+# ============================================================================
+
+import json
+from typing import Mapping, Sequence
+
+FFP032_OUTCOME_CLASSES: frozenset[str] = frozenset({
+    "PERSISTENT",
+    "REVERSED",
+    "ZERO_OUTCOME",
+    "ABSTAINED",
+})
+
+
+@dataclass(frozen=True)
+class FFP032OutcomeReconciliationReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise EmpiricalSeamError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise EmpiricalSeamError("content_hash must be 64-hex str")
+        try:
+            parsed = json.loads(self.payload_json)
+        except Exception as exc:
+            raise EmpiricalSeamError("payload_json must be valid JSON") from exc
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise EmpiricalSeamError("FFP032OutcomeReconciliationReceipt payload/hash integrity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "FFP032_OUTCOME_RECONCILIATION",
+            f"urn:rawlsing:ffp032:reconciliation:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def reconcile_ffp032_source_outcomes(
+    *,
+    outcome_items: Sequence[Mapping[str, Any]],
+    source_receipt_ref: ExactRef | Mapping[str, Any],
+    claimed_persistent: int = 185,
+    claimed_reversed: int = 130,
+    claimed_zero_outcomes: int = 126,
+    claimed_abstentions: int = 371,
+    count_abstentions_as_zero: bool = False,
+    collapse_to_scalar: bool = False,
+) -> FFP032OutcomeReconciliationReceipt:
+    """Reconcile claimed FFP032 185 persistent, 130 reversed, 126 zero + 371 abstentions to source receipt (T36)."""
+    if type(count_abstentions_as_zero) is not bool or count_abstentions_as_zero:
+        raise EmpiricalSeamError("T36 forbids counting FFP032 abstentions as zero outcomes")
+    if type(collapse_to_scalar) is not bool or collapse_to_scalar:
+        raise EmpiricalSeamError("T36 forbids collapsing FFP032 four-way outcomes into a scalar score")
+    for lbl, cnt in (
+        ("claimed_persistent", claimed_persistent),
+        ("claimed_reversed", claimed_reversed),
+        ("claimed_zero_outcomes", claimed_zero_outcomes),
+        ("claimed_abstentions", claimed_abstentions),
+    ):
+        if type(cnt) is not int or cnt < 0:
+            raise EmpiricalSeamError(f"{lbl} must be a non-negative int")
+
+    src_ref = _ref(source_receipt_ref, "source_receipt_ref")
+    if src_ref.kind in {"TEST_FIXTURE", "SELF_CERTIFIED_CLAIM"}:
+        raise EmpiricalSeamError(f"Forbidden source_receipt_ref kind: {src_ref.kind}")
+    if isinstance(outcome_items, (str, bytes)) or not isinstance(outcome_items, Sequence) or not outcome_items:
+        raise EmpiricalSeamError("outcome_items must be a non-empty Sequence of item Mappings")
+
+    counts = {"PERSISTENT": 0, "REVERSED": 0, "ZERO_OUTCOME": 0, "ABSTAINED": 0}
+    seen_ids: set[str] = set()
+    item_digests: list[str] = []
+    for item in outcome_items:
+        if not isinstance(item, Mapping):
+            raise EmpiricalSeamError("each FFP032 outcome item must be a Mapping")
+        iid = item.get("item_id")
+        cls = item.get("outcome_class")
+        bound_src = item.get("source_receipt_hash")
+        if type(iid) is not str or not iid or iid != iid.strip() or iid in seen_ids:
+            raise EmpiricalSeamError(f"Invalid or duplicate FFP032 item_id: {iid!r}")
+        if type(cls) is not str or cls not in FFP032_OUTCOME_CLASSES:
+            raise EmpiricalSeamError(f"Invalid FFP032 outcome_class for {iid}: {cls!r}")
+        if bound_src != src_ref.content_hash:
+            raise EmpiricalSeamError(f"FFP032 item {iid} does not bind to source_receipt_ref hash")
+        if item.get("abstention_folded_into_zero") is True:
+            raise EmpiricalSeamError(f"FFP032 item {iid} illegally folds abstention into zero")
+        seen_ids.add(iid)
+        counts[cls] += 1
+        item_digests.append(f"{iid}:{cls}")
+
+    expected = {
+        "PERSISTENT": claimed_persistent,
+        "REVERSED": claimed_reversed,
+        "ZERO_OUTCOME": claimed_zero_outcomes,
+        "ABSTAINED": claimed_abstentions,
+    }
+    if counts != expected:
+        raise EmpiricalSeamError(f"FFP032 reconciliation mismatch: observed={counts} != claimed={expected}")
+
+    substantive_evaluated = counts["PERSISTENT"] + counts["REVERSED"] + counts["ZERO_OUTCOME"]
+    total_partition = substantive_evaluated + counts["ABSTAINED"]
+    doc = {
+        "contract": "FFP032_SOURCE_RECEIPT_RECONCILIATION@1.0.0",
+        "source_receipt_ref": src_ref.as_dict(),
+        "reconciled_counts": counts,
+        "substantive_evaluated_total": substantive_evaluated,
+        "abstained_held_separate_total": counts["ABSTAINED"],
+        "partition_total": total_partition,
+        "abstentions_counted_as_zero": False,
+        "scalar_collapse_score": None,
+        "ordered_item_ledger_digest": semantic_hash(sorted(item_digests)),
+    }
+    return FFP032OutcomeReconciliationReceipt(canonical_json(doc), semantic_hash(doc))
+
+
 __all__ = [
     "CONTRACT", "OFFER_CONTRACT", "GRADE", "EmpiricalSeamError",
     "V3SeamExternalPin", "V3SeamEnvelope", "V3EmpiricalCaseOffer",
@@ -579,4 +700,207 @@ __all__ = [
     "consume_v3_empirical_case_offer",
     "write_sourcefree_v3_handoff_private",
     "read_sourcefree_v3_handoff_private",
+    "V552J_JOIN_CONTRACT", "V552JDiamondJoinPacket", "join_v552j_independent_legs", "consume_generalized_ff01_pressure_footprint",
+    "FFP032_OUTCOME_CLASSES",
+    "FFP032OutcomeReconciliationReceipt",
+    "reconcile_ffp032_source_outcomes",
 ]
+
+# ===========================================================================
+# Order 8 / T32 & T35: Two-Producer V552J Diamond Join & Generalized FF01 Footprint
+# ===========================================================================
+
+from fractions import Fraction
+
+V552J_JOIN_CONTRACT = "S08_T32_V552J_TWO_PRODUCER_DIAMOND_JOIN@1.0.0"
+
+
+@dataclass(frozen=True)
+class V552JDiamondJoinPacket:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        doc = loads(self.payload_json)
+        if (
+            type(doc) is not dict
+            or doc.get("contract") != V552J_JOIN_CONTRACT
+            or canonical_json(doc) != self.payload_json
+            or semantic_hash(doc) != self.content_hash
+        ):
+            raise EmpiricalSeamError("V552JDiamondJoinPacket identity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            V552J_JOIN_CONTRACT,
+            f"urn:rawlsing:s08:v552j-join:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return loads(self.payload_json)
+
+
+def join_v552j_independent_legs(
+    *,
+    pressure_leg: Any,
+    joint_leg: Any,
+) -> V552JDiamondJoinPacket:
+    """True two-producer diamond join (T32 / IF-04 / LMX-022):
+    Requires independently qualified V552StructuralPressurePacket (Leg 1) and
+    CERTIFIED_ALLOW V551JJointPacket (Leg 2) on one exact scope, conserving
+    Leg 1's pressure vector byte-for-byte while attaching joint closure and
+    review-only ancestry.
+    """
+    from rawlsing_next.field_forge_observed_research import V552StructuralPressurePacket
+    from rawlsing_next.pre553_s04_i05_reception import V551JJointPacket
+
+    if type(pressure_leg) is not V552StructuralPressurePacket:
+        raise EmpiricalSeamError("Leg 1 must be a genuine V552StructuralPressurePacket (no rehashed substitute)")
+    if type(joint_leg) is not V551JJointPacket:
+        raise EmpiricalSeamError("Leg 2 must be a genuine V551JJointPacket (no rehashed substitute)")
+
+    p_mat = pressure_leg.material()
+    j_mat = joint_leg.material()
+
+    if p_mat.get("producer_contract") == j_mat.get("producer_contract") or pressure_leg.ref == joint_leg.ref:
+        raise EmpiricalSeamError("V552J requires two distinct independent producer contracts")
+
+    if j_mat.get("certification_grade") != "CERTIFIED_ALLOW" or not j_mat.get("positive_authority_granted"):
+        raise EmpiricalSeamError("V552J refuses REVIEW_ONLY or uncertified V551J joint leg")
+
+    if p_mat.get("scope_binding") != j_mat.get("scope_binding"):
+        raise EmpiricalSeamError(
+            f"V552J scope mismatch between Leg 1 {p_mat.get('scope_binding')} and Leg 2 {j_mat.get('scope_binding')}"
+        )
+
+    join_state = "VALID_EMPTY" if j_mat.get("typed_state") == "VALID_EMPTY" else "SUPPORTED_TWO_LEG_JOIN"
+
+    doc = {
+        "contract": V552J_JOIN_CONTRACT,
+        "join_state": join_state,
+        "scope_binding": p_mat["scope_binding"],
+        "pressure_leg_ref": pressure_leg.ref.as_dict(),
+        "joint_leg_ref": joint_leg.ref.as_dict(),
+        "review_only_ancestry_sidecar_ref": j_mat["review_only_sidecar_ref"],
+        "conserved_v552_net_signed_pressure": p_mat["net_signed_pressure"],
+        "conserved_v552_atom_pressures": p_mat["atom_pressures"],
+        "conserved_v552_denominator_vector": p_mat["denominator_vector"],
+        "attached_v551j_aggregate_cell_counts": j_mat["aggregate_cell_counts"],
+        "attached_v551j_membership_link_digest": j_mat["membership_link_digest"],
+        "attached_v551j_five_risk_columns": j_mat["five_risk_columns"],
+        "pressure_mutated_by_joint_attachment": False,
+    }
+    return V552JDiamondJoinPacket(canonical_json(doc), semantic_hash(doc))
+
+
+def consume_generalized_ff01_pressure_footprint(
+    *,
+    ingress: Any,
+    expected_root_pin: ExactRef,
+) -> dict[str, Any]:
+    """First-consumer pressure footprint over generalized k-target FF01 ingress (T35)."""
+    from rawlsing_next.field_forge_generic_empirical_ingress import (
+        FF01GeneralizedDescriptiveIngress,
+    )
+    if type(ingress) is not FF01GeneralizedDescriptiveIngress:
+        raise EmpiricalSeamError("ingress must be an FF01GeneralizedDescriptiveIngress")
+    if type(expected_root_pin) is not ExactRef:
+        raise EmpiricalSeamError("expected_root_pin must be an ExactRef")
+    mat = ingress.semantic_projection()
+    if mat.get("original_root_pin") != expected_root_pin.as_dict():
+        raise EmpiricalSeamError("generalized FF01 root pin mismatch at footprint consumer")
+    total = int(mat["total_supported_mass"])
+    footprint = {
+        cell_k: f"{Fraction(cnt, total).numerator}/{Fraction(cnt, total).denominator}"
+        for cell_k, cnt in sorted(mat["supported_cells"].items())
+    } if total > 0 else {}
+    body = {
+        "ingress_ref": ingress.ref.as_dict(),
+        "ordered_target_names": mat["ordered_target_names"],
+        "conditioner_indices": mat["conditioner_indices"],
+        "total_supported_mass": total,
+        "cell_pressure_footprint": footprint,
+        "observed_empty_count": len(mat["observed_empty_cells"]),
+        "explicit_null_count": len(mat["explicit_null_slices"]),
+        "abstained_count": len(mat["abstained_slices"]),
+    }
+    return {**body, "footprint_digest": semantic_hash(body)}
+
+
+# ============================================================================
+# Order 9 (R18) T48 — Predecessor V553 Reader Lookup & Consumed Structural Seed
+# ============================================================================
+
+import json
+
+@dataclass(frozen=True)
+class ConsumedV554StructuralSeedReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise EmpiricalSeamError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise EmpiricalSeamError("content_hash must be 64-hex str")
+        parsed = json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise EmpiricalSeamError("ConsumedV554StructuralSeedReceipt payload/hash mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "CONSUMED_V554_STRUCTURAL_SEED",
+            f"urn:rawlsing:v554:consumed-seed:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def consume_admitted_v554_structural_seed(
+    *,
+    admitted_seed: Any,
+    predecessor_v553_receipt: Any | None = None,
+) -> ConsumedV554StructuralSeedReceipt:
+    """Verify predecessor V553 reader binding when temporal and consume admitted V554 M1 seed (T48)."""
+    from rawlsing_next.m1_temporal_v554_admission_dedup import (
+        AdmittedV554StructuralSeed,
+        M1DecisionState,
+        V553ReadinessToken,
+    )
+    from rawlsing_next.pre553_analytical_composition import V553BoundedFirstReadReceipt
+    from PYAT_F7_HISTORICAL_CHANGE import StructuralTemporalPressureReceipt
+
+    if type(admitted_seed) is not AdmittedV554StructuralSeed:
+        raise EmpiricalSeamError("admitted_seed must be an exact AdmittedV554StructuralSeed")
+    if admitted_seed.evaluation.decision_state is not M1DecisionState.ELIGIBLE or admitted_seed.evaluation.f1 is None:
+        raise EmpiricalSeamError("Only ELIGIBLE V554 F1 structural seeds may be consumed")
+
+    s_mat = admitted_seed.material()
+    is_temp = admitted_seed.readiness_token is not V553ReadinessToken.LAWFUL_NONTEMPORAL
+    pred_hash: str | None = None
+    if is_temp:
+        if type(predecessor_v553_receipt) not in (V553BoundedFirstReadReceipt, StructuralTemporalPressureReceipt):
+            raise EmpiricalSeamError(
+                "Temporal V554 seed consumption requires actual predecessor V553BoundedFirstReadReceipt or StructuralTemporalPressureReceipt"
+            )
+        pred_hash = predecessor_v553_receipt.content_hash
+        if s_mat["predecessor_v553_reader_ref"] != pred_hash:
+            raise EmpiricalSeamError("Predecessor V553 reader hash mismatch against admitted_seed")
+
+    doc = {
+        "contract": "V554_CONSUMED_STRUCTURAL_M1_SEED@1.0.0",
+        "seed_content_hash": admitted_seed.content_hash,
+        "readiness_token": admitted_seed.readiness_token.value,
+        "f1_id": s_mat["f1_id"],
+        "canonical_basis_semantic_id": s_mat["canonical_basis_semantic_id"],
+        "deduplicated_alias_refs": list(admitted_seed.deduplicated_alias_refs),
+        "retained_source_genealogy_refs": list(admitted_seed.source_genealogy_refs),
+        "predecessor_v553_reader_hash": pred_hash,
+        "seed_consumed": True,
+    }
+    return ConsumedV554StructuralSeedReceipt(canonical_json(doc), semantic_hash(doc))

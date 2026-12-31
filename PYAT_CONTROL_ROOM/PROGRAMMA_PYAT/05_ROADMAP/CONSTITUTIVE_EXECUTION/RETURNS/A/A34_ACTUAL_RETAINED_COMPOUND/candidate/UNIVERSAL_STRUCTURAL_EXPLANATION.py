@@ -3137,3 +3137,302 @@ def restore_evidence_mechanism_family(fabric,checkpoint,key,*,routes=None):
     search=restore_family_constraint(result.family,bytes.fromhex(data['search']),key)
     return EvidenceMechanismFamily(result.name,result.domains,result.parents,result.case_groups,result.source_snapshot_digest,
                                    result.projections,result.alignment,result.held_acknowledgement,result.state,result.family,search,result.fixed_equations)
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T49 — Domain-Free Motif, Role-Order, History Prerequisite & Rival Account Qualification
+# ---------------------------------------------------------------------------
+import hashlib as _u04_hashlib
+import json as _u04_json
+from types import MappingProxyType as _U04MappingProxy
+from typing import Mapping, Sequence
+
+_U04_PERSON_PROJECTION_TOKENS = frozenset({
+    "personality",
+    "psychometric",
+    "affect",
+    "appraisal",
+    "preference",
+    "motivation",
+    "disposition",
+    "trait",
+    "ideology",
+    "temperament",
+    "mood",
+    "interiority", "belief", "propensity", "attitude", "character", "psychological",
+    "actor_owned", "actor_internal", "person_state", "internal_state",
+})
+
+
+def _u04_strict_str(val, label: str) -> str:
+    if not isinstance(val, str) or not val.strip() or val != val.strip():
+        raise ValueError(f"{label} must be a non-empty trimmed string")
+    low = val.casefold().replace("-", "_").replace(" ", "_")
+    for bad in _U04_PERSON_PROJECTION_TOKENS:
+        if bad in low:
+            raise ValueError(f"{label} projects structural prerequisite into personal attribute ({bad!r})")
+    return val
+
+
+def _u04_freeze(obj):
+    if isinstance(obj, Mapping):
+        return _U04MappingProxy({str(k): _u04_freeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))})
+    if isinstance(obj, (list, tuple)):
+        return tuple(_u04_freeze(x) for x in obj)
+    if isinstance(obj, bool):
+        return obj
+    if isinstance(obj, int):
+        return obj
+    if isinstance(obj, str):
+        return obj
+    if obj is None:
+        return None
+    raise ValueError(f"Unsupported value type in structural profile: {type(obj).__name__}")
+
+
+def _u04_unfreeze(obj):
+    if isinstance(obj, Mapping):
+        return {str(k): _u04_unfreeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [_u04_unfreeze(x) for x in obj]
+    return obj
+
+
+def _u04_canonical_json(payload) -> str:
+    return _u04_json.dumps(_u04_unfreeze(payload), sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+def _u04_digest(payload_json: str) -> str:
+    return _u04_hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class StructuralPrerequisiteRivalProfile:
+    motif_tag: str
+    ordered_role_slots: tuple[tuple[str, str], ...]
+    history_prerequisite_ids: tuple[str, ...]
+    undefeated_account_ids: tuple[str, ...]
+    eliminated_account_ids: tuple[str, ...]
+    rival_discriminations: tuple[Mapping[str, object], ...]
+    observation_json: str
+    applicability_signature: str
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        m_tag = _u04_strict_str(self.motif_tag, "motif_tag")
+        if not isinstance(self.ordered_role_slots, tuple) or not self.ordered_role_slots:
+            raise ValueError("ordered_role_slots must be a non-empty tuple of (role, holder) pairs")
+        norm_slots = []
+        for idx, pair in enumerate(self.ordered_role_slots):
+            if not isinstance(pair, tuple) or len(pair) != 2:
+                raise ValueError(f"ordered_role_slots[{idx}] must be a 2-tuple")
+            r_name = _u04_strict_str(pair[0], f"role[{idx}]")
+            h_name = _u04_strict_str(pair[1], f"holder[{idx}]")
+            norm_slots.append([r_name, h_name])
+        if not isinstance(self.history_prerequisite_ids, tuple):
+            raise ValueError("history_prerequisite_ids must be a tuple")
+        prereqs = [_u04_strict_str(p, "history_prerequisite_id") for p in self.history_prerequisite_ids]
+        if len(set(prereqs)) != len(prereqs):
+            raise ValueError("duplicate history_prerequisite_ids")
+        if not isinstance(self.undefeated_account_ids, tuple) or not isinstance(self.eliminated_account_ids, tuple):
+            raise ValueError("account_ids must be tuples")
+        undefeated = [_u04_strict_str(a, "undefeated_account_id") for a in self.undefeated_account_ids]
+        eliminated = [_u04_strict_str(a, "eliminated_account_id") for a in self.eliminated_account_ids]
+        if set(undefeated) & set(eliminated):
+            raise ValueError("undefeated and eliminated account sets overlap")
+        if not isinstance(self.rival_discriminations, tuple):
+            raise ValueError("rival_discriminations must be a tuple")
+        frozen_discs = tuple(_u04_freeze(d) for d in self.rival_discriminations)
+        object.__setattr__(self, "rival_discriminations", frozen_discs)
+        if len(set(undefeated)) != len(undefeated) or len(set(eliminated)) != len(eliminated):
+            raise ValueError("account identifiers must be unique")
+        canon_undefeated = sorted(undefeated)
+        canon_eliminated = sorted(eliminated)
+        obs = _u04_json.loads(self.observation_json)
+        if (type(obs) is not dict or (eliminated and not obs)
+                or self.observation_json != _u04_canonical_json(obs)):
+            raise ValueError("canonical observations required for rival elimination")
+        all_ids = sorted(canon_undefeated + canon_eliminated)
+        if len(all_ids) < 2:
+            raise ValueError("multiple distinct accounts required")
+        pairs = [(a, b) for i, a in enumerate(all_ids) for b in all_ids[i + 1:]]
+        if len(frozen_discs) != len(pairs):
+            raise ValueError("incomplete pairwise evidence")
+        for row, pair in zip(frozen_discs, pairs):
+            if (not isinstance(row, Mapping) or set(row) != {"left_account_id", "right_account_id", "status",
+                    "discriminated", "difference_count"} or (row["left_account_id"], row["right_account_id"]) != pair
+                    or type(row["difference_count"]) is not int or row["difference_count"] < 0
+                    or row["discriminated"] is not (row["difference_count"] > 0)):
+                raise ValueError("invalid pairwise account evidence")
+            if row["status"] in ("SCOPE_MISMATCH", "UNSEARCHED", "BOUNDED_INCOMPLETE"):
+                if row["discriminated"]:
+                    raise ValueError("unresolved comparison cannot discriminate")
+                continue
+            status = {(False, False): "ORDER_COMPATIBLE", (True, True): "BOTH_INCOMPATIBLE",
+                      (True, False): "LEFT_INCOMPATIBLE", (False, True): "RIGHT_INCOMPATIBLE"}
+            if (row["status"] != status[pair[0] in canon_eliminated, pair[1] in canon_eliminated]
+                    or (row["status"] != "ORDER_COMPATIBLE" and row["discriminated"])):
+                raise ValueError("comparison status disagrees with account disposition")
+        app_Input = _u04_canonical_json({
+            "motif_tag": m_tag,
+            "ordered_role_slots": norm_slots,
+            "history_prerequisite_ids": prereqs,
+            "undefeated_account_ids": canon_undefeated,
+        })
+        expected_sig = _u04_digest(app_Input)
+        if self.applicability_signature != expected_sig:
+            raise ValueError("applicability_signature mismatch against structural fields")
+        expected_payload = {
+            "schema": "U04_STRUCTURAL_PREREQUISITE_RIVAL_PROFILE@1.0.0",
+            "motif_tag": m_tag,
+            "ordered_role_slots": norm_slots,
+            "history_prerequisite_ids": prereqs,
+            "undefeated_account_ids": canon_undefeated,
+            "eliminated_account_ids": canon_eliminated,
+            "observation_json": self.observation_json,
+            "rival_discriminations": [_u04_unfreeze(d) for d in frozen_discs],
+            "applicability_signature": expected_sig,
+        }
+        expected_json = _u04_canonical_json(expected_payload)
+        if not isinstance(self.payload_json, str) or self.payload_json != expected_json:
+            raise ValueError("payload_json does not match canonical structural profile fields")
+        expected_hash = _u04_digest(expected_json)
+        if not isinstance(self.content_hash, str) or self.content_hash != expected_hash:
+            raise ValueError("content_hash mismatch against canonical payload_json")
+
+    def material(self) -> Mapping[str, object]:
+        return _u04_freeze(_u04_json.loads(self.payload_json))
+
+
+def evaluate_structural_motif_and_rival_accounts(
+    accounts: Sequence[StructuralAccount],
+    observations: Mapping[str, object],
+    scenarios: Sequence[ActionScenario],
+    *,
+    motif_tag: str,
+    ordered_role_slots: Sequence[tuple[str, str]],
+    history_prerequisite_ids: Sequence[str],
+    causal_edge_credits: Sequence[str] = (),
+    max_worlds: int = 256,
+) -> StructuralPrerequisiteRivalProfile:
+    """Evaluate ordered structural motif prerequisites and rival structural accounts without collapsing rivals."""
+    if isinstance(max_worlds, bool) or not isinstance(max_worlds, int) or max_worlds <= 0:
+        raise ValueError("max_worlds must be a positive integer")
+    m_tag = _u04_strict_str(motif_tag, "motif_tag")
+    if isinstance(ordered_role_slots, (str, bytes)) or not isinstance(ordered_role_slots, Sequence) or not ordered_role_slots:
+        raise ValueError("ordered_role_slots must be a non-empty sequence of (role, holder) tuples")
+    slots_list: list[tuple[str, str]] = []
+    for idx, item in enumerate(ordered_role_slots):
+        if isinstance(item, (str, bytes)) or not isinstance(item, Sequence) or len(item) != 2:
+            raise ValueError(f"ordered_role_slots[{idx}] must be a 2-element sequence")
+        slots_list.append((_u04_strict_str(item[0], f"role[{idx}]"), _u04_strict_str(item[1], f"holder[{idx}]")))
+    if isinstance(history_prerequisite_ids, (str, bytes)) or not isinstance(history_prerequisite_ids, Sequence):
+        raise ValueError("history_prerequisite_ids must be a sequence of strings")
+    prereq_tuple = tuple(_u04_strict_str(p, "history_prerequisite_id") for p in history_prerequisite_ids)
+    if len(set(prereq_tuple)) != len(prereq_tuple):
+        raise ValueError("duplicate history_prerequisite_ids forbidden")
+    if isinstance(causal_edge_credits, (str, bytes)) or not isinstance(causal_edge_credits, Sequence):
+        raise ValueError("causal_edge_credits must be a sequence")
+    credits = [_u04_strict_str(c, "causal_edge_credit") for c in causal_edge_credits]
+    if len(set(credits)) != len(credits):
+        raise ValueError("repeated causal counting of identical structural edge forbidden")
+    if isinstance(accounts, (str, bytes)) or not isinstance(accounts, Sequence) or not accounts:
+        raise ValueError("accounts must be a non-empty sequence of StructuralAccount")
+    for acc in accounts:
+        if not isinstance(acc, StructuralAccount):
+            raise ValueError("every rival account must be a StructuralAccount instance")
+    if not isinstance(observations, Mapping):
+        raise ValueError("observations must be a mapping")
+    if isinstance(scenarios, (str, bytes)) or not isinstance(scenarios, Sequence) or not scenarios:
+        raise ValueError("scenarios must be a non-empty sequence of ActionScenario")
+
+    norm_scenarios = []
+    for _sc in scenarios:
+        if type(_sc) is ActionScenario:
+            _acts_map = {}
+            for _k, _v in _sc.interventions:
+                try:
+                    _acts_map[_k] = _u04_json.loads(_v) if isinstance(_v, str) and _v.startswith(('"', '[', '{')) else _v
+                except Exception:
+                    _acts_map[_k] = _v
+            norm_scenarios.append((_sc.label, _acts_map, tuple(_sc.outcomes)))
+        elif type(_sc) is tuple and len(_sc) == 3:
+            norm_scenarios.append(_sc)
+        else:
+            raise ValueError("each scenario must be an ActionScenario or (label, acts_dict, outcomes_tuple)")
+
+    # Delegate directly to canonical begin_rival_prediction and abduce
+    caller_accounts = tuple(accounts)
+    if len({a.id for a in caller_accounts}) != len(caller_accounts):
+        raise ValueError("duplicate rival StructuralAccount ids forbidden")
+    sorted_accounts = tuple(sorted(caller_accounts, key=lambda a: a.id))
+    observation_json = _u04_canonical_json({k: _val(v) for k, v in observations.items()})
+    search = begin_rival_prediction(sorted_accounts, dict(observations), tuple(norm_scenarios), max_worlds=max_worlds)
+    while search.progress().state == "UNSEARCHED":
+        search.advance(max_worlds)
+    prog = search.progress()
+
+    undefeated_set: set[str] = set()
+    eliminated_set: set[str] = set()
+    for res in prog.accounts:
+        if res.scope_issues:
+            undefeated_set.add(res.account_id)
+            continue
+        ab_set = abduce(
+            next(a for a in sorted_accounts if a.id == res.account_id),
+            dict(observations),
+            max_worlds=max_worlds,
+        )
+        # A finite prefix without a match and a vocabulary gap prove no contradiction.
+        if observations and ab_set.complete and not ab_set.compatible_exogenous:
+            eliminated_set.add(res.account_id)
+        else:
+            undefeated_set.add(res.account_id)
+    undefeated = [a.id for a in caller_accounts if a.id in undefeated_set]
+    eliminated = [a.id for a in caller_accounts if a.id in eliminated_set]
+    canon_undefeated = sorted(undefeated)
+    canon_eliminated = sorted(eliminated)
+
+    disc_rows: list[Mapping[str, object]] = []
+    for comp in search.comparisons():
+        j_diff = comp.joint
+        is_disc = bool(j_diff is not None and j_diff.status != "SAME_SUPPORT")
+        diff_cnt = int(len(j_diff.left_only) + len(j_diff.right_only)) if j_diff is not None else 0
+        disc_rows.append(_u04_freeze({
+            "left_account_id": str(comp.left_account_id),
+            "right_account_id": str(comp.right_account_id),
+            "status": str(comp.status),
+            "discriminated": is_disc,
+            "difference_count": diff_cnt,
+        }))
+
+    app_sig = _u04_digest(_u04_canonical_json({
+        "motif_tag": m_tag,
+        "ordered_role_slots": [[r, h] for r, h in slots_list],
+        "history_prerequisite_ids": list(prereq_tuple),
+        "undefeated_account_ids": canon_undefeated,
+    }))
+    payload_obj = {
+        "schema": "U04_STRUCTURAL_PREREQUISITE_RIVAL_PROFILE@1.0.0",
+        "motif_tag": m_tag,
+        "ordered_role_slots": [[r, h] for r, h in slots_list],
+        "history_prerequisite_ids": list(prereq_tuple),
+        "undefeated_account_ids": canon_undefeated,
+        "eliminated_account_ids": canon_eliminated,
+        "observation_json": observation_json,
+        "rival_discriminations": [_u04_unfreeze(d) for d in disc_rows],
+        "applicability_signature": app_sig,
+    }
+    p_json = _u04_canonical_json(payload_obj)
+    return StructuralPrerequisiteRivalProfile(
+        motif_tag=m_tag,
+        ordered_role_slots=tuple(slots_list),
+        history_prerequisite_ids=prereq_tuple,
+        undefeated_account_ids=tuple(undefeated),
+        eliminated_account_ids=tuple(eliminated),
+        observation_json=observation_json,
+        rival_discriminations=tuple(disc_rows),
+        applicability_signature=app_sig,
+        payload_json=p_json,
+        content_hash=_u04_digest(p_json),
+    )

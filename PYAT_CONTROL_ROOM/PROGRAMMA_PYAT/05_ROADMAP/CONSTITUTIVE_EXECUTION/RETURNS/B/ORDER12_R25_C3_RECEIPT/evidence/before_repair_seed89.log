@@ -1,0 +1,1333 @@
+.....FFFFFFF.FF.FFF.FF........FFFF.F.FFF.FF......FF.FF.FFFF.....FFF.F.FF [ 22%]
+.........FFF..........FF.F.FFFFF.FFFFFFFF.FFFFFFFFFFF...F..F..FFF.FF.FFF [ 44%]
+F.F.FFFFF.FFFFFF.F.FFF.........FF...F..FFFFFFFFFF.FFFFFFFF...F.FFF.F.... [ 66%]
+...FFFFFFFFFF..F..F.....F....FFFFFF.......F..FFFFFF..FF.FF....F.FF....FF [ 88%]
+FFFFFFFFF..........F.FFF.FF.FFFFFFFFF                                    [100%]
+=================================== FAILURES ===================================
+____ test_vv02_anti_join_refuses_invalid_scope_before_any_write[valid-held] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:293: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: valid-held was accepted
+__ test_vv02_anti_join_refuses_invalid_scope_before_any_write[unknown-target] __
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:293: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unknown-target was accepted
+_ test_vv02_anti_join_refuses_invalid_scope_before_any_write[dropped-ledger-row] _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:293: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: dropped-ledger-row was accepted
+___ test_vv02_anti_join_refuses_invalid_scope_before_any_write[boolean-zero] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:293: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: boolean-zero was accepted
+___ test_vv02_anti_join_refuses_invalid_scope_before_any_write[wrong-target] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:293: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: wrong-target was accepted
+__ test_vv02_anti_join_refuses_invalid_scope_before_any_write[duplicate-row] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:294: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    eq(disk(tmp_path),before,"rejected registrar transaction changed disk")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: rejected registrar transaction changed disk. Got "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/ACTIVE_HARMONIZER_POINTER.json': 'f90b2aa1d2ed", expected "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb'}"
+__ test_vv02_anti_join_refuses_invalid_scope_before_any_write[unbound-review] __
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:293: in test_vv02_anti_join_refuses_invalid_scope_before_any_write
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unbound-review was accepted
+__________ test_vv02_staging_custody_and_immutable_baseline[snapshot] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:321: in test_vv02_staging_custody_and_immutable_baseline
+    eq(disk(tmp_path),before,"custody failure modified files")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: custody failure modified files. Got "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/ACTIVE_HARMONIZER_POINTER.json': '0ab28f983f9c", expected "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/review-01.snapshot.json': '3e58bada6a180c0d7f8"
+__________ test_vv02_staging_custody_and_immutable_baseline[pointer] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:321: in test_vv02_staging_custody_and_immutable_baseline
+    eq(disk(tmp_path),before,"custody failure modified files")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: custody failure modified files. Got "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/ACTIVE_HARMONIZER_POINTER.json': 'fccf792e042e", expected "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/ACTIVE_HARMONIZER_POINTER.json': '3e58bada6a18"
+__________ test_vv02_staging_custody_and_immutable_baseline[dangling] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:320: in test_vv02_staging_custody_and_immutable_baseline
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: dangling was accepted
+___________ test_vv02_staging_custody_and_immutable_baseline[escape] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:320: in test_vv02_staging_custody_and_immutable_baseline
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: escape was accepted
+_________ test_vv02_staging_custody_and_immutable_baseline[overwrite] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:320: in test_vv02_staging_custody_and_immutable_baseline
+    reject(lambda:repair(args),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: overwrite was accepted
+__________________ test_vv02_pointer_write_failure_rolls_back __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:335: in test_vv02_pointer_write_failure_rolls_back
+    eq(disk(tmp_path),before,"orphaned snapshot after failed pointer")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: orphaned snapshot after failed pointer. Got "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/ACTIVE_HARMONIZER_POINTER.json': '941e6a79f6b0", expected "{'immutable.db': 'af999238705dd2d2c490cad285bbc735cc0523dccf301dfffc94cb3b7a05f5eb', 'stage': 'directory', 'stage/ACTIVE_HARMONIZER_POINTER.json': '941e6a79f6b0"
+___________ test_vv01_registrar_receipts_validate_their_derivations ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:345: in test_vv01_registrar_receipts_validate_their_derivations
+    reject(lambda:replace(snap,classification_counts=UserDict(dict(snap.classification_counts,CONSERVED=True))),"bool count")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bool count was accepted
+______ test_vv02_estate_refuses_partial_or_inconsistent_review[unsigned] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unsigned was accepted
+____ test_vv02_estate_refuses_partial_or_inconsistent_review[no-freshness] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: no-freshness was accepted
+____ test_vv02_estate_refuses_partial_or_inconsistent_review[violation-int] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: violation-int was accepted
+______ test_vv02_estate_refuses_partial_or_inconsistent_review[duplicate] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: duplicate was accepted
+____ test_vv02_estate_refuses_partial_or_inconsistent_review[bad-semantics] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bad-semantics was accepted
+___ test_vv02_estate_refuses_partial_or_inconsistent_review[duplicate-wave] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: duplicate-wave was accepted
+_____ test_vv02_estate_refuses_partial_or_inconsistent_review[open-track] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: open-track was accepted
+____ test_vv02_estate_refuses_partial_or_inconsistent_review[wrong-review] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:431: in test_vv02_estate_refuses_partial_or_inconsistent_review
+    reject(lambda:qualify(a),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: wrong-review was accepted
+___________________ test_vv02_changed_output_proof_is_bound ____________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:438: in test_vv02_changed_output_proof_is_bound
+    check(out.content_hash!=alt.content_hash,"different product outputs have identical requalification receipt")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: different product outputs have identical requalification receipt
+____________ test_vv01_resealed_estate_cannot_duplicate_partitions _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:442: in test_vv01_resealed_estate_cannot_duplicate_partitions
+    reject(lambda:reseal(out,certified_waves=out.certified_waves+out.certified_waves[:1]),"duplicate certification")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: duplicate certification was accepted
+___ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[partial-pool] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: partial-pool was accepted
+____ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[cross-pool] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: cross-pool was accepted
+___ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[pooled-stage] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: pooled-stage was accepted
+___ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[within-stage] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: within-stage was accepted
+_ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[normalized-forgery] _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: normalized-forgery was accepted
+____ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[fiabc-order] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: fiabc-order was accepted
+__ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[implicit-order] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: implicit-order was accepted
+___ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[partial-order] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: partial-order was accepted
+____ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[unconfirmed] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unconfirmed was accepted
+_______ test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[bool] ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:528: in test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw
+    reject(lambda:resolve(a,**flags),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bool was accepted
+_______ test_vv01_cohort_direct_constructor_rechecks_conditional_fields ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:532: in test_vv01_cohort_direct_constructor_rechecks_conditional_fields
+    reject(lambda:replace(result.steps[0],fiabc_preimage_digest=[]),"mutable non-FIABC evidence")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: mutable non-FIABC evidence was accepted
+____________ test_vv03_gss_administration_and_page_authority[empty] ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:566: in test_vv03_gss_administration_and_page_authority
+    reject(lambda:admin(**({"questionnaire_page_locators":locs[bad]} if bad in locs else flags[bad])),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: empty was accepted
+__________ test_vv03_gss_administration_and_page_authority[different] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:566: in test_vv03_gss_administration_and_page_authority
+    reject(lambda:admin(**({"questionnaire_page_locators":locs[bad]} if bad in locs else flags[bad])),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: different was accepted
+_________ test_vv03_gss_administration_and_page_authority[duplicated] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:566: in test_vv03_gss_administration_and_page_authority
+    reject(lambda:admin(**({"questionnaire_page_locators":locs[bad]} if bad in locs else flags[bad])),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: duplicated was accepted
+___________ test_vv03_gss_administration_and_page_authority[no-page] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:566: in test_vv03_gss_administration_and_page_authority
+    reject(lambda:admin(**({"questionnaire_page_locators":locs[bad]} if bad in locs else flags[bad])),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: no-page was accepted
+______________ test_vv04_worker_rss_units_match_native_getrusage _______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:572: in test_vv04_worker_rss_units_match_native_getrusage
+    eq(A._rss_bytes(),32*1024**2,"native high water RSS conversion")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: native high water RSS conversion. Got '34359738368', expected '33554432'
+________ test_vv04_parity_digest_binds_keys_and_each_independent_answer ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:599: in test_vv04_parity_digest_binds_keys_and_each_independent_answer
+    check(x.content_hash!=y.content_hash,"distinct observations collapsed into timing-only receipt")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: distinct observations collapsed into timing-only receipt
+_____________ test_vv04_no_unwitnessed_operating_cost[tier-reads] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:642: in test_vv04_no_unwitnessed_operating_cost
+    reject(attempt,case)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: tier-reads was accepted
+_____________ test_vv04_no_unwitnessed_operating_cost[total-reads] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:642: in test_vv04_no_unwitnessed_operating_cost
+    reject(attempt,case)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: total-reads was accepted
+_____________ test_vv04_no_unwitnessed_operating_cost[same-again] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:642: in test_vv04_no_unwitnessed_operating_cost
+    reject(attempt,case)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: same-again was accepted
+________________ test_vv01_cost_receipt_rechecks_resealed_tier _________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:646: in test_vv01_cost_receipt_rechecks_resealed_tier
+    reject(lambda:reseal(result,tier_100_ns=1),"tier timing disagrees with measured parity")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: tier timing disagrees with measured parity was accepted
+__________________ test_vv04_live_child_accounted_before_wait __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:659: in test_vv04_live_child_accounted_before_wait
+    check(during-before>=32*1024**2,f"live child omitted from RSS ({before}, {during})")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: live child omitted from RSS (137166848, 137166848)
+_______ test_vv04_native_probe_repeats_matched_reads_and_accounts_for_io _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:668: in test_vv04_native_probe_repeats_matched_reads_and_accounts_for_io
+    check(result.physical_reads_cold >= 2*(1+111+111),"repeated measured and control reads omitted")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: repeated measured and control reads omitted
+____ test_vv04_native_probe_no_output_symlink_write[t17_100k_bitplane.bin] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:686: in test_vv04_native_probe_no_output_symlink_write
+    reject(lambda:O.run_native_100k_600slot_streaming_cost_probe(tmp_path),"linked benchmark output")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: linked benchmark output was accepted
+______ test_vv04_native_probe_no_output_symlink_write[t17_temp_build.idx] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:686: in test_vv04_native_probe_no_output_symlink_write
+    reject(lambda:O.run_native_100k_600slot_streaming_cost_probe(tmp_path),"linked benchmark output")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: linked benchmark output was accepted
+____________ test_vv05_no_blanket_completion_without_stage_receipts ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:763: in test_vv05_no_blanket_completion_without_stage_receipts
+    check(row["status"] in ("HELD","DENIED") and row["reason"].strip(),"claimed verified branch without a stage receipt "+key)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: claimed verified branch without a stage receipt C11_R157_INGEST_I02
+__________ test_vv05_partition_receipt_uses_resource_and_grant_inputs __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:770: in test_vv05_partition_receipt_uses_resource_and_grant_inputs
+    check(execute(other,tmp_path/k).partition_receipts_merkle!=out.partition_receipts_merkle,"unbound "+k)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: unbound max_rss_bytes
+______ test_vv05_resume_revalidates_all_saved_and_pending_bindings[grant] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume grant was accepted
+___ test_vv05_resume_revalidates_all_saved_and_pending_bindings[dependency] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume dependency was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[budget] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume budget was accepted
+_______ test_vv05_resume_revalidates_all_saved_and_pending_bindings[key] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume key was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[source] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume source was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[branch] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume branch was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[policy] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume policy was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[pending] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume pending was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[shrink] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume shrink was accepted
+_ test_vv05_resume_revalidates_all_saved_and_pending_bindings[foreign-branch] __
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume foreign-branch was accepted
+___ test_vv05_resume_revalidates_all_saved_and_pending_bindings[lost-entry] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume lost-entry was accepted
+___ test_vv05_resume_revalidates_all_saved_and_pending_bindings[entry-hash] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume entry-hash was accepted
+______ test_vv05_resume_revalidates_all_saved_and_pending_bindings[extra] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume extra was accepted
+____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[duplicate] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume duplicate was accepted
+_______ test_vv05_resume_revalidates_all_saved_and_pending_bindings[run] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume run was accepted
+______ test_vv05_resume_revalidates_all_saved_and_pending_bindings[gate] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume gate was accepted
+_____ test_vv05_resume_revalidates_all_saved_and_pending_bindings[boolean] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:826: in test_vv05_resume_revalidates_all_saved_and_pending_bindings
+    reject(lambda:execute(m,root,resume=True,**opts),"unverified resume "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unverified resume boolean was accepted
+_______________ test_vv05_queue_refuses_unauthorized_work[path] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: path was accepted
+_______________ test_vv05_queue_refuses_unauthorized_work[order] _______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: order was accepted
+_______________ test_vv05_queue_refuses_unauthorized_work[alias] _______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: alias was accepted
+______________ test_vv05_queue_refuses_unauthorized_work[nested] _______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: nested was accepted
+__________ test_vv05_queue_refuses_unauthorized_work[duplicate-input] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: duplicate-input was accepted
+______________ test_vv05_queue_refuses_unauthorized_work[receipt] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: receipt was accepted
+_____________ test_vv05_queue_refuses_unauthorized_work[borrowed] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: borrowed was accepted
+__________ test_vv05_queue_refuses_unauthorized_work[repeated-source] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:872: in test_vv05_queue_refuses_unauthorized_work
+    reject(lambda:execute(estate(**args),tmp_path/"run",**opts),bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: repeated-source was accepted
+__ test_vv05_cli_rejects_ambiguous_instructions_before_work[duplicate-field] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:897: in test_vv05_cli_rejects_ambiguous_instructions_before_work
+    check(result.returncode!=0,"CLI accepted "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: CLI accepted duplicate-field
+_______ test_vv05_cli_rejects_ambiguous_instructions_before_work[string] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:897: in test_vv05_cli_rejects_ambiguous_instructions_before_work
+    check(result.returncode!=0,"CLI accepted "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: CLI accepted string
+_ test_vv05_cli_rejects_ambiguous_instructions_before_work[checkpoint-output] __
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:897: in test_vv05_cli_rejects_ambiguous_instructions_before_work
+    check(result.returncode!=0,"CLI accepted "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: CLI accepted checkpoint-output
+_______ test_vv05_cli_rejects_ambiguous_instructions_before_work[extra] ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:897: in test_vv05_cli_rejects_ambiguous_instructions_before_work
+    check(result.returncode!=0,"CLI accepted "+bad)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: CLI accepted extra
+_____________ test_vv01_forge_and_manifest_do_not_alias_the_caller _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:910: in test_vv01_forge_and_manifest_do_not_alias_the_caller
+    eq(encode(m),original,"manifest mutated via caller")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: manifest mutated via caller. Got 'b\'{"cross_closed_sorok_gate":false,"generation_epoch":7,"max_queue_size":6,"partition_specs":[{"branch_receipts":{},"dependency_digests":["5ea04b7affe61c0e376a2', expected 'b\'{"cross_closed_sorok_gate":false,"generation_epoch":7,"max_queue_size":6,"partition_specs":[{"branch_receipts":{"C11_R157_INGEST_I02":{"branch":"C11_R157_INGE'
+_____ test_vv01_partition_stage_receipt_must_validate_direct_construction ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:914: in test_vv01_partition_stage_receipt_must_validate_direct_construction
+    reject(lambda:O.PartitionStageCheckpointReceipt(partition_id="A",source_id="SRC01",generation_epoch=True,
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unchecked checkpoint construction was accepted
+____________ test_vv01_terminal_receipt_cannot_drop_gate_on_reseal _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:922: in test_vv01_terminal_receipt_cannot_drop_gate_on_reseal
+    reject(lambda:reseal(r,branch_terminal_dispositions=flags),"rehashed missing terminal gate")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: rehashed missing terminal gate was accepted
+___________ test_vv06_replayed_reader_value_controls_all_four_offers ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:966: in test_vv06_replayed_reader_value_controls_all_four_offers
+    eq(env["reader_outcome"]["option_statuses"][v["option_id"]],v["status"],
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: Offer value was not observed in the corresponding cold reader output. Got 'FACILITATED', expected 'COSTLY'
+________________ test_vv06_actual_joint_ff_and_inquiry_reached _________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:977: in test_vv06_actual_joint_ff_and_inquiry_reached
+    check(sum(v for k,v in calls.items() if k.endswith("."+func))>=2,"missing actual producer or reader "+func)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: missing actual producer or reader issue_v551j_joint_packet
+_____________ test_vv06_reader_rejects_change_of_subject_as_parity _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1006: in test_vv06_reader_rejects_change_of_subject_as_parity
+    reject(lambda:V.verify_end_to_end_reader_offer_value_isolation(p["store"],**kw),"unrelated option as causal twin")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unrelated option as causal twin was accepted
+_ test_vv01_causal_receipt_rejects_resealed_metadata_only_or_nested_difference _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1012: in test_vv01_causal_receipt_rejects_resealed_metadata_only_or_nested_difference
+    reject(lambda:reseal(r,parity_twin_reader_value=twin),"changed option without changed status")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: changed option without changed status was accepted
+__________ test_vv06_invalid_twin_requests_do_not_stage_work[survey] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1025: in test_vv06_invalid_twin_requests_do_not_stage_work
+    eq(disk(tmp_path),before,"refused experiment staged a successful checkpoint")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: refused experiment staged a successful checkpoint. Got "{'trial': 'directory', 'headers': 'directory', 'trial/t61_ckpt': 'directory', 'trial/t61_ckpt/T61_V552J_FF_INQUIRY_N9_N10W_OFFER_ORCH.checkpoint.json': '9dd1792", expected "{'headers': 'directory', 'headers/metabolic_circulation_r3': 'directory', 'headers/imperial_pillars_r2': 'directory', 'headers/metabolic_circulation_r3/wb_knoma"
+__________ test_vv06_invalid_twin_requests_do_not_stage_work[future] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1025: in test_vv06_invalid_twin_requests_do_not_stage_work
+    eq(disk(tmp_path),before,"refused experiment staged a successful checkpoint")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: refused experiment staged a successful checkpoint. Got "{'trial': 'directory', 'headers': 'directory', 'trial/t61_ckpt': 'directory', 'trial/t61_ckpt/T61_V552J_FF_INQUIRY_N9_N10W_OFFER_ORCH.checkpoint.json': '9dd1792", expected "{'headers': 'directory', 'headers/metabolic_circulation_r3': 'directory', 'headers/imperial_pillars_r2': 'directory', 'headers/metabolic_circulation_r3/wb_knoma"
+___________ test_vv06_invalid_twin_requests_do_not_stage_work[flag] ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1025: in test_vv06_invalid_twin_requests_do_not_stage_work
+    eq(disk(tmp_path),before,"refused experiment staged a successful checkpoint")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: refused experiment staged a successful checkpoint. Got "{'trial': 'directory', 'headers': 'directory', 'trial/t61_ckpt': 'directory', 'trial/t61_ckpt/T61_V552J_FF_INQUIRY_N9_N10W_OFFER_ORCH.checkpoint.json': '9dd1792", expected "{'headers': 'directory', 'headers/metabolic_circulation_r3': 'directory', 'headers/imperial_pillars_r2': 'directory', 'headers/metabolic_circulation_r3/wb_knoma"
+__________ test_vv06_invalid_twin_requests_do_not_stage_work[expired] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1025: in test_vv06_invalid_twin_requests_do_not_stage_work
+    eq(disk(tmp_path),before,"refused experiment staged a successful checkpoint")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: refused experiment staged a successful checkpoint. Got "{'trial': 'directory', 'headers': 'directory', 'trial/t61_world': 'directory', 'trial/t61_ckpt': 'directory', 'trial/t61_world/arm_baseline': 'directory', 'tria", expected "{'headers': 'directory', 'headers/metabolic_circulation_r3': 'directory', 'headers/imperial_pillars_r2': 'directory', 'headers/metabolic_circulation_r3/wb_knoma"
+___________ test_vv06_invalid_twin_requests_do_not_stage_work[name] ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1024: in test_vv06_invalid_twin_requests_do_not_stage_work
+    reject(lambda:O.prove_end_to_end_causal_effects_and_isolation(work_dir=tmp_path/"trial",external_archive_root=ext,**kw),case)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: name was accepted
+________ test_vv07_complete_cell_preimages_without_fabricated_evidence _________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1087: in test_vv07_complete_cell_preimages_without_fabricated_evidence
+    check(hasattr(scoped,"cells"),"matrix omits the 1,944 auditable cell preimages")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: matrix omits the 1,944 auditable cell preimages
+_________ test_vv07_scope_labels_alone_cannot_fill_1080_missing_cells __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1099: in test_vv07_scope_labels_alone_cannot_fill_1080_missing_cells
+    eq(m.original35_measured_count,810,"claim of extra waves without evidence")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: claim of extra waves without evidence. Got '1890', expected '810'
+__________ test_vv07_all_granted_synthetic_cells_and_lateral_changes ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1108: in test_vv07_all_granted_synthetic_cells_and_lateral_changes
+    check(matrix(full_inputs,changed).cells_merkle!=r.cells_merkle,"adverse receipt not committed")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: adverse receipt not committed
+_________ test_vv07_required_evidence_and_identity[evidence_source_id] _________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1116: in test_vv07_required_evidence_and_identity
+    reject(lambda:matrix(matrix_inputs,{CELL:ov}),"missing measured "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: missing measured evidence_source_id was accepted
+__________ test_vv07_required_evidence_and_identity[evidence_slot_id] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1116: in test_vv07_required_evidence_and_identity
+    reject(lambda:matrix(matrix_inputs,{CELL:ov}),"missing measured "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: missing measured evidence_slot_id was accepted
+________________ test_vv07_mixed_measurement_rejected[invalid3] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1124: in test_vv07_mixed_measurement_rejected
+    reject(lambda:matrix(matrix_inputs,{CELL:ov}),"unbound cell "+str(invalid))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unbound cell {'as_of_clock': -1} was accepted
+________________ test_vv07_mixed_measurement_rejected[invalid6] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1124: in test_vv07_mixed_measurement_rejected
+    reject(lambda:matrix(matrix_inputs,{CELL:ov}),"unbound cell "+str(invalid))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unbound cell {'performance_receipt_ref': '3333333333333333333333333333333333333333333333333333333333333333'} was accepted
+________________ test_vv07_mixed_measurement_rejected[invalid7] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1124: in test_vv07_mixed_measurement_rejected
+    reject(lambda:matrix(matrix_inputs,{CELL:ov}),"unbound cell "+str(invalid))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: unbound cell {'sibling_override': True} was accepted
+________________ test_vv07_alias_control_and_deferred_promotion ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1128: in test_vv07_alias_control_and_deferred_promotion
+    reject(lambda:matrix(matrix_inputs,{CELL:dict(ov,independent_control_digest=ov["computation_digest"])}),
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: control equals computation was accepted
+______________ test_vv07_reused_sibling_proof[computation_digest] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1137: in test_vv07_reused_sibling_proof
+    reject(lambda:matrix(matrix_inputs,{CELL:a,OTHER:b}),"sibling proof "+role)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: sibling proof computation_digest was accepted
+__________ test_vv07_reused_sibling_proof[independent_control_digest] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1137: in test_vv07_reused_sibling_proof
+    reject(lambda:matrix(matrix_inputs,{CELL:a,OTHER:b}),"sibling proof "+role)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: sibling proof independent_control_digest was accepted
+__________ test_vv07_reused_sibling_proof[first_reader_effect_digest] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1137: in test_vv07_reused_sibling_proof
+    reject(lambda:matrix(matrix_inputs,{CELL:a,OTHER:b}),"sibling proof "+role)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: sibling proof first_reader_effect_digest was accepted
+_____________ test_vv07_reused_sibling_proof[adverse_test_digest] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1137: in test_vv07_reused_sibling_proof
+    reject(lambda:matrix(matrix_inputs,{CELL:a,OTHER:b}),"sibling proof "+role)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: sibling proof adverse_test_digest was accepted
+__________________________ test_vv07_nodes_and_rehash __________________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1145: in test_vv07_nodes_and_rehash
+    check(changed.content_hash!=scoped.content_hash,"external node substitution invisible")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: external node substitution invisible
+______________ test_vv07_resealed_aggregates[measured_waves-bad0] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1152: in test_vv07_resealed_aggregates
+    reject(lambda:reseal(scoped,**{field:bad}),"invented aggregate "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: invented aggregate measured_waves was accepted
+_ test_vv07_resealed_aggregates[first_unresolved_or_deferred_cell_key-SRC00::missing] _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1152: in test_vv07_resealed_aggregates
+    reject(lambda:reseal(scoped,**{field:bad}),"invented aggregate "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: invented aggregate first_unresolved_or_deferred_cell_key was accepted
+_ test_vv07_resealed_aggregates[cells_merkle-4444444444444444444444444444444444444444444444444444444444444444] _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1152: in test_vv07_resealed_aggregates
+    reject(lambda:reseal(scoped,**{field:bad}),"invented aggregate "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: invented aggregate cells_merkle was accepted
+_________ test_vv07_resealed_aggregates[src36_disposition_counts-bad4] _________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1152: in test_vv07_resealed_aggregates
+    reject(lambda:reseal(scoped,**{field:bad}),"invented aggregate "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: invented aggregate src36_disposition_counts was accepted
+__________ test_vv07_resealed_aggregates[family_measured_counts-bad5] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1152: in test_vv07_resealed_aggregates
+    reject(lambda:reseal(scoped,**{field:bad}),"invented aggregate "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: invented aggregate family_measured_counts was accepted
+_______________ test_vv07_nonmeasured_direct_construction[bad0] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1160: in test_vv07_nonmeasured_direct_construction
+    reject(lambda:replace(obj,**bad),"non-measured cell with invalid field")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: non-measured cell with invalid field was accepted
+_______________ test_vv07_nonmeasured_direct_construction[bad1] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1160: in test_vv07_nonmeasured_direct_construction
+    reject(lambda:replace(obj,**bad),"non-measured cell with invalid field")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: non-measured cell with invalid field was accepted
+_______________ test_vv07_nonmeasured_direct_construction[bad2] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1160: in test_vv07_nonmeasured_direct_construction
+    reject(lambda:replace(obj,**bad),"non-measured cell with invalid field")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: non-measured cell with invalid field was accepted
+_______________ test_vv07_nonmeasured_direct_construction[bad3] ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1160: in test_vv07_nonmeasured_direct_construction
+    reject(lambda:replace(obj,**bad),"non-measured cell with invalid field")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: non-measured cell with invalid field was accepted
+_____________ test_vv07_overcap_receipt_cannot_support_measurement _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1164: in test_vv07_overcap_receipt_cannot_support_measurement
+    reject(lambda:matrix(matrix_inputs,{CELL:cell_input(CELL,receipt)},t17_receipt=receipt),"held T17 witness")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: held T17 witness was accepted
+________ test_vv08_missing_n11_inputs[original_source_hold_active-True] ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1200: in test_vv08_missing_n11_inputs
+    eq((r.decision,r.accepted_cell_count,r.accepted_waves_scope),("N11_NOT_READY",0,()),field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: original_source_hold_active. Got "('N11_SCOPED_ACCEPTANCE', 810, ('SRC01', 'SRC02', 'SRC03', 'SRC07', 'SRC08', 'SRC09', 'SRC10', 'SRC16', 'SRC17', 'SRC21', 'SRC22', 'SRC23', 'SRC24', 'SRC25', 'S", expected "('N11_NOT_READY', 0, ())"
+_ test_vv08_missing_n11_inputs[external_17_evidence_digest-d469f5827b4bff95ea895ccdb88c554e6224f489a65a99b5fa9b7b2b9640809b] _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1200: in test_vv08_missing_n11_inputs
+    eq((r.decision,r.accepted_cell_count,r.accepted_waves_scope),("N11_NOT_READY",0,()),field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: external_17_evidence_digest. Got "('N11_SCOPED_ACCEPTANCE', 810, ('SRC01', 'SRC02', 'SRC03', 'SRC07', 'SRC08', 'SRC09', 'SRC10', 'SRC16', 'SRC17', 'SRC21', 'SRC22', 'SRC23', 'SRC24', 'SRC25', 'S", expected "('N11_NOT_READY', 0, ())"
+________ test_vv08_missing_n11_inputs[external_17_evidence_digest-None] ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1199: in test_vv08_missing_n11_inputs
+    r=judge(scoped,**{field:value})
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1173: in judge
+    return J.adjudicate_independent_n11_decision(**{**inputs,**kw})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/adjudication.py:275: in adjudicate_independent_n11_decision
+    ext_dig = _adj_hex64(external_17_evidence_digest, "external_17_evidence_digest")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/adjudication.py:145: in _adj_hex64
+    raise Held(f"{label} must be lowercase hex64")
+E   mastra.families.Held: external_17_evidence_digest must be lowercase hex64
+_________ test_vv08_missing_n11_inputs[independent_replay_digest-None] _________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1199: in test_vv08_missing_n11_inputs
+    r=judge(scoped,**{field:value})
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1173: in judge
+    return J.adjudicate_independent_n11_decision(**{**inputs,**kw})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/adjudication.py:276: in adjudicate_independent_n11_decision
+    rep_dig = _adj_hex64(independent_replay_digest, "independent_replay_digest")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/adjudication.py:145: in _adj_hex64
+    raise Held(f"{label} must be lowercase hex64")
+E   mastra.families.Held: independent_replay_digest must be lowercase hex64
+_____ test_vv08_invalid_n11_inputs[adjudicator_principal_id-CASE   AUTHOR] _____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1210: in test_vv08_invalid_n11_inputs
+    reject(lambda:judge(scoped,**{field:val}),"N11 "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N11 adjudicator_principal_id was accepted
+________________ test_vv08_standin_cannot_issue_full_acceptance ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1216: in test_vv08_standin_cannot_issue_full_acceptance
+    reject(lambda:judge(fake,requested_acceptance_mode="FULL_UNSCOPED"),"matrix-shaped stand-in")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: matrix-shaped stand-in was accepted
+__________ test_vv08_no_unwitnessed_full_acceptance_and_full_control ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1225: in test_vv08_no_unwitnessed_full_acceptance_and_full_control
+    eq((n.decision,n.first_missing_witness),("N11_NOT_READY",CELL),"one missing mandatory witness")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: one missing mandatory witness. Got "('N11_FULL_ACCEPTANCE', None)", expected "('N11_NOT_READY', 'SRC04::F1__S1_CUSTODY')"
+_____________________ test_vv08_partial_wave_not_accepted ______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1230: in test_vv08_partial_wave_not_accepted
+    eq((r.accepted_waves_scope,r.accepted_cell_count),(CLEAN,810),"scoped count includes orphan cell")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: scoped count includes orphan cell. Got "(('SRC01', 'SRC02', 'SRC03', 'SRC07', 'SRC08', 'SRC09', 'SRC10', 'SRC16', 'SRC17', 'SRC21', 'SRC22', 'SRC23', 'SRC24', 'SRC25', 'SRC26'), 811)", expected "(('SRC01', 'SRC02', 'SRC03', 'SRC07', 'SRC08', 'SRC09', 'SRC10', 'SRC16', 'SRC17', 'SRC21', 'SRC22', 'SRC23', 'SRC24', 'SRC25', 'SRC26'), 810)"
+______ test_vv08_authorities_in_decision_digest[source_authority_digest] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1236: in test_vv08_authorities_in_decision_digest
+    check(a.content_hash!=b.content_hash,"decision dropped "+role)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: decision dropped source_authority_digest
+______ test_vv08_authorities_in_decision_digest[science_authority_digest] ______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1236: in test_vv08_authorities_in_decision_digest
+    check(a.content_hash!=b.content_hash,"decision dropped "+role)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: decision dropped science_authority_digest
+__________________ test_vv08_decision_reconstruction[change0] __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1241: in test_vv08_decision_reconstruction
+    reject(lambda:reseal(judge(scoped),**change),"post-init N11 reclassification")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: post-init N11 reclassification was accepted
+__________________ test_vv08_decision_reconstruction[change1] __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1241: in test_vv08_decision_reconstruction
+    reject(lambda:reseal(judge(scoped),**change),"post-init N11 reclassification")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: post-init N11 reclassification was accepted
+__________________ test_vv08_decision_reconstruction[change2] __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1241: in test_vv08_decision_reconstruction
+    reject(lambda:reseal(judge(scoped),**change),"post-init N11 reclassification")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: post-init N11 reclassification was accepted
+__________________ test_vv08_decision_reconstruction[change3] __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1241: in test_vv08_decision_reconstruction
+    reject(lambda:reseal(judge(scoped),**change),"post-init N11 reclassification")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: post-init N11 reclassification was accepted
+__________________ test_vv08_decision_reconstruction[change4] __________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1241: in test_vv08_decision_reconstruction
+    reject(lambda:reseal(judge(scoped),**change),"post-init N11 reclassification")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: post-init N11 reclassification was accepted
+__ test_vv08_wake_requires_explicit_permission[requested_waves_scope-value1] ___
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1265: in test_vv08_wake_requires_explicit_permission
+    reject(lambda:wake(judge(scoped),**{field:value}),"N12 "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 requested_waves_scope was accepted
+____ test_vv08_wake_requires_explicit_permission[permitted_products-value4] ____
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1265: in test_vv08_wake_requires_explicit_permission
+    reject(lambda:wake(judge(scoped),**{field:value}),"N12 "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 permitted_products was accepted
+_ test_vv08_wake_requires_explicit_permission[n12_owner_principal_id-case__author] _
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1265: in test_vv08_wake_requires_explicit_permission
+    reject(lambda:wake(judge(scoped),**{field:value}),"N12 "+field)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 n12_owner_principal_id was accepted
+_______________________ test_vv08_resealed_wake[change0] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1272: in test_vv08_resealed_wake
+    reject(lambda:reseal(wake(judge(scoped)),**change),"N12 gate or scope mutation")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 gate or scope mutation was accepted
+_______________________ test_vv08_resealed_wake[change1] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1272: in test_vv08_resealed_wake
+    reject(lambda:reseal(wake(judge(scoped)),**change),"N12 gate or scope mutation")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 gate or scope mutation was accepted
+_______________________ test_vv08_resealed_wake[change2] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1272: in test_vv08_resealed_wake
+    reject(lambda:reseal(wake(judge(scoped)),**change),"N12 gate or scope mutation")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 gate or scope mutation was accepted
+_______________________ test_vv08_resealed_wake[change3] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1272: in test_vv08_resealed_wake
+    reject(lambda:reseal(wake(judge(scoped)),**change),"N12 gate or scope mutation")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 gate or scope mutation was accepted
+_______________________ test_vv08_resealed_wake[change4] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1272: in test_vv08_resealed_wake
+    reject(lambda:reseal(wake(judge(scoped)),**change),"N12 gate or scope mutation")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 gate or scope mutation was accepted
+_______________________ test_vv08_resealed_wake[change5] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1272: in test_vv08_resealed_wake
+    reject(lambda:reseal(wake(judge(scoped)),**change),"N12 gate or scope mutation")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: N12 gate or scope mutation was accepted
+________________________ test_vv09_pair_holds[change5] _________________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1307: in test_vv09_pair_holds
+    r=unchanged_pair(tmp_path,**change)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1294: in unchanged_pair
+    eq(disk(root),before,"hold must preserve both original byte strings")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: hold must preserve both original byte strings. Got "{'CURRENT_PROGRESS.json': 'e0daeff9253f2b7ce4208eb6823c5f8fd83ef2f919ae45f457df71373ef30ab9', 'CURRENT_PROGRESS.md': '6379a4b6f4d7b80b11aaaa4e6e59b49232333a96c4", expected "{'CURRENT_PROGRESS.json': '634b97df1060aa75ad48ff18e5bd4146e47f1022f49d0debd11e5bb1ce1b4a3b', 'CURRENT_PROGRESS.md': '06730233d6e5e8df807eab16a5325f74610e02d7ac"
+________________ test_vv09_mismatched_pair[wrong-then-correct] _________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1329: in test_vv09_mismatched_pair
+    unchanged_pair(tmp_path)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1294: in unchanged_pair
+    eq(disk(root),before,"hold must preserve both original byte strings")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: hold must preserve both original byte strings. Got "{'CURRENT_PROGRESS.json': '30df162aeaad9bb7e01fcd8c346ef738538a43fbeeb1d49b9e3e7e59a48a7d73', 'CURRENT_PROGRESS.md': 'bbf7f890c9bbf8a1a4f118f5ec374cca429a7ca1da", expected "{'CURRENT_PROGRESS.json': '634b97df1060aa75ad48ff18e5bd4146e47f1022f49d0debd11e5bb1ce1b4a3b', 'CURRENT_PROGRESS.md': '2efd59f23005178350591151e30015615a0bd0efef"
+___________________ test_vv09_mismatched_pair[previous-only] ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1329: in test_vv09_mismatched_pair
+    unchanged_pair(tmp_path)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1294: in unchanged_pair
+    eq(disk(root),before,"hold must preserve both original byte strings")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: hold must preserve both original byte strings. Got "{'CURRENT_PROGRESS.json': '30df162aeaad9bb7e01fcd8c346ef738538a43fbeeb1d49b9e3e7e59a48a7d73', 'CURRENT_PROGRESS.md': 'bbf7f890c9bbf8a1a4f118f5ec374cca429a7ca1da", expected "{'CURRENT_PROGRESS.json': '634b97df1060aa75ad48ff18e5bd4146e47f1022f49d0debd11e5bb1ce1b4a3b', 'CURRENT_PROGRESS.md': '212edc5043c074dd87b368e5257c0f4e242f267bae"
+______________________ test_vv09_mismatched_pair[suffix] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1329: in test_vv09_mismatched_pair
+    unchanged_pair(tmp_path)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1294: in unchanged_pair
+    eq(disk(root),before,"hold must preserve both original byte strings")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: hold must preserve both original byte strings. Got "{'CURRENT_PROGRESS.json': '30df162aeaad9bb7e01fcd8c346ef738538a43fbeeb1d49b9e3e7e59a48a7d73', 'CURRENT_PROGRESS.md': 'bbf7f890c9bbf8a1a4f118f5ec374cca429a7ca1da", expected "{'CURRENT_PROGRESS.json': '634b97df1060aa75ad48ff18e5bd4146e47f1022f49d0debd11e5bb1ce1b4a3b', 'CURRENT_PROGRESS.md': '0b6222d0ed583eb2b84251fadc90f5f0ce193a62f0"
+_______________________ test_vv09_mismatched_pair[actor] _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1329: in test_vv09_mismatched_pair
+    unchanged_pair(tmp_path)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1294: in unchanged_pair
+    eq(disk(root),before,"hold must preserve both original byte strings")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: hold must preserve both original byte strings. Got "{'CURRENT_PROGRESS.json': '30df162aeaad9bb7e01fcd8c346ef738538a43fbeeb1d49b9e3e7e59a48a7d73', 'CURRENT_PROGRESS.md': 'bbf7f890c9bbf8a1a4f118f5ec374cca429a7ca1da", expected "{'CURRENT_PROGRESS.json': '634b97df1060aa75ad48ff18e5bd4146e47f1022f49d0debd11e5bb1ce1b4a3b', 'CURRENT_PROGRESS.md': '6a88796e599ff855a09024a1a8413eafb0d7aad936"
+__________________ test_vv09_mismatched_pair[duplicate-json] ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1329: in test_vv09_mismatched_pair
+    unchanged_pair(tmp_path)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1294: in unchanged_pair
+    eq(disk(root),before,"hold must preserve both original byte strings")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: hold must preserve both original byte strings. Got "{'CURRENT_PROGRESS.json': '30df162aeaad9bb7e01fcd8c346ef738538a43fbeeb1d49b9e3e7e59a48a7d73', 'CURRENT_PROGRESS.md': 'bbf7f890c9bbf8a1a4f118f5ec374cca429a7ca1da", expected "{'CURRENT_PROGRESS.json': '94129631917ff09ab9df1d695829f8b3275ea4672cb5f4936e8725027a96fc9d', 'CURRENT_PROGRESS.md': '40cfdd6c1c083bb581c1dd8228e5163caba244c445"
+_____________________ test_vv09_mismatched_pair[truncated] _____________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1329: in test_vv09_mismatched_pair
+    unchanged_pair(tmp_path)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1293: in unchanged_pair
+    r=receive(root,**kw)
+      ^^^^^^^^^^^^^^^^^^
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1289: in receive
+    return O.record_competent_receiving_or_durable_hold(**{**args,**changes})
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PYAT_PRODUCTION_OPERATOR.py:2612: in record_competent_receiving_or_durable_hold
+    live_doc = _t62_json.loads(orig_json_bytes.decode("utf-8"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.11/lib/python3.11/json/decoder.py:353: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+__________________ test_vv09_bad_progress_arguments[change2] ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1338: in test_vv09_bad_progress_arguments
+    reject(lambda:receive(tmp_path,**change),"bad progress request")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bad progress request was accepted
+__________________ test_vv09_bad_progress_arguments[change3] ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1338: in test_vv09_bad_progress_arguments
+    reject(lambda:receive(tmp_path,**change),"bad progress request")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bad progress request was accepted
+__________________ test_vv09_bad_progress_arguments[change5] ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1338: in test_vv09_bad_progress_arguments
+    reject(lambda:receive(tmp_path,**change),"bad progress request")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bad progress request was accepted
+__________________ test_vv09_bad_progress_arguments[change6] ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1338: in test_vv09_bad_progress_arguments
+    reject(lambda:receive(tmp_path,**change),"bad progress request")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: bad progress request was accepted
+_______________________ test_vv09_resealed_progress_hold _______________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1371: in test_vv09_resealed_progress_hold
+    reject(lambda:reseal(h,new_head_sha256=HEADS[3]),"head advancement on hold")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: head advancement on hold was accepted
+___________________ test_vv09_competing_receivers_one_winner ___________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1410: in test_vv09_competing_receivers_one_winner
+    eq(sum(r.files_updated for r in results),1,"two CAS winners from one incumbent")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: two CAS winners from one incumbent. Got '2', expected '1'
+___________________ test_vv09_campaign_scope_and_separation ____________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1453: in test_vv09_campaign_scope_and_separation
+    held_campaign(dispose(s,()))
+                  ^^^^^^^^^^^^^
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1428: in dispose
+    return C.define_empirical_evaluation_campaign_e3(spec=spec,reviewed_clean_sources=clean,**kw)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/custody.py:733: in define_empirical_evaluation_campaign_e3
+    clean_set = set(_t70_seq_str(reviewed_clean_sources, "reviewed_clean_sources"))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+mastra/custody.py:575: in _t70_seq_str
+    raise CustodyChanged(f"T70 {label} must be non-empty")
+E   mastra.custody.CustodyChanged: T70 reviewed_clean_sources must be non-empty
+_______ test_vv09_exact_campaign_keys[excess-exact_partitions_by_source] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1464: in test_vv09_exact_campaign_keys
+    held_campaign(dispose(replace(s,**{name:UserDict(entries)})))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1431: in held_campaign
+    eq((r.b1_status,r.verified_source_keys,r.c12_hold_active,r.confers_n11_acceptance),
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: campaign must stay held. Got "('B1_SCOPE_DISPOSED_READY', ('SRC01', 'SRC03'), True, False)", expected "('B1_HELD', (), True, False)"
+____________ test_vv09_exact_campaign_keys[excess-grants_by_source] ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1464: in test_vv09_exact_campaign_keys
+    held_campaign(dispose(replace(s,**{name:UserDict(entries)})))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1431: in held_campaign
+    eq((r.b1_status,r.verified_source_keys,r.c12_hold_active,r.confers_n11_acceptance),
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: campaign must stay held. Got "('B1_SCOPE_DISPOSED_READY', ('SRC01', 'SRC03'), True, False)", expected "('B1_HELD', (), True, False)"
+________ test_vv09_exact_campaign_keys[excess-wave_harmonizer_receipts] ________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1464: in test_vv09_exact_campaign_keys
+    held_campaign(dispose(replace(s,**{name:UserDict(entries)})))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1431: in held_campaign
+    eq((r.b1_status,r.verified_source_keys,r.c12_hold_active,r.confers_n11_acceptance),
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: campaign must stay held. Got "('B1_SCOPE_DISPOSED_READY', ('SRC01', 'SRC03'), True, False)", expected "('B1_HELD', (), True, False)"
+__________ test_vv09_exact_campaign_keys[excess-c11_release_digests] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1464: in test_vv09_exact_campaign_keys
+    held_campaign(dispose(replace(s,**{name:UserDict(entries)})))
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1431: in held_campaign
+    eq((r.b1_status,r.verified_source_keys,r.c12_hold_active,r.confers_n11_acceptance),
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: campaign must stay held. Got "('B1_SCOPE_DISPOSED_READY', ('SRC01', 'SRC03'), True, False)", expected "('B1_HELD', (), True, False)"
+________ test_vv09_campaign_commits_inputs[exact_partitions_by_source] _________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped exact_partitions_by_source
+_____________ test_vv09_campaign_commits_inputs[grants_by_source] ______________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped grants_by_source
+_________ test_vv09_campaign_commits_inputs[wave_harmonizer_receipts] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped wave_harmonizer_receipts
+____________ test_vv09_campaign_commits_inputs[c11_release_digests] ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped c11_release_digests
+____________ test_vv09_campaign_commits_inputs[comparisons_digest] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped comparisons_digest
+__________ test_vv09_campaign_commits_inputs[independent_reviewer_id] __________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped independent_reviewer_id
+________ test_vv09_campaign_commits_inputs[h_ce4_lits_evidence_digest] _________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1474: in test_vv09_campaign_commits_inputs
+    check(dispose(s).content_hash!=dispose(replace(s,**{name:v})).content_hash,"receipt dropped "+name)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: receipt dropped h_ce4_lits_evidence_digest
+_____________ test_vv09_campaign_rejects_ambiguous_spec[changes10] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1483: in test_vv09_campaign_rejects_ambiguous_spec
+    reject(lambda:campaign(**changes),"campaign flags, keys or ownership")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: campaign flags, keys or ownership was accepted
+_____________ test_vv09_campaign_rejects_ambiguous_spec[changes12] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1483: in test_vv09_campaign_rejects_ambiguous_spec
+    reject(lambda:campaign(**changes),"campaign flags, keys or ownership")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: campaign flags, keys or ownership was accepted
+________________ test_vv09_refuse_rights_and_resealed_campaign _________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1491: in test_vv09_refuse_rights_and_resealed_campaign
+    reject(lambda:reseal(r,verified_source_keys=("SRC33",)),"invented eligible sources")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: invented eligible sources was accepted
+___________ test_vv09_interrupted_rollback_replays_only_same_review ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1512: in test_vv09_interrupted_rollback_replays_only_same_review
+    eq((r.files_updated,r.new_head_sha256),(True,HEADS[1]),"original reviewed retry must finish")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: original reviewed retry must finish. Got "(False, '3e815f43ddf66195dada6e641930430ea674e49591ca5850a98e5fc51553d9a7')", expected "(True, '3e815f43ddf66195dada6e641930430ea674e49591ca5850a98e5fc51553d9a7')"
+_______________ test_vv04_upper_bound_mask_timings_and_evidence ________________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1572: in test_vv04_upper_bound_mask_timings_and_evidence
+    eq((r.io_bytes_read,r.io_bytes_written),(448*width,len(plane)+r.temp_disk_bytes),"full calibration accounting")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:89: in eq
+    raise AssertionError(f"{note}. Got {str(actual)[:160]!r}, expected {str(expected)[:160]!r}")
+E   AssertionError: full calibration accounting. Got '(2787723, 16251300)', expected '(5600448, 16264490)'
+_____________ test_vv04_no_native_cold_claim_without_cache_control _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1594: in test_vv04_no_native_cold_claim_without_cache_control
+    reject(lambda:O.run_native_100k_600slot_streaming_cost_probe(tmp_path),"native cold claim without cache policy")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: native cold claim without cache policy was accepted
+__________ test_vv05_pending_work_bound_even_before_publication[dry] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1611: in test_vv05_pending_work_bound_even_before_publication
+    check(a.content_hash!=b.content_hash,"pending partition grant disappeared from "+mode+" receipt")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: pending partition grant disappeared from dry receipt
+______ test_vv05_pending_work_bound_even_before_publication[interrupted] _______
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1611: in test_vv05_pending_work_bound_even_before_publication
+    check(a.content_hash!=b.content_hash,"pending partition grant disappeared from "+mode+" receipt")
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:85: in check
+    raise AssertionError(note)
+E   AssertionError: pending partition grant disappeared from interrupted receipt
+__________ test_vv05_terminal_rechecks_partition_receipts[completed] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1627: in test_vv05_terminal_rechecks_partition_receipts
+    reject(lambda:reseal(r,**bad),"changed terminal "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: changed terminal completed was accepted
+___________ test_vv05_terminal_rechecks_partition_receipts[branches] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1627: in test_vv05_terminal_rechecks_partition_receipts
+    reject(lambda:reseal(r,**bad),"changed terminal "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: changed terminal branches was accepted
+____________ test_vv05_terminal_rechecks_partition_receipts[merkle] ____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1627: in test_vv05_terminal_rechecks_partition_receipts
+    reject(lambda:reseal(r,**bad),"changed terminal "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: changed terminal merkle was accepted
+____________ test_vv05_terminal_rechecks_partition_receipts[extra] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1627: in test_vv05_terminal_rechecks_partition_receipts
+    reject(lambda:reseal(r,**bad),"changed terminal "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: changed terminal extra was accepted
+____________ test_vv06_replay_preimages_cannot_be_replaced[digest] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1639: in test_vv06_replay_preimages_cannot_be_replaced
+    reject(lambda:reseal(r,**wrong),"causal replay disconnected from "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: causal replay disconnected from digest was accepted
+____________ test_vv06_replay_preimages_cannot_be_replaced[reader] _____________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1639: in test_vv06_replay_preimages_cannot_be_replaced
+    reject(lambda:reseal(r,**wrong),"causal replay disconnected from "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: causal replay disconnected from reader was accepted
+__________ test_vv06_replay_preimages_cannot_be_replaced[experiment] ___________
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:1639: in test_vv06_replay_preimages_cannot_be_replaced
+    reject(lambda:reseal(r,**wrong),"causal replay disconnected from "+change)
+../../review/test_REVIEWER_B_C3_ORDER12_R24.py:98: in reject
+    raise AssertionError(note + " was accepted")
+E   AssertionError: causal replay disconnected from experiment was accepted
+=============================== warnings summary ===============================
+../../../../../Users/matthewsmith/Library/Python/3.11/lib/python/site-packages/_pytest/config/__init__.py:1304
+  /Users/matthewsmith/Library/Python/3.11/lib/python/site-packages/_pytest/config/__init__.py:1304: PytestConfigWarning: assertions not in test modules or plugins will be ignored because assert statements are not executed by the underlying Python interpreter (are you using python -O?)
+  
+    self._warn_about_missing_assertion(mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[valid-held]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[unknown-target]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[dropped-ledger-row]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[boolean-zero]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[wrong-target]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[duplicate-row]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_anti_join_refuses_invalid_scope_before_any_write[unbound-review]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_staging_custody_and_immutable_baseline[snapshot]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_staging_custody_and_immutable_baseline[pointer]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_staging_custody_and_immutable_baseline[dangling]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_staging_custody_and_immutable_baseline[escape]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_staging_custody_and_immutable_baseline[overwrite]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_pointer_write_failure_rolls_back
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_registrar_receipts_validate_their_derivations
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[unsigned]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[no-freshness]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[violation-int]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[duplicate]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[bad-semantics]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[duplicate-wave]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[open-track]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_estate_refuses_partial_or_inconsistent_review[wrong-review]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv02_changed_output_proof_is_bound
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_resealed_estate_cannot_duplicate_partitions
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[partial-pool]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[cross-pool]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[pooled-stage]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[within-stage]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[normalized-forgery]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[fiabc-order]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[implicit-order]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[partial-order]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[unconfirmed]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_recovery_has_no_sibling_credit_or_implicit_thaw[bool]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_cohort_direct_constructor_rechecks_conditional_fields
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_gss_administration_and_page_authority[empty]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_gss_administration_and_page_authority[different]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_gss_administration_and_page_authority[duplicated]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv03_gss_administration_and_page_authority[no-page]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_worker_rss_units_match_native_getrusage
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_parity_digest_binds_keys_and_each_independent_answer
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_no_unwitnessed_operating_cost[tier-reads]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_no_unwitnessed_operating_cost[total-reads]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_no_unwitnessed_operating_cost[same-again]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_cost_receipt_rechecks_resealed_tier
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_live_child_accounted_before_wait
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_native_probe_repeats_matched_reads_and_accounts_for_io
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_native_probe_no_output_symlink_write[t17_100k_bitplane.bin]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_native_probe_no_output_symlink_write[t17_temp_build.idx]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_no_blanket_completion_without_stage_receipts
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_partition_receipt_uses_resource_and_grant_inputs
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[grant]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[dependency]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[budget]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[key]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[source]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[branch]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[policy]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[pending]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[shrink]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[foreign-branch]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[lost-entry]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[entry-hash]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[extra]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[duplicate]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[run]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[gate]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_resume_revalidates_all_saved_and_pending_bindings[boolean]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[path]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[order]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[alias]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[nested]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[duplicate-input]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[receipt]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[borrowed]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_queue_refuses_unauthorized_work[repeated-source]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_cli_rejects_ambiguous_instructions_before_work[duplicate-field]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_cli_rejects_ambiguous_instructions_before_work[string]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_cli_rejects_ambiguous_instructions_before_work[checkpoint-output]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_cli_rejects_ambiguous_instructions_before_work[extra]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_forge_and_manifest_do_not_alias_the_caller
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_partition_stage_receipt_must_validate_direct_construction
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_terminal_receipt_cannot_drop_gate_on_reseal
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_replayed_reader_value_controls_all_four_offers
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_actual_joint_ff_and_inquiry_reached
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_reader_rejects_change_of_subject_as_parity
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv01_causal_receipt_rejects_resealed_metadata_only_or_nested_difference
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_invalid_twin_requests_do_not_stage_work[survey]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_invalid_twin_requests_do_not_stage_work[future]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_invalid_twin_requests_do_not_stage_work[flag]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_invalid_twin_requests_do_not_stage_work[expired]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_invalid_twin_requests_do_not_stage_work[name]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_complete_cell_preimages_without_fabricated_evidence
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_scope_labels_alone_cannot_fill_1080_missing_cells
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_all_granted_synthetic_cells_and_lateral_changes
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_required_evidence_and_identity[evidence_source_id]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_required_evidence_and_identity[evidence_slot_id]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_mixed_measurement_rejected[invalid3]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_mixed_measurement_rejected[invalid6]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_mixed_measurement_rejected[invalid7]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_alias_control_and_deferred_promotion
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_reused_sibling_proof[computation_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_reused_sibling_proof[independent_control_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_reused_sibling_proof[first_reader_effect_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_reused_sibling_proof[adverse_test_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_nodes_and_rehash
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_resealed_aggregates[measured_waves-bad0]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_resealed_aggregates[first_unresolved_or_deferred_cell_key-SRC00::missing]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_resealed_aggregates[cells_merkle-4444444444444444444444444444444444444444444444444444444444444444]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_resealed_aggregates[src36_disposition_counts-bad4]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_resealed_aggregates[family_measured_counts-bad5]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_nonmeasured_direct_construction[bad0]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_nonmeasured_direct_construction[bad1]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_nonmeasured_direct_construction[bad2]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_nonmeasured_direct_construction[bad3]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv07_overcap_receipt_cannot_support_measurement
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_missing_n11_inputs[original_source_hold_active-True]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_missing_n11_inputs[external_17_evidence_digest-d469f5827b4bff95ea895ccdb88c554e6224f489a65a99b5fa9b7b2b9640809b]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_missing_n11_inputs[external_17_evidence_digest-None]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_missing_n11_inputs[independent_replay_digest-None]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_invalid_n11_inputs[adjudicator_principal_id-CASE   AUTHOR]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_standin_cannot_issue_full_acceptance
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_no_unwitnessed_full_acceptance_and_full_control
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_partial_wave_not_accepted
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_authorities_in_decision_digest[source_authority_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_authorities_in_decision_digest[science_authority_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_decision_reconstruction[change0]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_decision_reconstruction[change1]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_decision_reconstruction[change2]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_decision_reconstruction[change3]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_decision_reconstruction[change4]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_wake_requires_explicit_permission[requested_waves_scope-value1]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_wake_requires_explicit_permission[permitted_products-value4]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_wake_requires_explicit_permission[n12_owner_principal_id-case__author]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_resealed_wake[change0]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_resealed_wake[change1]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_resealed_wake[change2]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_resealed_wake[change3]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_resealed_wake[change4]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv08_resealed_wake[change5]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_pair_holds[change5]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_mismatched_pair[wrong-then-correct]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_mismatched_pair[previous-only]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_mismatched_pair[suffix]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_mismatched_pair[actor]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_mismatched_pair[duplicate-json]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_mismatched_pair[truncated]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_bad_progress_arguments[change2]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_bad_progress_arguments[change3]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_bad_progress_arguments[change5]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_bad_progress_arguments[change6]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_resealed_progress_hold
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_competing_receivers_one_winner
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_scope_and_separation
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_exact_campaign_keys[excess-exact_partitions_by_source]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_exact_campaign_keys[excess-grants_by_source]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_exact_campaign_keys[excess-wave_harmonizer_receipts]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_exact_campaign_keys[excess-c11_release_digests]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[exact_partitions_by_source]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[grants_by_source]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[wave_harmonizer_receipts]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[c11_release_digests]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[comparisons_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[independent_reviewer_id]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_commits_inputs[h_ce4_lits_evidence_digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_rejects_ambiguous_spec[changes10]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_campaign_rejects_ambiguous_spec[changes12]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_refuse_rights_and_resealed_campaign
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv09_interrupted_rollback_replays_only_same_review
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_upper_bound_mask_timings_and_evidence
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv04_no_native_cold_claim_without_cache_control
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_pending_work_bound_even_before_publication[dry]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_pending_work_bound_even_before_publication[interrupted]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_terminal_rechecks_partition_receipts[completed]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_terminal_rechecks_partition_receipts[branches]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_terminal_rechecks_partition_receipts[merkle]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv05_terminal_rechecks_partition_receipts[extra]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_replay_preimages_cannot_be_replaced[digest]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_replay_preimages_cannot_be_replaced[reader]
+FAILED ../../review/test_REVIEWER_B_C3_ORDER12_R24.py::test_vv06_replay_preimages_cannot_be_replaced[experiment]
+180 failed, 145 passed, 1 warning in 30.78s

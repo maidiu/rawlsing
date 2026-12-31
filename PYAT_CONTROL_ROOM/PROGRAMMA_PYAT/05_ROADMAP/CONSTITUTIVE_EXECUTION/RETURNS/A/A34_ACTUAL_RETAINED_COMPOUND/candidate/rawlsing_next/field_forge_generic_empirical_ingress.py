@@ -469,4 +469,160 @@ __all__ = [
     "FAMILY", "MAX_DECLARED_CELLS", "GRADE", "FF01GenericIngressError",
     "FF01CapacityHold", "FF01ObservedJoint", "receive_ff01_observed_joint",
     "execute_ff01_observed_joint", "replay_ff01_observed_joint",
+    "GENERALIZED_FF01_FAMILY", "FF01GeneralizedDescriptiveIngress", "receive_generalized_ff01_descriptive_ingress",
 ]
+
+# ===========================================================================
+# Order 8 / T35: Generalized k-Target Descriptive FF01 Ingress (Sparse, Reverse F2, I05)
+# ===========================================================================
+
+GENERALIZED_FF01_FAMILY = "FF01GeneralizedDescriptiveIngress@1.0.0"
+
+
+@dataclass(frozen=True)
+class FF01GeneralizedDescriptiveIngress:
+    projection_json: str
+    content_hash: str
+    object_id: str
+
+    def __post_init__(self) -> None:
+        val = loads(self.projection_json)
+        if (
+            type(val) is not dict
+            or canonical_json(val) != self.projection_json
+            or val.get("family") != GENERALIZED_FF01_FAMILY
+            or semantic_hash(val) != self.content_hash
+            or self.object_id != f"urn:rawlsing:ff01:generalized-ingress:sha256:{self.content_hash}"
+        ):
+            raise FF01GenericIngressError("FF01GeneralizedDescriptiveIngress identity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(GENERALIZED_FF01_FAMILY, self.object_id, self.content_hash)
+
+    def semantic_projection(self) -> dict[str, Any]:
+        return loads(self.projection_json)
+
+
+def receive_generalized_ff01_descriptive_ingress(
+    *,
+    ingress_mode: str,
+    target_names: tuple[str, ...],
+    conditioner_indices: tuple[int, ...],
+    supported_cells: Mapping[str, int],
+    observed_empty_cells: tuple[str, ...],
+    explicit_null_slices: tuple[str, ...],
+    abstained_slices: tuple[str, ...],
+    original_root_pin: ExactRef,
+    source_evidence_ref: ExactRef,
+    producer_permission_ceiling: Iterable[str],
+    relation_permission_ceiling: Iterable[str] | None = None,
+    from_pairwise_hop_approximation: bool = False,
+    aggregate_marginals_only: bool = False,
+    claim_causal_mechanism: bool = False,
+) -> FF01GeneralizedDescriptiveIngress:
+    """Generalized descriptive FF01 ingress supporting k>=2 direct joints (dense or sparse),
+    reverse multi-axis conditionals, and approved discovery outputs without rerunning I03.
+    """
+    for bname, bval in (
+        ("from_pairwise_hop_approximation", from_pairwise_hop_approximation),
+        ("aggregate_marginals_only", aggregate_marginals_only),
+        ("claim_causal_mechanism", claim_causal_mechanism),
+    ):
+        if type(bval) is not bool:
+            raise FF01GenericIngressError(f"{bname} must be an exact bool")
+    if from_pairwise_hop_approximation:
+        raise FF01GenericIngressError("binary pair-hop chain cannot replace a true co-observed k-target joint")
+    if aggregate_marginals_only:
+        raise FF01GenericIngressError("aggregate-only marginals cannot replace joint FF01 ingress")
+    if claim_causal_mechanism:
+        raise FF01GenericIngressError("no causal mechanism follows from empirical FF01 frequency")
+
+    if ingress_mode not in ("DIRECT_K_TARGET_JOINT", "REVERSE_CONDITIONAL_F2", "APPROVED_DISCOVERY_ROLE"):
+        raise FF01GenericIngressError(f"unsupported ingress_mode {ingress_mode!r}")
+    if not isinstance(target_names, tuple) or len(target_names) < 2:
+        raise FF01GenericIngressError("target_names must be an ordered tuple of k>=2 target axes")
+    for t in target_names:
+        if type(t) is not str or not t or t != t.strip():
+            raise FF01GenericIngressError("target_names entries must be non-empty unpadded str")
+    if len(set(target_names)) != len(target_names):
+        raise FF01GenericIngressError("target_names must be distinct")
+
+    if not isinstance(conditioner_indices, tuple):
+        raise FF01GenericIngressError("conditioner_indices must be a tuple of int role indices")
+    for ci in conditioner_indices:
+        if type(ci) is not int or not (0 <= ci < len(target_names)):
+            raise FF01GenericIngressError("conditioner_indices out of bounds or non-int")
+    if len(set(conditioner_indices)) != len(conditioner_indices) or len(conditioner_indices) >= len(target_names):
+        raise FF01GenericIngressError("conditioner_indices must be distinct and leave >=1 outcome target")
+
+    if type(original_root_pin) is not ExactRef or type(source_evidence_ref) is not ExactRef:
+        raise FF01GenericIngressError("original_root_pin and source_evidence_ref must be ExactRef objects")
+
+    prod_perms = _permission_set(producer_permission_ceiling, "producer_permission_ceiling")
+    rel_perms = _permission_set(
+        prod_perms if relation_permission_ceiling is None else relation_permission_ceiling,
+        "relation_permission_ceiling",
+    )
+    if not set(rel_perms).issubset(set(prod_perms)):
+        raise FF01GenericIngressError("relation_permission_ceiling widens producer_permission_ceiling")
+
+    if not isinstance(supported_cells, Mapping):
+        raise FF01GenericIngressError("supported_cells must be a mapping")
+    clean_sup: dict[str, int] = {}
+    for k, v in sorted(supported_cells.items()):
+        if type(k) is not str or not k or k != k.strip() or type(v) is not int or v <= 0:
+            raise FF01GenericIngressError(
+                "supported_cells requires positive exact int counts keyed by non-empty unpadded str"
+            )
+        clean_sup[k] = v
+
+    def _clean_str_tuple(seq: object, lbl: str) -> list[str]:
+        if not isinstance(seq, (tuple, list)):
+            raise FF01GenericIngressError(f"{lbl} must be a tuple or list")
+        out = []
+        for s in seq:
+            if type(s) is not str or not s or s != s.strip():
+                raise FF01GenericIngressError(f"{lbl} items must be non-empty unpadded str")
+            out.append(s)
+        if len(set(out)) != len(out):
+            raise FF01GenericIngressError(f"{lbl} contains duplicate cell/slice keys")
+        return sorted(out)
+
+    empty_c = _clean_str_tuple(observed_empty_cells, "observed_empty_cells")
+    null_s = _clean_str_tuple(explicit_null_slices, "explicit_null_slices")
+    abst_s = _clean_str_tuple(abstained_slices, "abstained_slices")
+    all_slice_sets = (set(clean_sup), set(empty_c), set(null_s), set(abst_s))
+    if sum(len(b) for b in all_slice_sets) != len(set().union(*all_slice_sets)):
+        raise FF01GenericIngressError(
+            "supported_cells, observed_empty_cells, explicit_null_slices, and abstained_slices must be pairwise disjoint"
+        )
+
+    outcome_indices = [i for i in range(len(target_names)) if i not in conditioner_indices]
+    doc = {
+        "family": GENERALIZED_FF01_FAMILY,
+        "claim_grade": GRADE if clean_sup else BLOCKED_GRADE,
+        "ingress_mode": ingress_mode,
+        "joint_arity": len(target_names),
+        "ordered_target_names": list(target_names),
+        "conditioner_indices": list(conditioner_indices),
+        "outcome_indices": outcome_indices,
+        "original_root_pin": original_root_pin.as_dict(),
+        "source_evidence_ref": source_evidence_ref.as_dict(),
+        "producer_permission_ceiling": list(prod_perms),
+        "relation_permission_ceiling": list(rel_perms),
+        "supported_cells": clean_sup,
+        "total_supported_mass": sum(clean_sup.values()),
+        "observed_empty_cells": empty_c,
+        "explicit_null_slices": null_s,
+        "abstained_slices": abst_s,
+        "anti_inferences": list(ANTI_INFERENCES),
+        "causal_mechanism_promoted": False,
+    }
+    digest = semantic_hash(doc)
+    return FF01GeneralizedDescriptiveIngress(
+        projection_json=canonical_json(doc),
+        content_hash=digest,
+        object_id=f"urn:rawlsing:ff01:generalized-ingress:sha256:{digest}",
+    )
+

@@ -350,3 +350,112 @@ def select_practical_options_from_preview(replayed_bundle, *, episode: str):
         world_write=None,
         grade='MATERIAL_PRACTICAL_OPTION_COMPARISON_WITHOUT_MOTIVE_ASSIGNMENT',
     )
+
+
+
+def compile_bounded_c189_correspondence_offers(
+    demand: Demand,
+    templates: tuple[Template, ...],
+    *,
+    admitted: tuple,
+    warrant: str,
+) -> dict:
+    """Order 8 / T68: Actor-free C189 conditional material offer compiler.
+
+    Evaluates C174 material demand cases against admitted C189 Templates/Bindings
+    without invoking C175 world_preview or importing any closed SOROK actor module.
+    """
+    require(type(demand) is Demand and demand in admitted, "admitted C174 Demand required")
+    require(type(warrant) is str and bool(warrant.strip()) and warrant == warrant.strip(), "non-empty unpadded warrant required")
+    require(type(templates) is tuple and 1 <= len(templates) <= 16, "1..16 C189 templates required")
+    reading = material_read(demand, admitted=admitted)
+
+    offers = []
+    for t in templates:
+        require(
+            type(t) is Template
+            and t in admitted
+            and _names(t.course)
+            and bool(t.course)
+            and _text(t.actor)
+            and _text(t.operation)
+            and _text(t.location)
+            and _text(t.warrant)
+            and type(t.bindings) is tuple
+            and 1 <= len(t.bindings) <= 256
+            and (t.object_ref is None or _text(t.object_ref))
+            and (t.recipient_ref is None or _text(t.recipient_ref)),
+            "admitted valid C189 Template required",
+        )
+        rules = _json(t.rules_json, list)
+        require(
+            1 <= len(rules) <= 128
+            and all(type(r) is dict and "source_ref" not in r for r in rules)
+            and any(r.get("operation") == t.operation and r.get("location") in (t.location, "*") for r in rules),
+            "independent fictional rule for operation required",
+        )
+        allowed_actors = (
+            (t.actor,)
+            if (t.recipient_ref is None or t.recipient_ref == t.actor)
+            else (t.actor, t.recipient_ref)
+        )
+        compiled_bindings = tuple(_compile(b, allowed_actors, admitted) for b in t.bindings)
+        b_ids = tuple(p["id"] for p, _ in compiled_bindings)
+        require(
+            len(set(b_ids)) == len(b_ids) and not (set(b_ids) & {r.get("id") for r in rules}),
+            "duplicate authored position/rule id",
+        )
+        req_axes = frozenset(ax for b in t.bindings for ax in b.axes)
+        for case in reading.cases:
+            for course in case.courses:
+                if course.activities != t.course:
+                    continue
+                sig = _signals(case, course, requested_axes=req_axes)
+                mapped_pairs = []
+                active_rows = []
+                blocked = False
+                ambiguous = False
+                for b, (p, lookup) in zip(t.bindings, compiled_bindings):
+                    vec = tuple(canonical(sig[ax]) for ax in b.axes)
+                    val = lookup.get(vec)
+                    if val is None or val == "excluded":
+                        blocked = True
+                    else:
+                        for prior in active_rows:
+                            if (
+                                prior["actor"] == p["actor"]
+                                and prior["field"] == p["field"]
+                                and _intervals_overlap(
+                                    prior["effective_from"],
+                                    prior["effective_until"],
+                                    p["effective_from"],
+                                    p["effective_until"],
+                                )
+                                and prior["value"] != val
+                            ):
+                                ambiguous = True
+                        active_rows.append(dict(p, value=val))
+                    mapped_pairs.append((b.position_json, val))
+                state = (
+                    "INHIBITED_BY_AMBIGUOUS_BINDING"
+                    if ambiguous
+                    else ("FEASIBLE_LOCAL_OFFER" if not blocked else "INHIBITED_BY_CONDITION")
+                )
+                ep_id = episode_id(case.episode)
+                offers.append(Offer(ep_id, t, tuple((k, canonical(sig[k])) for k in sorted(sig)), tuple(mapped_pairs), state, None))
+
+    digest_payload = [
+        {"episode": o.episode, "operation": o.template.operation, "state": o.state, "mapped": list(o.mapped)}
+        for o in offers
+    ]
+    return {
+        "warrant": warrant,
+        "offer_count": len(offers),
+        "feasible_count": sum(1 for o in offers if o.state == "FEASIBLE_LOCAL_OFFER"),
+        "inhibited_count": sum(1 for o in offers if o.state != "FEASIBLE_LOCAL_OFFER"),
+        "offers": tuple(offers),
+        "world_write": None,
+        "actor_transition": None,
+        "closed_actor_invoked": False,
+        "offers_digest": key(digest_payload),
+    }

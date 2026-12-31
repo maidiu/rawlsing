@@ -45,6 +45,11 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import stat
+from contextlib import contextmanager
+from contextvars import ContextVar
+from types import MappingProxyType
+from PYAT_SEAM_PROPOSED_WIRE_V1 import _decode_strict_json
 from functools import wraps
 import tempfile
 import ast
@@ -2606,8 +2611,11 @@ def evaluate_n10w_world_conditioned_decision(
     stored_n10e = wire_store.require_typed_ref(n10e_bundle.n10e_ref, frozenset({"N10E"}))
     _require_valid(stored_n10e == n10e_rec, "N10W_N10E_STORE_RECORD_DRIFT")
 
+    noncanary_specs = getattr(wire_store, "_admitted_noncanary_n10e_specs", {})
+    noncanary_key = (n10e_bundle.n10e_ref, n10e_rec["query_ref"])
+    is_noncanary_qualified = noncanary_key in noncanary_specs
     _require_held(
-        n10e_rec["query_ref"] in _ADMITTED_SRC04_QUERY_SPECS,
+        n10e_rec["query_ref"] in _ADMITTED_SRC04_QUERY_SPECS or is_noncanary_qualified,
         f"N10W_N10E_UNADMITTED_QUERY_REF:{n10e_rec['query_ref']}",
     )
     _require_held(
@@ -2615,7 +2623,14 @@ def evaluate_n10w_world_conditioned_decision(
         in wire_store._issued_n10e,
         "N10W_N10E_PARENT_NOT_ISSUED_FOR_USE",
     )
-    qspec = _ADMITTED_SRC04_QUERY_SPECS[n10e_rec["query_ref"]]
+    qspec = noncanary_specs[noncanary_key] if is_noncanary_qualified else _ADMITTED_SRC04_QUERY_SPECS[n10e_rec["query_ref"]]
+    if is_noncanary_qualified:
+        _require_held(n10e_bundle.n10e_ref in wire_store._withheld_private_refs,
+                      "N10W_N10E_PRIVATE_WITHHOLDING_REQUIRED")
+        _require_held(is_strict_int(n10e_bundle.country_code) and n10e_bundle.country_code == qspec["country_code"]
+                      and n10e_bundle.jurisdiction_iso3 == qspec["jurisdiction_iso3"], "N10W_N10E_COUNTRY_MISMATCH")
+        _require_held(n9_rec["cut"]["as_of"] == qspec["query_time"] and authority_epoch == qspec["authority_epoch"],
+                      "N10W_ADMISSION_CUT_OR_EPOCH_MISMATCH")
     _require_held(n10e_rec["target_ids"] == qspec["target_ids"], "N10W_N10E_ADMITTED_TARGET_IDS_MISMATCH")
     _require_held(n10e_rec["conditioner_ids"] == qspec["conditioner_ids"], "N10W_N10E_ADMITTED_CONDITIONER_IDS_MISMATCH")
     _require_held(n10e_rec["modifier_ids"] == qspec["modifier_ids"], "N10W_N10E_ADMITTED_MODIFIER_IDS_MISMATCH")
@@ -2634,12 +2649,16 @@ def evaluate_n10w_world_conditioned_decision(
         and n10e_rec["branch_refs"][1] == expected_min_branch_ref,
         "N10W_N10E_BRANCH_INTEGRITY_MISMATCH",
     )
-    expected_n10e_scope_ref = _sha256_json({
-        "jurisdiction": n10e_bundle.jurisdiction_iso3,
-        "source_id": "SRC04",
-        "country": n10e_bundle.country_code,
-        "ballot": n10e_bundle.ballot_id,
-    })
+    expected_n10e_scope_ref = (
+        qspec["scope_ref"]
+        if is_noncanary_qualified
+        else _sha256_json({
+            "jurisdiction": n10e_bundle.jurisdiction_iso3,
+            "source_id": "SRC04",
+            "country": n10e_bundle.country_code,
+            "ballot": n10e_bundle.ballot_id,
+        })
+    )
     _require_held(
         all(d["scope_ref"] == expected_n10e_scope_ref for d in n10e_rec["dependencies"]),
         "N10W_N10E_BALLOT_OR_SCOPE_INTEGRITY_MISMATCH",
@@ -2664,10 +2683,14 @@ def evaluate_n10w_world_conditioned_decision(
         n10e_rec["support_ref"] == expected_support_ref,
         "N10W_N10E_SUPPORT_INTEGRITY_MISMATCH",
     )
-    expected_uncertainty_ref = _sha256_json({
-        "method": "EXACT_FINITE_SAMPLE_RAW_SUPPORT",
-        "denom": n10e_bundle.denominator_count,
-    })
+    expected_uncertainty_ref = (
+        qspec["uncertainty_ref"]
+        if is_noncanary_qualified
+        else _sha256_json({
+            "method": "EXACT_FINITE_SAMPLE_RAW_SUPPORT",
+            "denom": n10e_bundle.denominator_count,
+        })
+    )
     _require_valid(
         n10e_rec["uncertainty_ref"] == expected_uncertainty_ref,
         "N10W_N10E_UNCERTAINTY_REF_INTEGRITY_MISMATCH",
@@ -3007,7 +3030,39 @@ def verify_operative_reader_equivalence(left: Mapping[str, Any], right: Mapping[
     return True
 
 
+_STORE_MAX_BYTES = 8 * 1024 * 1024
+_store_writes = ContextVar("pyat_store_writes", default=None)
+
+
+def _read_store_bytes(path: Path) -> bytes:
+    """Reject aliases and unbounded or non-regular inputs before parsing."""
+    path = _check_no_symlink_chain(path)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(fd)
+            _require_held(stat.S_ISREG(info.st_mode) and info.st_size <= _STORE_MAX_BYTES,
+                          "STORE_FILE_TYPE_OR_SIZE_INVALID")
+            raw = stream.read(_STORE_MAX_BYTES + 1)
+            _require_held(len(raw) == info.st_size, "STORE_FILE_CHANGED_DURING_READ")
+            return raw
+    except OSError as exc:
+        raise N9N10WHoldError("STORE_FILE_UNAVAILABLE:" + path.name) from exc
+
+
 def _atomic_write(path: Path, raw: bytes) -> None:
+    path = _check_no_symlink_chain(path)
+    _require_valid(len(raw) <= _STORE_MAX_BYTES, "STORE_FILE_SIZE_LIMIT")
+    active = _store_writes.get()
+    if active is not None:
+        root, undo = active
+        _require_valid(root in path.parents, "STORE_PUBLISH_OUTSIDE_ROOT")
+        if path not in undo:
+            undo[path] = _read_store_bytes(path) if path.exists() else None
+    _replace_store_bytes(path, raw)
+
+
+def _replace_store_bytes(path: Path, raw: bytes) -> None:
     """Publish complete bytes, even if another reader or process opens this file."""
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".pending-")
     try:
@@ -3020,12 +3075,39 @@ def _atomic_write(path: Path, raw: bytes) -> None:
         Path(tmp).unlink(missing_ok=True)
 
 
+@contextmanager
+def _store_transaction(store):
+    """One writer per store. Restore prior bytes if any later publication fails."""
+    root = _check_no_symlink_chain(store.store_dir)
+    active = _store_writes.get()
+    if active is not None:
+        _require_valid(active[0] == root, "CROSS_STORE_TRANSACTION")
+        yield
+        return
+    lock_path = _check_no_symlink_chain(root, ".decision-store.lock")
+    with os.fdopen(os.open(lock_path, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600), "a+b") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        undo = {}
+        token = _store_writes.set((root, undo))
+        try:
+            yield
+        except BaseException:
+            for path, old in reversed(tuple(undo.items())):
+                if old is None:
+                    path.unlink(missing_ok=True)
+                elif not path.is_file() or _read_store_bytes(path) != old:
+                    _replace_store_bytes(path, old)
+            if undo:
+                store._warm_cache.clear()
+            raise
+        finally:
+            _store_writes.reset(token)
+
+
 def _store_lock(method: Callable) -> Callable:
-    """Serialize each read/modify/publish cycle across handles and OS processes."""
     @wraps(method)
     def locked(self, *args, **kwargs):
-        with self.store_dir.joinpath(".decision-store.lock").open("a+b") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with _store_transaction(getattr(self, "decision_store", self)):
             return method(self, *args, **kwargs)
     return locked
 
@@ -3054,32 +3136,35 @@ class VersionedPYATDecisionStore:
     """Disk-backed CAS + dependency-tracked warm/cold cache for PYAT Order 5 Decisions and public Offers."""
 
     def __init__(self, store_dir: str | Path) -> None:
-        self.store_dir = Path(store_dir).resolve()
-        self.cas_dir = self.store_dir.joinpath("cas")
-        self.decisions_dir = self.store_dir.joinpath("decisions")
-        self.unrelated_dir = self.store_dir.joinpath("unrelated")
-        self.cas_dir.mkdir(parents=True, exist_ok=True)
-        self.decisions_dir.mkdir(parents=True, exist_ok=True)
-        self.unrelated_dir.mkdir(parents=True, exist_ok=True)
+        self.store_dir = _check_no_symlink_chain(Path(store_dir))
+        self.cas_dir = _check_no_symlink_chain(self.store_dir, "cas")
+        self.decisions_dir = _check_no_symlink_chain(self.store_dir, "decisions")
+        self.unrelated_dir = _check_no_symlink_chain(self.store_dir, "unrelated")
+        self.issuances_dir = _check_no_symlink_chain(self.store_dir, "issuances")
+        for target in (self.cas_dir, self.decisions_dir, self.unrelated_dir, self.issuances_dir):
+            _require_held(not target.exists() or target.is_dir(), "STORE_DIRECTORY_REQUIRED")
+        for target in (self.cas_dir, self.decisions_dir, self.unrelated_dir, self.issuances_dir):
+            target.mkdir(parents=True, exist_ok=True)
         self._warm_cache: dict[str, bytes] = {}
-        self.issuances_dir = self.store_dir.joinpath("issuances")
-        self.issuances_dir.mkdir(exist_ok=True)
         self._invalidated_refs: set[str] = self._load_invalidated_set()
 
     def _invalidated_path(self) -> Path:
-        return self.store_dir.joinpath("invalidated_refs.json")
+        return _check_no_symlink_chain(self.store_dir, "invalidated_refs.json")
 
     def _dep_graph_path(self) -> Path:
-        return self.store_dir.joinpath("dependency_graph.json")
+        return _check_no_symlink_chain(self.store_dir, "dependency_graph.json")
 
     def _g0b_path(self) -> Path:
-        return self.store_dir.joinpath("g0b_registry.json")
+        return _check_no_symlink_chain(self.store_dir, "g0b_registry.json")
 
     def _load_invalidated_set(self) -> set[str]:
         p = self._invalidated_path()
         if not p.is_file():
             return set()
-        return set(json.loads(p.read_text(encoding="utf-8")))
+        data = _safe_parse_store_json(p, "INVALIDATED_REFS")
+        _require_valid(type(data) is list and all(is_hex64(k) for k in data)
+                       and len(set(data)) == len(data), "INVALIDATED_REFS_SCHEMA")
+        return set(data)
 
     def _save_invalidated_set(self) -> None:
         _atomic_write(self._invalidated_path(), canonical_wire_bytes(sorted(self._invalidated_refs)))
@@ -3088,7 +3173,11 @@ class VersionedPYATDecisionStore:
         p = self._dep_graph_path()
         if not p.is_file():
             return {}
-        return dict(json.loads(p.read_text(encoding="utf-8")))
+        data = _safe_parse_store_json(p, "DEPENDENCY_GRAPH")
+        _require_valid(type(data) is dict and all(
+            is_hex64(k) and type(v) is list and all(is_hex64(r) for r in v)
+            for k, v in data.items()), "DEPENDENCY_GRAPH_SCHEMA")
+        return data
 
     def _save_dep_graph(self, graph: Mapping[str, Sequence[str]]) -> None:
         clean = {k: sorted(set(v)) for k, v in sorted(graph.items())}
@@ -3108,7 +3197,16 @@ class VersionedPYATDecisionStore:
         _atomic_write(self._g0b_path(), canonical_wire_bytes(registry.to_json_dict()))
 
     def load_g0b_registry(self) -> G0bAuthorityRegistry:
-        return G0bAuthorityRegistry.from_json_dict(json.loads(self._g0b_path().read_text(encoding="utf-8")))
+        doc = _safe_parse_store_json(self._g0b_path(), "G0B_REGISTRY")
+        _require_valid(type(doc) is dict and all(type(doc.get(k)) is list for k in
+            ("records", "trusted_issuers", "revoked_data_refs")), "G0B_REGISTRY_SCHEMA")
+        try:
+            registry = G0bAuthorityRegistry.from_json_dict(doc)
+            _require_valid(registry.to_json_dict() == doc and
+                           all(is_hex64(v) for v in registry.revoked_data_refs), "G0B_REGISTRY_PARITY")
+            return registry
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise N9N10WValidationError("G0B_INVALID_RECORD") from exc
 
     @staticmethod
     def _n9_constituent_refs(n9_obj: Mapping[str, Any]) -> set[str]:
@@ -3151,15 +3249,26 @@ class VersionedPYATDecisionStore:
         recipient_id: str,
         data_refs_to_recheck: Sequence[str],
         public_offer: Mapping[str, Any] | None = None,
+        custodian_authorized: bool = False,
+        request_nonce: str | None = None,
     ) -> dict[str, Any]:
-        require_token(version_label, "version_label")
+        _store_token(version_label, "version_label")
+        if request_nonce is not None:
+            require_token(request_nonce, "request_nonce")
+            used_path = _check_no_symlink_chain(self.store_dir, "consumed_join_receipts.json")
+            used = _safe_parse_store_json(used_path, "JOIN_RECEIPTS") if used_path.exists() else {}
+            _require_valid(type(used) is dict and all(is_hex64(k) and is_hex64(v)
+                                                     for k, v in used.items()), "JOIN_RECEIPTS_SCHEMA")
+            nonce_ref = _sha256_json({"nonce": request_nonce})
+            _require_held(nonce_ref not in used, "N10W_REPLAYED_JOIN_RECEIPT_NONCE_BLOCKED")
+            used[nonce_ref] = bundle.decision_ref
         require_token(recipient_id, "recipient_id")
         self._invalidated_refs = self._load_invalidated_set()
 
         # C3-21: Immutable version_label binding (never silently rebind an existing version_label to a different decision_ref)
-        version_path = self.decisions_dir.joinpath(f"by_version__{version_label}.json")
+        version_path = _check_no_symlink_chain(self.decisions_dir, f"by_version__{version_label}.json")
         if version_path.is_file():
-            existing_ver = parse_canonical_wire_bytes(version_path.read_bytes())
+            existing_ver = parse_canonical_wire_bytes(_read_store_bytes(version_path))
             _require_valid(
                 existing_ver.get("decision_ref") == bundle.decision_ref,
                 f"IMMUTABLE_VERSION_LABEL_REBIND_FORBIDDEN:{version_label}",
@@ -3220,8 +3329,9 @@ class VersionedPYATDecisionStore:
 
         v_off: dict[str, Any] | None = None
         offer_ref: str | None = None
+        _require_valid(is_strict_bool(custodian_authorized), "CUSTODIAN_AUTHORIZED_BOOL_REQUIRED")
         if public_offer is not None:
-            v_off = validate_offer(dict(public_offer), store=wire_store)
+            v_off = validate_offer(dict(public_offer), store=wire_store, custodian_authorized=custodian_authorized)
             offer_ref = compute_record_ref("Offer", v_off)
 
         n9_constituents = self._n9_constituent_refs(n9_obj)
@@ -3279,15 +3389,19 @@ class VersionedPYATDecisionStore:
             "reader_outcome": reader_outcome,
         }
         raw_env = canonical_wire_bytes(envelope)
-        decision_path = self.decisions_dir.joinpath(f"{bundle.decision_ref}.json")
-        binding_path = self.issuances_dir.joinpath(f"{bundle.decision_ref}.json")
-        binding = canonical_wire_bytes({"envelope_sha256": _sha256_bytes(raw_env), "offer_links": linked})
+        decision_path = _check_no_symlink_chain(self.decisions_dir, f"{bundle.decision_ref}.json")
+        binding_path = _check_no_symlink_chain(self.issuances_dir, f"{bundle.decision_ref}.json")
+        bind = {"envelope_sha256": _sha256_bytes(raw_env), "offer_links": linked}
+        guard = wire_store._world_read_guards.get(bundle.n9_ref)
+        if guard is not None:
+            bind["world_hash"] = guard()
+        binding = canonical_wire_bytes(bind)
         # A decision has one immutable issuance. Repeating it is idempotent,
         # but neither a version alias nor a second writer may weaken its obligations.
         if any(p.exists() for p in (decision_path, version_path, binding_path)):
             _require_valid(
-                all(p.is_file() and p.read_bytes() == raw_env for p in (version_path, decision_path))
-                and binding_path.is_file() and binding_path.read_bytes() == binding,
+                all(p.is_file() and _read_store_bytes(p) == raw_env for p in (version_path, decision_path))
+                and binding_path.is_file() and _read_store_bytes(binding_path) == binding,
                 "IMMUTABLE_ISSUANCE_REBIND_FORBIDDEN",
             )
         for dref in complete_data_refs:
@@ -3309,13 +3423,13 @@ class VersionedPYATDecisionStore:
             records[offer_ref] = ("Offer", canonical_wire_bytes(v_off))
         pending = []
         for ref_hex, (rtype, raw_bytes) in records.items():
-            path = self.cas_dir.joinpath(f"{rtype}__{ref_hex}.json")
+            path = _check_no_symlink_chain(self.cas_dir, f"{rtype}__{ref_hex}.json")
             _require_valid(
                 compute_record_ref(rtype, parse_canonical_wire_bytes(raw_bytes)) == ref_hex,
                 "PERSIST_CAS_SOURCE_HASH_DRIFT",
             )
             if path.exists():
-                _require_valid(path.read_bytes() == raw_bytes, "PERSIST_EXISTING_CAS_DRIFT")
+                _require_valid(_read_store_bytes(path) == raw_bytes, "PERSIST_EXISTING_CAS_DRIFT")
             else:
                 pending.append((path, raw_bytes))
         self._publish_registry(g0b_registry)
@@ -3344,6 +3458,8 @@ class VersionedPYATDecisionStore:
             for off_up in sorted(off_constituents - {offer_ref}):
                 graph.setdefault(off_up, []).append(offer_ref)
         self._save_dep_graph(graph)
+        if request_nonce is not None:
+            _atomic_write(used_path, canonical_wire_bytes(used))
         _atomic_write(binding_path, binding)
         _atomic_write(version_path, raw_env)
         _atomic_write(decision_path, raw_env)
@@ -3353,10 +3469,10 @@ class VersionedPYATDecisionStore:
         return parse_canonical_wire_bytes(raw_env)
 
     def write_unrelated_record(self, record_id: str, payload: Mapping[str, Any]) -> str:
-        require_token(record_id, "record_id")
+        _store_token(record_id, "record_id")
         scan_prohibited_payload(payload)
         raw = canonical_wire_bytes(dict(payload))
-        self.unrelated_dir.joinpath(f"{record_id}.json").write_bytes(raw)
+        _check_no_symlink_chain(self.unrelated_dir, f"{record_id}.json").write_bytes(raw)
         return _sha256_bytes(raw)
 
     @_store_lock
@@ -3399,6 +3515,7 @@ class VersionedPYATDecisionStore:
         g0b_registry: G0bAuthorityRegistry | None = None,
         expected_plan_sha256: str | None = None,
         prefer_warm_cache: bool = True,
+        custodian_authorized: bool = False,
     ) -> dict[str, Any]:
         """Re-validate G0b, plan_sha256, epoch, and transitive dependency validity on BOTH warm and cold reads."""
         require_hex64(decision_ref, "decision_ref")
@@ -3414,13 +3531,15 @@ class VersionedPYATDecisionStore:
             reg.extends(saved_registry),
             "STALE_READER_REGISTRY_WOULD_DROP_REVOCATION_OR_RECORD",
         )
+        _require_valid(is_strict_bool(prefer_warm_cache) and is_strict_bool(custodian_authorized),
+                       "STRICT_BOOL_FLAGS_REQUIRED")
         if prefer_warm_cache and decision_ref in self._warm_cache:
             env = parse_canonical_wire_bytes(self._warm_cache[decision_ref])
             source = "WARM_CACHE"
         else:
-            p = self.decisions_dir.joinpath(f"{decision_ref}.json")
+            p = _check_no_symlink_chain(self.decisions_dir, f"{decision_ref}.json")
             _require_held(p.is_file(), f"PERSISTED_DECISION_NOT_FOUND:{decision_ref}")
-            env = parse_canonical_wire_bytes(p.read_bytes())
+            env = parse_canonical_wire_bytes(_read_store_bytes(p))
             source = "COLD_DISK"
 
         # Verify immutable CAS decision & parent bodies + closed 17-key envelope equality BEFORE returning (C3-09..12, B08..B11)
@@ -3438,25 +3557,33 @@ class VersionedPYATDecisionStore:
         )
         require_token(env["version_label"], "Envelope.version_label")
         require_token(env["recipient_id"], "Envelope.recipient_id")
-        ver_idx_p = self.decisions_dir.joinpath(f"by_version__{env['version_label']}.json")
+        _store_token(env["version_label"], "version_label")
+        _require_valid(all(is_strict_int(env[k]) for k in ("authority_epoch", "as_of", "known_at")),
+                       "DECISION_ENVELOPE_CLOCK_TYPE")
+        ver_idx_p = _check_no_symlink_chain(self.decisions_dir, f"by_version__{env['version_label']}.json")
         _require_valid(
             ver_idx_p.is_file()
-            and ver_idx_p.read_bytes() == canonical_wire_bytes(env),
+            and _read_store_bytes(ver_idx_p) == canonical_wire_bytes(env),
             "ENVELOPE_VERSION_LABEL_UNBOUND_OR_TAMPERED",
         )
 
-        binding_path = self.issuances_dir.joinpath(f"{decision_ref}.json")
+        binding_path = _check_no_symlink_chain(self.issuances_dir, f"{decision_ref}.json")
         _require_held(binding_path.is_file(), "ISSUANCE_MISSING_REPLAY_FROM_VERIFIED_PARENTS")
-        binding = parse_canonical_wire_bytes(binding_path.read_bytes())
+        binding = parse_canonical_wire_bytes(_read_store_bytes(binding_path))
         _require_valid(
-            type(binding) is dict and set(binding) == {"envelope_sha256", "offer_links"}
+            type(binding) is dict and set(binding) in ({"envelope_sha256", "offer_links"},
+                                                        {"envelope_sha256", "offer_links", "world_hash"})
             and binding["envelope_sha256"] == _sha256_bytes(canonical_wire_bytes(env))
             and type(binding["offer_links"]) is dict,
             "PERSISTED_ISSUANCE_MISMATCH",
         )
-        cas_dec_p = self.cas_dir.joinpath(f"Decision__{decision_ref}.json")
+        if "world_hash" in binding or _check_no_symlink_chain(
+                self.store_dir, "general_n9_worlds", env["n9_ref"] + ".json").exists():
+            require_hex64(binding.get("world_hash"), "world_hash")
+            _check_general_world(self, env["n9_ref"], expected_hash=binding["world_hash"])
+        cas_dec_p = _check_no_symlink_chain(self.cas_dir, f"Decision__{decision_ref}.json")
         _require_held(cas_dec_p.is_file(), "CAS_DECISION_BODY_MISSING")
-        dec_obj = validate_decision(parse_canonical_wire_bytes(cas_dec_p.read_bytes()))
+        dec_obj = validate_decision(parse_canonical_wire_bytes(_read_store_bytes(cas_dec_p)))
         recomputed_ref = compute_record_ref("Decision", dec_obj)
         _require_valid(recomputed_ref == decision_ref, "CAS_DECISION_CONTENT_HASH_DRIFT")
 
@@ -3474,13 +3601,13 @@ class VersionedPYATDecisionStore:
             "ENVELOPE_OPTION_STATUSES_MISMATCH_WITH_IMMUTABLE_ALTERNATIVES",
         )
 
-        cas_n9_p = self.cas_dir.joinpath(f"N9__{dec_obj['n9_ref']}.json")
-        cas_n10e_p = self.cas_dir.joinpath(f"N10E__{dec_obj['n10e_ref']}.json")
-        cas_req_p = self.cas_dir.joinpath(f"Request__{dec_obj['request_ref']}.json")
+        cas_n9_p = _check_no_symlink_chain(self.cas_dir, f"N9__{dec_obj['n9_ref']}.json")
+        cas_n10e_p = _check_no_symlink_chain(self.cas_dir, f"N10E__{dec_obj['n10e_ref']}.json")
+        cas_req_p = _check_no_symlink_chain(self.cas_dir, f"Request__{dec_obj['request_ref']}.json")
         _require_held(cas_n9_p.is_file() and cas_n10e_p.is_file() and cas_req_p.is_file(), "CAS_PARENT_BODY_MISSING")
-        n9_obj = validate_n9(parse_canonical_wire_bytes(cas_n9_p.read_bytes()))
-        n10e_obj = validate_n10e(parse_canonical_wire_bytes(cas_n10e_p.read_bytes()))
-        req_obj = validate_request(parse_canonical_wire_bytes(cas_req_p.read_bytes()))
+        n9_obj = validate_n9(parse_canonical_wire_bytes(_read_store_bytes(cas_n9_p)))
+        n10e_obj = validate_n10e(parse_canonical_wire_bytes(_read_store_bytes(cas_n10e_p)))
+        req_obj = validate_request(parse_canonical_wire_bytes(_read_store_bytes(cas_req_p)))
         _require_valid(compute_record_ref("N9", n9_obj) == dec_obj["n9_ref"], "CAS_N9_CONTENT_HASH_DRIFT")
         _require_valid(compute_record_ref("N10E", n10e_obj) == dec_obj["n10e_ref"], "CAS_N10E_CONTENT_HASH_DRIFT")
         _require_valid(compute_record_ref("Request", req_obj) == dec_obj["request_ref"], "CAS_REQUEST_CONTENT_HASH_DRIFT")
@@ -3490,9 +3617,9 @@ class VersionedPYATDecisionStore:
         _require_valid(len(required_wb_refs) > 0, "DECISION_ALTERNATIVES_MISSING_WALKBACK_REF")
         wb_objs: dict[str, dict[str, Any]] = {}
         for req_wb_ref in required_wb_refs:
-            cas_wb_p = self.cas_dir.joinpath(f"Walkback__{req_wb_ref}.json")
+            cas_wb_p = _check_no_symlink_chain(self.cas_dir, f"Walkback__{req_wb_ref}.json")
             _require_held(cas_wb_p.is_file(), "CAS_WALKBACK_BODY_MISSING")
-            wb_obj = validate_walkback(parse_canonical_wire_bytes(cas_wb_p.read_bytes()))
+            wb_obj = validate_walkback(parse_canonical_wire_bytes(_read_store_bytes(cas_wb_p)))
             _require_valid(compute_record_ref("Walkback", wb_obj) == req_wb_ref, "CAS_WALKBACK_CONTENT_HASH_DRIFT")
             wb_objs[req_wb_ref] = wb_obj
         _require_valid(
@@ -3505,7 +3632,7 @@ class VersionedPYATDecisionStore:
         verified_links: dict[str, str] = {}
         if env["offer_ref"] is not None:
             off_ref = require_hex64(env["offer_ref"], "Envelope.offer_ref")
-            cas_off_p = self.cas_dir.joinpath(f"Offer__{off_ref}.json")
+            cas_off_p = _check_no_symlink_chain(self.cas_dir, f"Offer__{off_ref}.json")
             _require_held(cas_off_p.is_file(), "CAS_OFFER_BODY_MISSING")
             public_store = TypedWireStore()
             # An omitted link must not make a private ancestor appear public.
@@ -3516,9 +3643,9 @@ class VersionedPYATDecisionStore:
                 require_hex64(digest, "Offer.link")
                 _require_valid(type(kind) is str and kind.isidentifier(), "CAS_OFFER_LINK_KIND")
                 _require_held(kind not in PRIVATE_WIRE_RECORD_TYPES, "CAS_OFFER_PRIVATE_RECORD_LINK")
-                path = self.cas_dir.joinpath(f"{kind}__{digest}.json")
+                path = _check_no_symlink_chain(self.cas_dir, f"{kind}__{digest}.json")
                 _require_held(path.is_file(), "CAS_OFFER_LINK_MISSING")
-                raw = path.read_bytes()
+                raw = _read_store_bytes(path)
                 body = parse_canonical_wire_bytes(raw)
                 _require_valid(compute_record_ref(kind, body) == digest, "CAS_OFFER_LINK_DRIFT")
                 public_store._records[digest] = (kind, raw)
@@ -3527,7 +3654,8 @@ class VersionedPYATDecisionStore:
             try:
                 for kind, raw in public_store._records.values():
                     validate_wire_record(kind, parse_canonical_wire_bytes(raw), store=public_store)
-                off_obj = validate_offer(parse_canonical_wire_bytes(cas_off_p.read_bytes()), store=public_store)
+                _require_valid(is_strict_bool(custodian_authorized), "CUSTODIAN_AUTHORIZED_BOOL_REQUIRED")
+                off_obj = validate_offer(parse_canonical_wire_bytes(_read_store_bytes(cas_off_p)), store=public_store, custodian_authorized=custodian_authorized)
             except (WireValidationError, WireHoldError) as exc:
                 raise N9N10WHoldError(f"CAS_PUBLIC_OFFER_INVALID:{exc}") from exc
             off_constituents, verified_links = _offer_closure(off_obj, req_obj, dec_obj, public_store)
@@ -3535,7 +3663,7 @@ class VersionedPYATDecisionStore:
             # A sibling decision can share this CAS. Reject a private digest even
             # when it was stripped out of the supplied public link map.
             _require_held(
-                not any(self.cas_dir.joinpath(f"{kind}__{ref}.json").is_file()
+                not any(_check_no_symlink_chain(self.cas_dir, f"{kind}__{ref}.json").is_file()
                         for ref in off_constituents for kind in PRIVATE_WIRE_RECORD_TYPES),
                 "CAS_OFFER_PRIVATE_ANCESTOR",
             )
@@ -3625,6 +3753,239 @@ class VersionedPYATDecisionStore:
             "envelope": env,
         }
 
+
+
+    @_store_lock
+    def persist_f6_custody_receipt(
+        self,
+        *,
+        custody_receipt: Any,
+        qualified_composition: Any,
+        trusted_issuers: Sequence[str],
+        current_epoch: int,
+        expected_cut_id: str,
+        active_grant_refs: Sequence[str],
+    ) -> dict[str, Any]:
+        """Persist F6 reuse-without-regeneration custody receipt & CAS body with shared-store withdrawal guards (T45)."""
+        from PYAT_F6_CROSS_SOURCE_COMPOSITION import (
+            F6CompositionError,
+            F6ContentAddressedCustodyReceipt,
+            F6QualifiedIndependentCompositionReceipt,
+            verify_f6_reuse_custody_receipt,
+        )
+
+        _require_valid(
+            type(custody_receipt) is F6ContentAddressedCustodyReceipt
+            and type(qualified_composition) is F6QualifiedIndependentCompositionReceipt,
+            "F6_PERSIST_TYPED_RECEIPTS_REQUIRED",
+        )
+        self._invalidated_refs = self._load_invalidated_set()
+        f6_dir = _check_no_symlink_chain(self.store_dir, "f6_custody")
+        _require_valid(not f6_dir.is_symlink(), "F6_SYMLINK_FORBIDDEN:f6_custody")
+        f6_dir.mkdir(parents=True, exist_ok=True)
+        withdrawn_path = f6_dir.joinpath("withdrawn_sources.json")
+        _require_valid(not withdrawn_path.is_symlink(), "F6_SYMLINK_FORBIDDEN:withdrawn_sources")
+        if withdrawn_path.is_file():
+            try:
+                raw_w = json.loads(withdrawn_path.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+                _require_held(False, "F6_CORRUPT_WITHDRAWN_SOURCES_JSON")
+            _require_held(isinstance(raw_w, list), "F6_CORRUPT_WITHDRAWN_SOURCES_TYPE")
+            withdrawn = sorted(set(raw_w))
+        else:
+            withdrawn = []
+
+        try:
+            verified = verify_f6_reuse_custody_receipt(
+                receipt_payload_json=custody_receipt.payload_json,
+                expected_receipt_hash=custody_receipt.content_hash,
+                composition_body_json=qualified_composition.payload_json,
+                trusted_issuers=trusted_issuers,
+                minimum_active_epoch=current_epoch,
+                expected_cut_id=expected_cut_id,
+                active_grant_refs=active_grant_refs,
+                withdrawn_source_ids=withdrawn,
+            )
+        except F6CompositionError as exc:
+            _require_held(False, f"F6_PERSIST_VERIFICATION_BLOCKED:{exc}")
+
+        _require_held(
+            custody_receipt.content_hash not in self._invalidated_refs
+            and qualified_composition.content_hash not in self._invalidated_refs,
+            "F6_PERSIST_RECEIPT_ALREADY_INVALIDATED",
+        )
+
+        # Validate immediately for N9 world reader before committing to store
+        n9_checked, n9_sources = _validate_f6_bundle_for_n9(
+            verified["composition_bundle"],
+            expected_iso3=verified["common_territory_iso3"],
+            caller_f6_source_ids=verified["parent_source_ids"],
+        )
+
+        _atomic_write(
+            f6_dir.joinpath(f"receipt__{custody_receipt.content_hash}.json"),
+            custody_receipt.payload_json.encode("utf-8"),
+        )
+        _atomic_write(
+            _check_no_symlink_chain(self.cas_dir, f"f6_comp__{qualified_composition.content_hash}.json"),
+            qualified_composition.payload_json.encode("utf-8"),
+        )
+        meta_doc = {
+            "receipt_hash": custody_receipt.content_hash,
+            "qualified_composition_hash": qualified_composition.content_hash,
+            "lineage_digest": verified["lineage_digest"],
+            "parent_source_ids": sorted(n9_sources),
+            "active_grant_refs": sorted({str(x).strip() for x in active_grant_refs if str(x).strip()}),
+            "common_territory_iso3": verified["common_territory_iso3"],
+            "n9_validated_joint_bounds": n9_checked["identification_bounds"]["whole_target_A_AND_B_including_uncovered_mass"],
+        }
+        _atomic_write(
+            f6_dir.joinpath(f"meta__{custody_receipt.content_hash}.json"),
+            canonical_wire_bytes(meta_doc),
+        )
+        return meta_doc
+
+    @_store_lock
+    def revoke_f6_parent_source(self, source_id: str) -> dict[str, Any]:
+        """Revoke an F6 parent source across all services sharing this VersionedPYATDecisionStore (T45)."""
+        sid = require_token(source_id, "f6_source_id")
+        self._invalidated_refs = self._load_invalidated_set()
+        f6_dir = _check_no_symlink_chain(self.store_dir, "f6_custody")
+        _require_valid(not f6_dir.is_symlink(), "F6_SYMLINK_FORBIDDEN:f6_custody")
+        f6_dir.mkdir(parents=True, exist_ok=True)
+        withdrawn_path = f6_dir.joinpath("withdrawn_sources.json")
+        _require_valid(not withdrawn_path.is_symlink(), "F6_SYMLINK_FORBIDDEN:withdrawn_sources")
+        if withdrawn_path.is_file():
+            try:
+                raw_cur = json.loads(withdrawn_path.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+                _require_held(False, "F6_CORRUPT_WITHDRAWN_SOURCES_JSON")
+            _require_held(isinstance(raw_cur, list), "F6_CORRUPT_WITHDRAWN_SOURCES_TYPE")
+            current = set(raw_cur)
+        else:
+            current = set()
+        current.add(sid)
+        _atomic_write(withdrawn_path, canonical_wire_bytes(sorted(current)))
+
+        invalidated_receipts: list[str] = []
+        for mp in sorted(f6_dir.glob("meta__*.json")):
+            _require_valid(not mp.is_symlink(), f"F6_SYMLINK_FORBIDDEN:{mp.name}")
+            try:
+                mdoc = json.loads(mp.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+                _require_held(False, f"F6_CORRUPT_META_JSON:{mp.name}")
+            _require_held(isinstance(mdoc, dict), f"F6_CORRUPT_META_TYPE:{mp.name}")
+            if sid in mdoc.get("parent_source_ids", []):
+                r_hash = mdoc["receipt_hash"]
+                c_hash = mdoc["qualified_composition_hash"]
+                self._invalidated_refs.add(r_hash)
+                self._invalidated_refs.add(c_hash)
+                invalidated_receipts.append(r_hash)
+        self._save_invalidated_set()
+        return {
+            "revoked_source_id": sid,
+            "withdrawn_sources": sorted(current),
+            "invalidated_f6_receipt_hashes": sorted(set(invalidated_receipts)),
+        }
+
+    @_store_lock
+    def reopen_f6_custody_for_n9_reader(
+        self,
+        *,
+        receipt_hash: str,
+        trusted_issuers: Sequence[str],
+        minimum_active_epoch: int,
+        expected_cut_id: str,
+        active_grant_refs: Sequence[str] | None = None,
+    ) -> dict[str, Any]:
+        """Reopen content-addressed F6 custody receipt without regeneration and project to N9 world reader (T45)."""
+        from PYAT_F6_CROSS_SOURCE_COMPOSITION import (
+            F6CompositionError,
+            verify_f6_reuse_custody_receipt,
+        )
+
+        r_hex = require_hex64(receipt_hash, "receipt_hash")
+        self._invalidated_refs = self._load_invalidated_set()
+        _require_held(r_hex not in self._invalidated_refs, f"F6_REOPEN_BLOCKED_INVALIDATED_RECEIPT:{r_hex}")
+
+        f6_dir = _check_no_symlink_chain(self.store_dir, "f6_custody")
+        _require_valid(not f6_dir.is_symlink(), "F6_SYMLINK_FORBIDDEN:f6_custody")
+        r_path = f6_dir.joinpath(f"receipt__{r_hex}.json")
+        m_path = f6_dir.joinpath(f"meta__{r_hex}.json")
+        _require_valid(not r_path.is_symlink(), "F6_SYMLINK_FORBIDDEN:receipt")
+        _require_valid(not m_path.is_symlink(), "F6_SYMLINK_FORBIDDEN:meta")
+        _require_held(r_path.is_file() and m_path.is_file(), f"F6_REOPEN_MISSING_RECEIPT:{r_hex}")
+
+        try:
+            receipt_json = r_path.read_text(encoding="utf-8")
+            r_doc = json.loads(receipt_json)
+        except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+            _require_held(False, f"F6_REOPEN_CORRUPT_RECEIPT_JSON:{r_hex}")
+        _require_held(isinstance(r_doc, dict), f"F6_REOPEN_CORRUPT_RECEIPT_TYPE:{r_hex}")
+        try:
+            comp_hex = require_hex64(r_doc.get("qualified_composition_hash", ""), "qualified_composition_hash")
+        except Exception:
+            _require_held(False, f"F6_REOPEN_CORRUPT_COMPOSITION_HASH:{r_hex}")
+        _require_held(comp_hex not in self._invalidated_refs, f"F6_REOPEN_BLOCKED_INVALIDATED_COMPOSITION:{comp_hex}")
+
+        c_path = _check_no_symlink_chain(self.cas_dir, f"f6_comp__{comp_hex}.json")
+        _require_valid(not c_path.is_symlink(), "F6_SYMLINK_FORBIDDEN:f6_comp")
+        if c_path.is_file():
+            try:
+                comp_json = c_path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                _require_held(False, f"F6_REOPEN_CORRUPT_COMPOSITION_JSON:{comp_hex}")
+        else:
+            comp_json = None
+
+        withdrawn_path = f6_dir.joinpath("withdrawn_sources.json")
+        _require_valid(not withdrawn_path.is_symlink(), "F6_SYMLINK_FORBIDDEN:withdrawn_sources")
+        if withdrawn_path.is_file():
+            try:
+                raw_w = json.loads(withdrawn_path.read_text(encoding="utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+                _require_held(False, "F6_REOPEN_CORRUPT_WITHDRAWN_SOURCES_JSON")
+            _require_held(isinstance(raw_w, list), "F6_REOPEN_CORRUPT_WITHDRAWN_SOURCES_TYPE")
+            withdrawn = sorted(set(raw_w))
+        else:
+            withdrawn = []
+        try:
+            m_doc = json.loads(m_path.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError, OSError):
+            _require_held(False, f"F6_REOPEN_CORRUPT_META_JSON:{r_hex}")
+        _require_held(isinstance(m_doc, dict), f"F6_REOPEN_CORRUPT_META_TYPE:{r_hex}")
+        grants_to_check = list(active_grant_refs) if active_grant_refs is not None else list(m_doc.get("active_grant_refs", []))
+
+        try:
+            verified = verify_f6_reuse_custody_receipt(
+                receipt_payload_json=receipt_json,
+                expected_receipt_hash=r_hex,
+                composition_body_json=comp_json,
+                trusted_issuers=trusted_issuers,
+                minimum_active_epoch=minimum_active_epoch,
+                expected_cut_id=expected_cut_id,
+                active_grant_refs=grants_to_check,
+                withdrawn_source_ids=withdrawn,
+            )
+        except F6CompositionError as exc:
+            _require_held(False, f"F6_REOPEN_VERIFICATION_BLOCKED:{exc}")
+
+        n9_checked, n9_sources = _validate_f6_bundle_for_n9(
+            verified["composition_bundle"],
+            expected_iso3=verified["common_territory_iso3"],
+            caller_f6_source_ids=verified["parent_source_ids"],
+        )
+        return {
+            "mode": "REUSE_WITHOUT_REGENERATION_VERIFIED",
+            "receipt_hash": r_hex,
+            "qualified_composition_hash": comp_hex,
+            "lineage_digest": verified["lineage_digest"],
+            "common_territory_iso3": verified["common_territory_iso3"],
+            "parent_source_ids": sorted(n9_sources),
+            "numeric_frechet_bounds": verified["numeric_frechet_bounds"],
+            "n9_world_reader_whole_target_ab_bounds": n9_checked["identification_bounds"]["whole_target_A_AND_B_including_uncovered_mass"],
+            "uncovered_target_mass": verified["uncovered_target_mass"],
+        }
 
 def cold_reopen_decision_in_subprocess(
     *,
@@ -4191,14 +4552,88 @@ def run_minimum_counterfactual_sequence(
 # ============================================================================
 # CLI Entrypoint for Step 5.5 Subprocess Cold Reopen
 # ============================================================================
+
+
+def cold_reopen_f6_custody_in_subprocess(
+    *,
+    store_dir: str | Path,
+    receipt_hash: str,
+    trusted_issuer: str,
+    minimum_active_epoch: int,
+    expected_cut_id: str,
+) -> dict[str, Any]:
+    """Reopen a persisted F6 custody receipt in a fresh OS subprocess and return lineage & numeric bounds (T45)."""
+    raw_store = Path(store_dir)
+    _require_valid(not raw_store.is_symlink(), "F6_SYMLINK_FORBIDDEN:store_dir")
+    _require_valid(not raw_store.joinpath("f6_custody").is_symlink(), "F6_SYMLINK_FORBIDDEN:f6_custody")
+    py_flags = ["-B"] + (["-O"] if sys.flags.optimize else [])
+    cmd = [
+        sys.executable,
+        *py_flags,
+        str(Path(__file__).resolve()),
+        "cold-reopen-f6",
+        "--store-dir",
+        str(Path(store_dir).resolve()),
+        "--receipt-hash",
+        receipt_hash,
+        "--trusted-issuer",
+        trusted_issuer,
+        "--minimum-epoch",
+        str(minimum_active_epoch),
+        "--expected-cut-id",
+        expected_cut_id,
+    ]
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    proc = subprocess.run(
+        cmd,
+        cwd=str(Path(__file__).resolve().parent),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return {
+            "returncode": proc.returncode,
+            "stdout": proc.stdout.strip(),
+            "stderr": proc.stderr.strip(),
+        }
+    out = json.loads(proc.stdout)
+    out["returncode"] = 0
+    return out
+
+
 def _cli_main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="PYAT Order 5 N9/N10W World Service Cold Reopen CLI")
+    parser = argparse.ArgumentParser(description="PYAT Order 5/9 N9/N10W World Service Cold Reopen CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_reopen = sub.add_parser("cold-reopen")
     p_reopen.add_argument("--store-dir", required=True)
     p_reopen.add_argument("--decision-ref", required=True)
     p_reopen.add_argument("--expected-plan-sha256", default=None)
+
+    p_f6 = sub.add_parser("cold-reopen-f6")
+    p_f6.add_argument("--store-dir", required=True)
+    p_f6.add_argument("--receipt-hash", required=True)
+    p_f6.add_argument("--trusted-issuer", required=True)
+    p_f6.add_argument("--minimum-epoch", type=int, required=True)
+    p_f6.add_argument("--expected-cut-id", required=True)
+
+    p_pw = sub.add_parser("produce-world")
+    p_pw.add_argument("--store-dir", required=True)
+    p_pw.add_argument("--n9-ref", required=True)
+    p_pw.add_argument("--read-key", required=True)
+    p_pw.add_argument("--mode", default="CURRENT_LIVE")
+    p_pw.add_argument("--historical-query-time", type=int, default=None)
+    p_pw.add_argument("--editions-json", required=True)
+    p_pw.add_argument("--archive-root", required=True)
+
+    p_sn10w = sub.add_parser("serve-n10w")
+    p_sn10w.add_argument("--store-dir", required=True)
+    p_sn10w.add_argument("--decision-ref", required=True)
+    p_sn10w.add_argument("--expected-plan-sha256", default=None)
+    p_sn10w.add_argument("--custodian-authorized", action="store_true")
 
     args = parser.parse_args(list(argv) if argv is not None else None)
     if args.cmd == "cold-reopen":
@@ -4214,8 +4649,1915 @@ def _cli_main(argv: Sequence[str] | None = None) -> int:
             return 2
         sys.stdout.write(json.dumps(res, sort_keys=True) + "\n")
         return 0
+    if args.cmd == "cold-reopen-f6":
+        store = VersionedPYATDecisionStore(args.store_dir)
+        try:
+            res_f6 = store.reopen_f6_custody_for_n9_reader(
+                receipt_hash=args.receipt_hash,
+                trusted_issuers=(args.trusted_issuer,),
+                minimum_active_epoch=args.minimum_epoch,
+                expected_cut_id=args.expected_cut_id,
+            )
+        except (N9N10WDeniedError, N9N10WHoldError, N9N10WValidationError) as exc:
+            sys.stderr.write(f"{exc.disposition}:{exc.reason_code}\n")
+            return 2
+        sys.stdout.write(json.dumps(res_f6, sort_keys=True) + "\n")
+        return 0
+    if args.cmd == "produce-world":
+        try:
+            target = _check_no_symlink_chain(Path(args.store_dir))
+            _require_held(target.is_dir() and all(_check_no_symlink_chain(target, name).is_dir()
+                for name in ("cas", "decisions", "issuances", "unrelated")), "EXISTING_STORE_REQUIRED")
+            store = VersionedPYATDecisionStore(target)
+            reg = store.load_g0b_registry()
+            ed_raw = _safe_parse_store_json(Path(args.editions_json), "CLI_EDITIONS")
+            _require_valid(type(ed_raw) is list and bool(ed_raw), "CLI_EDITION_LIST_REQUIRED")
+            reg_eds = {}
+            for row in ed_raw:
+                _require_valid(type(row) is dict and set(row) == {"world_root", "edition_id", "edition_digest"},
+                               "CLI_EDITION_FIELDS")
+                key = (require_hex64(row["world_root"], "world_root"), require_token(row["edition_id"], "edition_id"))
+                _require_valid(key not in reg_eds, "CLI_EDITION_DUPLICATE")
+                reg_eds[key] = require_hex64(row["edition_digest"], "edition_digest")
+            svc = N9WorldService(
+                external_archive_root=args.archive_root,
+                wire_store=TypedWireStore(),
+                g0b_registry=reg,
+                registered_editions=reg_eds,
+            )
+            asm = DataDrivenN9WorldAssembler(svc, store)
+            out_pw = asm.cold_reopen_and_read_world_material(
+                args.n9_ref,
+                args.read_key,
+                mode=args.mode,
+                historical_query_time=args.historical_query_time,
+            )
+        except (N9N10WDeniedError, N9N10WHoldError, N9N10WValidationError) as exc:
+            sys.stderr.write(f"{exc.disposition}:{exc.reason_code}\n")
+            return 2
+        sys.stdout.write(json.dumps(out_pw, sort_keys=True) + "\n")
+        return 0
+    if args.cmd == "serve-n10w":
+        try:
+            target = _check_no_symlink_chain(Path(args.store_dir))
+            _require_held(target.is_dir() and all(_check_no_symlink_chain(target, name).is_dir()
+                for name in ("cas", "decisions", "issuances", "unrelated")), "EXISTING_STORE_REQUIRED")
+            store = VersionedPYATDecisionStore(target)
+            out_s10w = reopen_and_audit_17_key_decision_envelope(
+                store,
+                args.decision_ref,
+                expected_plan_sha256=args.expected_plan_sha256,
+                prefer_warm_cache=False,
+                custodian_authorized=bool(args.custodian_authorized),
+            )
+        except (N9N10WDeniedError, N9N10WHoldError, N9N10WValidationError) as exc:
+            sys.stderr.write(f"{exc.disposition}:{exc.reason_code}\n")
+            return 2
+        sys.stdout.write(json.dumps(out_s10w, sort_keys=True) + "\n")
+        return 0
     return 1
 
+
+# __main__ moved to end of module after Order-10 T52-T55 definitions
+
+# ============================================================================
+# Order 10 (R20) T52–T55 — General N9 World Assembler, Safe Non-Canary N10E,
+# Dual-Parent N10W Join (`serve-n10w` & `produce-world` CLIs), and 17-Key F8 Privacy Audit
+# ============================================================================
+ENVELOPE_17_REQUIRED_KEYS: frozenset[str] = frozenset({
+    "schema",
+    "version_label",
+    "decision_ref",
+    "request_ref",
+    "n9_ref",
+    "n10e_ref",
+    "walkback_ref",
+    "offer_ref",
+    "recipient_id",
+    "consumer_id",
+    "use_code",
+    "plan_sha256",
+    "as_of",
+    "known_at",
+    "authority_epoch",
+    "data_refs_to_recheck",
+    "reader_outcome",
+})
+
+
+def _store_token(value: str, role: str) -> str:
+    require_token(value, role)
+    _require_valid(value not in (".", "..") and not any(c in value for c in ("/", "\\", "\0")),
+                   "STORE_FILENAME_COMPONENT_REQUIRED")
+    return value
+
+
+def _check_no_symlink_chain(root_dir: Path, *subparts: str) -> Path:
+    root = Path(root_dir).absolute()
+    _require_held(".." not in root.parts, "PATH_TRAVERSAL_OUTSIDE_STORE_FORBIDDEN")
+    for part in subparts:
+        _require_held(type(part) is str and part not in ("", ".", "..") and
+                      not any(c in part for c in ("/", "\\", "\0")), "INVALID_STORE_PATH_COMPONENT")
+    path = root.joinpath(*subparts)
+    for node in (*reversed(path.parents), path):
+        if node.is_symlink():
+            raise N9N10WHoldError(f"SYMLINK_STORE_PATH_FORBIDDEN:{node.name}")
+    return path
+
+
+def _safe_parse_store_json(path: Path, err_code: str) -> Any:
+    if path.is_symlink():
+        raise N9N10WHoldError(f"SYMLINK_JSON_FORBIDDEN:{path.name}")
+    if not path.is_file():
+        raise N9N10WHoldError(f"{err_code}_MISSING:{path.name}")
+    try:
+        return _decode_strict_json(_read_store_bytes(path))
+    except (ValueError, RecursionError) as exc:
+        raise N9N10WHoldError(f"{err_code}_CORRUPT_JSON") from exc
+
+
+def verify_g0b_nonexpanding_trust_extension(
+    older: G0bAuthorityRegistry,
+    newer: G0bAuthorityRegistry,
+) -> dict[str, Any]:
+    """Verify append-only G0b extension AND prove existing grant records never expand operations, data_refs, or validity windows."""
+    _require_valid(type(older) is G0bAuthorityRegistry and type(newer) is G0bAuthorityRegistry, "G0B_REGISTRY_INSTANCE_REQUIRED")
+    _require_allowed(newer.extends(older), "STALE_OR_MUTATED_G0B_REGISTRY_DROPPED_RECORD_OR_REVOCATION")
+    old_by_id = {rec.grant_id: rec for rec in older.records}
+    for rec in newer.records:
+        if rec.grant_id not in old_by_id and rec.decision == "ALLOW":
+            parents = [p for p in older.records if p.decision == "ALLOW" and
+                       (rec.issuer_id, rec.recipient_id, rec.consumer_id, rec.plan_sha256) ==
+                       (p.issuer_id, p.recipient_id, p.consumer_id, p.plan_sha256)]
+            if parents:
+                _require_allowed(any(rec.scope_code == p.scope_code and rec.valid_from >= p.valid_from
+                    and rec.valid_to <= p.valid_to and set(rec.allowed_operations) <= set(p.allowed_operations)
+                    and set(rec.allowed_data_refs) <= set(p.allowed_data_refs) for p in parents),
+                    "G0B_DERIVED_SCOPE_WIDENED")
+        if rec.grant_id in old_by_id:
+            prev = old_by_id[rec.grant_id]
+            _require_allowed(
+                rec.as_dict() == prev.as_dict(),
+                f"G0B_NONEXPANDING_TRUST_VIOLATION_EXISTING_GRANT_WIDENED:{rec.grant_id}",
+            )
+    return {
+        "append_only_verified": True,
+        "nonexpanding_grants_verified": True,
+        "older_epoch": older.current_epoch,
+        "newer_epoch": newer.current_epoch,
+        "revoked_count": len(newer.revoked_data_refs),
+    }
+
+
+@dataclass(frozen=True)
+class GeneralWorldAssemblyManifest:
+    world_id: str
+    world_root: str
+    edition_id: str
+    edition_epoch: int
+    jurisdiction_iso3: str
+    as_of: int
+    known_at: int
+    recipient_id: str
+    consumer_id: str
+    use_code: str
+    plan_sha256: str
+    selected_release_windows: Mapping[str, tuple[int, int]]
+    material_inputs: Mapping[str, Any]
+    selected_parent_digests: Mapping[str, str]
+    constituent_source_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for tname in ("world_id", "edition_id", "jurisdiction_iso3", "recipient_id", "consumer_id", "use_code"):
+            require_token(getattr(self, tname), f"WorldManifest.{tname}")
+        require_hex64(self.world_root, "WorldManifest.world_root")
+        require_hex64(self.plan_sha256, "WorldManifest.plan_sha256")
+        _require_valid(is_strict_int(self.edition_epoch) and self.edition_epoch >= 1, "WORLD_MANIFEST_EDITION_EPOCH_INT_REQUIRED")
+        _require_valid(is_strict_int(self.as_of) and is_strict_int(self.known_at), "WORLD_MANIFEST_CUT_INTS_REQUIRED")
+        _require_held(self.as_of <= self.known_at, "WORLD_MANIFEST_AS_OF_EXCEEDS_KNOWN_AT")
+        _require_valid(isinstance(self.material_inputs, Mapping) and len(self.material_inputs) > 0, "WORLD_MANIFEST_MATERIAL_REQUIRED")
+        from rawlsing_next.pre553_universal_world_binding import _uwb_freeze, _uwb_unfreeze
+        material = _uwb_unfreeze(self.material_inputs)
+        scan_prohibited_payload(material)
+        object.__setattr__(self, "material_inputs", _uwb_freeze(material))
+        _require_valid(isinstance(self.selected_release_windows, Mapping) and len(self.selected_release_windows) > 0, "WORLD_MANIFEST_RELEASES_REQUIRED")
+        for rid, win in self.selected_release_windows.items():
+            require_token(rid, "WorldManifest.release_id")
+            _require_valid(
+                isinstance(win, tuple) and len(win) == 2 and is_strict_int(win[0]) and is_strict_int(win[1]) and win[0] <= win[1],
+                f"WORLD_MANIFEST_RELEASE_WINDOW_INVALID:{rid}",
+            )
+        _require_valid(isinstance(self.selected_parent_digests, Mapping) and set(self.selected_parent_digests.keys()).issubset({"F5", "F6", "F7"}) and len(self.selected_parent_digests) > 0, "WORLD_MANIFEST_PARENTS_INVALID")
+        for pk, pv in self.selected_parent_digests.items():
+            require_hex64(pv, f"WorldManifest.parent.{pk}")
+        _require_valid(isinstance(self.constituent_source_ids, tuple) and len(self.constituent_source_ids) > 0, "WORLD_MANIFEST_SOURCES_TUPLE_REQUIRED")
+        for sid in self.constituent_source_ids:
+            require_token(sid, "WorldManifest.source_id")
+        _require_valid(len(set(self.constituent_source_ids)) == len(self.constituent_source_ids),
+                       "DUPLICATE_WORLD_CONSTITUENT")
+        for name in ("selected_parent_digests", "selected_release_windows"):
+            object.__setattr__(self, name, MappingProxyType(dict(getattr(self, name))))
+
+
+def _world_controls(store, kind):
+    rules = {
+        "world_edition_epochs": (dict, lambda k, v: is_hex64(k) and is_strict_int(v) and v > 0),
+        "world_latest_cuts": (dict, lambda k, v: is_hex64(k) and type(v) is list and len(v) == 2
+                              and all(is_strict_int(t) for t in v) and v[0] <= v[1]),
+        "dropped_world_releases": (dict, lambda k, v: bool(require_token(k, "release_id")) and is_strict_int(v)),
+        "withdrawn_world_sources": (list, lambda k, v: bool(require_token(v, "source_id"))),
+    }
+    typ, valid = rules[kind]
+    path = _check_no_symlink_chain(store.store_dir, kind + ".json")
+    if not path.exists():
+        return typ()
+    data = _safe_parse_store_json(path, kind.upper())
+    _require_valid(type(data) is typ and all(valid(k, v) for k, v in
+                   (data.items() if typ is dict else enumerate(data))), "INVALID_WORLD_CONTROL:" + kind)
+    if typ is list:
+        _require_valid(len(set(data)) == len(data), "DUPLICATE_WITHDRAWAL")
+    return data
+
+
+def _world_binding(manifest, view_hash, edition_digest):
+    """Bind the issuer, release windows and withdrawal roster inside the N9 reference."""
+    return {
+        "world_view_hash": view_hash, "edition_epoch": manifest.edition_epoch,
+        "edition_digest": edition_digest, "world_id": manifest.world_id,
+        "jurisdiction": manifest.jurisdiction_iso3, "plan": manifest.plan_sha256,
+        "recipient": manifest.recipient_id, "consumer": manifest.consumer_id,
+        "purpose": manifest.use_code, "sources": list(manifest.constituent_source_ids),
+        "windows": {k: list(v) for k, v in manifest.selected_release_windows.items()},
+    }
+
+
+def _check_general_world(store, ref, *, historical_time=None, expected_hash=None, check_current_edition=False):
+    """One disk check for direct material, live joins, projections and decision replays."""
+    require_hex64(ref, "n9_ref")
+    path = _check_no_symlink_chain(store.store_dir, "general_n9_worlds", ref + ".json")
+    rec = _safe_parse_store_json(path, "PERSISTED_GENERAL_N9_WORLD")
+    fields = set(GeneralWorldAssemblyManifest.__dataclass_fields__)
+    _require_valid(type(rec) is dict and rec.get("schema") == "PYAT_T52_PERSISTED_GENERAL_N9_WORLD@v1"
+                   and set(rec) == fields | {"n9_ref", "n9_record", "schema", "edition_digest", "world_view_hash",
+                                              "envelope_hash"}, "PERSISTED_WORLD_SCHEMA_INVALID")
+    _require_valid(_sha256_json({k: v for k, v in rec.items() if k != "envelope_hash"}) == rec["envelope_hash"]
+                   and expected_hash in (None, rec["envelope_hash"]), "FORGED_N9_WORLD_TUPLE_ENVELOPE_HASH_MISMATCH")
+    _require_valid(type(rec["selected_release_windows"]) is dict
+                   and all(type(v) is list for v in rec["selected_release_windows"].values())
+                   and type(rec["constituent_source_ids"]) is list, "INVALID_WORLD_ROSTER")
+    kwargs = {k: rec[k] for k in fields}
+    kwargs["selected_release_windows"] = {k: tuple(v) for k, v in rec["selected_release_windows"].items()}
+    kwargs["constituent_source_ids"] = tuple(rec["constituent_source_ids"])
+    manifest = GeneralWorldAssemblyManifest(**kwargs)
+    n9 = validate_n9(rec["n9_record"])
+    _require_valid(rec["n9_ref"] == ref == compute_record_ref("N9", n9), "FORGED_N9_RECORD_HASH_MISMATCH")
+    _require_valid(n9["changer_ref"] == _sha256_json(_world_binding(manifest, rec["world_view_hash"],
+                   rec["edition_digest"])), "WORLD_MANIFEST_BINDING_MISMATCH")
+    cut = n9["cut"]
+    _require_valid(cut["edition"] == manifest.edition_id and cut["world_root"] == manifest.world_root
+                   and cut["as_of"] == manifest.as_of and cut["known_at"] == manifest.known_at
+                   and n9["scope"]["jurisdiction"] == manifest.jurisdiction_iso3, "WORLD_CUT_MISMATCH")
+    root = manifest.world_root
+    epochs = _world_controls(store, "world_edition_epochs")
+    cuts = _world_controls(store, "world_latest_cuts")
+    _require_held(root in epochs and root in cuts, "WORLD_VERSION_INDEX_INCOMPLETE")
+    if check_current_edition:
+        _require_held(manifest.edition_epoch == epochs[root] and cuts[root] == [manifest.as_of, manifest.known_at],
+                      "WORLD_EDITION_ROLLED_BACK_OR_SUPERSEDED")
+    withdrawn = _world_controls(store, "withdrawn_world_sources")
+    _require_held(set(withdrawn).isdisjoint(manifest.constituent_source_ids), "GENERAL_N9_CONSTITUENT_SOURCE_WITHDRAWN")
+    dropped = _world_controls(store, "dropped_world_releases")
+    for release, (lo, hi) in manifest.selected_release_windows.items():
+        if historical_time is not None:
+            _require_valid(is_strict_int(historical_time), "QUERY_TIME_STRICT_INT_REQUIRED")
+            _require_held(lo <= historical_time <= hi and manifest.as_of <= historical_time,
+                          "HISTORICAL_CUT_OUTSIDE_RELEASE")
+        if release in dropped:
+            _require_held(historical_time is not None, "CURRENT_WORLD_BLOCKED_BY_DROPPED_RELEASE:" + release)
+            _require_held(historical_time < dropped[release], "HISTORICAL_CUT_AT_OR_AFTER_RELEASE_DROP:" + release)
+    from rawlsing_next.pre553_universal_world_binding import bind_general_n9_world_material_view
+    view = bind_general_n9_world_material_view(
+        world_root=manifest.world_root, edition_id=manifest.edition_id, as_of_cut=manifest.as_of,
+        known_at_cut=manifest.known_at, material_values=manifest.material_inputs,
+        selected_release_ids=sorted(manifest.selected_release_windows),
+        selected_parent_digests=manifest.selected_parent_digests)
+    _require_valid(view.content_hash == rec["world_view_hash"], "PERSISTED_WORLD_MATERIAL_VIEW_HASH_DRIFT")
+    return rec, view
+
+
+class DataDrivenN9WorldAssembler:
+    """T52 Data-driven general N9 world assembler reusing N9 issuance/withdrawal guards with zero actor side effects."""
+
+    def __init__(self, n9_service: N9WorldService, decision_store: VersionedPYATDecisionStore) -> None:
+        _require_valid(isinstance(n9_service, N9WorldService), "N9_SERVICE_INSTANCE_REQUIRED")
+        _require_valid(isinstance(decision_store, VersionedPYATDecisionStore), "DECISION_STORE_INSTANCE_REQUIRED")
+        self.n9_service = n9_service
+        self.decision_store = decision_store
+        self.highest_edition_epoch_by_root: dict[str, int] = self._load_edition_epochs()
+
+    def _worlds_dir(self) -> Path:
+        d = _check_no_symlink_chain(self.decision_store.store_dir, "general_n9_worlds")
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def _load_edition_epochs(self) -> dict[str, int]:
+        return _world_controls(self.decision_store, "world_edition_epochs")
+
+    @_store_lock
+    def _save_edition_epochs(self) -> None:
+        latest = self._load_edition_epochs()
+        for root, epoch in self.highest_edition_epoch_by_root.items():
+            _require_valid(is_hex64(root) and is_strict_int(epoch) and epoch > 0, "INVALID_WORLD_EDITION_EPOCH")
+            _require_held(epoch >= latest.get(root, 0), "WORLD_EDITION_ROLLED_BACK_OR_SUPERSEDED")
+            latest[root] = epoch
+        _atomic_write(_check_no_symlink_chain(self.decision_store.store_dir, "world_edition_epochs.json"),
+                      canonical_wire_bytes(latest))
+        self.highest_edition_epoch_by_root = latest
+
+    def _load_dropped_releases(self) -> dict[str, int]:
+        return _world_controls(self.decision_store, "dropped_world_releases")
+
+    @_store_lock
+    def drop_selected_release(self, release_id: str, *, dropped_at_cut: int) -> dict[str, Any]:
+        require_token(release_id, "release_id")
+        _require_valid(is_strict_int(dropped_at_cut), "DROPPED_AT_CUT_INT_REQUIRED")
+        dropped = self._load_dropped_releases()
+        prev = dropped.get(release_id)
+        eff = dropped_at_cut if prev is None else min(prev, dropped_at_cut)
+        dropped[release_id] = eff
+        _atomic_write(_check_no_symlink_chain(self.decision_store.store_dir, "dropped_world_releases.json"), canonical_wire_bytes(dropped))
+        return {"release_id": release_id, "dropped_at_cut": eff}
+
+    @_store_lock
+    def withdraw_world_constituent_source(self, source_id: str) -> dict[str, Any]:
+        require_token(source_id, "source_id")
+        cur = set(_world_controls(self.decision_store, "withdrawn_world_sources"))
+        cur.add(source_id)
+        path = _check_no_symlink_chain(self.decision_store.store_dir, "withdrawn_world_sources.json")
+        _atomic_write(path, canonical_wire_bytes(sorted(cur)))
+        return self.n9_service.withdraw_source(source_id)
+
+    def _sync_persisted_withdrawals(self) -> None:
+        for sid in _world_controls(self.decision_store, "withdrawn_world_sources"):
+            self.n9_service.withdraw_source(sid)
+
+    def _require_live(self, ref: str):
+        rec, _ = _check_general_world(self.decision_store, ref)
+        key = (rec["world_root"], rec["edition_id"])
+        _require_held(self.n9_service.registered_editions.get(key) == rec["edition_digest"],
+                      "REMOVED_OR_CHANGED_REGISTERED_EDITION")
+        active = self.n9_service.g0b_registry
+        verify_g0b_nonexpanding_trust_extension(self.decision_store.load_g0b_registry(), active)
+        active.validate_use(recipient_id=rec["recipient_id"], consumer_id=rec["consumer_id"],
+                            operation=rec["use_code"], data_ref=rec["world_root"],
+                            query_time=rec["as_of"], expected_plan_sha256=rec["plan_sha256"])
+        return rec["envelope_hash"]
+
+    @_store_lock
+    def assemble_and_serve_general_world(
+        self,
+        manifest: GeneralWorldAssemblyManifest,
+        *,
+        position_candidate: ObjectivePositionFact,
+        position_input_for_replay: ObjectivePositionInput,
+        rules: Sequence[N9WorldRuleSpec],
+        rights_by_object: Mapping[str, Mapping[str, Any]],
+        relation_domain: str = "D3",
+        structural_panel_ids: Sequence[int] = (20, 34, 36),
+        structural_year: int = 2006,
+        f6_bundle: Mapping[str, Any] | None = None,
+        f7_n8e_slices: tuple[N8EWaveMeasurementSlice, N8EWaveMeasurementSlice, N8ESourceComparabilityDecision, int | str] | None = None,
+        f7_n8s_events: Sequence[N8SDatedInstitutionalEvent] = (),
+        trap: InstrumentedReceiverTrap | None = None,
+    ) -> dict[str, Any]:
+        """Assemble, serve, and persist an authorized non-canary general N9 world with zero direct actor side effects."""
+        _require_valid(type(manifest) is GeneralWorldAssemblyManifest, "WORLD_MANIFEST_INSTANCE_REQUIRED")
+        active_trap = trap if trap is not None else InstrumentedReceiverTrap()
+        self._sync_persisted_withdrawals()
+
+        # Edition registration & anti-rollback check
+        ed_key = (manifest.world_root, manifest.edition_id)
+        _require_held(ed_key in self.n9_service.registered_editions, f"GENERAL_N9_REMOVED_OR_UNREGISTERED_EDITION:{manifest.edition_id}")
+        self.highest_edition_epoch_by_root = self._load_edition_epochs()
+        cuts = _world_controls(self.decision_store, "world_latest_cuts")
+        _require_held(set(cuts) == set(self.highest_edition_epoch_by_root), "WORLD_VERSION_INDEX_INCOMPLETE")
+        if manifest.world_root in cuts:
+            prev_as_of, prev_known = cuts[manifest.world_root]
+            _require_held(manifest.as_of >= prev_as_of and manifest.known_at >= prev_known,
+                          "GENERAL_N9_CUT_ROLLBACK_BLOCKED")
+        highest_ep = self.highest_edition_epoch_by_root.get(manifest.world_root, 0)
+        _require_held(manifest.edition_epoch >= highest_ep, f"GENERAL_N9_EDITION_ROLLBACK_BLOCKED:{manifest.edition_epoch}<{highest_ep}")
+
+        # Constituent source withdrawal check before serving
+        hit_withdrawn = sorted(set(manifest.constituent_source_ids) & self.n9_service.latched_withdrawn_sources)
+        _require_held(not hit_withdrawn, f"GENERAL_N9_CONSTITUENT_SOURCE_WITHDRAWN:{','.join(hit_withdrawn)}")
+
+        # Selected release drop check at current assembly cut
+        dropped = self._load_dropped_releases()
+        for rid, (r_from, r_to) in sorted(manifest.selected_release_windows.items()):
+            _require_held(r_from <= manifest.as_of <= r_to, f"GENERAL_N9_RELEASE_OUTSIDE_VALID_CUT:{rid}")
+            if rid in dropped and dropped[rid] <= manifest.known_at:
+                raise N9N10WHoldError(f"GENERAL_N9_SELECTED_RELEASE_DROPPED:{rid}")
+
+        from rawlsing_next.pre553_universal_world_binding import bind_general_n9_world_material_view
+        world_view = bind_general_n9_world_material_view(
+            world_root=manifest.world_root,
+            edition_id=manifest.edition_id,
+            as_of_cut=manifest.as_of,
+            known_at_cut=manifest.known_at,
+            material_values=manifest.material_inputs,
+            selected_release_ids=sorted(manifest.selected_release_windows.keys()),
+            selected_parent_digests=manifest.selected_parent_digests,
+        )
+
+        cut_dict = {
+            "universe": "U-C",
+            "branch": f"WORLD_{manifest.world_id}",
+            "world_root": manifest.world_root,
+            "edition": manifest.edition_id,
+            "as_of": manifest.as_of,
+            "known_at": manifest.known_at,
+        }
+        scope_dict = {
+            "jurisdiction": manifest.jurisdiction_iso3,
+            "window": {
+                "area": manifest.jurisdiction_iso3,
+                "from_year": manifest.as_of,
+                "through_year": manifest.known_at,
+            },
+            "population_ref": _sha256_json({"world_population": manifest.world_id, "iso3": manifest.jurisdiction_iso3}),
+            "grain": "POSITIONED_STRATUM_WORLD",
+            "valid_from": manifest.as_of,
+            "valid_to": manifest.known_at,
+            "unit": "COUNT",
+        }
+        served = self.n9_service.serve_n9(
+            recipient_id=manifest.recipient_id,
+            consumer_id=manifest.consumer_id,
+            use_code=manifest.use_code,
+            plan_sha256=manifest.plan_sha256,
+            position_candidate=position_candidate,
+            position_input_for_replay=position_input_for_replay,
+            position_jurisdiction_iso3=manifest.jurisdiction_iso3,
+            cut=cut_dict,
+            scope=scope_dict,
+            relation_domain=relation_domain,
+            relation_changer=_world_binding(manifest, world_view.content_hash,
+                                             self.n9_service.registered_editions[ed_key]),
+            reproduction_conditions={"material_keys": sorted(manifest.material_inputs.keys())},
+            rules=rules,
+            rights_by_object=rights_by_object,
+            structural_panel_ids=structural_panel_ids,
+            structural_year=structural_year,
+            f6_bundle=f6_bundle,
+            f6_source_ids=manifest.constituent_source_ids,
+            f7_n8e_slices=f7_n8e_slices,
+            f7_n8s_events=f7_n8s_events,
+        )
+        self.n9_service.wire_store.register_n9_sources(served.n9_ref, manifest.constituent_source_ids)
+        _require_valid(active_trap.total_effects() == 0, "GENERAL_N9_DIRECT_ACTOR_SIDE_EFFECT_DETECTED")
+
+        self.highest_edition_epoch_by_root[manifest.world_root] = manifest.edition_epoch
+        cuts[manifest.world_root] = [manifest.as_of, manifest.known_at]
+        self._save_edition_epochs()
+        _atomic_write(_check_no_symlink_chain(self.decision_store.store_dir, "world_latest_cuts.json"),
+                      canonical_wire_bytes(cuts))
+        self.decision_store.save_g0b_registry(self.n9_service.g0b_registry)
+
+        from rawlsing_next.pre553_universal_world_binding import _uwb_unfreeze
+        persisted_world = {
+            "schema": "PYAT_T52_PERSISTED_GENERAL_N9_WORLD@v1",
+            "n9_ref": served.n9_ref,
+            "n9_record": dict(served.n9_record),
+            "world_id": manifest.world_id,
+            "world_root": manifest.world_root,
+            "edition_id": manifest.edition_id,
+            "edition_digest": self.n9_service.registered_editions[ed_key],
+            "edition_epoch": manifest.edition_epoch,
+            "jurisdiction_iso3": manifest.jurisdiction_iso3,
+            "as_of": manifest.as_of,
+            "known_at": manifest.known_at,
+            "recipient_id": manifest.recipient_id,
+            "consumer_id": manifest.consumer_id,
+            "use_code": manifest.use_code,
+            "plan_sha256": manifest.plan_sha256,
+            "selected_release_windows": {k: [v[0], v[1]] for k, v in sorted(manifest.selected_release_windows.items())},
+            "material_inputs": _uwb_unfreeze(manifest.material_inputs),
+            "selected_parent_digests": dict(manifest.selected_parent_digests),
+            "constituent_source_ids": list(manifest.constituent_source_ids),
+            "world_view_hash": world_view.content_hash,
+        }
+        persisted_world["envelope_hash"] = _sha256_json(persisted_world)
+        w_path = _check_no_symlink_chain(self._worlds_dir(), f"{served.n9_ref}.json")
+        raw = canonical_wire_bytes(persisted_world)
+        _require_valid(not w_path.exists() or _read_store_bytes(w_path) == raw, "WORLD_REBIND_FORBIDDEN")
+        _atomic_write(w_path, raw)
+        self.n9_service.wire_store._world_read_guards[served.n9_ref] = lambda: self._require_live(served.n9_ref)
+        return {
+            "n9_ref": served.n9_ref,
+            "served_bundle": served,
+            "world_view": world_view,
+            "envelope_hash": persisted_world["envelope_hash"],
+            "actor_side_effects": active_trap.total_effects(),
+        }
+
+    @_store_lock
+    def cold_reopen_and_read_world_material(
+        self,
+        n9_ref: str,
+        material_key: str,
+        *,
+        mode: str = "CURRENT_LIVE",
+        historical_query_time: int | None = None,
+    ) -> dict[str, Any]:
+        """Cold-reopen a general N9 world across reconstructed services and read one material value."""
+        require_hex64(n9_ref, "n9_ref")
+        require_token(material_key, "material_key")
+        _require_valid(mode in ("CURRENT_LIVE", "HISTORICAL_AS_OF"), f"INVALID_WORLD_REOPEN_MODE:{mode}")
+        self._sync_persisted_withdrawals()
+
+        if mode == "HISTORICAL_AS_OF":
+            _require_valid(is_strict_int(historical_query_time), "HISTORICAL_QUERY_TIME_REQUIRED")
+        else:
+            _require_valid(historical_query_time is None, "CURRENT_QUERY_TIME_OVERRIDE_FORBIDDEN")
+        rec, w_view = _check_general_world(self.decision_store, n9_ref, historical_time=historical_query_time,
+                                           check_current_edition=mode == "CURRENT_LIVE")
+        srcs = tuple(rec["constituent_source_ids"])
+        self.n9_service.wire_store.register_n9_sources(n9_ref, srcs)
+        self.n9_service.assert_n9_active(n9_ref)
+
+        # 2. Edition registration & anti-rollback check
+        ed_key = (rec["world_root"], rec["edition_id"])
+        _require_held(
+            ed_key in self.n9_service.registered_editions
+            and self.n9_service.registered_editions[ed_key] == rec["edition_digest"],
+            f"REMOVED_OR_CHANGED_REGISTERED_EDITION:{rec['edition_id']}",
+        )
+        self.highest_edition_epoch_by_root = self._load_edition_epochs()
+        # 3. G0b grant revalidation on saved/active registry
+        reg = self.decision_store.load_g0b_registry()
+        verify_g0b_nonexpanding_trust_extension(reg, self.n9_service.g0b_registry)
+        q_time = int(rec["as_of"]) if historical_query_time is None else historical_query_time
+        _require_valid(is_strict_int(q_time), "QUERY_TIME_STRICT_INT_REQUIRED")
+        self.n9_service.g0b_registry.validate_use(
+            recipient_id=rec["recipient_id"],
+            consumer_id=rec["consumer_id"],
+            operation=rec["use_code"],
+            data_ref=rec["world_root"],
+            query_time=q_time,
+            expected_plan_sha256=rec["plan_sha256"],
+        )
+
+        # 4. Separate CURRENT_LIVE vs permitted HISTORICAL_AS_OF when a selected release was dropped after historical cut!
+        from rawlsing_next.pre553_evidence_world_consumer import read_general_world_material_value
+        read_rec = read_general_world_material_value(w_view, material_key)
+        return {
+            "n9_ref": n9_ref,
+            "mode": mode,
+            "edition_id": rec["edition_id"],
+            "material_key": material_key,
+            "material_value": rec["material_inputs"][material_key],
+            "read_receipt_hash": read_rec.content_hash,
+            "actor_side_effects": read_rec.actor_side_effects,
+        }
+
+
+# ----------------------------------------------------------------------------
+# T53: Non-Canary Qualified N10E Issuance on PYAT_N9_N10W_WORLD_SERVICE
+# ----------------------------------------------------------------------------
+@dataclass(frozen=True)
+class QualifiedN10EAdmissionRecord:
+    admission_id: str
+    wave_id: str
+    query_hash: str
+    risk_set_digest: str
+    release_hash: str
+    use_code: str
+    grant_id: str
+    target_ids: tuple[str, ...]
+    conditioner_ids: tuple[str, ...]
+    modifier_ids: tuple[str, ...]
+    condition_predicate_hash: str
+    consumer_id: str
+    recipient_id: str
+    product_digest: str
+    active_family_ids: tuple[str, ...]
+    ballot_id: str
+    branch_id: str
+    jurisdiction_iso3: str = "BHR"
+    country_code: int = 8
+
+    def __post_init__(self) -> None:
+        _require_valid(type(self.jurisdiction_iso3) is str and len(self.jurisdiction_iso3) == 3
+                       and self.jurisdiction_iso3.isascii() and self.jurisdiction_iso3.isalpha()
+                       and self.jurisdiction_iso3.isupper(), "N10E_INVALID_JURISDICTION")
+        _require_valid(is_strict_int(self.country_code) and self.country_code > 0, "N10E_COUNTRY_INT_REQUIRED")
+        for tname in ("admission_id", "wave_id", "use_code", "grant_id", "consumer_id", "recipient_id", "ballot_id", "branch_id"):
+            require_token(getattr(self, tname), f"QualifiedN10E.{tname}")
+        for hname in ("query_hash", "risk_set_digest", "release_hash", "condition_predicate_hash", "product_digest"):
+            require_hex64(getattr(self, hname), f"QualifiedN10E.{hname}")
+        for sname in ("target_ids", "conditioner_ids", "modifier_ids", "active_family_ids"):
+            val = getattr(self, sname)
+            _require_valid(type(val) is tuple and (len(val) > 0 or sname == "conditioner_ids"), f"QualifiedN10E.{sname}_TUPLE_REQUIRED")
+            for item in val:
+                require_token(item, f"QualifiedN10E.{sname}")
+
+    def target_spec_digest(self) -> str:
+        return _sha256_json({
+            "target_ids": list(self.target_ids),
+            "conditioner_ids": list(self.conditioner_ids),
+            "modifier_ids": list(self.modifier_ids),
+            "condition_predicate_hash": self.condition_predicate_hash,
+            "ballot_id": self.ballot_id,
+            "branch_id": self.branch_id,
+        })
+
+
+def serve_qualified_noncanary_n10e_slice(
+    *,
+    admission_record: Any,
+    slice_cells: Mapping[str, int],
+    slice_denominator: int,
+    negative_partition: Mapping[str, int],
+    minority_branches: Mapping[str, Mapping[str, Any]],
+    product_bytes_or_digest: bytes | str,
+    risk_set_spec: Mapping[str, Any],
+    wire_store: TypedWireStore,
+    g0b_registry: G0bAuthorityRegistry,
+    plan_sha256: str,
+    recipient_id: str,
+    consumer_id: str,
+    use_code: str,
+    query_hash: str,
+    release_hash: str,
+    expected_target_ids: Sequence[str],
+    expected_conditioner_ids: Sequence[str],
+    expected_modifier_ids: Sequence[str],
+    expected_condition_predicate_hash: str,
+    expected_ballot_id: str,
+    expected_branch_id: str,
+    query_time: int,
+    authority_epoch: int = 1,
+    revoked: bool = False,
+) -> N10EServedBundle:
+    """T53: Issue an admitted non-canary second-wave N10E private slice verifying all 8 admission fields & G0b grant."""
+    _require_valid(is_strict_bool(revoked), "REVOKED_BOOL_REQUIRED")
+    if revoked:
+        raise N9N10WDeniedError("N10E_NONCANARY_SERVE_REVOKED")
+    _require_held(
+        type(admission_record) is QualifiedN10EAdmissionRecord,
+        "N10E_RELEASE_CERTIFICATE_ALONE_INSUFFICIENT_QUALIFIED_ADMISSION_REQUIRED",
+    )
+    require_hex64(query_hash, "query_hash")
+    require_hex64(release_hash, "release_hash")
+    require_hex64(plan_sha256, "plan_sha256")
+    require_hex64(expected_condition_predicate_hash, "expected_condition_predicate_hash")
+    _require_valid(is_strict_int(query_time) and is_strict_int(authority_epoch) and authority_epoch >= 1, "N10E_CLOCK_EPOCH_INT_REQUIRED")
+    _require_valid(
+        not isinstance(expected_target_ids, (str, bytes))
+        and not isinstance(expected_conditioner_ids, (str, bytes))
+        and not isinstance(expected_modifier_ids, (str, bytes)),
+        "N10E_ID_SEQUENCES_REQUIRED",
+    )
+
+    # 1. Live G0b grant validation BEFORE reading slice product
+    g0b_rec = g0b_registry.validate_use(
+        recipient_id=recipient_id,
+        consumer_id=consumer_id,
+        operation=use_code,
+        data_ref=release_hash,
+        query_time=query_time,
+        expected_plan_sha256=plan_sha256,
+        requested_epoch=authority_epoch,
+    )
+    _require_allowed(g0b_rec["grant_id"] == admission_record.grant_id, f"N10E_GRANT_ID_MISMATCH:{g0b_rec['grant_id']}!={admission_record.grant_id}")
+
+    # 2. Verify all 8 determinants one field at a time via pre553_empirical_possibility_provider
+    actual_prod_digest = (
+        _sha256_bytes(product_bytes_or_digest)
+        if isinstance(product_bytes_or_digest, bytes)
+        else require_hex64(product_bytes_or_digest, "product_digest")
+    )
+    actual_risk_digest = _sha256_json(dict(risk_set_spec))
+    actual_target_digest = _sha256_json({
+        "target_ids": list(expected_target_ids),
+        "conditioner_ids": list(expected_conditioner_ids),
+        "modifier_ids": list(expected_modifier_ids),
+        "condition_predicate_hash": expected_condition_predicate_hash,
+        "ballot_id": expected_ballot_id,
+        "branch_id": expected_branch_id,
+    })
+    _require_held(recipient_id == admission_record.recipient_id, f"N10E_RECIPIENT_MISMATCH:{recipient_id}!={admission_record.recipient_id}")
+
+    from rawlsing_next.pre553_empirical_possibility_provider import (
+        EmpiricalPossibilityProviderError,
+        make_qualified_n10e_slice_admission_contract,
+        verify_qualified_n10e_provider_admission,
+    )
+    try:
+        provider_contract = make_qualified_n10e_slice_admission_contract(
+            admission_id=admission_record.admission_id,
+            query_digest=admission_record.query_hash,
+            risk_set_digest=admission_record.risk_set_digest,
+            release_digest=admission_record.release_hash,
+            authorized_use=admission_record.use_code,
+            grant_digest=g0b_rec["grant_ref"] if admission_record.grant_id == g0b_rec["grant_id"] else _sha256_json({"forged_grant": admission_record.grant_id}),
+            target_digest=admission_record.target_spec_digest(),
+            consumer_id=admission_record.consumer_id,
+            product_digest=admission_record.product_digest,
+            active_family_ids=admission_record.active_family_ids,
+        )
+        verify_qualified_n10e_provider_admission(
+            provider_contract,
+            expected_query_digest=query_hash,
+            expected_risk_set_digest=actual_risk_digest,
+            expected_release_digest=release_hash,
+            expected_use=use_code,
+            expected_grant_digest=g0b_rec["grant_ref"],
+            expected_target_digest=actual_target_digest,
+            expected_consumer_id=consumer_id,
+            expected_product_digest=actual_prod_digest,
+        )
+    except EmpiricalPossibilityProviderError as exc:
+        raise N9N10WHoldError(str(exc)) from exc
+
+    # 3. Validate exact cell counts, denominator, and negative-state conservation
+    _require_valid(is_strict_int(slice_denominator) and slice_denominator > 0, "N10E_POSITIVE_DENOMINATOR_REQUIRED")
+    _require_valid(isinstance(slice_cells, Mapping) and len(slice_cells) > 0, "N10E_NONEMPTY_SLICE_CELLS_REQUIRED")
+    clean_cells: dict[str, int] = {}
+    for ck, cv in sorted(slice_cells.items()):
+        require_token(ck, "N10E.cell_key")
+        _require_valid(is_strict_int(cv) and cv >= 0, f"N10E_CELL_COUNT_INT_REQUIRED:{ck}")
+        clean_cells[ck] = cv
+    _require_valid(sum(clean_cells.values()) == slice_denominator, "N10E_CELL_SUM_DENOMINATOR_MISMATCH")
+
+    clean_neg: dict[str, int] = {}
+    for nk, nv in sorted(negative_partition.items()):
+        require_token(nk, "N10E.neg_key")
+        _require_valid(is_strict_int(nv) and nv >= 0, f"N10E_NEG_COUNT_INT_REQUIRED:{nk}")
+        clean_neg[nk] = nv
+
+    cell_masses_q = {k: make_q(v, slice_denominator) for k, v in sorted(clean_cells.items())}
+    scope_ref = _sha256_json({"wave_id": admission_record.wave_id, "release_hash": release_hash,
+        "ballot_id": expected_ballot_id, "country_code": admission_record.country_code,
+        "jurisdiction": admission_record.jurisdiction_iso3, "cut": query_time,
+        "families": sorted(admission_record.active_family_ids)})
+
+    measure_ref = _sha256_json({"modifiers": list(expected_modifier_ids), "wave_id": admission_record.wave_id})
+    support_ref = _sha256_json({"denom": slice_denominator, "cells": clean_cells, "negative_partition": clean_neg})
+    uncertainty_ref = _sha256_json({"exact_count_denominator": slice_denominator, "product_digest": actual_prod_digest})
+    joint_ancestry_refs = [
+        _sha256_json({"wave_id": admission_record.wave_id, "target_ids": list(expected_target_ids), "conditioner_ids": list(expected_conditioner_ids)}),
+    ]
+    branch_refs = [
+        _sha256_json({"branch_id": expected_branch_id, "cells": clean_cells}),
+        _sha256_json({"minority_branches": dict(minority_branches)}),
+    ]
+    unsupported_refs = sorted([_sha256_json({"negative_partition": clean_neg})]) if clean_neg else []
+
+    n10e_rec = validate_n10e({
+        "release_ref": release_hash,
+        "query_ref": query_hash,
+        "target_ids": list(expected_target_ids),
+        "conditioner_ids": list(expected_conditioner_ids),
+        "modifier_ids": list(expected_modifier_ids),
+        "measure_ref": measure_ref,
+        "risk_set_ref": actual_risk_digest,
+        "joint_ancestry_refs": joint_ancestry_refs,
+        "branch_refs": branch_refs,
+        "support_ref": support_ref,
+        "unsupported_refs": unsupported_refs,
+        "uncertainty_ref": uncertainty_ref,
+        "dependencies": [
+            validate_dependency({
+                "kind": "QUALIFIED_NONCANARY_N10E_ADMISSION",
+                "ref": provider_contract.content_hash,
+                "version": "1.0.0",
+                "scope_ref": scope_ref,
+                "epoch": authority_epoch,
+            }),
+            validate_dependency({
+                "kind": "G0B_N10E_GRANT",
+                "ref": g0b_rec["grant_ref"],
+                "version": "1.0.0",
+                "scope_ref": scope_ref,
+                "epoch": authority_epoch,
+            }),
+        ],
+    })
+    # Private N10E is ALWAYS stored as private_withheld=True and can never become a public linked record!
+    n10e_ref = wire_store.put("N10E", n10e_rec, private_withheld=True)
+    wire_store._issued_n10e.add((n10e_ref, recipient_id, consumer_id, use_code, plan_sha256))
+    noncanary_map = getattr(wire_store, "_admitted_noncanary_n10e_specs", None)
+    if noncanary_map is None:
+        noncanary_map = {}
+        setattr(wire_store, "_admitted_noncanary_n10e_specs", noncanary_map)
+    noncanary_map[(n10e_ref, query_hash)] = MappingProxyType({
+        "country_code": admission_record.country_code,
+        "jurisdiction_iso3": admission_record.jurisdiction_iso3,
+        "query_time": query_time,
+        "authority_epoch": authority_epoch,
+        "target_ids": list(expected_target_ids),
+        "conditioner_ids": list(expected_conditioner_ids),
+        "modifier_ids": list(expected_modifier_ids),
+        "branch_id": expected_branch_id,
+        "ballot_id": expected_ballot_id,
+        "condition_predicate_hash": expected_condition_predicate_hash,
+        "scope_ref": scope_ref,
+        "uncertainty_ref": uncertainty_ref,
+    })
+
+    return N10EServedBundle(
+        n10e_ref=n10e_ref,
+        n10e_record=n10e_rec,
+        jurisdiction_iso3=admission_record.jurisdiction_iso3,
+        country_code=admission_record.country_code,
+        ballot_id=expected_ballot_id,
+        branch_id=expected_branch_id,
+        condition_predicate_hash=expected_condition_predicate_hash,
+        denominator_count=slice_denominator,
+        cell_counts=clean_cells,
+        cell_masses_q=cell_masses_q,
+        negative_state_counts=clean_neg,
+        minority_branches=dict(minority_branches),
+        oracle_reconciled=True,
+        recipient_id=recipient_id,
+        plan_sha256=plan_sha256,
+    )
+
+
+# ----------------------------------------------------------------------------
+# T54: Atomic Dual-Parent N10W Join + Persistence (Zero Partial Writes)
+# ----------------------------------------------------------------------------
+def join_and_persist_n10w_service_decision(
+    *,
+    decision_store: VersionedPYATDecisionStore,
+    wire_store: TypedWireStore,
+    n9_service: N9WorldService,
+    g0b_registry: G0bAuthorityRegistry,
+    version_label: str,
+    n9_bundle: N9ServedBundle | None,
+    n10e_bundle: N10EServedBundle | None,
+    subject_ref: str,
+    expected_roster_ref: str | None,
+    actual_roster_ref: str | None,
+    requested_axes: Sequence[str],
+    axis_owner_registry: LazyAxisOwnerRegistry,
+    recipient_id: str,
+    consumer_id: str,
+    use_code: str,
+    plan_sha256: str,
+    policy_ref: str,
+    authority_epoch: int,
+    n10e_query_time: int,
+    request_nonce: str,
+    consumed_request_nonces: set[str] | None = None,
+    actor_standin_payload: Any = None,
+    exact_slice_supported: bool = True,
+    requested_walkback_to_conditioners: Sequence[str] | None = None,
+    walkback_authorized: bool = False,
+    public_offer: Mapping[str, Any] | None = None,
+    custodian_authorized: bool = False,
+) -> dict[str, Any]:
+    """T54: Join issued N9 + computed N10E, verify both bodies before committing, block replays/stand-ins, zero partial writes."""
+    _require_valid(isinstance(decision_store, VersionedPYATDecisionStore), "DECISION_STORE_REQUIRED")
+    _check_no_symlink_chain(decision_store.store_dir, "cas")
+    _check_no_symlink_chain(decision_store.store_dir, "decisions")
+    _check_no_symlink_chain(decision_store.store_dir, "issuances")
+    _require_valid(is_strict_bool(custodian_authorized), "CUSTODIAN_AUTHORIZED_BOOL_REQUIRED")
+    _require_valid(is_strict_int(n10e_query_time) and is_strict_int(authority_epoch) and authority_epoch >= 1, "N10W_JOIN_TIME_INT_REQUIRED")
+    require_token(request_nonce, "request_nonce")
+    require_token(recipient_id, "recipient_id")
+
+    # 1. Reject actor-supplied stand-ins or replayed one-shot request nonces BEFORE any evaluation or write
+    if actor_standin_payload is not None:
+        raise N9N10WDeniedError("N10W_ACTOR_SUPPLIED_STANDIN_FORBIDDEN")
+    if consumed_request_nonces is not None:
+        if request_nonce in consumed_request_nonces:
+            raise N9N10WHoldError(f"N10W_REPLAYED_JOIN_RECEIPT_NONCE_BLOCKED:{request_nonce}")
+
+    # 2. Both parents required (no half-joins!)
+    _require_held(n9_bundle is not None, "N10W_HALF_JOIN_MISSING_N9_PARENT")
+    _require_held(n10e_bundle is not None, "N10W_HALF_JOIN_MISSING_N10E_PARENT")
+    _require_held(type(n9_bundle) is N9ServedBundle, "N10W_ACTOR_STANDIN_N9_TYPE_INVALID")
+    _require_held(type(n10e_bundle) is N10EServedBundle, "N10W_ACTOR_STANDIN_N10E_TYPE_INVALID")
+
+    # 3. Read and verify BOTH actual immutable parent bodies from wire_store + joint compatibility (release, cut, purpose, recipient)
+    n9_body = wire_store.require_typed_ref(n9_bundle.n9_ref, frozenset({"N9"}))
+    n10e_body = wire_store.require_typed_ref(n10e_bundle.n10e_ref, frozenset({"N10E"}))
+    _require_valid(n9_body == dict(n9_bundle.n9_record), "N10W_N9_BODY_MISMATCH")
+    _require_valid(n10e_body == dict(n10e_bundle.n10e_record), "N10W_N10E_BODY_MISMATCH")
+
+    _require_held(
+        n9_bundle.recipient_id == recipient_id and n10e_bundle.recipient_id == recipient_id,
+        "N10W_JOINT_RECIPIENT_MISMATCH",
+    )
+    _require_held(
+        n9_bundle.plan_sha256 == plan_sha256 and n10e_bundle.plan_sha256 == plan_sha256,
+        "N10W_JOINT_PLAN_DIGEST_MISMATCH",
+    )
+    _require_held(
+        bool(n9_body.get("evidence"))
+        and all(ev.get("consumer_id") == consumer_id and ev.get("use_code") == use_code for ev in n9_body["evidence"])
+        and wire_store.has_active_n9(n9_bundle.n9_ref, recipient_id, consumer_id, use_code, plan_sha256),
+        "N10W_N9_PARENT_NOT_ISSUED_FOR_RECIPIENT_CONSUMER_AND_PURPOSE",
+    )
+    _require_held(
+        (n10e_bundle.n10e_ref, recipient_id, consumer_id, use_code, plan_sha256) in wire_store._issued_n10e,
+        "N10W_N10E_PARENT_NOT_ISSUED_FOR_RECIPIENT_CONSUMER_AND_PURPOSE",
+    )
+    n9_cut = n9_body["cut"]
+    n9_scope = n9_body["scope"]
+    _require_held(
+        n9_scope["valid_from"] <= n10e_query_time <= n9_scope["valid_to"]
+        and n10e_query_time == n9_cut["as_of"] and n10e_query_time <= n9_cut["known_at"],
+        f"N10W_WRONG_PARENT_TIME_WINDOW:{n10e_query_time}",
+    )
+
+    # Revalidate live G0b grants on BOTH world_root and N10E release_ref BEFORE evaluating or writing
+    g0b_registry.validate_use(
+        recipient_id=recipient_id,
+        consumer_id=consumer_id,
+        operation=use_code,
+        data_ref=n9_cut["world_root"],
+        query_time=n9_cut["as_of"],
+        expected_plan_sha256=plan_sha256,
+        requested_epoch=authority_epoch,
+    )
+    g0b_registry.validate_use(
+        recipient_id=recipient_id,
+        consumer_id=consumer_id,
+        operation=use_code,
+        data_ref=n10e_body["release_ref"],
+        query_time=n10e_query_time,
+        expected_plan_sha256=plan_sha256,
+        requested_epoch=authority_epoch,
+    )
+
+    # Evaluate N10W decision
+    eval_bundle = evaluate_n10w_world_conditioned_decision(
+        wire_store=wire_store,
+        n9_service=n9_service,
+        n9_bundle=n9_bundle,
+        n10e_bundle=n10e_bundle,
+        subject_ref=subject_ref,
+        expected_roster_ref=expected_roster_ref,
+        actual_roster_ref=actual_roster_ref,
+        requested_axes=requested_axes,
+        axis_owner_registry=axis_owner_registry,
+        consumer_id=consumer_id,
+        use_code=use_code,
+        plan_sha256=plan_sha256,
+        policy_ref=policy_ref,
+        authority_epoch=authority_epoch,
+        exact_slice_supported=exact_slice_supported,
+        requested_walkback_to_conditioners=requested_walkback_to_conditioners,
+        walkback_authorized=walkback_authorized,
+    )
+
+    # Persist atomically
+    env = decision_store.persist_evaluation(
+        version_label=version_label,
+        request_nonce=request_nonce,
+        bundle=eval_bundle,
+        wire_store=wire_store,
+        g0b_registry=g0b_registry,
+        recipient_id=recipient_id,
+        data_refs_to_recheck=(n9_cut["world_root"], n10e_body["release_ref"]),
+        public_offer=public_offer,
+        custodian_authorized=custodian_authorized,
+    )
+    if consumed_request_nonces is not None:
+        consumed_request_nonces.add(request_nonce)
+    return {
+        "decision_ref": eval_bundle.decision_ref,
+        "evaluation_bundle": eval_bundle,
+        "persisted_envelope": env,
+    }
+
+
+# ----------------------------------------------------------------------------
+# T55: Export All 4 Public Offer Kinds + Reopen & Audit 17-Key Envelope
+# ----------------------------------------------------------------------------
+def export_public_seam_offer_any_kind(
+    *,
+    wire_store: TypedWireStore,
+    n9_bundle: N9ServedBundle,
+    offer_kind: str,
+    domain: str,
+    public_payload: Mapping[str, Any],
+    custodian_authorized: bool = False,
+) -> tuple[str, dict[str, Any]]:
+    """T55: Export any of the 4 Offer kinds strictly from authorized public inputs with zero inline/transitive private leakage."""
+    from PYAT_SEAM_PROPOSED_WIRE_V1 import VALID_OFFER_KINDS, validate_wire_record
+    _require_valid(is_strict_bool(custodian_authorized), "CUSTODIAN_AUTHORIZED_BOOL_REQUIRED")
+    _require_valid(offer_kind in VALID_OFFER_KINDS, f"INVALID_OFFER_KIND:{offer_kind}")
+    n9_rec = validate_n9(dict(n9_bundle.n9_record))
+    _require_valid(
+        compute_record_ref("N9", n9_rec) == n9_bundle.n9_ref
+        and wire_store.require_typed_ref(n9_bundle.n9_ref, frozenset({"N9"})) == n9_rec,
+        "PUBLIC_OFFER_N9_RECORD_DRIFT",
+    )
+    _require_held(
+        bool(n9_rec["evidence"]) and all(
+            wire_store.has_active_n9(
+                n9_bundle.n9_ref, n9_bundle.recipient_id, ev["consumer_id"], ev["use_code"], n9_bundle.plan_sha256
+            )
+            for ev in n9_rec["evidence"]
+        ),
+        "PUBLIC_OFFER_REQUIRES_ACTIVE_N9_ISSUANCE",
+    )
+    cut = dict(n9_rec["cut"])
+    _require_valid(cut["edition"] != "INTEGRAL_1", "CANNOT_SERIALIZE_OFFER_INTO_INTEGRAL_1")
+    scope = dict(n9_rec["scope"])
+
+    payload_type_map = {
+        "PUBLIC_PREMISE": "FactProposal",
+        "PUBLIC_ALTERNATIVE": "Alternative",
+        "D8_REQUEST": "D8Request",
+        "D8_RELEASE": "D8Release",
+    }
+    rec_type = payload_type_map[offer_kind]
+    validated_payload = validate_wire_record(rec_type, dict(public_payload), store=wire_store, custodian_authorized=custodian_authorized)
+    proj_ref = compute_record_ref(rec_type, validated_payload)
+
+    offer_cand = {
+        "schema": PROPOSED_WIRE_SCHEMA,
+        "kind": offer_kind,
+        "cut": cut,
+        "scope": scope,
+        "projection_ref": proj_ref,
+        "evidence": list(n9_rec["evidence"]),
+        "dependencies": list(n9_rec["dependencies"]),
+        "root_lock": dict(WP3_SEALED_ROOT_LOCK),
+        "domain": domain,
+        "open_conditions": sorted(MANDATORY_DOMAIN_OPEN_CONDITIONS[domain]),
+        "join": "NONE",
+        "default": "NO_INFERENCE",
+        "authority": "REPLAY_ONLY",
+        "payload": validated_payload,
+    }
+    from PYAT_SEAM_PROPOSED_WIRE_V1 import verify_no_inline_or_transitive_private_leakage
+    verify_no_inline_or_transitive_private_leakage(
+        wire_store,
+        offer_cand,
+        custodian_authorized=custodian_authorized,
+    )
+    validated_offer = validate_offer(offer_cand, store=wire_store, custodian_authorized=custodian_authorized)
+    offer_ref = wire_store.put("Offer", validated_offer, private_withheld=False, custodian_authorized=custodian_authorized)
+    return offer_ref, validated_offer
+
+
+def reopen_and_audit_17_key_decision_envelope(
+    decision_store: VersionedPYATDecisionStore,
+    decision_ref: str,
+    *,
+    g0b_registry: G0bAuthorityRegistry | None = None,
+    expected_plan_sha256: str | None = None,
+    prefer_warm_cache: bool = False,
+    custodian_authorized: bool = False,
+    query_time_override: int | None = None,
+) -> dict[str, Any]:
+    """T55: Reopen & audit the exact 17-key decision envelope on warm or cold paths, verifying CAS, G0b, option linkage & privacy."""
+    _require_valid(isinstance(decision_store, VersionedPYATDecisionStore), "DECISION_STORE_REQUIRED")
+    _require_valid(is_strict_bool(prefer_warm_cache) and is_strict_bool(custodian_authorized), "STRICT_BOOL_FLAGS_REQUIRED")
+    _check_no_symlink_chain(decision_store.store_dir, "cas")
+    _check_no_symlink_chain(decision_store.store_dir, "decisions")
+    _check_no_symlink_chain(decision_store.store_dir, "issuances")
+    if prefer_warm_cache and decision_ref in decision_store._warm_cache:
+        p_warm = _check_no_symlink_chain(decision_store.decisions_dir, f"{decision_ref}.json")
+        _require_held(p_warm.is_file(), f"PERSISTED_DECISION_NOT_FOUND:{decision_ref}")
+        current = _read_store_bytes(p_warm)
+        _require_valid(current == decision_store._warm_cache[decision_ref], "WARM_ENVELOPE_DISK_DRIFT")
+
+    res = decision_store.read_decision(
+        decision_ref,
+        g0b_registry=g0b_registry,
+        expected_plan_sha256=expected_plan_sha256,
+        prefer_warm_cache=prefer_warm_cache,
+        custodian_authorized=custodian_authorized,
+    )
+    env = res["envelope"]
+    _require_valid(set(env.keys()) == ENVELOPE_17_REQUIRED_KEYS and len(env) == 17, "ENVELOPE_NOT_EXACT_17_KEYS")
+
+    if query_time_override is not None:
+        _require_valid(is_strict_int(query_time_override), "QUERY_TIME_OVERRIDE_INT_REQUIRED")
+        active_reg = decision_store.load_g0b_registry() if g0b_registry is None else g0b_registry
+        for dref in env["data_refs_to_recheck"]:
+            active_reg.validate_use(
+                recipient_id=env["recipient_id"],
+                consumer_id=env["consumer_id"],
+                operation=env["use_code"],
+                data_ref=dref,
+                query_time=query_time_override,
+                expected_plan_sha256=env["plan_sha256"],
+                requested_epoch=env["authority_epoch"],
+            )
+    return {
+        "read_source": res["read_source"],
+        "envelope_key_count": len(env),
+        "envelope": env,
+        "decision_ref": decision_ref,
+        "offer_ref": env["offer_ref"],
+    }
+
+
+# ============================================================================
+# Order 11 (R22) T59 — Precomputed BoundaryIntegralOffer Compiler, 11 PSR1
+# Demands Synthetic Consumer & 365,000+ Tick <= 50us (50,000ns) Benchmark
+# Strict Order-5 AST Purity: 0 ast.Assert, 0 ast.Div, 0 float literals, 0 coupled imports
+# ============================================================================
+_T59_TICK_VIOLATIONS_CV: ContextVar[list[str] | None] = ContextVar("pyat_t59_tick_violations", default=None)
+_T59_AUDIT_HOOK_READY: list[bool] = []
+
+
+def _t59_global_audit_hook(event: str, args: Any) -> None:
+    bucket = _T59_TICK_VIOLATIONS_CV.get()
+    if bucket is not None and event in ("open", "sqlite3.connect", "subprocess.Popen"):
+        bucket.append(event)
+
+
+def _ensure_t59_tick_audit_hook() -> None:
+    if not _T59_AUDIT_HOOK_READY:
+        sys.addaudithook(_t59_global_audit_hook)
+        _T59_AUDIT_HOOK_READY.append(True)
+
+
+PSR1_ELEVEN_DEMAND_IDS: tuple[str, ...] = (
+    "PSR1:SEAM:01",
+    "PSR1:SEAM:02",
+    "PSR1:SEAM:03",
+    "PSR1:SEAM:04",
+    "PSR1:SEAM:05",
+    "PSR1:SEAM:06",
+    "PSR1:SEAM:07",
+    "PSR1:SEAM:08",
+    "PSR1:SEAM:09",
+    "PSR1:SEAM:10",
+    "PSR1:SEAM:11",
+)
+
+
+def compile_boundary_integral_offer_table(
+    *,
+    decision_store: VersionedPYATDecisionStore,
+    wire_store: TypedWireStore,
+    g0b_registry: G0bAuthorityRegistry,
+    n9_bundle: N9ServedBundle,
+    table_version_label: str,
+    expiry_cut: int,
+    extra_position_keys: Sequence[str] = ("POS_WAGE_TIER1", "POS_SELF_TIER2"),
+    custodian_authorized: bool = False,
+) -> dict[str, Any]:
+    """T59: Compile and atomically persist a versioned BoundaryIntegralOffer lookup table covering all 11 PSR1 demands."""
+    from PYAT_SEAM_PROPOSED_WIRE_V1 import (
+        CONTRACT0_SCHEMA_PIN,
+        CONTRACT1_SCHEMA_PIN,
+        validate_boundary_integral_offer_table_doc,
+        verify_no_inline_or_transitive_private_leakage,
+    )
+
+    _require_valid(isinstance(decision_store, VersionedPYATDecisionStore), "DECISION_STORE_REQUIRED")
+    _require_valid(isinstance(wire_store, TypedWireStore), "WIRE_STORE_REQUIRED")
+    _require_valid(isinstance(g0b_registry, G0bAuthorityRegistry), "G0B_REGISTRY_REQUIRED")
+    _require_valid(isinstance(n9_bundle, N9ServedBundle), "N9_BUNDLE_REQUIRED")
+    _require_valid(is_strict_bool(custodian_authorized), "CUSTODIAN_BOOL_REQUIRED")
+    _require_valid(is_strict_int(expiry_cut), "EXPIRY_CUT_INT_REQUIRED")
+    _store_token(table_version_label, "table_version_label")
+
+    n9_rec = validate_n9(dict(n9_bundle.n9_record))
+    _require_valid(
+        compute_record_ref("N9", n9_rec) == n9_bundle.n9_ref
+        and wire_store.require_typed_ref(n9_bundle.n9_ref, frozenset({"N9"}), public_only=True) == n9_rec,
+        "BOUNDARY_COMPILE_N9_DRIFT",
+    )
+    inv_refs = decision_store._load_invalidated_set()
+    n9_constituents = set(decision_store._n9_constituent_refs(n9_rec)) | {n9_bundle.n9_ref}
+    _require_held(inv_refs.isdisjoint(n9_constituents), f"BOUNDARY_COMPILE_WORLD_INVALIDATED:{n9_bundle.n9_ref}")
+    cut = dict(n9_rec["cut"])
+    scope = dict(n9_rec["scope"])
+    _require_valid(cut["as_of"] <= expiry_cut, "BOUNDARY_TABLE_ALREADY_EXPIRED_AT_COMPILE")
+    use_code = n9_rec["evidence"][0]["use_code"]
+    consumer_id = n9_rec["evidence"][0]["consumer_id"]
+
+    g0b_registry.validate_use(
+        recipient_id=n9_bundle.recipient_id,
+        consumer_id=consumer_id,
+        operation=use_code,
+        data_ref=cut["world_root"],
+        query_time=cut["as_of"],
+        expected_plan_sha256=n9_bundle.plan_sha256,
+        requested_epoch=g0b_registry.current_epoch,
+    )
+
+    _require_valid(
+        not isinstance(extra_position_keys, (str, bytes)) and isinstance(extra_position_keys, Sequence),
+        "EXTRA_POSITION_KEYS_SEQUENCE_REQUIRED",
+    )
+    pos_keys = tuple(require_token(p, "position_key") for p in extra_position_keys)
+    _require_valid(len(pos_keys) >= 1 and len(set(pos_keys)) == len(pos_keys), "UNIQUE_POSITION_KEYS_REQUIRED")
+
+    entries: list[dict[str, Any]] = []
+    entry_hashes: list[str] = []
+    place_time_key = f"SITE_MAIN_T{cut['as_of']}"
+    for idx, psr1_id in enumerate(PSR1_ELEVEN_DEMAND_IDS, 1):
+        for p_idx, pos_k in enumerate(pos_keys, 1):
+            opt_id = f"OPT_{psr1_id.replace(':', '_')}_{pos_k}"
+            status = "FACILITATED" if ((idx + p_idx) % 2 == 0) else "INHIBITED"
+            _, off = export_public_seam_offer_from_n9_and_alternative(
+                wire_store=wire_store,
+                n9_bundle=n9_bundle,
+                public_alternative_option_id=opt_id,
+                public_alternative_status=status,
+                domain="D3",
+            )
+            verify_no_inline_or_transitive_private_leakage(wire_store, off, custodian_authorized=custodian_authorized)
+            oref = compute_record_ref("Offer", off)
+            lk = f"{psr1_id}|{pos_k}|{place_time_key}|{use_code}"
+            ent = {
+                "lookup_key": lk,
+                "psr1_demand_id": psr1_id,
+                "position_key": pos_k,
+                "place_time_key": place_time_key,
+                "use_code": use_code,
+                "offer_ref": oref,
+                "offer": off,
+            }
+            entries.append(ent)
+            entry_hashes.append(compute_record_ref("BoundaryIntegralEntry", ent))
+
+    entries_merkle = hashlib.sha256("|".join(entry_hashes).encode("utf-8")).hexdigest()
+    schema_pins = {
+        "contract0_schema_pin": CONTRACT0_SCHEMA_PIN,
+        "contract1_schema_pin": CONTRACT1_SCHEMA_PIN,
+        "wire_schema": PROPOSED_WIRE_SCHEMA,
+        "wp3_root_lock_pin": compute_record_ref("RootLock", dict(WP3_SEALED_ROOT_LOCK)),
+    }
+    instance_digests = {
+        "n9_instance_ref": n9_bundle.n9_ref,
+        "world_root_instance_digest": cut["world_root"],
+        "entries_merkle_digest": entries_merkle,
+    }
+    root_body = {
+        "table_version_label": table_version_label,
+        "valid_from_cut": cut["as_of"],
+        "expiry_cut": expiry_cut,
+        "schema_pins": schema_pins,
+        "instance_digests": instance_digests,
+    }
+    vroot = compute_record_ref("BoundaryIntegralTableRoot", root_body)
+    table_doc = {
+        "schema": "PYAT_T59_BOUNDARY_INTEGRAL_OFFER_TABLE@v1",
+        "table_version_label": table_version_label,
+        "table_version_root": vroot,
+        "valid_from_cut": cut["as_of"],
+        "expiry_cut": expiry_cut,
+        "schema_pins": schema_pins,
+        "instance_digests": instance_digests,
+        "psr1_demands_covered": list(PSR1_ELEVEN_DEMAND_IDS),
+        "entries": entries,
+        "dry_run_only": True,
+        "actor_credit_earned": 0,
+    }
+    validated = validate_boundary_integral_offer_table_doc(
+        table_doc,
+        wire_store=wire_store,
+        custodian_authorized=custodian_authorized,
+    )
+    raw_bytes = canonical_wire_bytes(validated)
+    bt_dir = _check_no_symlink_chain(decision_store.store_dir, "boundary_tables")
+    bt_dir.mkdir(parents=True, exist_ok=True)
+    dst_root = _check_no_symlink_chain(bt_dir, f"{vroot}.json")
+    dst_lbl = _check_no_symlink_chain(bt_dir, f"by_label__{table_version_label}.json")
+    with _store_transaction(decision_store):
+        if dst_lbl.is_file():
+            _require_valid(_read_store_bytes(dst_lbl) == raw_bytes, f"BOUNDARY_TABLE_LABEL_REWRITE_FORBIDDEN:{table_version_label}")
+        if dst_root.is_file():
+            _require_valid(_read_store_bytes(dst_root) == raw_bytes, f"BOUNDARY_TABLE_ROOT_BYTES_DRIFT:{vroot}")
+        _atomic_write(dst_root, raw_bytes)
+        _atomic_write(dst_lbl, raw_bytes)
+    return {
+        "table_version_root": vroot,
+        "table_version_label": table_version_label,
+        "table_bytes": len(raw_bytes),
+        "fan_out": len(entries),
+        "schema_pins": dict(schema_pins),
+        "instance_digests": dict(instance_digests),
+        "table_doc": validated,
+    }
+
+
+def load_compiled_boundary_integral_table(
+    decision_store: VersionedPYATDecisionStore,
+    table_version_root: str,
+    *,
+    current_cut: int,
+    wire_store: TypedWireStore | None = None,
+    g0b_registry: G0bAuthorityRegistry | None = None,
+    recipient_id: str | None = None,
+    expected_plan_sha256: str | None = None,
+) -> dict[str, Any]:
+    """T59: Cold-load a compiled BoundaryIntegralOffer table from disk, enforcing version root, expiry, G0b revocation, and world recalls."""
+    import time as _t59_time
+    from PYAT_SEAM_PROPOSED_WIRE_V1 import validate_boundary_integral_offer_table_doc
+
+    _require_valid(isinstance(decision_store, VersionedPYATDecisionStore), "DECISION_STORE_REQUIRED")
+    require_hex64(table_version_root, "table_version_root")
+    _require_valid(is_strict_int(current_cut), "CURRENT_CUT_INT_REQUIRED")
+
+    t0 = _t59_time.perf_counter_ns()
+    bt_dir = _check_no_symlink_chain(decision_store.store_dir, "boundary_tables")
+    p = _check_no_symlink_chain(bt_dir, f"{table_version_root}.json")
+    _require_held(p.is_file(), f"BOUNDARY_TABLE_NOT_FOUND:{table_version_root}")
+    raw = _read_store_bytes(p)
+    doc = parse_canonical_wire_bytes(raw)
+    validated = validate_boundary_integral_offer_table_doc(doc)
+    _require_valid(validated["table_version_root"] == table_version_root, "BOUNDARY_TABLE_ROOT_DRIFT")
+    _require_held(
+        validated["valid_from_cut"] <= current_cut <= validated["expiry_cut"],
+        f"BOUNDARY_TABLE_STALE_OR_EXPIRED:{current_cut}",
+    )
+
+    lbl_p = _check_no_symlink_chain(bt_dir, f"by_label__{validated['table_version_label']}.json")
+    _require_valid(lbl_p.is_file() and _read_store_bytes(lbl_p) == raw, "BOUNDARY_TABLE_LABEL_INDEX_DRIFT")
+
+    first_off = validated["entries"][0]["offer"]
+    inv_refs = decision_store._load_invalidated_set()
+    all_constituents = {
+        validated["instance_digests"]["n9_instance_ref"],
+        validated["instance_digests"]["world_root_instance_digest"],
+        table_version_root,
+    }
+    for ent in validated["entries"]:
+        off = ent["offer"]
+        if isinstance(off, Mapping):
+            for ev in off.get("evidence", ()):
+                if isinstance(ev, Mapping):
+                    for ev_k in ("release_ref", "source_ref", "grant_ref", "supersession_ref"):
+                        ev_v = ev.get(ev_k)
+                        if type(ev_v) is str:
+                            all_constituents.add(ev_v)
+            for dep in off.get("dependencies", ()):
+                if isinstance(dep, Mapping):
+                    dep_v = dep.get("ref")
+                    if type(dep_v) is str:
+                        all_constituents.add(dep_v)
+    _require_held(inv_refs.isdisjoint(all_constituents), f"BOUNDARY_TABLE_WORLD_INVALIDATED:{table_version_root}")
+    if wire_store is not None:
+        _require_valid(isinstance(wire_store, TypedWireStore), "WIRE_STORE_REQUIRED")
+        n9_inst = validated["instance_digests"]["n9_instance_ref"]
+        n9_g = wire_store._world_read_guards.get(n9_inst)
+        if n9_g is not None:
+            n9_g()
+        _require_held(
+            n9_inst not in wire_store._withdrawn_n9_refs
+            and wire_store._withdrawn_sources.isdisjoint(wire_store._n9_claim_sources.get(n9_inst, ())),
+            f"BOUNDARY_TABLE_WIRE_N9_WITHDRAWN:{n9_inst}",
+        )
+
+    active_reg = decision_store.load_g0b_registry() if g0b_registry is None else g0b_registry
+    saved_reg = decision_store.load_g0b_registry()
+    _require_allowed(active_reg.extends(saved_reg), "STALE_READER_REGISTRY_ON_BOUNDARY_TABLE")
+    ev0 = first_off["evidence"][0]
+    rec_id = recipient_id if recipient_id is not None else "recipient-caller"
+    if recipient_id is not None:
+        active_reg.validate_use(
+            recipient_id=rec_id,
+            consumer_id=ev0["consumer_id"],
+            operation=ev0["use_code"],
+            data_ref=validated["instance_digests"]["world_root_instance_digest"],
+            query_time=current_cut,
+            expected_plan_sha256=expected_plan_sha256,
+            requested_epoch=active_reg.current_epoch,
+        )
+
+    index_map = {ent["lookup_key"]: ent for ent in validated["entries"]}
+    cold_load_ns = _t59_time.perf_counter_ns() - t0
+    return {
+        "table_version_root": table_version_root,
+        "cold_load_ns": cold_load_ns,
+        "table_bytes": len(raw),
+        "fan_out": len(index_map),
+        "index_map": index_map,
+        "table_doc": validated,
+    }
+
+
+def exercise_psr1_eleven_demands_and_benchmark_50us(
+    *,
+    decision_store: VersionedPYATDecisionStore,
+    wire_store: TypedWireStore,
+    g0b_registry: G0bAuthorityRegistry,
+    table_version_root: str,
+    current_cut: int,
+    recipient_id: str,
+    expected_plan_sha256: str,
+    schedule_ticks: int = 365_000,
+    max_p99_ns: int = 50_000,
+) -> dict[str, Any]:
+    """T59: Exercise all 11 PSR1 demands against direct boundary evaluation and benchmark >=365,000 synthetic ticks under <=50,000ns (50us) with 0 I/O or solver calls."""
+    import time as _t59_time
+
+    _require_valid(is_strict_int(schedule_ticks) and schedule_ticks >= 365_000, "SCHEDULE_TICKS_AT_LEAST_365000_REQUIRED")
+    _require_valid(is_strict_int(max_p99_ns) and max_p99_ns > 0, "MAX_P99_NS_POSITIVE_INT_REQUIRED")
+
+    loaded = load_compiled_boundary_integral_table(
+        decision_store,
+        table_version_root,
+        current_cut=current_cut,
+        wire_store=wire_store,
+        g0b_registry=g0b_registry,
+        recipient_id=recipient_id,
+        expected_plan_sha256=expected_plan_sha256,
+    )
+    idx_map: dict[str, dict[str, Any]] = loaded["index_map"]
+    table_doc = loaded["table_doc"]
+
+    # 1. Compare precomputed lookup semantics to direct Offer validation/computation across all 11 PSR1 demands
+    psr1_parity: dict[str, bool] = {}
+    all_keys = sorted(idx_map.keys())
+    for psr1_id in PSR1_ELEVEN_DEMAND_IDS:
+        matching_keys = [k for k in all_keys if k.startswith(psr1_id + "|")]
+        _require_valid(len(matching_keys) > 0, f"MISSING_PSR1_KEY:{psr1_id}")
+        k0 = matching_keys[0]
+        pre_ent = idx_map[k0]
+        direct_validated = validate_offer(dict(pre_ent["offer"]), store=wire_store, custodian_authorized=False)
+        direct_ref = compute_record_ref("Offer", direct_validated)
+        _require_valid(direct_ref == pre_ent["offer_ref"] and direct_validated == pre_ent["offer"], f"LOOKUP_SEMANTIC_DRIFT:{psr1_id}")
+        psr1_parity[psr1_id] = True
+
+    # 2. Build declared 365,000+ synthetic tick schedule (including deterministic intentional miss probes)
+    miss_key = "PSR1:SEAM:01|UNDECLARED_POS|SITE_NONE|UNISSUED_USE"
+    ring: list[str] = list(all_keys) + [miss_key]
+    ring_len = len(ring)
+    schedule: list[str] = [ring[i % ring_len] for i in range(schedule_ticks)]
+
+    # 3. Execute O(1) precomputed tick loop with audit-hook guard forbidding per-tick disk/DB/Parquet/solver opens
+    _ensure_t59_tick_audit_hook()
+    per_tick_violations: list[str] = []
+    latencies_ns: list[int] = [0] * schedule_ticks
+    hits = 0
+    misses = 0
+    perf_ns = _t59_time.perf_counter_ns
+    get_fn = idx_map.get
+    cv_tok = _T59_TICK_VIOLATIONS_CV.set(per_tick_violations)
+    try:
+        for i in range(schedule_ticks):
+            t_start = perf_ns()
+            found = get_fn(schedule[i])
+            t_end = perf_ns()
+            latencies_ns[i] = t_end - t_start
+            if found is not None:
+                hits += 1
+            else:
+                misses += 1
+    finally:
+        _T59_TICK_VIOLATIONS_CV.reset(cv_tok)
+
+    _require_valid(not per_tick_violations, f"PER_TICK_IO_OR_DB_READ_FORBIDDEN:{per_tick_violations[:3]}")
+    _require_valid(hits > 0 and misses > 0 and (hits + misses) == schedule_ticks, "SCHEDULE_HIT_MISS_ACCOUNTING_MISMATCH")
+
+    sorted_ns = sorted(latencies_ns)
+    p50_ns = sorted_ns[(schedule_ticks * 50) // 100]
+    p95_ns = sorted_ns[(schedule_ticks * 95) // 100]
+    p99_ns = sorted_ns[(schedule_ticks * 99) // 100]
+    max_ns = sorted_ns[-1]
+    _require_valid(p99_ns <= max_p99_ns, f"BOUNDARY_50US_TARGET_EXCEEDED:p99_ns={p99_ns}>{max_p99_ns}")
+
+    return {
+        "table_version_root": table_version_root,
+        "schema_pins": dict(table_doc["schema_pins"]),
+        "instance_digests": dict(table_doc["instance_digests"]),
+        "psr1_demands_exercised_11": list(PSR1_ELEVEN_DEMAND_IDS),
+        "lookup_matches_precomputation_all_11": all(psr1_parity.values()) and len(psr1_parity) == 11,
+        "cold_load_ns": loaded["cold_load_ns"],
+        "table_bytes": loaded["table_bytes"],
+        "fan_out": loaded["fan_out"],
+        "schedule_ticks": schedule_ticks,
+        "hit_count": hits,
+        "miss_count": misses,
+        "p50_ns": p50_ns,
+        "p95_ns": p95_ns,
+        "p99_ns": p99_ns,
+        "max_ns": max_ns,
+        "within_50us_p99_target": p99_ns <= 50_000,
+        "per_tick_io_or_solver_calls": len(per_tick_violations),
+        "dry_run_only": True,
+        "actor_credit_earned": 0,
+    }
+
+
+# ============================================================================
+# Order 12 (R24) T61 — Declared Joint-Sensitive N9/N10E/N10W Twin Experiment
+# Strict Order-5 AST Purity: 0 ast.Assert, 0 ast.Div, 0 float literals
+# ============================================================================
+def _t61_joint_read(arm_dir, members):
+    """Read a declared source-free contrast through the existing empirical owners.
+
+    No observed outcome or empirical release is input. All legs use the same
+    finite binary design. Only its aggregate value can reach this local probe.
+    """
+    from PYAT_OPERATOR_COLD_FF01_WELD import (
+        build_synthetic_binary_estate_and_workload, extract_external_root_pin_for_custodian,
+        receive_ff01_from_cold_country_product, _synthetic_authority, _mk_synthetic_ref,
+    )
+    from rawlsing_next.pre553_saved_durable_delivery import execute_publish_saved, open_saved_product
+    from rawlsing_next.pre553_s04_observed_research import derive_e0_f1_typed_incidence
+    from rawlsing_next.pre553_s04_first_consumer import F03DirectionalAtomSeal, publish_v551_direct_signed_atoms
+    from rawlsing_next.field_forge_observed_research import publish_v552_structural_pressure
+    from rawlsing_next.pre553_empirical_authority import AuthorityRegistry
+    from rawlsing_next.pre553_s04_i05_reception import V551JComponentCertification, issue_v551j_joint_packet
+    from rawlsing_next.pre553_s04_field_forge_v3_bridge import join_v552j_independent_legs
+    from rawlsing_next.pre553_analytical_composition import read_v552j_at_v553_first_consumer
+    from rawlsing_next.pre553_s04_ff01_consumer import receive_v551j_at_ff01
+    from UNIVERSAL_EVIDENCE_INTERFACE import Source, Entity, EvidenceFabric, Bundle, observe
+    from UNIVERSAL_INQUIRY_ENGINE import inquiry_record
+    import json
+
+    tag = "T61_SOURCEFREE"
+    data = [{"X": int(x), "Y": int(y), "Z": 1} for _, (x, y) in sorted(members.items())]
+    n = len(data)
+    fx = build_synthetic_binary_estate_and_workload(
+        tag=tag, rows=data, variables=("X", "Y", "Z"), estate_root=arm_dir.joinpath("estate"),
+        joint_targets=("X", "Y"), conditional_target="X", conditional_filters={"Z": 1})
+    pub = execute_publish_saved(fx["workload"], fx["resolver"], host=fx["host"], purpose=fx["purpose"],
+                                saved_admission_factory=fx["make_admission"], root_dir=arm_dir.joinpath("product"))
+    cold = open_saved_product(pub.receipt.root_path, expected_root=pub.receipt.root_identity,
+                              expected_release_ref=fx["estate_receipt"].reconstructed_v1_release_ref,
+                              expected_saved_manifest_sha256=fx["estate_receipt"].manifest_sha256,
+                              workload=fx["workload"], resolver=fx["resolver"], host=fx["host"], purpose=fx["purpose"])
+    pin = extract_external_root_pin_for_custodian(cold, fx["joint_query"].ref)
+    first = receive_ff01_from_cold_country_product(cold, external_root=pin, conditioner_index=0)
+    _require_valid(not first.native_milestone_credit and first.i03_calls_during_reception == 0,
+                   "T61_SOURCEFREE_FF01_SCOPE_REQUIRED")
+    unary = fx["cond_query"]
+    e0 = derive_e0_f1_typed_incidence(query=unary, execution=cold._queries[unary.ref.key],
+                                     declared_substantive_menu=("0", "1"), scope_grain="POOLED_WAVE")
+    counts = {str(c["menu_value"]): c["raw_count"] for c in e0.material()["substantive_cells"]}
+    seals = tuple(F03DirectionalAtomSeal(value, (tag, "edition", "X", value, "contrast", "binary"),
+                                         direction, _mk_synthetic_ref("F03", tag + value))
+                  for value, direction in (("0", "NEGATIVE_OPPOSED"), ("1", "POSITIVE_ALIGNED")))
+    atoms = publish_v551_direct_signed_atoms(e0_incidence_receipt=e0, f03_directional_seals=seals,
+                                             cell_support_counts=counts, excluded_audit_reasons={})
+    scope = {"source_id": tag, "edition_sha256": fx["record"].source_sha256, "partition_id": "LOCAL",
+             "authority_epoch": "E1", "risk_set_id": "BINARY_DESIGN"}
+    pressure = publish_v552_structural_pressure(v551_packet=atoms, scope_binding=scope,
+        denominator_vector=dict.fromkeys(("raw_universe_n", "eligible_frame_n", "asked_n", "answered_complete_case_n",
+                                          "conditioned_stratum_n"), n))
+    auth = tuple(_synthetic_authority(tag + name, "TARGET_USE_PERMISSION",
+                                      families=("EmpiricalFact@1.0.0",), tag=tag) for name in ("X", "Y"))
+    components = tuple(V551JComponentCertification(name, i, auth[i].authority_ref, n)
+                       for i, name in enumerate(("X", "Y")))
+    joint = issue_v551j_joint_packet(
+        ordered_components=components, outside_family_conditioners=("Z",), e0_parent_ref=e0.ref,
+        e2_parent_ref=first.s04_knowledge_ref, respondent_joint_membership=members, scope_binding=scope,
+        authority_registry=AuthorityRegistry(auth), five_risk_columns=dict.fromkeys((
+            "raw_universe_n", "eligible_frame_n", "co_asked_n", "co_answered_joint_n", "outside_conditioned_n"), n))
+    joined = join_v552j_independent_legs(pressure_leg=pressure, joint_leg=joint)
+    read = read_v552j_at_v553_first_consumer(v552j_packet=joined, expected_pressure_leg_ref=pressure.ref,
+                                            expected_joint_leg_ref=joint.ref)
+    _require_valid(bool(read.material()["receiving_value_digest"]), "T61_MISSING_JOINT_READ")
+    ingress = receive_v551j_at_ff01(v551j_packet=joint, original_root_pin=first.s04_knowledge_ref)
+    cells = ingress.semantic_projection()["supported_cells"]
+    cold_cells = {tuple(map(str, row["cell"])): row["raw_support"]
+                  for row in first.ff01.semantic_projection()["complete_cells"] if row["raw_support"]}
+    _require_valid(cells == joined.material()["attached_v551j_aggregate_cell_counts"]
+                   and {tuple(json.loads(k)): v for k, v in cells.items()} == cold_cells,
+                   "T61_COLD_JOINT_AND_FF_DISAGREE")
+
+    # Inquire on the bounded FF cell multiset, not respondent identifiers.
+    src = Source("GENERATED", tag, "FF01", ingress.content_hash, "TEST_ONLY_SOURCEFREE")
+    obs = []
+    for cell, count in sorted(cells.items()):
+        x, y = json.loads(cell)
+        for idx in range(count):
+            obj = Entity("trial", cell + "-" + str(idx))
+            obs.extend((observe("X", obj, x, src, "X"), observe("Y", obj, y, src, "Y")))
+    fabric = EvidenceFabric.empty().admit(Bundle(tag, src, tuple(obs)))
+    report = inquiry_record(fabric, "trial", conditions_per_law=1, min_support=1)
+    by_x = {law.conditions[0][1]: dict(law.values) for law in report.laws
+            if law.target == "Y" and law.conditions[0][0] == "X"}
+    total = sum(sum(row.values()) for row in by_x.values())
+    concordant = sum(row.get(x, 0) for x, row in by_x.items())
+    _require_valid(total == n and sum(counts.values()) == n, "T61_INQUIRY_COVERAGE_MISMATCH")
+    return concordant, total, {"sourcefree_manifest": fx["estate_receipt"].manifest_sha256,
+        "cold_ff01": first.ff01.content_hash, "pressure": pressure.content_hash, "v552j": joined.content_hash,
+        "first_read": read.material()["receiving_value_digest"], "joint_ff01": ingress.content_hash,
+        "inquiry": report.snapshot_digest, "agreement": concordant, "denominator": total}
+
+
+def execute_joint_sensitive_n9_n10w_twin_experiment(
+    *,
+    work_dir: Path,
+    external_archive_root: Path,
+    query_as_of_clock: int = 2006,
+    query_known_at_clock: int = 2008,
+    used_matched_survey_outcomes_as_input: bool = False,
+) -> dict[str, Any]:
+    """T61: Run declared joint-parity twin experiment through N9, N10E, N10W, local Offer, dual clocks, cold disk reopen, and dependency-removal refusal."""
+    from PYAT_SEAM_PROPOSED_WIRE_V1 import verify_end_to_end_reader_offer_value_isolation
+
+    _require_valid(isinstance(work_dir, Path) and isinstance(external_archive_root, Path), "PATH_ARGS_REQUIRED")
+    _require_valid(is_strict_bool(used_matched_survey_outcomes_as_input), "STRICT_BOOL_REQUIRED")
+    _require_valid(not used_matched_survey_outcomes_as_input, "MATCHED_SURVEY_OUTCOMES_AS_INPUT_FORBIDDEN")
+    _require_valid(
+        is_strict_int(query_as_of_clock) and is_strict_int(query_known_at_clock) and query_as_of_clock <= query_known_at_clock,
+        "VALID_DUAL_CLOCKS_REQUIRED",
+    )
+
+    _require_valid(2002 <= query_as_of_clock <= query_known_at_clock <= 2022, "T61_EXPIRED_OR_FUTURE_SCOPE")
+    _check_no_symlink_chain(work_dir, "arm_baseline")
+    work_dir.mkdir(parents=True, exist_ok=True)
+    world_root = _sha256_json({"world": "T61_DECLARED_EXPERIMENT_WORLD"})
+    rel_hash = _sha256_json({"release": "T61_DECLARED_RELEASE_SRC03"})
+    plan_sha = _sha256_json({"plan": "T61_DECLARED_EXPERIMENT_PLAN"})
+    recipient_id = "T61_READER"
+    consumer_id = "T61_CONSUMER"
+    use_code = "T61_JOINT_EXPERIMENT"
+
+    def _run_arm(arm_tag: str, members, extra_unrelated_note: str | None = None) -> dict[str, Any]:
+        arm_dir = _check_no_symlink_chain(work_dir, arm_tag)
+        for child in ("estate", "product", "store"):
+            _check_no_symlink_chain(arm_dir, child)
+        majority_count, denom, evidence = _t61_joint_read(arm_dir, members)
+        arm_dir.mkdir(parents=True, exist_ok=True)
+        reg = G0bAuthorityRegistry(frozenset({"ISSUER_T61"}))
+        grant = G0bAuthorityRecord(
+            "GRANT_T61_MAIN",
+            "ISSUER_T61",
+            recipient_id,
+            consumer_id,
+            (use_code,),
+            (world_root, rel_hash),
+            2002,
+            2022,
+            plan_sha,
+            1,
+            "ALLOW",
+        )
+        reg.add_record(grant)
+        editions = {(world_root, "spring"): _sha256_json(["edition", "spring"])}
+        wire = TypedWireStore()
+        if extra_unrelated_note is not None:
+            # Write an unrelated public Axis in wire_store proving unrelated state does not perturb N9/N10W/Offer!
+            wire.put(
+                "Axis",
+                {
+                    "axis_id": "UNRELATED_AXIS",
+                    "state": "PRESENT",
+                    "owner_ref": _sha256_json({"unrel_own": extra_unrelated_note}),
+                    "value_ref": _sha256_json({"unrel_val": extra_unrelated_note}),
+                },
+            )
+        svc = N9WorldService(
+            external_archive_root=external_archive_root,
+            wire_store=wire,
+            g0b_registry=reg,
+            registered_editions=editions,
+        )
+        pos = build_bhr_household_earner_position_input(jurisdiction_iso3="BHR", release_hash=rel_hash)
+        fact = svc.register_issued_position(pos)
+        rules = (
+            N9WorldRuleSpec(
+                rule_id="clinic_rule",
+                domain="D3",
+                jurisdiction="BHR",
+                effective_from=2002,
+                effective_to=2022,
+                known_from=2002,
+                modality="MATERIAL_OPPORTUNITY",
+                effect_kind="FACILITATE_OPTION",
+                target_option_id="OPT_PUBLIC_CLINIC_RELIEF",
+            ),
+            N9WorldRuleSpec(
+                rule_id="credit_rule",
+                domain="D3",
+                jurisdiction="BHR",
+                effective_from=2002,
+                effective_to=2022,
+                known_from=2002,
+                modality="MATERIAL_OPPORTUNITY",
+                effect_kind="FACILITATE_OPTION",
+                target_option_id="OPT_FORMAL_CREDIT_BUFFER",
+            ),
+        )
+        rights = {
+            "public_clinic": {
+                "holder_id": "STRATUM_HOUSEHOLD_EARNER",
+                "object_id": "public_clinic",
+                "use": "GRANTED",
+                "exclude": "DENIED",
+                "redirect": "DENIED",
+                "sell": "DENIED",
+                "retain": "GRANTED",
+                "renew": "GRANTED",
+                "duration": 70,
+                "refusal_consequence_ref": _sha256_json("hold_t61"),
+                "warrant_ref": _sha256_json("warrant_t61"),
+            }
+        }
+        rights["credit_line"] = dict(rights["public_clinic"], object_id="credit_line",
+                                     warrant_ref=_sha256_json("local_credit_warrant"))
+        store = VersionedPYATDecisionStore(arm_dir.joinpath("store"))
+        store.save_g0b_registry(reg)
+        asm = DataDrivenN9WorldAssembler(svc, store)
+        man = GeneralWorldAssemblyManifest(
+            world_id="t61_island",
+            world_root=world_root,
+            edition_id="spring",
+            edition_epoch=1,
+            jurisdiction_iso3="BHR",
+            as_of=query_as_of_clock,
+            known_at=query_known_at_clock,
+            recipient_id=recipient_id,
+            consumer_id=consumer_id,
+            use_code=use_code,
+            plan_sha256=plan_sha,
+            selected_release_windows={"source-7": (2002, 2022)},
+            material_inputs={"service": "open", "weights": {"first": [1, 3]}},
+            selected_parent_digests={"F5": _sha256_json("load_t61")},
+            constituent_source_ids=("slice-alpha", "slice-beta"),
+        )
+        n9_b = asm.assemble_and_serve_general_world(
+            man,
+            position_candidate=fact,
+            position_input_for_replay=pos,
+            rules=rules,
+            rights_by_object=rights,
+        )["served_bundle"]
+
+        contra_count = denom - majority_count
+        prefix = ("day", "zone")
+        pred_h = _sha256_json({"prefix": list(prefix)})
+        q_h = _sha256_json(["t61_joint_req", list(prefix), evidence["inquiry"]])
+        prod_bytes = canonical_wire_bytes({"scope": list(prefix), "balance": [majority_count, contra_count]})
+        risk_spec = {"n": denom, "conds": list(prefix)}
+        adm = QualifiedN10EAdmissionRecord(
+            admission_id="slice-" + q_h[:12],
+            wave_id="SRC03",
+            query_hash=q_h,
+            risk_set_digest=_sha256_json(risk_spec),
+            release_hash=rel_hash,
+            use_code=use_code,
+            grant_id=grant.grant_id,
+            target_ids=("q103",),
+            conditioner_ids=prefix,
+            modifier_ids=("scale_a",),
+            condition_predicate_hash=pred_h,
+            consumer_id=consumer_id,
+            recipient_id=recipient_id,
+            product_digest=_sha256_bytes(prod_bytes),
+            active_family_ids=("F4", "F8"),
+            ballot_id="edition-7-ballot",
+            branch_id="visited",
+        )
+        maj_q = make_q(majority_count, denom)
+        con_q = make_q(contra_count, denom)
+        n10e_b = serve_qualified_noncanary_n10e_slice(
+            admission_record=adm,
+            slice_cells={"1": majority_count, "4": contra_count},
+            slice_denominator=denom,
+            negative_partition={"DK_98": 0},
+            minority_branches={
+                "MAJORITY_GOOD_NATION_GOOD_FAMILY": {"count": majority_count, "denominator": denom, "mass_q": maj_q},
+                "CONTRADICTORY_GOOD_NATION_BAD_FAMILY": {"count": contra_count, "denominator": denom, "mass_q": con_q},
+            },
+            product_bytes_or_digest=prod_bytes,
+            risk_set_spec=risk_spec,
+            wire_store=wire,
+            g0b_registry=reg,
+            plan_sha256=plan_sha,
+            recipient_id=recipient_id,
+            consumer_id=consumer_id,
+            use_code=use_code,
+            query_hash=q_h,
+            release_hash=rel_hash,
+            expected_target_ids=adm.target_ids,
+            expected_conditioner_ids=prefix,
+            expected_modifier_ids=adm.modifier_ids,
+            expected_condition_predicate_hash=pred_h,
+            expected_ballot_id=adm.ballot_id,
+            expected_branch_id=adm.branch_id,
+            query_time=query_as_of_clock,
+        )
+        ax_reg = LazyAxisOwnerRegistry({"bearer": AxisOwnerStateSpec("bearer", "PRESENT", "HOUSEHOLD_PRIMARY_EARNER")})
+        joined = join_and_persist_n10w_service_decision(
+            decision_store=store,
+            wire_store=wire,
+            n9_service=svc,
+            g0b_registry=reg,
+            version_label="v_t61",
+            n9_bundle=n9_b,
+            n10e_bundle=n10e_b,
+            subject_ref=_sha256_json("seat_t61"),
+            expected_roster_ref=_sha256_json("roster_t61"),
+            actual_roster_ref=_sha256_json("roster_t61"),
+            requested_axes=("bearer",),
+            axis_owner_registry=ax_reg,
+            recipient_id=recipient_id,
+            consumer_id=consumer_id,
+            use_code=use_code,
+            plan_sha256=plan_sha,
+            policy_ref=_sha256_json("policy_t61"),
+            authority_epoch=1,
+            n10e_query_time=query_as_of_clock,
+            request_nonce="nonce_t61",
+        )
+        # Cold disk reopen via fresh store instance (prefer_warm_cache=False)
+        cold_store = VersionedPYATDecisionStore(store.store_dir)
+        cold_env = reopen_and_audit_17_key_decision_envelope(
+            cold_store,
+            joined["decision_ref"],
+            g0b_registry=reg,
+            expected_plan_sha256=plan_sha,
+            prefer_warm_cache=False,
+        )
+        # Read the alternative actually selected by the existing N10W
+        # threshold rule. No direct count-to-Offer shortcut is permitted.
+        _require_valid(cold_env["read_source"] == "COLD_DISK" and cold_env["envelope_key_count"] == 17
+                       and cold_env["decision_ref"] == joined["decision_ref"], "T61_COLD_REPLAY_REQUIRED")
+        envelope = cold_env["envelope"]
+        option = "OPT_FORMAL_CREDIT_BUFFER"
+        derived_status = envelope["reader_outcome"]["option_statuses"][option]
+        _require_valid(derived_status == ("FACILITATED" if 2 * majority_count >= denom else "COSTLY"),
+                       "T61_REPLAYED_DECISION_DISAGREES_WITH_PREDICTED_ALTERNATIVE")
+        offer_ref, offer_doc = export_public_seam_offer_from_n9_and_alternative(
+            wire_store=wire,
+            n9_bundle=n9_b,
+            public_alternative_option_id=option,
+            public_alternative_status=derived_status,
+            domain="D3",
+        )
+        return {
+            "wire": wire,
+            "store": store,
+            "reg": reg,
+            "n9_bundle": n9_b,
+            "n10e_bundle": n10e_b,
+            "joined": joined,
+            "cold_env": cold_env,
+            "offer_ref": offer_ref,
+            "offer_doc": offer_doc,
+            "joint_evidence": evidence,
+        }
+
+    # Hold both one-dimensional margins at 12/11. Exchange pairings only.
+    left = "0" * 12 + "1" * 11
+    design = {str(i): pair for i, pair in enumerate(zip(left, "0"*10 + "1"*2 + "0"*2 + "1"*9))}
+    alternate = {str(i): pair for i, pair in enumerate(zip(left, "0"*3 + "1"*9 + "0"*9 + "1"*2))}
+    base_arm = _run_arm("arm_baseline", design)
+    twin_arm = _run_arm("arm_parity_twin", alternate)
+    equiv_arm = _run_arm("arm_equivalent", dict(reversed(tuple(design.items()))))
+    unrel_arm = _run_arm("arm_unrelated", design, "UNRELATED_EXTRA_AXIS")
+    arms = (base_arm, twin_arm, equiv_arm, unrel_arm)
+    decisions = tuple(arm["cold_env"]["decision_ref"] for arm in arms)
+    _require_valid(decisions[0] == decisions[2] == decisions[3] and decisions[0] != decisions[1],
+                   "T61_DECISION_INVARIANCE_VIOLATION")
+    _require_valid(len({arm["n9_bundle"].n9_ref for arm in arms}) == 1,
+                   "T61_FIXED_N9_PARENT_DRIFT")
+
+    iso_proof = verify_end_to_end_reader_offer_value_isolation(
+        base_arm["wire"],
+        baseline_offer=base_arm["offer_doc"],
+        parity_twin_offer=twin_arm["offer_doc"],
+        equivalent_input_offer=equiv_arm["offer_doc"],
+        unrelated_input_offer=unrel_arm["offer_doc"],
+        query_as_of_clock=query_as_of_clock,
+        query_known_at_clock=query_known_at_clock,
+        used_matched_survey_outcomes_as_input=used_matched_survey_outcomes_as_input,
+    )
+
+    # Remove/invalidate one dependency on baseline store and verify cold reopen refuses!
+    base_arm["store"].invalidate_dependency_and_descendants(base_arm["n9_bundle"].n9_ref)
+    dependency_removal_refused = False
+    try:
+        fresh_after_inv = VersionedPYATDecisionStore(base_arm["store"].store_dir)
+        reopen_and_audit_17_key_decision_envelope(
+            fresh_after_inv,
+            base_arm["joined"]["decision_ref"],
+            g0b_registry=base_arm["reg"],
+            expected_plan_sha256=plan_sha,
+            prefer_warm_cache=False,
+        )
+    except N9N10WHoldError:
+        dependency_removal_refused = True
+    _require_valid(dependency_removal_refused, "DEPENDENCY_REMOVAL_DID_NOT_REFUSE")
+
+    return {
+        "schema": "PYAT_T61_JOINT_SENSITIVE_TWIN_EXPERIMENT@v1",
+        "query_as_of_clock": query_as_of_clock,
+        "query_known_at_clock": query_known_at_clock,
+        "cold_envelope_key_counts": [arm["cold_env"]["envelope_key_count"] for arm in arms],
+        "baseline_decision_ref": base_arm["joined"]["decision_ref"],
+        "parity_twin_decision_ref": twin_arm["joined"]["decision_ref"],
+        "equivalent_decision_ref": equiv_arm["joined"]["decision_ref"],
+        "unrelated_decision_ref": unrel_arm["joined"]["decision_ref"],
+        "cold_replay_verified": all(arm["cold_env"]["read_source"] == "COLD_DISK" and
+                                    arm["cold_env"]["envelope_key_count"] == 17 for arm in arms),
+        "dependency_removal_refused": True,
+        "offer_value_isolation": iso_proof,
+        "sourcefree_joint_evidence": [arm["joint_evidence"] for arm in arms],
+    }
 
 if __name__ == "__main__":
     raise SystemExit(_cli_main())

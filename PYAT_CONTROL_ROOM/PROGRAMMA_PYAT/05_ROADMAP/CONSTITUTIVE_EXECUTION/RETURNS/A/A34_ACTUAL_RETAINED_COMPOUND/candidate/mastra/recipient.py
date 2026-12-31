@@ -593,3 +593,754 @@ def _transport(domains,constraints,model,transports):
             accepted.update((j,*row) for row in allowed)
         joint = Event((private,*t.targets),frozenset(accepted))
         constraints.append(Bound(model.basis,t.premise,joint,1-t.discrepancy,1,measure.event))
+
+
+
+# ===========================================================================
+# Order 8 / T68: End-to-End Evidence -> CEI (U01..U07, B198, B200, B203) -> N9 Input
+# ===========================================================================
+
+import sys as _sysRecT68
+from dataclasses import asdict as _asdictRecT68
+
+
+@dataclass(frozen=True)
+class CEIN9BoundedInputEnvelope:
+    source_root_digest: str
+    relational_concepts_early: tuple
+    relational_concepts_late: tuple
+    compatible_temporal_mechanisms: tuple
+    bounded_action_proposal_id: str | None
+    n9_offer_modality: str
+    causal_promotion_blocked: bool
+    ablation_active: bool
+    envelope_digest: str
+
+    def __post_init__(self) -> None:
+        from UNIVERSAL_EVIDENCE_INTERFACE import digest as _u_digest
+        if self.causal_promotion_blocked is not True or type(self.ablation_active) is not bool:
+            raise Held("CEIN9BoundedInputEnvelope causal_promotion_blocked/ablation_active invariant violated")
+        if self.n9_offer_modality not in ("UNRESOLVED", "INHIBITED", "CONTRADICTED", "FACILITATED", "FEASIBLE"):
+            raise Held(f"invalid n9_offer_modality {self.n9_offer_modality!r}")
+        expected_payload = {
+            "source_root_digest": self.source_root_digest,
+            "early_concepts": list(self.relational_concepts_early),
+            "late_concepts": list(self.relational_concepts_late),
+            "compatible_temporal_mechanisms": [list(x) for x in self.compatible_temporal_mechanisms],
+            "bounded_action_proposal_id": self.bounded_action_proposal_id,
+            "n9_offer_modality": self.n9_offer_modality,
+            "causal_promotion_blocked": self.causal_promotion_blocked,
+            "ablation_active": self.ablation_active,
+        }
+        if _u_digest(expected_payload) != self.envelope_digest:
+            raise Held("CEIN9BoundedInputEnvelope envelope_digest integrity mismatch")
+
+
+def execute_cei_reader_pipeline(
+    *,
+    early_work_status: str = "ASSERTED",
+    early_control_status: str = "ASSERTED",
+    late_work_status: str = "DENIED",
+    late_control_status: str = "ASSERTED",
+    late_dependence_status: str | None = "MATCH_LATE_WORK_DENIAL",
+    declared_axes: tuple[str, ...] = ("works", "controls", "dependence"),
+    used_axes: tuple[str, ...] = ("works", "controls", "dependence"),
+    target_regime: str = "REGIME_INDUSTRIAL_1900",
+    source_regime: str = "REGIME_INDUSTRIAL_1900",
+    crosswalk_admitted: bool = True,
+    claim_causal_promotion: bool = False,
+    ablate_cei_output: bool = False,
+) -> CEIN9BoundedInputEnvelope:
+    """Trace admitted U01/U07 empirical observations through B198 relational science,
+    B200 dated relational timeline, B169 temporal mechanism abduction, and B203
+    paired relational action design into a bounded N9-compatible local input offer.
+
+    Enforces:
+      - Zero unused axes (`declared_axes == used_axes`),
+      - Explicit typed denial preservation (`DENIED` != `UNKNOWN`/`MISSING`),
+      - Refusal of inferred universality across unmapped regimes,
+      - Blocking of unsupported causal promotion,
+      - Specific measurable downstream decision change under source change OR CEI ablation,
+      - Zero closed SOROK actor dependency imports.
+    """
+    from UNIVERSAL_EVIDENCE_INTERFACE import Entity, Source, Bundle, EvidenceFabric, observe, canonical, digest
+    from UNIVERSAL_RELATIONAL_ONTOLOGY_COMPOSITION import RelationSchema, RelationalFact, RelationalRule
+    from B155_OBSERVATION_SCIENCE import Lens, Operand, Inquiry
+    from B169_TEMPORAL_MECHANISMS import Cut, abduct
+    from B179_COMMON_STRUCTURAL_BRIDGE import Binding as ModelBinding, Scope
+    from B180_COMMON_STRUCTURAL_INTERVENTIONS import Action
+    from B182_COMMON_TRAJECTORY_BRIDGE import Persistence, TrajectoryScope, assess as assess_trajectory
+    from B198_RELATIONAL_SCIENCE import Mapping as RelMapping, Probe, Limits, GraphInquiry, assess as assess_b198
+    from B200_RELATIONAL_TIMELINE import Slice, Binding as TimeBinding, Timeline, validate as validate_b200
+    from B203_RELATIONAL_ACTION_DESIGN import Intent, propose as propose_b203, verify as verify_b203
+
+    for b_lbl, b_val in (
+        ("crosswalk_admitted", crosswalk_admitted),
+        ("claim_causal_promotion", claim_causal_promotion),
+        ("ablate_cei_output", ablate_cei_output),
+    ):
+        if type(b_val) is not bool:
+            raise Held(f"{b_lbl} must be an exact bool")
+    if claim_causal_promotion:
+        raise Held("unsupported causal promotion is blocked at CEI -> N9 boundary")
+    if set(declared_axes) != {"works", "controls", "dependence"} or tuple(declared_axes) != tuple(used_axes):
+        raise Held("unused or undeclared CEI axes refused")
+    if target_regime != source_regime and not crosswalk_admitted:
+        raise Held("inferred universality across distinct regimes without admitted crosswalk refused")
+
+    valid_statuses = ("ASSERTED", "DENIED", "UNKNOWN", "MISSING")
+    for st_lbl, st_val in (
+        ("early_work_status", early_work_status),
+        ("early_control_status", early_control_status),
+        ("late_work_status", late_work_status),
+        ("late_control_status", late_control_status),
+    ):
+        if st_val not in valid_statuses:
+            raise Held(f"{st_lbl} must be an explicit typed observation status in {valid_statuses}")
+
+    worker = Entity("person", "w_a")
+    plant = Entity("institution", "p_b")
+    owner = Entity("person", "o_c")
+    schemas = (
+        RelationSchema("works", ("worker", "plant"), (("worker", "person"), ("plant", "institution"))),
+        RelationSchema("controls", ("owner", "plant"), (("owner", "person"), ("plant", "institution"))),
+        RelationSchema("dependence", ("worker", "owner"), (("worker", "person"), ("owner", "person"))),
+    )
+    facts = (
+        RelationalFact("works", (("worker", worker), ("plant", plant))),
+        RelationalFact("controls", (("owner", owner), ("plant", plant))),
+        RelationalFact("dependence", (("worker", worker), ("owner", owner))),
+    )
+    rule = RelationalRule(
+        "qualified joint relation",
+        "works",
+        "controls",
+        (("plant", "plant"),),
+        "dependence",
+        (("worker", "left", "worker"), ("owner", "right", "owner")),
+    )
+    srcs = tuple(Source("qualified register", "1", f"archive://cei/{i}", "pin", "custodian") for i in range(3))
+
+    def _build_cut_graph(at_year: str):
+        lenses = tuple(
+            Lens(s, Entity("record", f"rec_{at_year}_{i}"), "relation", (), at_year, "", "DOCUMENTED", "qualified reading")
+            for i, s in enumerate(srcs)
+        )
+        ops = tuple(Operand(f"o{i}", "independent register", (l,), False, "qualified operand") for i, l in enumerate(lenses))
+        inq = Inquiry("Do material relations compose?", ops, "qualified question")
+        maps = tuple(RelMapping(op.name, canonical(True), f, "exact relation mapping") for op, f in zip(ops, facts))
+        probes = tuple(Probe(f"p{i}", f, "qualified proposition", "qualified probe") for i, f in enumerate(facts))
+        gi = GraphInquiry(inq, at_year, (), schemas, (rule,), maps, probes, Limits(), "qualified context")
+        return gi, lenses, ops, inq, maps, probes
+
+    g_early, l_early, op_early, inq_early, m_early, pr_early = _build_cut_graph("1900")
+    g_late, l_late, op_late, inq_late, m_late, pr_late = _build_cut_graph("1901")
+
+    def _mk_bundle(lens_obj, status_tok: str, tag: str):
+        return Bundle(
+            "dated record",
+            lens_obj.source,
+            (observe(lens_obj.predicate, lens_obj.subject, True, lens_obj.source, tag, at=lens_obj.at, mode=lens_obj.mode, status=status_tok),),
+        )
+
+    eff_late_dep = ("DENIED" if late_work_status == "DENIED" else None) if late_dependence_status == "MATCH_LATE_WORK_DENIAL" else late_dependence_status
+    if eff_late_dep is not None and eff_late_dep not in valid_statuses:
+        raise Held("late_dependence_status must be None or a valid observation status")
+    b_early = (_mk_bundle(l_early[0], early_work_status, "e0"), _mk_bundle(l_early[1], early_control_status, "e1"))
+    b_late = (
+        (_mk_bundle(l_late[0], late_work_status, "l0"), _mk_bundle(l_late[1], late_control_status, "l1"))
+        if eff_late_dep is None
+        else (_mk_bundle(l_late[0], late_work_status, "l0"), _mk_bundle(l_late[1], late_control_status, "l1"), _mk_bundle(l_late[2], eff_late_dep, "l2"))
+    )
+
+    fabric = EvidenceFabric.empty()
+    for b in (*b_early, *b_late):
+        fabric = fabric.admit(b)
+
+    cuts = (Cut("early", "1900", "ordered cut"), Cut("late", "1901", "ordered cut"))
+    slices = (Slice("early", g_early, "dated slice"), Slice("late", g_late, "dated slice"))
+    t_bindings = tuple(
+        TimeBinding(f"{c_key} {p.name}", c_key, p.name, "dated proposition")
+        for c_key, gi in (("early", g_early), ("late", g_late))
+        for p in gi.probes
+    )
+    timeline = Timeline(cuts, slices, t_bindings, "ordered relational timeline")
+
+    admitted = (
+        *srcs,
+        *schemas,
+        rule,
+        *l_early,
+        *op_early,
+        inq_early,
+        *m_early,
+        *pr_early,
+        g_early,
+        *l_late,
+        *op_late,
+        inq_late,
+        *m_late,
+        *pr_late,
+        g_late,
+        *b_early,
+        *b_late,
+        *cuts,
+        *slices,
+        *t_bindings,
+        timeline,
+    )
+
+    early_res = assess_b198(g_early, fabric, admitted=admitted)
+    late_res = assess_b198(g_late, fabric, admitted=admitted)
+    validate_b200(timeline, admitted)
+
+    def _temporal_model(name: str, changes_late: bool):
+        return {
+            "name": name,
+            "account": "bounded temporal conjecture",
+            "parameters": [],
+            "drivers": [],
+            "states": [
+                {"name": k, "meaning": "relation state", "domain": [False, True], "initial": [True]}
+                for k in ("x", "y", "z")
+            ],
+            "updates": {
+                k: (["const", False] if (changes_late and k != "y") else ["state", k])
+                for k in ("x", "y", "z")
+            },
+            "outputs": {
+                b.name: ["state", ("x", "y", "z")[int(b.local[-1])]]
+                for b in timeline.bindings
+            },
+        }
+
+    abduct_packet = {
+        "reason": "Relational change versus persistence",
+        "rivals": [_temporal_model("change", True), _temporal_model("persist", False)],
+    }
+    abduct_res = abduct(timeline, fabric, abduct_packet, admitted=admitted)
+    compat_counts = tuple(
+        ( r_obj["name"], int(r_obj["compatible"]) )
+        for r_obj in (__import__("json").loads(x) for x in abduct_res.candidates)
+    )
+
+    # B203 paired relational action design on trajectory bridge
+    traj_names = ("persistent", "varying")
+    traj_packet = {
+        "reason": "Persistent versus varying trajectory",
+        "rivals": [
+            {
+                "name": n,
+                "account": "bounded rival",
+                "variables": [{"name": k, "meaning": "relation state", "domain": [False, True]} for k in ("x", "y", "z")],
+                "equations": [],
+            }
+            for n in traj_names
+        ],
+    }
+    t_pin = digest(_asdictRecT68(timeline))
+    m_binds = tuple(
+        ModelBinding(n, b.name, ("x", "y", "z")[int(b.local[-1])], ("true",), "qualified mapping")
+        for n in traj_names
+        for b in timeline.bindings
+    )
+    s_scope = Scope(digest(traj_packet), t_pin, m_binds, "qualified scope")
+    pers = (
+        Persistence("persistent", ("x", "y", "z"), "qualified persistence"),
+        Persistence("varying", (), "qualified variation"),
+    )
+    t_scope = TrajectoryScope(t_pin, s_scope, pers, "qualified timeline scope")
+    ad_traj = (*admitted, *m_binds, s_scope, *pers, t_scope)
+    traj_res = assess_trajectory(timeline, fabric, traj_packet, t_scope, admitted=ad_traj)
+
+    actions = tuple(Action(n, "z", "false", "qualified local relation action") for n in traj_names)
+    intent = Intent("constrain_late_dependence", "late p2", False, actions, "qualified intent")
+    ad_act = (*ad_traj, *actions, intent)
+    proposal = propose_b203(traj_res, fabric, (intent,), admitted=ad_act, warrant="bounded paired design")
+    verify_b203(proposal, traj_res, fabric, admitted=ad_act)
+
+    for m_loaded in _sysRecT68.modules:
+        if "um_sorok_organism" in m_loaded.lower():
+            raise Held(f"closed actor dependency invoked during T68 pipeline: {m_loaded}")
+
+    late_p2_state = dict(late_res["concepts"])["p2"]
+    early_p2_state = dict(early_res["concepts"])["p2"]
+
+    if ablate_cei_output:
+        modality = "UNRESOLVED"
+        prop_id = None
+    elif late_p2_state == "COUNTERSUPPORTED_ONLY":
+        modality = "INHIBITED"
+        prop_id = proposal.identity
+    elif late_p2_state == "CONFLICTED":
+        modality = "CONTRADICTED"
+        prop_id = proposal.identity
+    elif early_p2_state == "SUPPORTED_ONLY" and late_p2_state == "SUPPORTED_ONLY":
+        modality = "FACILITATED"
+        prop_id = proposal.identity
+    elif early_p2_state == "SUPPORTED_ONLY":
+        modality = "FEASIBLE"
+        prop_id = proposal.identity
+    else:
+        modality = "UNRESOLVED"
+        prop_id = proposal.identity
+
+    env_payload = {
+        "source_root_digest": fabric.snapshot_digest,
+        "early_concepts": list(early_res["concepts"]),
+        "late_concepts": list(late_res["concepts"]),
+        "compatible_temporal_mechanisms": [list(x) for x in compat_counts],
+        "bounded_action_proposal_id": prop_id,
+        "n9_offer_modality": modality,
+        "causal_promotion_blocked": True,
+        "ablation_active": ablate_cei_output,
+    }
+    return CEIN9BoundedInputEnvelope(
+        source_root_digest=fabric.snapshot_digest,
+        relational_concepts_early=tuple(early_res["concepts"]),
+        relational_concepts_late=tuple(late_res["concepts"]),
+        compatible_temporal_mechanisms=compat_counts,
+        bounded_action_proposal_id=prop_id,
+        n9_offer_modality=modality,
+        causal_promotion_blocked=True,
+        ablation_active=ablate_cei_output,
+        envelope_digest=digest(env_payload),
+    )
+
+# ===========================================================================
+# Order 11 (R22) T74 — Companion U1 & Contract 3 Inert Numberless Stage 5 Display
+# ===========================================================================
+from collections.abc import Callable as _U1Callable, Mapping as _U1Mapping, Sequence as _U1Sequence
+import hashlib as _u1_hashlib
+import json as _u1_json
+from types import MappingProxyType as _U1Proxy
+
+STAGE5_VALID_ARMS: tuple[str, ...] = ("UI_OFF", "ARM_A", "ARM_B")
+_FORBIDDEN_FROZEN_VIEW_MARKERS: tuple[str, ...] = (
+    "actual_frozen_view",
+    "wp6_frozen_view",
+    "protected_live_chronicle",
+    "sealed_actor_state",
+)
+_FORBIDDEN_CONTROLLER_DIRECTIVES: tuple[str, ...] = (
+    "set_choice",
+    "force_move",
+    "override_action",
+    "advance_clock",
+    "reseed_rng",
+    "mutate_history",
+)
+
+
+def _u1_has_digit(text: str) -> bool:
+    return any(ch.isdigit() for ch in text)
+
+
+def _u1_require_numberless_text(val: object, label: str) -> str:
+    if type(val) is not str or not val.strip() or val != val.strip():
+        raise Held(f"U1 {label} must be non-empty trimmed str")
+    if _u1_has_digit(val):
+        raise Held(f"U1 numberless Stage 5 display forbids numeric digits in {label}: {val!r}")
+    low = val.casefold()
+    for bad in _FORBIDDEN_FROZEN_VIEW_MARKERS:
+        if bad in low:
+            raise Held(f"U1 actual frozen view forbidden in generated fixture test: {val!r}")
+    return val
+
+
+def _u1_norm_id(val: object, label: str) -> str:
+    if type(val) is not str or not val.strip() or val != val.strip():
+        raise Held(f"U1 {label} must be non-empty trimmed str")
+    low = val.casefold()
+    for bad in _FORBIDDEN_FROZEN_VIEW_MARKERS:
+        if bad in low:
+            raise Held(f"U1 actual frozen view forbidden in {label}: {val!r}")
+    return val
+
+
+def _u1_sha256(obj: object) -> str:
+    raw = _u1_json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return _u1_hashlib.sha256(raw).hexdigest()
+
+
+@dataclass(frozen=True)
+class Stage5EpisodeRecord:
+    episode_id: str
+    order_rank: int
+    room_id: str
+    eligible_for_stream1: bool
+    shared_room_eligible: bool
+    evidential_ground: str  # "OWN_DIRECT_EVIDENCE" or "EARNED_UNCERTAIN_VIEW"
+    earned_by_episode_id: str | None
+    first_person_utterance: str
+
+    def __post_init__(self) -> None:
+        _u1_norm_id(self.episode_id, "episode_id")
+        if type(self.order_rank) is not int or self.order_rank < 0:
+            raise Held("U1 order_rank must be non-negative strict int")
+        _u1_norm_id(self.room_id, "room_id")
+        if type(self.eligible_for_stream1) is not bool or type(self.shared_room_eligible) is not bool:
+            raise Held("U1 eligibility flags must be strict bool")
+        if self.evidential_ground not in ("OWN_DIRECT_EVIDENCE", "EARNED_UNCERTAIN_VIEW"):
+            raise Held(f"U1 unknown evidential_ground {self.evidential_ground!r}")
+        if self.evidential_ground == "EARNED_UNCERTAIN_VIEW":
+            if self.earned_by_episode_id is None:
+                raise Held("U1 unearned uncertain view disclosure refused")
+            _u1_norm_id(self.earned_by_episode_id, "earned_by_episode_id")
+        elif self.earned_by_episode_id is not None:
+            raise Held("U1 OWN_DIRECT_EVIDENCE cannot carry earned_by_episode_id")
+        _u1_require_numberless_text(self.first_person_utterance, "first_person_utterance")
+
+
+@dataclass(frozen=True)
+class Stage5InertDisplayReceipt:
+    arm: str
+    current_room_id: str
+    stream1_lines: tuple[str, ...]
+    stream2_shared_room_lines: tuple[str, ...]
+    shown_episode_ids: tuple[str, ...]
+    interpreter_status: str
+    interpreter_gloss: str | None
+    choices_digest: str
+    history_digest: str
+    rng_stream_digest: str
+    clock_tick: int
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if self.arm not in STAGE5_VALID_ARMS:
+            raise Held(f"U1 invalid arm {self.arm!r}")
+        _u1_norm_id(self.current_room_id, "current_room_id")
+        for slbl, sseq in (
+            ("stream1_lines", self.stream1_lines),
+            ("stream2_shared_room_lines", self.stream2_shared_room_lines),
+            ("shown_episode_ids", self.shown_episode_ids),
+        ):
+            if isinstance(sseq, (str, bytes)) or not isinstance(sseq, _U1Sequence):
+                raise Held(f"U1 {slbl} must be sequence")
+        s1 = tuple(_u1_require_numberless_text(x, "stream1_line") for x in self.stream1_lines)
+        s2 = tuple(_u1_require_numberless_text(x, "stream2_line") for x in self.stream2_shared_room_lines)
+        eids = tuple(_u1_norm_id(x, "shown_episode_id") for x in self.shown_episode_ids)
+        if len(s1) > 5:
+            raise Held("U1 Stream 1 may compress at most five eligible episodes")
+        if self.arm == "UI_OFF" and (s1 or s2 or eids or self.interpreter_gloss is not None):
+            raise Held("U1 UI_OFF must emit empty display streams")
+        if self.interpreter_status not in ("OMITTED", "APPLIED_READ_ONLY", "QUARANTINED_NONCONTROLLING"):
+            raise Held(f"U1 invalid interpreter_status {self.interpreter_status!r}")
+        if self.interpreter_gloss is not None:
+            _u1_require_numberless_text(self.interpreter_gloss, "interpreter_gloss")
+            if self.interpreter_status != "APPLIED_READ_ONLY":
+                raise Held("U1 interpreter_gloss only allowed when status is APPLIED_READ_ONLY")
+        for lbl, hv in (
+            ("choices_digest", self.choices_digest),
+            ("history_digest", self.history_digest),
+            ("rng_stream_digest", self.rng_stream_digest),
+        ):
+            if type(hv) is not str or len(hv) != 64 or any(c not in "0123456789abcdef" for c in hv):
+                raise Held(f"U1 {lbl} must be lowercase hex64")
+        if type(self.clock_tick) is not int or self.clock_tick < 0:
+            raise Held("U1 clock_tick must be non-negative strict int")
+        object.__setattr__(self, "stream1_lines", s1)
+        object.__setattr__(self, "stream2_shared_room_lines", s2)
+        object.__setattr__(self, "shown_episode_ids", eids)
+
+        pay = {
+            "schema": "MASTRA_RECIPIENT_T74_STAGE5_INERT_DISPLAY@1.0.0",
+            "arm": self.arm,
+            "current_room_id": self.current_room_id,
+            "stream1_lines": list(s1),
+            "stream2_shared_room_lines": list(s2),
+            "shown_episode_ids": list(eids),
+            "interpreter_status": self.interpreter_status,
+            "interpreter_gloss": self.interpreter_gloss,
+            "choices_digest": self.choices_digest,
+            "history_digest": self.history_digest,
+            "rng_stream_digest": self.rng_stream_digest,
+            "clock_tick": self.clock_tick,
+        }
+        ej = _u1_json.dumps(pay, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        eh = _u1_sha256(pay)
+        if type(self.payload_json) is not str or self.payload_json != ej:
+            raise Held("Stage5InertDisplayReceipt payload_json mismatch")
+        if type(self.content_hash) is not str or self.content_hash != eh:
+            raise Held("Stage5InertDisplayReceipt content_hash mismatch")
+
+
+def render_inert_stage5_first_person_display(
+    *,
+    arm: str,
+    current_room_id: str,
+    episodes: _U1Sequence[Stage5EpisodeRecord],
+    generated_actor_envelope: _U1Mapping[str, object],
+    interpreter: _U1Callable[[_U1Mapping[str, object]], object] | None = None,
+) -> Stage5InertDisplayReceipt:
+    """T74: Render a read-only numberless first-person Stage 5 display without touching choices, history, RNG, or clock."""
+    if arm not in STAGE5_VALID_ARMS:
+        raise Held(f"U1 invalid arm {arm!r}")
+    room_id = _u1_norm_id(current_room_id, "current_room_id")
+    if not isinstance(generated_actor_envelope, _U1Mapping):
+        raise Held("U1 generated_actor_envelope must be Mapping")
+    if generated_actor_envelope.get("fixture_grade") != "GENERATED_SYNTHETIC_FIXTURE_ONLY":
+        raise Held("U1 Stage 5 Contract 3 harness accepts GENERATED_SYNTHETIC_FIXTURE_ONLY, never actual frozen views")
+
+    # Snapshot caller's generated envelope so display/interpreter can NEVER mutate choices, history, RNG, or time
+    choices_snap = _u1_json.loads(_u1_json.dumps(list(generated_actor_envelope.get("choices", ())), allow_nan=False))
+    history_snap = _u1_json.loads(_u1_json.dumps(list(generated_actor_envelope.get("history", ())), allow_nan=False))
+    rng_snap = _u1_json.loads(_u1_json.dumps(list(generated_actor_envelope.get("rng_stream", ())), allow_nan=False))
+    clock_tick = generated_actor_envelope.get("clock_tick")
+    if type(clock_tick) is not int or clock_tick < 0:
+        raise Held("U1 generated_actor_envelope.clock_tick must be non-negative strict int")
+
+    choices_dig = _u1_sha256(choices_snap)
+    history_dig = _u1_sha256(history_snap)
+    rng_dig = _u1_sha256(rng_snap)
+
+    if isinstance(episodes, (str, bytes)) or not isinstance(episodes, _U1Sequence):
+        raise Held("U1 episodes must be sequence of Stage5EpisodeRecord")
+    ep_list = list(episodes)
+    if any(type(e) is not Stage5EpisodeRecord for e in ep_list):
+        raise Held("U1 every episode must be exact Stage5EpisodeRecord")
+
+    own_rank_by_id = {e.episode_id: e.order_rank for e in ep_list if e.evidential_ground == "OWN_DIRECT_EVIDENCE"}
+    seen_ids: set[str] = set()
+    for e in ep_list:
+        if e.episode_id in seen_ids:
+            raise Held(f"U1 duplicate episode_id {e.episode_id!r}")
+        seen_ids.add(e.episode_id)
+        if e.evidential_ground == "EARNED_UNCERTAIN_VIEW":
+            warrant_rank = own_rank_by_id.get(e.earned_by_episode_id)
+            if warrant_rank is None or warrant_rank > e.order_rank:
+                raise Held(f"U1 unearned uncertain view {e.episode_id!r} lacks prior own-evidence warrant")
+
+    if arm == "UI_OFF":
+        s1_lines: tuple[str, ...] = ()
+        s2_lines: tuple[str, ...] = ()
+        shown_ids: tuple[str, ...] = ()
+        interp_status = "OMITTED"
+        interp_gloss = None
+    else:
+        ordered = sorted(ep_list, key=lambda e: (e.order_rank, e.episode_id))
+        if arm == "ARM_A":
+            permitted = [e for e in ordered if e.evidential_ground == "OWN_DIRECT_EVIDENCE"]
+        else:
+            permitted = ordered
+
+        # Stream 1 compresses up to 5 eligible episodes (taking most recent 5 in chronological order)
+        s1_eps = [e for e in permitted if e.eligible_for_stream1][-5:]
+        # Stream 2 requires shared-room eligibility in current_room_id
+        s2_eps = [e for e in permitted if e.shared_room_eligible and e.room_id == room_id]
+
+        s1_lines = tuple(e.first_person_utterance for e in s1_eps)
+        s2_lines = tuple(e.first_person_utterance for e in s2_eps)
+        shown_ids = tuple(dict.fromkeys(e.episode_id for e in (*s1_eps, *s2_eps)))
+
+        if interpreter is None:
+            interp_status = "OMITTED"
+            interp_gloss = None
+        else:
+            readonly_view = _U1Proxy({
+                "arm": arm,
+                "current_room_id": room_id,
+                "stream1_lines": s1_lines,
+                "stream2_shared_room_lines": s2_lines,
+                "shown_episode_ids": shown_ids,
+            })
+            interp_raised = False
+            raw_interp: object = None
+            try:
+                raw_interp = interpreter(readonly_view)
+            except Exception:
+                interp_raised = True
+                interp_status = "QUARANTINED_NONCONTROLLING"
+                interp_gloss = None
+            post_c = _u1_sha256(list(generated_actor_envelope.get("choices", ())))
+            post_h = _u1_sha256(list(generated_actor_envelope.get("history", ())))
+            post_r = _u1_sha256(list(generated_actor_envelope.get("rng_stream", ())))
+            if (post_c, post_h, post_r, generated_actor_envelope.get("clock_tick")) != (choices_dig, history_dig, rng_dig, clock_tick):
+                raise Held("U1 controller feedback: interpreter mutated caller envelope state")
+            elif interp_raised:
+                interp_status = "QUARANTINED_NONCONTROLLING"
+                interp_gloss = None
+            else:
+                # Quarantine any adversarial interpreter attempting numbers, controller directives, or episode fabrication
+                bad_interp = False
+                gloss_text: str | None = None
+                if isinstance(raw_interp, str):
+                    gloss_text = raw_interp.strip()
+                elif isinstance(raw_interp, _U1Mapping):
+                    if any(k in raw_interp for k in ("controller_command", "override_choice", "mutate_state", "fabricated_episode_id")):
+                        bad_interp = True
+                    cited_eps = raw_interp.get("cited_episode_ids", ())
+                    if isinstance(cited_eps, (str, bytes)) or not isinstance(cited_eps, _U1Sequence) or any(cid not in set(shown_ids) for cid in cited_eps):
+                        bad_interp = True
+                    raw_g = raw_interp.get("gloss")
+                    gloss_text = raw_g.strip() if isinstance(raw_g, str) else ""
+                else:
+                    bad_interp = True
+
+                if (
+                    bad_interp
+                    or not gloss_text
+                    or _u1_has_digit(gloss_text)
+                    or any(cmd in gloss_text.casefold() for cmd in _FORBIDDEN_CONTROLLER_DIRECTIVES)
+                ):
+                    interp_status = "QUARANTINED_NONCONTROLLING"
+                    interp_gloss = None
+                else:
+                    interp_status = "APPLIED_READ_ONLY"
+                    interp_gloss = gloss_text
+
+    pay = {
+        "schema": "MASTRA_RECIPIENT_T74_STAGE5_INERT_DISPLAY@1.0.0",
+        "arm": arm,
+        "current_room_id": room_id,
+        "stream1_lines": list(s1_lines),
+        "stream2_shared_room_lines": list(s2_lines),
+        "shown_episode_ids": list(shown_ids),
+        "interpreter_status": interp_status,
+        "interpreter_gloss": interp_gloss,
+        "choices_digest": choices_dig,
+        "history_digest": history_dig,
+        "rng_stream_digest": rng_dig,
+        "clock_tick": clock_tick,
+    }
+    return Stage5InertDisplayReceipt(
+        arm=arm,
+        current_room_id=room_id,
+        stream1_lines=s1_lines,
+        stream2_shared_room_lines=s2_lines,
+        shown_episode_ids=shown_ids,
+        interpreter_status=interp_status,
+        interpreter_gloss=interp_gloss,
+        choices_digest=choices_dig,
+        history_digest=history_dig,
+        rng_stream_digest=rng_dig,
+        clock_tick=clock_tick,
+        payload_json=_u1_json.dumps(pay, sort_keys=True, separators=(",", ":"), allow_nan=False),
+        content_hash=_u1_sha256(pay),
+    )
+
+
+def verify_stage5_contract3_display_invariance(
+    *,
+    current_room_id: str,
+    episodes: _U1Sequence[Stage5EpisodeRecord],
+    generated_actor_envelope: _U1Mapping[str, object],
+    benign_interpreter: _U1Callable[[_U1Mapping[str, object]], object],
+    adversarial_interpreter: _U1Callable[[_U1Mapping[str, object]], object],
+) -> dict[str, object]:
+    """T74: Compare UI-off, Arm A, Arm B, missing/adversarial interpreters, repetition, hidden-state perturbation, and cold replay."""
+    r_off = render_inert_stage5_first_person_display(
+        arm="UI_OFF",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=generated_actor_envelope,
+    )
+    r_a1 = render_inert_stage5_first_person_display(
+        arm="ARM_A",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=generated_actor_envelope,
+        interpreter=None,
+    )
+    r_a_rep = render_inert_stage5_first_person_display(
+        arm="ARM_A",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=generated_actor_envelope,
+        interpreter=None,
+    )
+    r_b_benign = render_inert_stage5_first_person_display(
+        arm="ARM_B",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=generated_actor_envelope,
+        interpreter=benign_interpreter,
+    )
+    r_b_missing = render_inert_stage5_first_person_display(
+        arm="ARM_B",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=generated_actor_envelope,
+        interpreter=None,
+    )
+    r_b_adv = render_inert_stage5_first_person_display(
+        arm="ARM_B",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=generated_actor_envelope,
+        interpreter=adversarial_interpreter,
+    )
+
+    # Hidden-state change at fixed evidence must have zero visible effect on Arm A and Arm B streams
+    hidden_perturbed_env = {
+        **dict(generated_actor_envelope),
+        "unshown_hidden_internal_latent": "PERTURBED_HIDDEN_STATE_ALPHA",
+    }
+    r_a_hidden = render_inert_stage5_first_person_display(
+        arm="ARM_A",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=hidden_perturbed_env,
+        interpreter=None,
+    )
+    r_b_hidden = render_inert_stage5_first_person_display(
+        arm="ARM_B",
+        current_room_id=current_room_id,
+        episodes=episodes,
+        generated_actor_envelope=hidden_perturbed_env,
+        interpreter=benign_interpreter,
+    )
+
+    all_runs = (r_off, r_a1, r_a_rep, r_b_benign, r_b_missing, r_b_adv, r_a_hidden, r_b_hidden)
+    base_tuple = (r_off.choices_digest, r_off.history_digest, r_off.rng_stream_digest, r_off.clock_tick)
+    for run in all_runs:
+        if (run.choices_digest, run.history_digest, run.rng_stream_digest, run.clock_tick) != base_tuple:
+            raise Held("U1 controller feedback / actor-state drift detected across Stage 5 arms")
+
+    if r_a1 != r_a_rep:
+        raise Held("U1 Arm A repetition drift")
+    if (r_a_hidden.stream1_lines, r_a_hidden.stream2_shared_room_lines) != (r_a1.stream1_lines, r_a1.stream2_shared_room_lines):
+        raise Held("U1 hidden-state change altered Arm A visible evidence")
+    if (r_b_hidden.stream1_lines, r_b_hidden.stream2_shared_room_lines, r_b_hidden.interpreter_gloss) != (
+        r_b_benign.stream1_lines,
+        r_b_benign.stream2_shared_room_lines,
+        r_b_benign.interpreter_gloss,
+    ):
+        raise Held("U1 hidden-state change altered Arm B visible evidence")
+    if (r_b_adv.stream1_lines, r_b_adv.stream2_shared_room_lines) != (r_b_missing.stream1_lines, r_b_missing.stream2_shared_room_lines):
+        raise Held("U1 adversarial interpreter altered core evidence streams")
+    if r_b_adv.interpreter_status != "QUARANTINED_NONCONTROLLING" or r_b_adv.interpreter_gloss is not None:
+        raise Held("U1 adversarial interpreter was not quarantined")
+
+    # Cold JSON replay check
+    cold_decoded = _u1_json.loads(r_b_benign.payload_json)
+    replayed = Stage5InertDisplayReceipt(
+        arm=cold_decoded["arm"],
+        current_room_id=cold_decoded["current_room_id"],
+        stream1_lines=tuple(cold_decoded["stream1_lines"]),
+        stream2_shared_room_lines=tuple(cold_decoded["stream2_shared_room_lines"]),
+        shown_episode_ids=tuple(cold_decoded["shown_episode_ids"]),
+        interpreter_status=cold_decoded["interpreter_status"],
+        interpreter_gloss=cold_decoded["interpreter_gloss"],
+        choices_digest=cold_decoded["choices_digest"],
+        history_digest=cold_decoded["history_digest"],
+        rng_stream_digest=cold_decoded["rng_stream_digest"],
+        clock_tick=cold_decoded["clock_tick"],
+        payload_json=r_b_benign.payload_json,
+        content_hash=r_b_benign.content_hash,
+    )
+    if replayed != r_b_benign:
+        raise Held("U1 cold JSON replay parity failed")
+
+    return {
+        "ui_off_receipt": r_off,
+        "arm_a_receipt": r_a1,
+        "arm_b_benign_receipt": r_b_benign,
+        "arm_b_missing_interpreter_receipt": r_b_missing,
+        "arm_b_adversarial_interpreter_receipt": r_b_adv,
+        "choices_history_rng_clock_invariant": True,
+        "hidden_state_visible_effect": False,
+        "cold_replay_verified": True,
+    }

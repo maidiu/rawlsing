@@ -1178,4 +1178,220 @@ __all__ = [
     "resolve_subject_exact",
     "explain_release",
     "affected_release_refs",
+    "T33_RELEASE_RECEIPT_CONTRACT",
+    "MultiFamilyM1M2ReleaseReceipt",
+    "adjudicate_and_release_selected_learned_families",
 ]
+
+# ===========================================================================
+# Order 8 / T33: Competent M1 -> Immutable M2 Multi-Family Release & First Read
+# ===========================================================================
+
+import json
+from rawlsing_next.pre553_empirical_objects import canonical_json
+
+T33_RELEASE_RECEIPT_CONTRACT = "S05_T33_MULTI_FAMILY_M1_M2_RELEASE@1.0.0"
+
+
+@dataclass(frozen=True)
+class MultiFamilyM1M2ReleaseReceipt:
+    payload_json: str
+    content_hash: str
+    released_by_family: Mapping[str, ExactRef]
+    first_reads_by_family: Mapping[str, ResolutionResult]
+
+    def __post_init__(self) -> None:
+        from types import MappingProxyType as _MPT_M2
+        try:
+            doc = json.loads(self.payload_json)
+        except Exception as exc:
+            raise M2ReleaseError("MultiFamilyM1M2ReleaseReceipt invalid payload_json") from exc
+        if (
+            type(doc) is not dict
+            or doc.get("contract") != T33_RELEASE_RECEIPT_CONTRACT
+            or canonical_json(doc) != self.payload_json
+            or semantic_hash(doc) != self.content_hash
+            or not isinstance(self.released_by_family, Mapping)
+            or not isinstance(self.first_reads_by_family, Mapping)
+        ):
+            raise M2ReleaseError("MultiFamilyM1M2ReleaseReceipt identity or mapping mismatch")
+        clean_rel = {str(k): v for k, v in sorted(self.released_by_family.items())}
+        clean_reads = {str(k): v for k, v in sorted(self.first_reads_by_family.items())}
+        if any(type(v) is not ExactRef for v in clean_rel.values()):
+            raise M2ReleaseError("released_by_family values must be ExactRef")
+        if any(type(v) is not ResolutionResult for v in clean_reads.values()):
+            raise M2ReleaseError("first_reads_by_family values must be ResolutionResult")
+        object.__setattr__(self, "released_by_family", _MPT_M2(clean_rel))
+        object.__setattr__(self, "first_reads_by_family", _MPT_M2(clean_reads))
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            T33_RELEASE_RECEIPT_CONTRACT,
+            f"urn:rawlsing:s05:m1-m2-release:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def adjudicate_and_release_selected_learned_families(
+    *,
+    repository: M2Repository,
+    candidates: Sequence[Any],
+    validator_registry: Any,
+    expected_scope_token: str,
+    publish_supported: bool = True,
+) -> MultiFamilyM1M2ReleaseReceipt:
+    """Execute T33 multi-family M1 adjudication and constitute immutable M2 releases
+    strictly for RULE_SATISFIED families, tracing the first admissible resolve_release_exact
+    read and recording all abstaining/unselected reasons.
+    """
+    from rawlsing_next.pre553_learned_empirical_adjudication import (
+        LearnedFamilyCandidateSpec,
+        M1AdjudicationError,
+        evaluate_multi_family_m1_adjudication,
+    )
+    if type(repository) is not M2Repository:
+        raise M2ReleaseError("repository must be an M2Repository")
+    if type(publish_supported) is not bool:
+        raise M2ReleaseError("publish_supported must be an exact bool")
+
+    m1_eval = evaluate_multi_family_m1_adjudication(
+        candidates=candidates,
+        validator_registry=validator_registry,
+        expected_scope_token=expected_scope_token,
+    )
+    spec_by_id: dict[str, LearnedFamilyCandidateSpec] = {c.family_id: c for c in candidates}
+    released_refs: dict[str, ExactRef] = {}
+    first_reads: dict[str, ResolutionResult] = {}
+
+    from rawlsing_next.pre553_learned_world_composition import authority_transport_ref
+
+    for fid in m1_eval["supported_family_ids"]:
+        disp = m1_eval["dispositions_by_family"][fid]
+        cspec = spec_by_id[fid]
+        subj_ref = disp.ref
+        auth_transports = (
+            *tuple(authority_transport_ref(ref) for ref in disp.authority_closure_refs),
+            cspec.independent_adjudicator_ref,
+        )
+        dep_refs = disp.dependency_refs
+        det_refs = (disp.determinant_manifest_ref,)
+        rep_refs = (disp.replay_ref,)
+        exp_refs = (disp.explanation_ref, disp.determinant_explanation_receipt_ref)
+
+        register_producer_subject(
+            repository,
+            subject_ref=subj_ref,
+            subject_kind="TYPED_DISPOSITION",
+            producer_contract_ref=M2_RELEASE_CONTRACT_REF,
+            typed_state=disp.adjudication_outcome,
+            semantic_anatomy_ref=subj_ref,
+            required_authority_refs=auth_transports,
+            required_dependency_refs=dep_refs,
+            required_determinant_refs=det_refs,
+            required_replay_refs=rep_refs,
+            required_explanation_refs=exp_refs,
+        )
+        auth_closure = constitute_closure(
+            repository,
+            closure_kind="AUTHORITY",
+            member_refs=(M2_RELEASE_CONTRACT_REF, *auth_transports),
+            complete=True,
+            ordering_semantics="SET",
+            metadata={"family_id": fid, "clock_utc": cspec.adjudication_clock_utc},
+        )
+        dep_closure = constitute_closure(
+            repository,
+            closure_kind="DEPENDENCY",
+            member_refs=dep_refs,
+            complete=True,
+            ordering_semantics="SET",
+            metadata={"family_id": fid, "intended_use": cspec.intended_use},
+        )
+        det_closure = constitute_closure(
+            repository,
+            closure_kind="DETERMINANT",
+            member_refs=det_refs,
+            complete=True,
+            ordering_semantics="SET",
+            metadata={"evidence_grade": cspec.evidence_grade},
+        )
+        rep_closure = constitute_closure(
+            repository,
+            closure_kind="REPLAY_RECONSTRUCTION",
+            member_refs=rep_refs,
+            complete=True,
+            ordering_semantics="SET",
+            metadata={"replay_grade": "HISTORICAL_EXPLANATION_ONLY", "m1_replay_verified": True},
+        )
+        exp_closure = constitute_closure(
+            repository,
+            closure_kind="EXPLANATION_LINEAGE",
+            member_refs=(subj_ref, M2_RELEASE_CONTRACT_REF, *exp_refs),
+            complete=True,
+            ordering_semantics="SET",
+        )
+        rel_core = constitute_release(
+            repository,
+            release_subject_ref=subj_ref,
+            release_subject_kind="TYPED_DISPOSITION",
+            semantic_producer_contract_ref=M2_RELEASE_CONTRACT_REF,
+            authority_closure_ref=auth_closure.ref,
+            dependency_closure_ref=dep_closure.ref,
+            determinant_closure_ref=det_closure.ref,
+            replay_reconstruction_ref=rep_closure.ref,
+            explanation_lineage_ref=exp_closure.ref,
+        )
+        loc_ref = ExactRef(
+            "M2InlineLocator@1.0.0",
+            f"urn:rawlsing:m2:locator:{fid}:{rel_core.ref.content_hash[:16]}",
+            semantic_hash({"fid": fid, "release": rel_core.ref.content_hash}),
+        )
+        register_representation(
+            repository,
+            release_ref=rel_core.ref,
+            resolution_mode="DIRECT_PRODUCER_REF",
+            resolver_or_locator_ref=loc_ref,
+            representation_integrity_ref=subj_ref,
+            resolved_subject_ref=subj_ref,
+            producer_contract_ref=M2_RELEASE_CONTRACT_REF,
+        )
+        if not publish_supported:
+            _fail("UNPUBLISHED_RELEASE", f"unpublished M2 release for family {fid!r} cannot stand in for a learned product")
+        pub_bind = publish_binding(
+            repository,
+            release_ref=rel_core.ref,
+            resolution_mode="DIRECT_PRODUCER_REF",
+            resolver_or_locator_ref=loc_ref,
+            representation_integrity_ref=subj_ref,
+            publication_contract_ref=M2_PUBLICATION_CONTRACT_REF,
+        )
+        read_res = resolve_release_exact(
+            repository,
+            rel_core.ref,
+            publication_binding_refs=(pub_bind.ref,),
+        )
+        if read_res.subject is None or read_res.subject.ref != subj_ref:
+            _fail("REPRESENTATION_INTEGRITY_FAILURE", "first admissible M2 read failed exact subject parity")
+        released_refs[fid] = rel_core.ref
+        first_reads[fid] = read_res
+
+    doc = {
+        "contract": T33_RELEASE_RECEIPT_CONTRACT,
+        "expected_scope_token": m1_eval["expected_scope_token"],
+        "supported_family_ids": list(m1_eval["supported_family_ids"]),
+        "abstaining_or_unsatisfied_family_ids": list(m1_eval["abstaining_or_unsatisfied_family_ids"]),
+        "unselected_family_reasons": m1_eval["unselected_family_reasons"],
+        "m2_release_refs_by_family": {k: v.as_dict() for k, v in sorted(released_refs.items())},
+        "first_read_receipt_refs_by_family": {k: v.receipt.ref.as_dict() for k, v in sorted(first_reads.items())},
+    }
+    return MultiFamilyM1M2ReleaseReceipt(
+        payload_json=canonical_json(doc),
+        content_hash=semantic_hash(doc),
+        released_by_family=released_refs,
+        first_reads_by_family=first_reads,
+    )
+

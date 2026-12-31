@@ -708,4 +708,264 @@ __all__ = [
     "UnitExecutionReceipt",
     "BatchSummary",
     "BatchExecutionRunner",
+    "BATCH_FATE_SCHEMA",
+    "CANONICAL_UNIT_FATES",
+    "IssuedUnitAttemptRecord",
+    "execute_checkpointed_batch_with_fate_accounting",
+    "reconcile_batch_unit_fates",
 ]
+
+# ===========================================================================
+# Order 7 / T22: Disjoint 5-Bucket Batch Unit Fate Accounting & Checkpointed Resume
+# ===========================================================================
+
+BATCH_FATE_SCHEMA = "PRE553_T22_BATCH_UNIT_FATE_ACCOUNTING@1.0.0"
+CANONICAL_UNIT_FATES = frozenset({"COMPLETED", "REFUSED", "HELD", "EXCLUDED", "PENDING"})
+
+
+@dataclass(frozen=True)
+class IssuedUnitAttemptRecord:
+    unit_hash: str
+    attempt_number: int
+    attempt_kind: str  # "NEW_WORK" or "RETRY"
+    fate: str          # "COMPLETED", "REFUSED", "HELD", "EXCLUDED", or "TRANSIENT_INTERRUPT"
+    consumer_root: str | None = None
+    detail: str = ""
+
+    def __post_init__(self) -> None:
+        _sha(self.unit_hash, "unit_hash")
+        if type(self.attempt_number) is not int or self.attempt_number < 1:
+            raise BatchIntegrityError("T22 attempt_number must be positive int")
+        if self.attempt_kind not in ("NEW_WORK", "RETRY"):
+            raise BatchIntegrityError(f"T22 invalid attempt_kind: {self.attempt_kind!r}")
+        if self.fate not in (*CANONICAL_UNIT_FATES - {"PENDING"}, "TRANSIENT_INTERRUPT"):
+            raise BatchIntegrityError(f"T22 invalid attempt fate: {self.fate!r}")
+        if type(self.detail) is not str:
+            raise BatchIntegrityError("T22 detail must be exact str")
+        if self.fate == "COMPLETED":
+            _sha(self.consumer_root, "consumer_root")
+        elif self.consumer_root is not None:
+            raise BatchIntegrityError(f"T22 non-COMPLETED fate {self.fate!r} cannot carry consumer_root")
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "unit_hash": self.unit_hash,
+            "attempt_number": self.attempt_number,
+            "attempt_kind": self.attempt_kind,
+            "fate": self.fate,
+            "consumer_root": self.consumer_root,
+            "detail": self.detail,
+        }
+
+
+def execute_checkpointed_batch_with_fate_accounting(
+    *,
+    manifest: BatchManifest,
+    expected_release_refs: tuple[ExactRef, ...],
+    unit_evaluator: Callable[[BatchUnitSpec, int], tuple[str, str | None, str]],
+    prior_checkpoint: Mapping[str, Any] | None = None,
+    max_units_budget: int | None = None,
+    claim_complete: bool = False,
+) -> dict[str, Any]:
+    """Execute/resume a BatchManifest in deterministic checkpoint order with 5 disjoint unit fates (T22).
+
+    Distinguishes RETRY (after TRANSIENT_INTERRUPT) from NEW_WORK, deduplicates
+    terminal histories so interrupted+resumed runs equal uninterrupted runs,
+    and rejects missing/repeated-terminal/foreign IDs, changed budgets disguised
+    as complete, and resume against another release.
+    """
+    if type(claim_complete) is not bool:
+        raise BatchIntegrityError("T22 claim_complete must be exact bool")
+    if type(manifest) is not BatchManifest:
+        raise BatchIntegrityError("T22 exact BatchManifest required")
+    rel_tuple = _canonical_refs(expected_release_refs, "expected_release_refs")
+    if not rel_tuple:
+        raise BatchIntegrityError("T22 nonempty expected_release_refs required")
+    rel_dicts = [r.as_dict() for r in rel_tuple]
+
+    manifest_by_hash = {u.unit_hash: u for u in manifest.units}
+    ordered_hashes = tuple(u.unit_hash for u in manifest.units)  # canonical sorted order from BatchManifest
+    for u in manifest.units:
+        if u.release_refs != rel_tuple:
+            raise BatchIntegrityError("T22 manifest unit release_refs mismatch expected_release_refs")
+
+    if max_units_budget is not None and (type(max_units_budget) is not int or max_units_budget < 0):
+        raise BatchIntegrityError("T22 max_units_budget must be non-negative int")
+
+    attempts: list[IssuedUnitAttemptRecord] = []
+    terminal_by_unit: dict[str, IssuedUnitAttemptRecord] = {}
+    attempt_counts: dict[str, int] = {h: 0 for h in ordered_hashes}
+
+    if prior_checkpoint is not None:
+        if not isinstance(prior_checkpoint, Mapping) or prior_checkpoint.get("schema") != BATCH_FATE_SCHEMA:
+            raise BatchIntegrityError("T22 malformed prior_checkpoint")
+        prior_core = {k: v for k, v in prior_checkpoint.items() if k != "checkpoint_hash"}
+        if semantic_hash(prior_core) != prior_checkpoint.get("checkpoint_hash"):
+            raise BatchIntegrityError("T22_PRIOR_CHECKPOINT_HASH_MISMATCH")
+        if semantic_hash(prior_checkpoint.get("deduplicated_terminal_history")) != prior_checkpoint.get("deduplicated_terminal_history_hash"):
+            raise BatchIntegrityError("T22_PRIOR_TERMINAL_HISTORY_HASH_MISMATCH")
+        if prior_checkpoint.get("manifest_hash") != manifest.manifest_hash:
+            raise BatchIntegrityError("T22_CHECKPOINT_MANIFEST_MISMATCH")
+        if prior_checkpoint.get("release_refs") != rel_dicts:
+            raise BatchIntegrityError("T22_CROSS_RELEASE_RESUME_REFUSED")
+        for raw_att in prior_checkpoint.get("attempts", ()):
+            uh = raw_att.get("unit_hash")
+            if uh not in manifest_by_hash:
+                raise BatchIntegrityError(f"T22_FOREIGN_UNIT_ID_IN_CHECKPOINT:{uh!r}")
+            rec = IssuedUnitAttemptRecord(
+                unit_hash=uh,
+                attempt_number=raw_att["attempt_number"],
+                attempt_kind=raw_att["attempt_kind"],
+                fate=raw_att["fate"],
+                consumer_root=raw_att.get("consumer_root"),
+                detail=raw_att.get("detail", ""),
+            )
+            if uh in terminal_by_unit:
+                raise BatchIntegrityError(f"T22_REPEATED_TERMINAL_UNIT_IN_CHECKPOINT:{uh}")
+            attempt_counts[uh] += 1
+            if rec.attempt_number != attempt_counts[uh]:
+                raise BatchIntegrityError(f"T22_NONSEQUENTIAL_ATTEMPT_NUMBER:{uh}")
+            attempts.append(rec)
+            if rec.fate != "TRANSIENT_INTERRUPT":
+                terminal_by_unit[uh] = rec
+
+    executed_this_pass = 0
+    for uh in ordered_hashes:
+        if uh in terminal_by_unit:
+            continue
+        if max_units_budget is not None and executed_this_pass >= max_units_budget:
+            break
+        prev_n = attempt_counts[uh]
+        att_num = prev_n + 1
+        att_kind = "NEW_WORK" if prev_n == 0 else "RETRY"
+        fate, c_root, detail = unit_evaluator(manifest_by_hash[uh], att_num)
+        rec = IssuedUnitAttemptRecord(
+            unit_hash=uh,
+            attempt_number=att_num,
+            attempt_kind=att_kind,
+            fate=fate,
+            consumer_root=c_root,
+            detail=detail,
+        )
+        attempt_counts[uh] = att_num
+        attempts.append(rec)
+        executed_this_pass += 1
+        if rec.fate != "TRANSIENT_INTERRUPT":
+            terminal_by_unit[uh] = rec
+
+    return reconcile_batch_unit_fates(
+        manifest=manifest,
+        expected_release_refs=rel_tuple,
+        attempts=tuple(attempts),
+        claim_complete=claim_complete,
+    )
+
+
+def reconcile_batch_unit_fates(
+    *,
+    manifest: BatchManifest,
+    expected_release_refs: tuple[ExactRef, ...],
+    attempts: tuple[IssuedUnitAttemptRecord, ...],
+    declared_unit_hashes: tuple[str, ...] | None = None,
+    claim_complete: bool = False,
+) -> dict[str, Any]:
+    """Reconcile every issued manifest unit into disjoint completed/refused/held/excluded/pending sets (T22)."""
+    if type(claim_complete) is not bool:
+        raise BatchIntegrityError("T22 claim_complete must be exact bool")
+    if type(manifest) is not BatchManifest:
+        raise BatchIntegrityError("T22 exact BatchManifest required")
+    rel_tuple = _canonical_refs(expected_release_refs, "expected_release_refs")
+    if not rel_tuple:
+        raise BatchIntegrityError("T22 nonempty expected_release_refs required")
+    for u in manifest.units:
+        if u.release_refs != rel_tuple:
+            raise BatchIntegrityError("T22 manifest unit release_refs mismatch expected_release_refs")
+    manifest_hashes = tuple(u.unit_hash for u in manifest.units)
+    manifest_set = set(manifest_hashes)
+
+    if declared_unit_hashes is not None:
+        if len(declared_unit_hashes) != len(set(declared_unit_hashes)):
+            raise BatchIntegrityError("T22_REPEATED_DECLARED_UNIT_ID")
+        if set(declared_unit_hashes) - manifest_set:
+            raise BatchIntegrityError("T22_FOREIGN_DECLARED_UNIT_ID")
+        if manifest_set - set(declared_unit_hashes):
+            raise BatchIntegrityError("T22_MISSING_ISSUED_UNIT_ID")
+
+    terminal_by_unit: dict[str, IssuedUnitAttemptRecord] = {}
+    per_unit_attempts: dict[str, int] = {h: 0 for h in manifest_hashes}
+    retry_count = 0
+    new_work_count = 0
+
+    for rec in attempts:
+        if type(rec) is not IssuedUnitAttemptRecord:
+            raise BatchIntegrityError("T22 exact IssuedUnitAttemptRecord required")
+        if rec.unit_hash not in manifest_set:
+            raise BatchIntegrityError(f"T22_FOREIGN_ATTEMPT_UNIT_ID:{rec.unit_hash}")
+        if rec.unit_hash in terminal_by_unit:
+            raise BatchIntegrityError(f"T22_DUPLICATE_POST_TERMINAL_ATTEMPT:{rec.unit_hash}")
+        per_unit_attempts[rec.unit_hash] += 1
+        expected_kind = "NEW_WORK" if per_unit_attempts[rec.unit_hash] == 1 else "RETRY"
+        if rec.attempt_number != per_unit_attempts[rec.unit_hash] or rec.attempt_kind != expected_kind:
+            raise BatchIntegrityError(f"T22_ATTEMPT_KIND_OR_ORDER_DRIFT:{rec.unit_hash}")
+        if rec.attempt_kind == "RETRY":
+            retry_count += 1
+        else:
+            new_work_count += 1
+        if rec.fate != "TRANSIENT_INTERRUPT":
+            terminal_by_unit[rec.unit_hash] = rec
+
+    buckets: dict[str, list[str]] = {
+        "COMPLETED": [],
+        "REFUSED": [],
+        "HELD": [],
+        "EXCLUDED": [],
+        "PENDING": [],
+    }
+    dedup_terminal_history: list[dict[str, Any]] = []
+    consumer_roots: dict[str, str] = {}
+
+    for uh in manifest_hashes:
+        t_rec = terminal_by_unit.get(uh)
+        if t_rec is None:
+            buckets["PENDING"].append(uh)
+        else:
+            buckets[t_rec.fate].append(uh)
+            if t_rec.consumer_root is not None:
+                consumer_roots[uh] = t_rec.consumer_root
+            dedup_terminal_history.append({
+                "unit_hash": uh,
+                "terminal_fate": t_rec.fate,
+                "consumer_root": t_rec.consumer_root,
+                "detail": t_rec.detail,
+            })
+
+    if claim_complete and buckets["PENDING"]:
+        raise BatchIntegrityError(
+            f"T22_TRUNCATED_BUDGET_DISGUISED_AS_COMPLETE:pending={len(buckets['PENDING'])}"
+        )
+
+    b_sets = [set(v) for v in buckets.values()]
+    if sum(len(s) for s in b_sets) != len(manifest_hashes) or set().union(*b_sets) != manifest_set:
+        raise BatchIntegrityError("T22 disjoint 5-bucket conservation failed")
+
+    doc = {
+        "schema": BATCH_FATE_SCHEMA,
+        "manifest_hash": manifest.manifest_hash,
+        "manifest_ref": manifest.manifest_ref.as_dict(),
+        "release_refs": [r.as_dict() for r in rel_tuple],
+        "total_issued": len(manifest_hashes),
+        "completed": tuple(buckets["COMPLETED"]),
+        "refused": tuple(buckets["REFUSED"]),
+        "held": tuple(buckets["HELD"]),
+        "excluded": tuple(buckets["EXCLUDED"]),
+        "pending": tuple(buckets["PENDING"]),
+        "is_complete": len(buckets["PENDING"]) == 0,
+        "new_work_attempts": new_work_count,
+        "retry_attempts": retry_count,
+        "consumer_roots": consumer_roots,
+        "attempts": [a.as_dict() for a in attempts],
+        "deduplicated_terminal_history": dedup_terminal_history,
+        "deduplicated_terminal_history_hash": semantic_hash(dedup_terminal_history),
+    }
+    return {**doc, "checkpoint_hash": semantic_hash(doc)}
+

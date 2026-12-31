@@ -214,4 +214,132 @@ def receive_ff01_from_s04(
     )
 
 
-__all__ = ["S04FF01SeamError", "receive_ff01_from_s04"]
+__all__ = ["S04FF01SeamError", "receive_ff01_from_s04", "receive_s04_generalized_ff01", "receive_v551j_at_ff01"]
+
+def receive_s04_generalized_ff01(
+    *,
+    workspace: Any,
+    original_root_pin: ExactRef,
+    expected_knowledge_ref: ExactRef,
+    target_names: tuple[str, ...] | None = None,
+    conditioner_indices: tuple[int, ...] = (0,),
+    reverse_f2_receipt: Any | None = None,
+    abstained_slices: tuple[str, ...] = (),
+    producer_permission_ceiling: Iterable[str] = ("FF01_DESCRIPTIVE_SOURCEFREE",),
+    relation_permission_ceiling: Iterable[str] | None = None,
+    from_pairwise_hop_approximation: bool = False,
+    aggregate_marginals_only: bool = False,
+    claim_causal_mechanism: bool = False,
+) -> Any:
+    """Consume k-target direct joints (dense or sparse) and reverse F2 conditionals
+    from a live S04GeneralJointWorkspace into FF01GeneralizedDescriptiveIngress
+    with zero new I03 executions.
+    """
+    import math as _mathFF01
+    from rawlsing_next.field_forge_generic_empirical_ingress import (
+        receive_generalized_ff01_descriptive_ingress,
+    )
+    from rawlsing_next.pre553_s04_general_joint_algebra import (
+        S04GeneralJointWorkspace,
+        S04Projection,
+    )
+    if type(workspace) is not S04GeneralJointWorkspace:
+        raise S04FF01SeamError("workspace must be a live S04GeneralJointWorkspace")
+    workspace._check_current()
+    if type(expected_knowledge_ref) is not ExactRef or workspace._knowledge.ref != expected_knowledge_ref:
+        raise S04FF01SeamError("workspace knowledge ref does not match independently pinned S04 root")
+
+    arity = len(workspace._domains)
+    if target_names is None:
+        axes = tuple(f"axis_{i}" for i in range(arity))
+    else:
+        if not isinstance(target_names, tuple) or len(target_names) != arity:
+            raise S04FF01SeamError(f"target_names must be an exact {arity}-tuple matching workspace arity")
+        axes = target_names
+    total_cart = _mathFF01.prod(len(d) for d in workspace._domains)
+    proj_ans = workspace.query(
+        S04Projection(output_axes=tuple(range(arity)), conditions={}),
+        sparse_output=(total_cart > 16384),
+    )
+    proj_mat = proj_ans.material()
+    sup: dict[str, int] = {}
+    empty: list[str] = []
+    for row in proj_mat["complete_output_cells"]:
+        ck = canonical_json(row["output_states"])
+        cnt = int(row["raw_count"])
+        if cnt > 0:
+            sup[ck] = cnt
+        else:
+            empty.append(ck)
+
+    null_slices: list[str] = []
+    mode = "DIRECT_K_TARGET_JOINT"
+    ev_ref = workspace._knowledge.ref
+    if reverse_f2_receipt is not None:
+        from rawlsing_next.pre553_s04_general_joint_algebra import (
+            BIDIRECTIONAL_F2_CONTRACT,
+            S04BidirectionalF2Receipt,
+        )
+        if type(reverse_f2_receipt) is not S04BidirectionalF2Receipt:
+            raise S04FF01SeamError("reverse_f2_receipt must be an exact verified S04BidirectionalF2Receipt")
+        f2_mat = reverse_f2_receipt.material()
+        if f2_mat.get("contract") != BIDIRECTIONAL_F2_CONTRACT:
+            raise S04FF01SeamError("reverse_f2_receipt must be a verified T25 bidirectional F2 receipt")
+        if f2_mat.get("knowledge_ref") != workspace._knowledge.ref.as_dict():
+            raise S04FF01SeamError("reverse_f2_receipt does not belong to pinned S04 workspace")
+        mode = "REVERSE_CONDITIONAL_F2"
+        ev_ref = reverse_f2_receipt.ref
+        for sinfo in f2_mat.get("reverse_right_given_left", ()):
+            if isinstance(sinfo, dict) and sinfo.get("conditional_denominator_n") == 0:
+                null_slices.append(canonical_json(sinfo.get("given_left_states")))
+
+    return receive_generalized_ff01_descriptive_ingress(
+        ingress_mode=mode,
+        target_names=axes,
+        conditioner_indices=conditioner_indices,
+        supported_cells=sup,
+        observed_empty_cells=tuple(empty),
+        explicit_null_slices=tuple(null_slices),
+        abstained_slices=abstained_slices,
+        original_root_pin=original_root_pin,
+        source_evidence_ref=ev_ref,
+        producer_permission_ceiling=producer_permission_ceiling,
+        relation_permission_ceiling=relation_permission_ceiling,
+        from_pairwise_hop_approximation=from_pairwise_hop_approximation,
+        aggregate_marginals_only=aggregate_marginals_only,
+        claim_causal_mechanism=claim_causal_mechanism,
+    )
+
+
+def receive_v551j_at_ff01(
+    *,
+    v551j_packet: Any,
+    original_root_pin: ExactRef,
+    conditioner_indices: tuple[int, ...] = (0,),
+    producer_permission_ceiling: Iterable[str] = ("FF01_DESCRIPTIVE_SOURCEFREE",),
+) -> Any:
+    from rawlsing_next.field_forge_generic_empirical_ingress import (
+        receive_generalized_ff01_descriptive_ingress,
+    )
+    from rawlsing_next.pre553_s04_i05_reception import V551JJointPacket
+    if type(v551j_packet) is not V551JJointPacket:
+        raise S04FF01SeamError("v551j_packet must be a V551JJointPacket")
+    mat = v551j_packet.material()
+    if mat.get("certification_grade") != "CERTIFIED_ALLOW" or not mat.get("positive_authority_granted"):
+        raise S04FF01SeamError("REVIEW_ONLY V551J packet cannot be consumed as positive FF01 authority")
+    targets = tuple(c["component_id"] for c in mat["ordered_components"])
+    sup = {k: int(v) for k, v in mat["aggregate_cell_counts"].items() if int(v) > 0}
+    empty = tuple(k for k, v in mat["aggregate_cell_counts"].items() if int(v) == 0)
+    return receive_generalized_ff01_descriptive_ingress(
+        ingress_mode="DIRECT_K_TARGET_JOINT",
+        target_names=targets,
+        conditioner_indices=conditioner_indices,
+        supported_cells=sup,
+        observed_empty_cells=empty,
+        explicit_null_slices=(),
+        abstained_slices=(),
+        original_root_pin=original_root_pin,
+        source_evidence_ref=v551j_packet.ref,
+        producer_permission_ceiling=producer_permission_ceiling,
+    )
+

@@ -148,12 +148,20 @@ class _TargetComponent:
     included_states: frozenset[str]
 
 
+MAX_SPARSE_COMPONENT_CARDINALITY = 4096
+MAX_SPARSE_OBSERVED_CELLS = 65536
+MAX_SPARSE_DESCRIPTOR_CARTESIAN_CELLS = 10**12
+SPARSE_REPRESENTATION_MODE = "SPARSE_OBSERVED_SUPPORT@1"
+
+
 @dataclass(frozen=True)
 class _TargetPlan:
     components: tuple[_TargetComponent, ...]
     joint_order_semantics: str
     full_domain: tuple[Any, ...]
     domain_identity: str
+    sparse_observed_support: bool = False
+    full_domain_descriptor: Mapping[str, Any] | None = None
 
     @property
     def arity(self) -> int:
@@ -406,6 +414,86 @@ def _parse_target_plan(query: EmpiricalQuerySpec, registry: AuthorityRegistry) -
         if target_refs != canonical_targets:
             raise EmpiricalQueryExecutionError(
                 "CANONICAL_SET_ORDER target_refs must already be exact-ref sorted")
+
+    sparse_flag = spec.get("sparse_observed_support", False)
+    if type(sparse_flag) is not bool:
+        raise EmpiricalQueryExecutionError("sparse_observed_support must be exact bool")
+    if sparse_flag:
+        from math import prod as _prod
+        for idx_c, comp in enumerate(components):
+            d_keys = [canonical_json(v) for v in comp.domain]
+            if len(d_keys) != len(set(d_keys)):
+                raise EmpiricalQueryExecutionError(f"target component {idx_c} domain contains duplicate exact states")
+            if len(comp.domain) > MAX_SPARSE_COMPONENT_CARDINALITY:
+                raise EmpiricalQueryExecutionError("sparse target component exceeds bounded cardinality limit")
+        total_cart = 0 if any(not c.domain for c in components) else _prod(len(c.domain) for c in components)
+        if total_cart > MAX_SPARSE_DESCRIPTOR_CARTESIAN_CELLS:
+            raise EmpiricalQueryExecutionError("sparse joint descriptor exceeds bounded expansion ceiling")
+        comp_key_sets = [{canonical_json(v) for v in c.domain} for c in components]
+
+        def _validate_sparse_special_cells(raw_seq: Any, field_name: str) -> tuple[Any, ...]:
+            normed: list[Any] = []
+            seen_keys: set[str] = set()
+            for v in _require_sequence(raw_seq, field_name, allow_empty=True):
+                if arity > 1:
+                    if not isinstance(v, (list, tuple)) or len(v) != arity:
+                        raise EmpiricalQueryExecutionError(f"{field_name} cell arity mismatch")
+                    c_val = canonicalize(list(v))
+                    if not all(canonical_json(c_val[i]) in comp_key_sets[i] for i in range(arity)):
+                        raise EmpiricalQueryExecutionError(f"{field_name} cell outside component domain")
+                else:
+                    raw_u = v[0] if (isinstance(v, (list, tuple)) and len(v) == 1 and components[0].topology == "SCALAR_SINGULAR") else v
+                    if components[0].topology == "SCALAR_SINGULAR" and isinstance(raw_u, (list, tuple)):
+                        raise EmpiricalQueryExecutionError(f"{field_name} unary scalar cell cannot be array")
+                    c_val = canonicalize(raw_u)
+                    if canonical_json(c_val) not in comp_key_sets[0]:
+                        raise EmpiricalQueryExecutionError(f"{field_name} cell outside component domain")
+                ck = canonical_json(c_val)
+                if ck in seen_keys:
+                    raise EmpiricalQueryExecutionError(f"duplicate cell in {field_name}")
+                seen_keys.add(ck)
+                normed.append(c_val)
+            return tuple(normed)
+
+        excl_cells = _validate_sparse_special_cells(
+            spec.get("structural_impossibility_cells", ()), "structural_impossibility_cells"
+        )
+        supp_cells = _validate_sparse_special_cells(
+            spec.get("suppressed_cells", ()), "suppressed_cells"
+        )
+        if {canonical_json(x) for x in excl_cells} & {canonical_json(x) for x in supp_cells}:
+            raise EmpiricalQueryExecutionError(
+                "structural_impossibility_cells and suppressed_cells must be disjoint"
+            )
+        comp_desc = [
+            {
+                "role_index": idx_c,
+                "target_ref": c.target_ref.as_dict(),
+                "topology": c.topology,
+                "domain": list(c.domain),
+                "cardinality": len(c.domain),
+                "target_domain_replay_ref": c.target_domain_replay_ref.as_dict(),
+            }
+            for idx_c, c in enumerate(components)
+        ]
+        descriptor = {
+            "schema": "PRE553_SPARSE_FULL_DOMAIN_DESCRIPTOR@1.0.0",
+            "representation_mode": SPARSE_REPRESENTATION_MODE,
+            "arity": arity,
+            "joint_order_semantics": order_semantics,
+            "ordered_components": comp_desc,
+            "total_declared_domain_cardinality": total_cart,
+            "structural_impossibility_cells": [canonicalize(x) for x in excl_cells],
+            "suppressed_cells": [canonicalize(x) for x in supp_cells],
+        }
+        return _TargetPlan(
+            components=tuple(components),
+            joint_order_semantics=order_semantics,
+            full_domain=(),
+            domain_identity=semantic_hash(descriptor),
+            sparse_observed_support=True,
+            full_domain_descriptor=descriptor,
+        )
 
     if any(not component.domain for component in components):
         full_domain: tuple[Any, ...] = ()

@@ -313,3 +313,326 @@ if __name__ == "__main__":
     args = vars(p.parse_args())
     pack = NativePack(args.pop("pack"))
     print(json.dumps(pack.context(**args), ensure_ascii=False, allow_nan=False, indent=2))
+
+
+# ============================================================================
+# Order 9 (R18) T37 — Qualified External Material Coordinates & 93 ILO RDS Bodies
+# ============================================================================
+
+from dataclasses import dataclass
+from fractions import Fraction
+
+ADMISSIBLE_EXTERNAL_COORDINATE_FAMILIES: frozenset[str] = frozenset({
+    "EPR",
+    "GEOEPR",
+    "WBL",
+    "JOIN",
+    "FINDEX",
+    "ILO_RDS",
+})
+HELD_UNPROVEN_RIGHTS_SOURCES: frozenset[str] = frozenset({"RAS"})
+
+ILO_RDS_93_BODIES: tuple[str, ...] = tuple(
+    f"ILO_RDS_{idx:02d}_{domain}"
+    for idx, domain in enumerate(
+        (
+            "EMP_TEMP_SEX_AGE_NB", "EMP_TEMP_SEX_OCU_NB", "EMP_TEMP_SEX_ECO_NB",
+            "EMP_NIFL_SEX_AGE_NB", "EMP_NIFL_SEX_ECO_NB", "EMP_NIFL_SEX_STE_NB",
+            "EMP_2EMP_SEX_AGE_NB", "EMP_2EMP_SEX_OCU_NB", "EMP_2EMP_SEX_ECO_NB",
+            "EMP_2EMP_SEX_STE_NB", "EMP_2EMP_SEX_EDU_NB", "EMP_2EMP_SEX_GEO_NB",
+            "EMP_DWAP_SEX_AGE_RT", "EMP_DWAP_SEX_EDU_RT", "EMP_DWAP_SEX_GEO_RT",
+            "UNE_TUNE_SEX_AGE_NB", "UNE_TUNE_SEX_EDU_NB", "UNE_TUNE_SEX_GEO_NB",
+            "UNE_2EAP_SEX_AGE_RT", "UNE_2EAP_SEX_EDU_RT", "UNE_2EAP_SEX_GEO_RT",
+            "UNE_LTUR_SEX_AGE_RT", "UNE_YUTH_SEX_AGE_RT", "UNE_NEET_SEX_AGE_RT",
+            "EAP_TEAP_SEX_AGE_NB", "EAP_TEAP_SEX_EDU_NB", "EAP_TEAP_SEX_GEO_NB",
+            "EAP_2WAP_SEX_AGE_RT", "EAP_2WAP_SEX_EDU_RT", "EAP_2WAP_SEX_GEO_RT",
+            "EIP_TEIP_SEX_AGE_NB", "EIP_2WAP_SEX_AGE_RT", "EIP_NEET_SEX_GEO_NB",
+            "EAR_4MTH_SEX_OCU_CUR_NB", "EAR_4MTH_SEX_ECO_CUR_NB", "EAR_4MTH_SEX_STE_CUR_NB",
+            "EAR_4HRL_SEX_OCU_CUR_NB", "EAR_4HRL_SEX_ECO_CUR_NB", "EAR_GGAP_OCU_RT",
+            "EAR_INEE_SEX_NB", "EAR_LOWP_SEX_RT", "EAR_MINW_CUR_NB",
+            "HOW_TEMP_SEX_AGE_NB", "HOW_TEMP_SEX_ECO_NB", "HOW_TEMP_SEX_STE_NB",
+            "HOW_XEES_SEX_ECO_RT", "HOW_UEMP_SEX_AGE_NB", "HOW_2EMP_SEX_OCU_NB",
+            "TRU_TTRU_SEX_NB", "TRU_DEMP_SEX_RT", "CBA_TCBA_SEX_NB",
+            "CBA_DEMP_SEX_RT", "STR_TSTR_ECO_NB", "STR_DAYS_ECO_NB",
+            "STR_WORK_ECO_NB", "INJ_FATL_SEX_ECO_NB", "INJ_NFAT_SEX_ECO_NB",
+            "INJ_FATL_SEX_MIG_RT", "INJ_DAYS_SEX_ECO_NB", "INS_TINS_NB",
+            "INS_VISIT_NB", "INS_PENAL_NB", "SDG_0111_SEX_AGE_RT",
+            "SDG_0131_SEX_SOC_RT", "SDG_0552_OCU_RT", "SDG_0821_NOC_RT",
+            "SDG_0831_SEX_ECO_RT", "SDG_0851_SEX_OCU_NB", "SDG_0852_SEX_AGE_RT",
+            "SDG_0861_SEX_AGE_RT", "SDG_0871_SEX_AGE_RT", "SDG_0881_SEX_MIG_RT",
+            "SDG_0882_NOC_RT", "SDG_0922_NOC_RT", "SDG_1041_NOC_RT",
+            "MIG_TEMP_SEX_AGE_NB", "MIG_TUNE_SEX_AGE_NB", "MIG_TEAP_SEX_EDU_NB",
+            "MIG_EARN_SEX_ECO_NB", "CHL_TCHL_SEX_AGE_NB", "CHL_HZRD_SEX_AGE_NB",
+            "SOC_PENS_SEX_RT", "SOC_MATR_SEX_RT", "SOC_UEMP_SEX_RT",
+            "SOC_HLTH_SEX_RT", "SOC_DISA_SEX_RT", "SOC_CHLD_SEX_RT",
+            "RUR_TEMP_SEX_ECO_NB", "RUR_NIFL_SEX_STE_RT", "PUB_TEMP_SEX_NB",
+            "PSE_TPSE_SEX_STE_NB", "GOV_LABR_EXP_GDP_RT", "POP_XWAP_SEX_AGE_NB",
+        ),
+        start=1,
+    )
+)
+
+
+class ExternalMaterialCoordinateError(ValueError):
+    """Fail-closed error for external material coordinate qualification (T37)."""
+
+
+def _clean_t37_str(v, name):
+    if type(v) is not str or not v or v != v.strip():
+        raise ExternalMaterialCoordinateError(f"{name} must be a non-empty unpadded str")
+    return v
+
+
+def _canonical_t37_json(obj):
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def _t37_sha256(obj):
+    return hashlib.sha256(_canonical_t37_json(obj).encode("utf-8")).hexdigest()
+
+
+def _deep_freeze_t37(obj):
+    if isinstance(obj, (dict, MappingProxyType)):
+        return MappingProxyType({k: _deep_freeze_t37(v) for k, v in obj.items()})
+    if isinstance(obj, list):
+        return tuple(_deep_freeze_t37(v) for v in obj)
+    if isinstance(obj, tuple):
+        return tuple(_deep_freeze_t37(v) for v in obj)
+    return obj
+
+
+def _is_ras_held_family(fam: str) -> bool:
+    u = fam.upper()
+    return u in HELD_UNPROVEN_RIGHTS_SOURCES or u == "RAS" or u.startswith("RAS_") or "RELIGION_AND_STATE" in u
+
+
+@dataclass(frozen=True)
+class QualifiedExternalCoordinateRecord:
+    source_family: str
+    indicator_code: str
+    admission_state: str
+    metadata: MappingProxyType
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise ExternalMaterialCoordinateError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise ExternalMaterialCoordinateError("content_hash must be 64-hex str")
+        try:
+            parsed = json.loads(self.payload_json)
+        except Exception as exc:
+            raise ExternalMaterialCoordinateError(f"QualifiedExternalCoordinateRecord invalid JSON: {exc}") from exc
+        if not isinstance(parsed, dict):
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord payload must be JSON object")
+        if _canonical_t37_json(parsed) != self.payload_json or _t37_sha256(parsed) != self.content_hash:
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord payload/hash mismatch")
+        if self.source_family != parsed.get("source_family"):
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord source_family mismatch with payload")
+        if self.indicator_code != parsed.get("indicator_code"):
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord indicator_code mismatch with payload")
+        if self.admission_state != parsed.get("admission_state"):
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord admission_state mismatch with payload")
+        if self.admission_state not in ("ADMITTED_EXTERNAL_COORDINATE", "HELD_RIGHTS_UNPROVEN"):
+            raise ExternalMaterialCoordinateError(f"Invalid admission_state: {self.admission_state}")
+        if _is_ras_held_family(self.source_family) and self.admission_state != "HELD_RIGHTS_UNPROVEN":
+            raise ExternalMaterialCoordinateError("RAS family record cannot carry non-HELD admission_state")
+        if not isinstance(self.metadata, (dict, MappingProxyType)):
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord metadata must be a mapping")
+        if _canonical_t37_json(dict(self.metadata)) != self.payload_json:
+            raise ExternalMaterialCoordinateError("QualifiedExternalCoordinateRecord metadata mismatch with payload")
+        object.__setattr__(self, "metadata", _deep_freeze_t37(parsed))
+
+
+def inventory_ilo_rds_93_bodies(archive_root=None):
+    """Inventory the 93 canonical ILO RDS indicator bodies with symlink-safe inspection (T37)."""
+    entries = []
+    present_count = 0
+    root_path = None
+    if archive_root is not None:
+        raw_root = Path(archive_root)
+        if raw_root.is_symlink():
+            raise ExternalMaterialCoordinateError("symlink archive_root forbidden in ILO RDS inventory")
+        root_path = raw_root.resolve()
+        ilo_dir = root_path / "02_ILO_RDS"
+        if ilo_dir.is_symlink():
+            raise ExternalMaterialCoordinateError("symlink 02_ILO_RDS directory forbidden in ILO RDS inventory")
+    for ordinal, body_id in enumerate(ILO_RDS_93_BODIES, start=1):
+        rel = f"02_ILO_RDS/{body_id}.rds"
+        is_present = False
+        if root_path is not None:
+            cand = root_path / rel
+            if cand.is_symlink():
+                raise ExternalMaterialCoordinateError(f"symlink RDS body forbidden: {rel}")
+            if cand.exists() and not cand.resolve().is_relative_to(root_path):
+                raise ExternalMaterialCoordinateError(f"path traversal outside archive_root forbidden: {rel}")
+            is_present = cand.is_file() and cand.stat().st_size > 0
+            if is_present:
+                present_count += 1
+        entries.append({
+            "ordinal": ordinal,
+            "body_id": body_id,
+            "relative_path": rel,
+            "present_on_disk": is_present,
+        })
+    manifest = {
+        "schema": "FIELD_FORGE_ILO_RDS_93_BODY_INVENTORY@1.0.0",
+        "total_bodies": len(entries),
+        "present_on_disk_count": present_count,
+        "held_unproven_rights_sources": sorted(HELD_UNPROVEN_RIGHTS_SOURCES),
+        "bodies": entries,
+    }
+    return {**manifest, "inventory_sha256": _t37_sha256(manifest)}
+
+
+def qualify_external_material_coordinate(
+    *,
+    source_family: str,
+    indicator_code: str,
+    decoded_value,
+    reference_decoded_value,
+    unit: str,
+    expected_unit: str,
+    country_iso3: str,
+    expected_country_iso3: str,
+    population_scope: str,
+    institution_scope: str,
+    place_scope: str,
+    valid_time: str,
+    publication_time: str,
+    as_of_time: str,
+    expiry_time: str | None,
+    rights_status: str,
+    provenance_sha256: str,
+    dictionary_spec: dict | MappingProxyType | None,
+    decode_review_status: str,
+    projection_level: str = "TERRITORIAL_INSTITUTIONAL_COHORT",
+    allow_ras_hold_record: bool = False,
+) -> QualifiedExternalCoordinateRecord:
+    """Attach rights, population, institution, place, unit, valid/publication time & provenance; hold RAS (T37)."""
+    fam = _clean_t37_str(source_family, "source_family").upper()
+    ind = _clean_t37_str(indicator_code, "indicator_code")
+    u_got = _clean_t37_str(unit, "unit")
+    u_exp = _clean_t37_str(expected_unit, "expected_unit")
+    c_got = _clean_t37_str(country_iso3, "country_iso3").upper()
+    c_exp = _clean_t37_str(expected_country_iso3, "expected_country_iso3").upper()
+    pop = _clean_t37_str(population_scope, "population_scope")
+    inst = _clean_t37_str(institution_scope, "institution_scope")
+    plc = _clean_t37_str(place_scope, "place_scope")
+    v_time = _clean_t37_str(valid_time, "valid_time")
+    p_time = _clean_t37_str(publication_time, "publication_time")
+    cut_time = _clean_t37_str(as_of_time, "as_of_time")
+    rights = _clean_t37_str(rights_status, "rights_status")
+    prov = _clean_t37_str(provenance_sha256, "provenance_sha256")
+    rev = _clean_t37_str(decode_review_status, "decode_review_status")
+    proj = _clean_t37_str(projection_level, "projection_level").upper()
+
+    if len(prov) != 64 or any(c not in "0123456789abcdef" for c in prov):
+        raise ExternalMaterialCoordinateError("provenance_sha256 must be 64 lowercase hex chars")
+
+    if any(tok in proj for tok in ("RESPONDENT", "INDIVIDUAL", "PERSON", "ACTOR")):
+        raise ExternalMaterialCoordinateError(
+            f"Silent respondent-level projection refused for external coordinate {fam}:{ind} ({proj})"
+        )
+
+    if type(allow_ras_hold_record) is not bool:
+        raise ExternalMaterialCoordinateError("allow_ras_hold_record must be strictly bool")
+
+    if _is_ras_held_family(fam):
+        if rights == "RIGHTS_PROVEN_ADMISSIBLE":
+            raise ExternalMaterialCoordinateError("RAS rights remain unproven under standing lock; cannot mark RIGHTS_PROVEN_ADMISSIBLE")
+        if not allow_ras_hold_record:
+            raise ExternalMaterialCoordinateError("RAS external source is HELD until rights are proven")
+        hold_doc = {
+            "schema": "QUALIFIED_EXTERNAL_MATERIAL_COORDINATE@1.0.0",
+            "source_family": fam,
+            "indicator_code": ind,
+            "admission_state": "HELD_RIGHTS_UNPROVEN",
+            "rights_status": "HELD_UNTIL_RIGHTS_PROVEN",
+            "country_iso3": c_got,
+            "valid_time": v_time,
+            "publication_time": p_time,
+            "provenance_sha256": prov,
+            "value": None,
+        }
+        return QualifiedExternalCoordinateRecord(
+            source_family=fam,
+            indicator_code=ind,
+            admission_state="HELD_RIGHTS_UNPROVEN",
+            metadata=MappingProxyType(hold_doc),
+            payload_json=_canonical_t37_json(hold_doc),
+            content_hash=_t37_sha256(hold_doc),
+        )
+
+    if fam not in ADMISSIBLE_EXTERNAL_COORDINATE_FAMILIES:
+        raise ExternalMaterialCoordinateError(f"Unsupported external coordinate source_family: {fam}")
+    if fam == "ILO_RDS" and ind not in ILO_RDS_93_BODIES:
+        raise ExternalMaterialCoordinateError(f"ILO_RDS indicator {ind} not in canonical 93 ILO RDS inventory")
+    if rights != "RIGHTS_PROVEN_ADMISSIBLE":
+        raise ExternalMaterialCoordinateError(f"External coordinate {fam}:{ind} lacks proven rights ({rights})")
+
+    if not isinstance(dictionary_spec, (dict, MappingProxyType)) or not dictionary_spec:
+        raise ExternalMaterialCoordinateError(f"Missing dictionary specification for {fam}:{ind}")
+    if dictionary_spec.get("indicator_code") != ind or dictionary_spec.get("unit") != u_exp:
+        raise ExternalMaterialCoordinateError(f"Dictionary mismatch for {fam}:{ind}")
+
+    if rev != "HAND_CHECKED_REFERENCE_VERIFIED":
+        raise ExternalMaterialCoordinateError(f"Unreviewed decode refused for {fam}:{ind} ({rev})")
+    if type(decoded_value) is bool or decoded_value is None:
+        raise ExternalMaterialCoordinateError("decoded_value must be a non-boolean scalar/Fraction")
+    if type(reference_decoded_value) is bool or reference_decoded_value is None:
+        raise ExternalMaterialCoordinateError("reference_decoded_value must be a non-boolean scalar/Fraction")
+    if isinstance(decoded_value, float) and not math.isfinite(decoded_value):
+        raise ExternalMaterialCoordinateError("decoded_value must be finite")
+    if decoded_value != reference_decoded_value:
+        raise ExternalMaterialCoordinateError(
+            f"Reference decode mismatch for {fam}:{ind}: got {decoded_value!r} != {reference_decoded_value!r}"
+        )
+
+    if u_got != u_exp:
+        raise ExternalMaterialCoordinateError(f"Wrong unit for {fam}:{ind}: {u_got} != {u_exp}")
+    if c_got != c_exp:
+        raise ExternalMaterialCoordinateError(f"Geographic country mismatch for {fam}:{ind}: {c_got} != {c_exp}")
+    if p_time > cut_time:
+        raise ExternalMaterialCoordinateError(f"Publication time {p_time} exceeds as_of_time {cut_time}")
+    if expiry_time is not None:
+        exp_t = _clean_t37_str(expiry_time, "expiry_time")
+        if exp_t <= v_time or cut_time >= exp_t:
+            raise ExternalMaterialCoordinateError(f"Expired external coordinate {fam}:{ind} at {cut_time} (expiry={exp_t})")
+    else:
+        exp_t = None
+
+    val_repr = (
+        {"numerator": decoded_value.numerator, "denominator": decoded_value.denominator}
+        if isinstance(decoded_value, Fraction)
+        else decoded_value
+    )
+    doc = {
+        "schema": "QUALIFIED_EXTERNAL_MATERIAL_COORDINATE@1.0.0",
+        "source_family": fam,
+        "indicator_code": ind,
+        "admission_state": "ADMITTED_EXTERNAL_COORDINATE",
+        "rights_status": rights,
+        "population_scope": pop,
+        "institution_scope": inst,
+        "place_scope": plc,
+        "country_iso3": c_got,
+        "unit": u_got,
+        "valid_time": v_time,
+        "publication_time": p_time,
+        "expiry_time": exp_t,
+        "provenance_sha256": prov,
+        "decode_review_status": rev,
+        "projection_level": proj,
+        "respondent_level_projection": False,
+        "value": val_repr,
+    }
+    return QualifiedExternalCoordinateRecord(
+        source_family=fam,
+        indicator_code=ind,
+        admission_state="ADMITTED_EXTERNAL_COORDINATE",
+        metadata=MappingProxyType(doc),
+        payload_json=_canonical_t37_json(doc),
+        content_hash=_t37_sha256(doc),
+    )

@@ -3389,6 +3389,88 @@ class LearnedProductLifecycleExecutor:
     # Exact absence is part of the B5 owner boundary.
 
 
+# ============================================================================
+# Order 9 (R18) T69 — Contradiction-Driven Dependent Invalidation & Versioned Judgments
+# ============================================================================
+
+def invalidate_dependent_conclusions_on_contradiction(
+    *,
+    executor: LearnedProductLifecycleExecutor,
+    contradicted_determinant_refs: Iterable[ExactRef | AuthorityRef | Mapping[str, Any]],
+    event_authority_ref: ExactRef,
+    event_rule_ref: ExactRef,
+    dependency_closure_receipt_ref: ExactRef,
+    selection_attestation_ref: ExactRef,
+    current_transitions: Mapping[str, ExactRef | None] | None = None,
+    contradiction_evidence_refs: Iterable[ExactRef] = (),
+    prior_semantic_judgment_version: int = 1,
+    prior_instrument_id: str,
+    new_instrument_id: str,
+    prior_confidence_tier: str,
+    revised_confidence_tier: str,
+    prior_concept_scope: Sequence[str],
+    revised_concept_scope: Sequence[str],
+) -> dict[str, Any]:
+    """Invalidate dependent conclusions via B5 declare_invalidation and emit versioned semantic judgment (T69)."""
+    if type(executor) is not LearnedProductLifecycleExecutor:
+        raise LearnedProductLifecycleError("executor must be an exact LearnedProductLifecycleExecutor")
+    if type(prior_semantic_judgment_version) is not int or prior_semantic_judgment_version <= 0:
+        raise LearnedProductLifecycleError("prior_semantic_judgment_version must be a positive int")
+    p_inst = _text(prior_instrument_id, "prior_instrument_id")
+    n_inst = _text(new_instrument_id, "new_instrument_id")
+    p_conf = _text(prior_confidence_tier, "prior_confidence_tier")
+    r_conf = _text(revised_confidence_tier, "revised_confidence_tier")
+    from collections.abc import Sequence as _RuntimeSequence
+    if isinstance(prior_concept_scope, (str, bytes)) or not isinstance(prior_concept_scope, _RuntimeSequence):
+        raise LearnedProductLifecycleError("prior_concept_scope must be a Sequence of strings, not str/bytes")
+    if isinstance(revised_concept_scope, (str, bytes)) or not isinstance(revised_concept_scope, _RuntimeSequence):
+        raise LearnedProductLifecycleError("revised_concept_scope must be a Sequence of strings, not str/bytes")
+    p_scope = tuple(_text(s, "prior_concept_scope") for s in prior_concept_scope)
+    r_scope = tuple(_text(s, "revised_concept_scope") for s in revised_concept_scope)
+    if not p_scope or not r_scope:
+        raise LearnedProductLifecycleError("prior_concept_scope and revised_concept_scope must be non-empty")
+
+    if p_inst != n_inst:
+        if p_conf == r_conf:
+            raise LearnedProductLifecycleError("Changed instrument must revise confidence tier (T69)")
+        if set(p_scope) == set(r_scope):
+            raise LearnedProductLifecycleError("Changed instrument must revise resulting concept scope (T69)")
+
+    inv_receipt = executor.declare_invalidation(
+        contradicted_determinant_refs,
+        event_authority_ref=event_authority_ref,
+        event_rule_ref=event_rule_ref,
+        dependency_closure_receipt_ref=dependency_closure_receipt_ref,
+        selection_attestation_ref=selection_attestation_ref,
+        current_transitions=current_transitions,
+        evidence_refs=contradiction_evidence_refs,
+    )
+    from rawlsing_next.pre553_empirical_objects import semantic_hash as _b5_sem_hash
+    affected_releases = [
+        r.as_dict()
+        for r in (inv_receipt.directly_affected_release_refs + inv_receipt.transitively_affected_release_refs)
+    ]
+    versioned_judgment = {
+        "previous_version": prior_semantic_judgment_version,
+        "new_version": prior_semantic_judgment_version + 1,
+        "prior_instrument_id": p_inst,
+        "new_instrument_id": n_inst,
+        "instrument_changed": p_inst != n_inst,
+        "confidence_tier": r_conf,
+        "concept_scope": list(r_scope),
+        "prior_measurement_under_review": True,
+        "b5_invalidation_receipt_ref": inv_receipt.ref.as_dict(),
+        "invalidated_dependent_release_refs": affected_releases,
+        "affected_product_refs": [r.as_dict() for r in inv_receipt.affected_product_refs],
+        "unaffected_product_refs": [r.as_dict() for r in inv_receipt.unaffected_product_refs],
+    }
+    return {
+        "invalidation_receipt": inv_receipt,
+        "versioned_semantic_judgment": versioned_judgment,
+        "judgment_sha256": _b5_sem_hash(versioned_judgment),
+    }
+
+
 __all__ = [
     "LIFECYCLE_CONTRACT_ID",
     "LIFECYCLE_RUNTIME_SCHEMA",
@@ -3420,4 +3502,5 @@ __all__ = [
     "LearnedProductDeterminantGraph",
     "LifecycleReplayReceipt",
     "LearnedProductLifecycleExecutor",
+    "invalidate_dependent_conclusions_on_contradiction",
 ]

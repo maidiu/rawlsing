@@ -108,7 +108,7 @@ def _unique_refs(values: Any, label: str) -> tuple[ExactRef, ...]:
     return refs
 
 
-def _domains(query: EmpiricalQuerySpec, *, whole_patterns=False) -> tuple[tuple[ExactRef, ...], tuple[tuple[Any, ...], ...]]:
+def _domains(query: EmpiricalQuerySpec, *, whole_patterns=False, sparse_mode=False) -> tuple[tuple[ExactRef, ...], tuple[tuple[Any, ...], ...]]:
     targets = _unique_refs(query.target_refs, "target")
     topo = query.target_arity_and_topology
     if not isinstance(topo, Mapping) or not targets or topo.get("arity") != len(targets):
@@ -135,7 +135,16 @@ def _domains(query: EmpiricalQuerySpec, *, whole_patterns=False) -> tuple[tuple[
         if len({canonical_json(x) for x in normalized}) != len(normalized):
             raise S04KnowledgeError("duplicate source-domain state")
         out.append(normalized)
-    if prod(len(x) for x in out) > MAX_CELLS:
+    if sparse_mode:
+        from rawlsing_next._pre553_query_common import (
+            MAX_SPARSE_COMPONENT_CARDINALITY,
+            MAX_SPARSE_DESCRIPTOR_CARTESIAN_CELLS,
+        )
+        if any(len(x) > MAX_SPARSE_COMPONENT_CARDINALITY for x in out):
+            raise S04KnowledgeError("sparse component domain exceeds bounded cardinality limit")
+        if prod(len(x) for x in out) > MAX_SPARSE_DESCRIPTOR_CARTESIAN_CELLS:
+            raise S04KnowledgeError("sparse joint descriptor exceeds bounded expansion ceiling")
+    elif prod(len(x) for x in out) > MAX_CELLS:
         raise S04KnowledgeError("joint domain exceeds bounded sourcefree S04 transport limit")
     return targets, tuple(out)
 
@@ -207,9 +216,14 @@ def receive_s04_i03_research(
     # members as exclusive outcomes. Existing FF01 callers remain scalar.
     if type(whole_patterns) is not bool:
         raise S04KnowledgeError("explicit topology mode required")
-    targets, domains = _domains(query, whole_patterns=whole_patterns)
+    is_sparse_query = bool(
+        isinstance(query.target_arity_and_topology, Mapping)
+        and query.target_arity_and_topology.get("sparse_observed_support") is True
+    )
+    targets, domains = _domains(query, whole_patterns=whole_patterns, sparse_mode=is_sparse_query)
     eligible = fact.raw_denominator_support
     resolved = fact.raw_numerator_support
+    sparse_descriptor_out: dict[str, Any] | None = None
     if type(eligible) is not int or type(resolved) is not int or min(eligible, resolved) < 0 or resolved > eligible:
         raise S04KnowledgeError("negative or impossible eligible/resolved support")
 
@@ -228,91 +242,187 @@ def receive_s04_i03_research(
         # Full cells cannot validate a substituted domain/replay identity.
         # Native _target_plan: F1 unary domains are SCALAR, not [state].
         # For k>=2 the source-selected full joint is positional arrays.
-        if len(targets) == 1:
-            full = list(domains[0])
-        else:
-            selected = query.target_arity_and_topology.get("joint_domain")
-            cartesian = [canonicalize(list(combo)) for combo in product(*domains)]
-            if selected is None:
-                full = cartesian
-            else:
-                if not isinstance(selected, (list, tuple)):
-                    raise S04KnowledgeError("source joint domain malformed")
-                full = [canonicalize(x) for x in selected]
-                keys = [canonical_json(x) for x in full]
-                expected_keys = {canonical_json(x) for x in cartesian}
-                if len(keys) != len(expected_keys) or set(keys) != expected_keys:
-                    raise S04KnowledgeError("source joint domain changed or incomplete")
-        components = [
-            {"target_ref": ref.as_dict(), "topology": component["topology"],
-             "domain": list(domain),
-             "target_domain_replay_ref": _exact(
-                 component.get("target_domain_replay_ref"), "target domain replay"
-             ).as_dict()}
-            for ref, domain, component in zip(
-                targets, domains, query.target_arity_and_topology["components"]
-            )
-        ]
-        expected_domain_identity = semantic_hash({
-            "components": components,
-            "joint_order_semantics": query.target_arity_and_topology["joint_order_semantics"],
-            "full_domain": full,
-        })
-        if (topology.get("target_domain_identity") != expected_domain_identity
-                or fact.target_domain_identity != expected_domain_identity):
-            raise S04KnowledgeError("I03 source joint domain identity changed")
-        raw_rows = topology.get("complete_cell_semantic_projection")
-        if not isinstance(raw_rows, (list, tuple)):
-            raise S04KnowledgeError("positive joint is missing full cell material")
-        expected = (
-            {canonical_json([v]) for v in domains[0]}
-            if len(targets) == 1
-            else {canonical_json(list(combo)) for combo in product(*domains)}
-        )
-        seen: set[str] = set()
-        for row in raw_rows:
-            if not isinstance(row, Mapping):
-                raise S04KnowledgeError("malformed target cell")
-            native_cell = row.get("cell")
-            if len(targets) == 1:
-                # I03 represents scalar F1 cells as scalar domain values, not
-                # one-element tuples. The S04 research ABI stays k-wide.
-                if (components[0]["topology"] == "SCALAR_SINGULAR"
-                        and isinstance(native_cell, (list, tuple))):
-                    raise S04KnowledgeError("unary scalar source cell is not an array")
-                cell = canonicalize([native_cell])
-            else:
-                if not isinstance(native_cell, (list, tuple)) or len(native_cell) != len(targets):
-                    raise S04KnowledgeError("joint cell arity differs from query")
-                cell = canonicalize(list(native_cell))
-            key = canonical_json(cell)
-            n = row.get("raw_numerator_support")
-            if (key not in expected or key in seen or type(n) is not int or n < 0):
-                raise S04KnowledgeError("duplicate, foreign, incomplete or negative cell")
-            # ANVIL's raw lane preserves observed but unmapped values as
-            # INVALID_UNRESOLVED; even a self-rehashed SUPPORTED fact must not
-            # turn that positive event into a substantive S04 sample count.
-            # Actual response-state diagnostic use is a separate issuer,
-            # never an implicit grant via this descriptive recipient.
-            try:
-                refuse_positive_uninterpreted_support(
-                    cell=cell, raw_support=n, consumer="S04",
+        if is_sparse_query:
+            if topology.get("representation_mode") != "SPARSE_OBSERVED_SUPPORT@1":
+                raise S04KnowledgeError("sparse query requires SPARSE_OBSERVED_SUPPORT@1 fact topology")
+            comp_desc = [
+                {
+                    "role_index": idx_c,
+                    "target_ref": ref.as_dict(),
+                    "topology": component["topology"],
+                    "domain": list(domain),
+                    "cardinality": len(domain),
+                    "target_domain_replay_ref": _exact(
+                        component.get("target_domain_replay_ref"), "target domain replay"
+                    ).as_dict(),
+                }
+                for idx_c, (ref, domain, component) in enumerate(
+                    zip(targets, domains, query.target_arity_and_topology["components"])
                 )
-            except InterpretationQualificationError as exc:
-                raise S04KnowledgeError(str(exc)) from exc
-            if row.get("cell_state") != (
-                "OBSERVED_POSITIVE" if n else "OBSERVED_ZERO_IN_SUPPORTED_RISK_SET"
+            ]
+            excl_raw = query.target_arity_and_topology.get("structural_impossibility_cells", ())
+            supp_raw = query.target_arity_and_topology.get("suppressed_cells", ())
+            expected_desc = {
+                "schema": "PRE553_SPARSE_FULL_DOMAIN_DESCRIPTOR@1.0.0",
+                "representation_mode": "SPARSE_OBSERVED_SUPPORT@1",
+                "arity": len(targets),
+                "joint_order_semantics": query.target_arity_and_topology["joint_order_semantics"],
+                "ordered_components": comp_desc,
+                "total_declared_domain_cardinality": prod(len(d) for d in domains),
+                "structural_impossibility_cells": [
+                    canonicalize(list(v) if len(targets) > 1 else v) for v in excl_raw
+                ],
+                "suppressed_cells": [
+                    canonicalize(list(v) if len(targets) > 1 else v) for v in supp_raw
+                ],
+            }
+            expected_domain_identity = semantic_hash(expected_desc)
+            if (topology.get("target_domain_identity") != expected_domain_identity
+                    or fact.target_domain_identity != expected_domain_identity
+                    or canonical_json(topology.get("full_domain_descriptor")) != canonical_json(expected_desc)):
+                raise S04KnowledgeError("I03 sparse full-domain descriptor identity changed")
+            sparse_descriptor_out = expected_desc
+            raw_rows = topology.get("complete_cell_semantic_projection")
+            if not isinstance(raw_rows, (list, tuple)):
+                raise S04KnowledgeError("sparse positive joint missing cell material")
+            dom_key_sets = [{canonical_json(v) for v in d} for d in domains]
+            for sp_name, sp_cells in (
+                ("structural_impossibility_cells", expected_desc["structural_impossibility_cells"]),
+                ("suppressed_cells", expected_desc["suppressed_cells"]),
             ):
-                raise S04KnowledgeError("source-observed ZERO/positive status changed")
-            if row.get("weighted_numerator_support_if_authorized") is not None:
-                raise S04KnowledgeError("weighted individual cell smuggled into RAW joint")
-            rows.append({"cell": cell, "raw_count": n, "cell_state": row["cell_state"]})
-            seen.add(key)
-        if (seen != expected or sum(row["raw_count"] for row in rows) != resolved
-                or fact.raw_resolved_target_support != resolved):
-            raise S04KnowledgeError(
-                "incomplete full joint or raw resolved target/denominator inconsistency"
+                sp_seen: set[str] = set()
+                for sc in sp_cells:
+                    sc_vec = [sc] if len(targets) == 1 else sc
+                    if not isinstance(sc_vec, list) or len(sc_vec) != len(targets):
+                        raise S04KnowledgeError(f"S04 sparse {sp_name} arity mismatch")
+                    if not all(canonical_json(sc_vec[i]) in dom_key_sets[i] for i in range(len(targets))):
+                        raise S04KnowledgeError(f"S04 sparse {sp_name} cell outside declared domain")
+                    sck = canonical_json(sc_vec)
+                    if sck in sp_seen:
+                        raise S04KnowledgeError(f"S04 sparse duplicate cell in {sp_name}")
+                    sp_seen.add(sck)
+            excl_keys = {
+                canonical_json([x] if len(targets) == 1 else x)
+                for x in expected_desc["structural_impossibility_cells"]
+            }
+            supp_keys = {
+                canonical_json([x] if len(targets) == 1 else x)
+                for x in expected_desc["suppressed_cells"]
+            }
+            if excl_keys & supp_keys:
+                raise S04KnowledgeError("S04 sparse structural_impossibility_cells and suppressed_cells overlap")
+            seen: set[str] = set()
+            for row in raw_rows:
+                if not isinstance(row, Mapping):
+                    raise S04KnowledgeError("malformed target cell")
+                native_cell = row.get("cell")
+                if len(targets) == 1:
+                    if (comp_desc[0]["topology"] == "SCALAR_SINGULAR"
+                            and isinstance(native_cell, (list, tuple))):
+                        raise S04KnowledgeError("unary scalar source cell is not an array")
+                    cell = canonicalize([native_cell])
+                else:
+                    if not isinstance(native_cell, (list, tuple)) or len(native_cell) != len(targets):
+                        raise S04KnowledgeError("joint cell arity differs from query")
+                    cell = canonicalize(list(native_cell))
+                key = canonical_json(cell)
+                n = row.get("raw_numerator_support")
+                in_dom = all(canonical_json(cell[i]) in dom_key_sets[i] for i in range(len(targets)))
+                if (not in_dom or key in excl_keys or key in supp_keys
+                        or key in seen or type(n) is not int or n <= 0):
+                    raise S04KnowledgeError("sparse observed support contains duplicate, nonpositive, excluded or out-of-domain cell")
+                try:
+                    refuse_positive_uninterpreted_support(cell=cell, raw_support=n, consumer="S04")
+                except InterpretationQualificationError as exc:
+                    raise S04KnowledgeError(str(exc)) from exc
+                if row.get("cell_state") != "OBSERVED_POSITIVE":
+                    raise S04KnowledgeError("sparse cell_state must be OBSERVED_POSITIVE")
+                if row.get("weighted_numerator_support_if_authorized") is not None:
+                    raise S04KnowledgeError("weighted individual cell smuggled into RAW joint")
+                rows.append({"cell": cell, "raw_count": n, "cell_state": "OBSERVED_POSITIVE"})
+                seen.add(key)
+            if (sum(row["raw_count"] for row in rows) != resolved
+                    or fact.raw_resolved_target_support != resolved):
+                raise S04KnowledgeError("truncated or inconsistent sparse positive support")
+        else:
+            if len(targets) == 1:
+                full = list(domains[0])
+            else:
+                selected = query.target_arity_and_topology.get("joint_domain")
+                cartesian = [canonicalize(list(combo)) for combo in product(*domains)]
+                if selected is None:
+                    full = cartesian
+                else:
+                    if not isinstance(selected, (list, tuple)):
+                        raise S04KnowledgeError("source joint domain malformed")
+                    full = [canonicalize(x) for x in selected]
+                    keys = [canonical_json(x) for x in full]
+                    expected_keys = {canonical_json(x) for x in cartesian}
+                    if len(keys) != len(expected_keys) or set(keys) != expected_keys:
+                        raise S04KnowledgeError("source joint domain changed or incomplete")
+            components = [
+                {"target_ref": ref.as_dict(), "topology": component["topology"],
+                 "domain": list(domain),
+                 "target_domain_replay_ref": _exact(
+                     component.get("target_domain_replay_ref"), "target domain replay"
+                 ).as_dict()}
+                for ref, domain, component in zip(
+                    targets, domains, query.target_arity_and_topology["components"]
+                )
+            ]
+            expected_domain_identity = semantic_hash({
+                "components": components,
+                "joint_order_semantics": query.target_arity_and_topology["joint_order_semantics"],
+                "full_domain": full,
+            })
+            if (topology.get("target_domain_identity") != expected_domain_identity
+                    or fact.target_domain_identity != expected_domain_identity):
+                raise S04KnowledgeError("I03 source joint domain identity changed")
+            raw_rows = topology.get("complete_cell_semantic_projection")
+            if not isinstance(raw_rows, (list, tuple)):
+                raise S04KnowledgeError("positive joint is missing full cell material")
+            expected = (
+                {canonical_json([v]) for v in domains[0]}
+                if len(targets) == 1
+                else {canonical_json(list(combo)) for combo in product(*domains)}
             )
+            seen = set()
+            for row in raw_rows:
+                if not isinstance(row, Mapping):
+                    raise S04KnowledgeError("malformed target cell")
+                native_cell = row.get("cell")
+                if len(targets) == 1:
+                    if (components[0]["topology"] == "SCALAR_SINGULAR"
+                            and isinstance(native_cell, (list, tuple))):
+                        raise S04KnowledgeError("unary scalar source cell is not an array")
+                    cell = canonicalize([native_cell])
+                else:
+                    if not isinstance(native_cell, (list, tuple)) or len(native_cell) != len(targets):
+                        raise S04KnowledgeError("joint cell arity differs from query")
+                    cell = canonicalize(list(native_cell))
+                key = canonical_json(cell)
+                n = row.get("raw_numerator_support")
+                if (key not in expected or key in seen or type(n) is not int or n < 0):
+                    raise S04KnowledgeError("duplicate, foreign, incomplete or negative cell")
+                try:
+                    refuse_positive_uninterpreted_support(
+                        cell=cell, raw_support=n, consumer="S04",
+                    )
+                except InterpretationQualificationError as exc:
+                    raise S04KnowledgeError(str(exc)) from exc
+                if row.get("cell_state") != (
+                    "OBSERVED_POSITIVE" if n else "OBSERVED_ZERO_IN_SUPPORTED_RISK_SET"
+                ):
+                    raise S04KnowledgeError("source-observed ZERO/positive status changed")
+                if row.get("weighted_numerator_support_if_authorized") is not None:
+                    raise S04KnowledgeError("weighted individual cell smuggled into RAW joint")
+                rows.append({"cell": cell, "raw_count": n, "cell_state": row["cell_state"]})
+                seen.add(key)
+            if (seen != expected or sum(row["raw_count"] for row in rows) != resolved
+                    or fact.raw_resolved_target_support != resolved):
+                raise S04KnowledgeError(
+                    "incomplete full joint or raw resolved target/denominator inconsistency"
+                )
         risk_members = _unique_refs(fact.risk_set_member_refs, "risk respondents")
         denominator_members = _unique_refs(fact.denominator_member_refs, "eligible respondents")
         if (len(denominator_members) != eligible
@@ -432,6 +542,10 @@ def receive_s04_i03_research(
         "not_issued": list(UNISSUED),
         "source_authenticity": "I03_HASH_AND_ISSUER_INTERNAL_CLOSURE__ORIGINAL_SOURCE_RIGHTS_UNVERIFIED",
         "per_cell_respondent_membership": "NOT_IN_AGGREGATE_EMPIRICAL_FACT",
+        **({
+            "representation_mode": "SPARSE_OBSERVED_SUPPORT@1",
+            "sparse_full_domain_descriptor": sparse_descriptor_out,
+        } if is_sparse_query and sparse_descriptor_out is not None else {}),
         **({
             "source_unknown_condition_member_refs": [
                 ref.as_dict() for ref in unknown
@@ -892,8 +1006,313 @@ def ask_s04_common_risk_predictor_evidence(
     })
 
 
+
+
+# ===========================================================================
+# Order 7 / T24, T26 & T27:
+# - T24: E0 Typed Incidence & Independent ASKED_ELIGIBLE_RAW_DISTRIBUTION@1 Recomputation
+# - T26: Sparse Cell-State Classification (Structural Impossibility / Sampling Zero / Suppressed / Unresolved / Out-of-Scope)
+# - T27: Four Separate Competent Statistical Method Records Preserving Default Refusals
+# ===========================================================================
+
+E0_INCIDENCE_CONTRACT = "S04_T24_E0_TYPED_INCIDENCE_AND_F1@1.0.0"
+STATISTICAL_METHOD_SCHEMA = "S04_T27_ISSUED_STATISTICAL_METHOD_RECORD@1.0.0"
+ISSUABLE_FOUR_GATES = (
+    "COMPARATIVE_DETERMINICITY_METRIC_NOT_ISSUED",
+    "SAMPLING_DESIGN_AND_VARIANCE_NOT_ISSUED",
+    "MULTIPLICITY_POSTSELECTION_AND_RANK_STABILITY_NOT_ISSUED",
+    "DATA_ADAPTIVE_RECURSIVE_MINORITY_STOPPING_NOT_ISSUED",
+)
+PERMANENT_NONOBSERVABILITY_LAWS = (
+    "MATERIAL_POWER_CAUSALITY_NOT_INFERRED_FROM_ATTITUDE_COTRAVEL",
+    "INTERPERSONAL_RELATIONSHIP_OR_ACTOR_NOT_OBSERVED_BY_SAME_PERSON_SURVEY",
+)
+NON_SUBSTANTIVE_INCIDENCE_TAGS = frozenset({
+    "MISSING",
+    "DK",
+    "REFUSAL",
+    "SOURCE_SPECIFIC_SPECIAL",
+    "INAPPLICABLE_SKIP",
+    "MULTIPLE_MENTIONS",
+    "NO_OPINION",
+    "NONRESPONSE",
+})
+
+
+@dataclass(frozen=True)
+class S04TypedIncidenceReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        doc = loads(self.payload_json)
+        if (type(doc) is not dict
+                or doc.get("contract") != E0_INCIDENCE_CONTRACT
+                or canonical_json(doc) != self.payload_json
+                or semantic_hash(doc) != self.content_hash):
+            raise S04KnowledgeError("T24 E0 typed incidence receipt hash/contract mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(E0_INCIDENCE_CONTRACT, f"urn:rawlsing:s04:e0-incidence:sha256:{self.content_hash}", self.content_hash)
+
+    def material(self) -> dict[str, Any]:
+        return loads(self.payload_json)
+
+
+def derive_e0_f1_typed_incidence(
+    *,
+    query: EmpiricalQuerySpec,
+    execution: QueryExecutionResult,
+    declared_substantive_menu: Sequence[Any],
+    scope_grain: str,
+    country_or_partition_id: str | None = None,
+    strata_label: str = "UNSTRATIFIED",
+    occurrence_id: str = "OCCURRENCE_1",
+    administration_status: str = "ADMINISTERED",
+    inapplicable_excluded_n: int = 0,
+    unasked_filtered_n: int = 0,
+    multiple_mentions_cells: Sequence[Any] = (),
+) -> S04TypedIncidenceReceipt:
+    """Retain E0 typed incidence and independently recompute ASKED_ELIGIBLE_RAW_DISTRIBUTION@1 (T24).
+
+    Keeps raw counts, declared substantive menu, strata, and POOLED_WAVE vs COUNTRY_PARTITION labels distinct.
+    Preserves actual zero substantive counts and refuses collapsing skip, refusal, multiple mentions,
+    no opinion (DK), nonresponse (MISSING), or inapplicability into a substantive negative.
+    """
+    if scope_grain not in ("POOLED_WAVE", "COUNTRY_PARTITION"):
+        raise S04KnowledgeError(f"T24 scope_grain must be POOLED_WAVE or COUNTRY_PARTITION, got {scope_grain!r}")
+    if scope_grain == "COUNTRY_PARTITION" and (type(country_or_partition_id) is not str or not country_or_partition_id.strip()):
+        raise S04KnowledgeError("T24 COUNTRY_PARTITION requires nonempty country_or_partition_id")
+    if scope_grain == "POOLED_WAVE" and country_or_partition_id is not None:
+        raise S04KnowledgeError("T24 POOLED_WAVE cannot be mislabeled with a single country_or_partition_id")
+    if type(strata_label) is not str or not strata_label.strip():
+        raise S04KnowledgeError("T24 strata_label must be nonempty str")
+    if type(occurrence_id) is not str or not occurrence_id.strip():
+        raise S04KnowledgeError("T24 occurrence_id must be nonempty str")
+    if administration_status not in ("ADMINISTERED", "NOT_ADMINISTERED"):
+        raise S04KnowledgeError("T24 invalid administration_status")
+    if type(inapplicable_excluded_n) is not int or inapplicable_excluded_n < 0:
+        raise S04KnowledgeError("T24 inapplicable_excluded_n must be non-negative int")
+    if type(unasked_filtered_n) is not int or unasked_filtered_n < 0:
+        raise S04KnowledgeError("T24 unasked_filtered_n must be non-negative int")
+    if not isinstance(declared_substantive_menu, (list, tuple)):
+        raise S04KnowledgeError("T24 declared_substantive_menu sequence required")
+
+    menu_norm = [canonicalize(v) for v in declared_substantive_menu]
+    if len({canonical_json(v) for v in menu_norm}) != len(menu_norm):
+        raise S04KnowledgeError("T24 duplicate value in declared_substantive_menu")
+    for mv in menu_norm:
+        if isinstance(mv, Mapping) and "typed_response_state" in mv:
+            raise S04KnowledgeError("T24 typed nonresponse state smuggled into substantive menu")
+        if isinstance(mv, str) and mv.strip().upper() in NON_SUBSTANTIVE_INCIDENCE_TAGS:
+            raise S04KnowledgeError(f"T24 non-substantive state {mv!r} smuggled as substantive menu outcome")
+
+    knowledge = receive_s04_i03_research(
+        query=query,
+        execution=execution,
+        whole_patterns=(query.target_arity_and_topology["components"][0]["topology"] != "SCALAR_SINGULAR"),
+    )
+    scope_obj = receive_s04_observation_scope(query=query, execution=execution, knowledge=knowledge)
+    km = knowledge.material()
+    if km["target_arity"] != 1:
+        raise S04KnowledgeError("T24 F1 unary E0 incidence requires target_arity == 1")
+    fact = execution.facts[0]
+    if fact.typed_state in ("INTEGRITY_FAILURE", "AUTHORITY_FAILURE", "INVALID_REQUEST", "UNAVAILABLE"):
+        raise S04KnowledgeError(f"T24 refuses failed/unavailable I03 fact state: {fact.typed_state}")
+
+    asked_eligible_recomputed = None
+    if query.requested_output_grain.get(ASKED_ELIGIBLE_PROFILE_FIELD) == ASKED_ELIGIBLE_POLICY:
+        asked_eligible_recomputed = summarize_asked_eligible_raw_fact(query=query, fact=fact)
+
+    mm_keys = {canonical_json(canonicalize(x)) for x in multiple_mentions_cells}
+    menu_key_set = {canonical_json(v) for v in menu_norm}
+
+    substantive_counts: dict[str, int] = {canonical_json(v): 0 for v in menu_norm}
+    nonanswer_counts: dict[str, int] = {
+        "DK": 0,
+        "REFUSAL": 0,
+        "MISSING": 0,
+        "SOURCE_SPECIFIC_SPECIAL": 0,
+        "MULTIPLE_MENTIONS": 0,
+    }
+
+    for row in km["complete_cells"]:
+        val = row["cell"][0]
+        cnt = int(row["raw_count"])
+        vkey = canonical_json(val)
+        if isinstance(val, Mapping) and set(val.keys()) == {"typed_response_state"}:
+            st = str(val["typed_response_state"])
+            if st not in nonanswer_counts:
+                raise S04KnowledgeError(f"T24 unrecognized typed_response_state: {st!r}")
+            nonanswer_counts[st] += cnt
+        elif vkey in mm_keys:
+            nonanswer_counts["MULTIPLE_MENTIONS"] += cnt
+        elif vkey in menu_key_set:
+            substantive_counts[vkey] += cnt
+        else:
+            raise S04KnowledgeError(f"T24 undeclared cell value {val!r} outside menu and nonresponse states")
+
+    eligible_n = int(km["raw_eligible_condition_denominator"])
+    resolved_n = int(km["raw_fully_resolved_joint_n"])
+    unresolved_unknown_n = eligible_n - resolved_n + len(km.get("source_unknown_condition_member_refs", ()))
+    asked_n = eligible_n - unasked_filtered_n
+    if asked_n < resolved_n:
+        raise S04KnowledgeError("T24 asked_n cannot be smaller than resolved_n")
+    answered_substantive_n = sum(substantive_counts.values())
+    typed_nonanswer_n = sum(nonanswer_counts.values())
+    if administration_status == "NOT_ADMINISTERED" and (resolved_n > 0 or answered_substantive_n > 0 or typed_nonanswer_n > 0):
+        raise S04KnowledgeError("T24 NOT_ADMINISTERED contradicts positive recorded responses")
+    if km["state"] == "SUPPORTED_SAMPLE_DESCRIPTIVE" and (answered_substantive_n + typed_nonanswer_n) != resolved_n:
+        raise S04KnowledgeError("T24 answered + typed_nonanswer does not conserve resolved_n")
+
+    raw_total_frame_n = eligible_n + inapplicable_excluded_n + len(km.get("source_unknown_condition_member_refs", ()))
+    substantive_cells_out = [
+        {
+            "menu_value": v,
+            "raw_count": substantive_counts[canonical_json(v)],
+            "is_observed_zero": substantive_counts[canonical_json(v)] == 0,
+        }
+        for v in menu_norm
+    ]
+
+    doc = {
+        "contract": E0_INCIDENCE_CONTRACT,
+        "knowledge_ref": knowledge.ref.as_dict(),
+        "observation_scope_ref": scope_obj.ref.as_dict(),
+        "target_ref": km["target_refs"][0],
+        "occurrence_id": occurrence_id,
+        "topology": query.target_arity_and_topology["components"][0]["topology"],
+        "administration_status": administration_status,
+        "scope_grain": scope_grain,
+        "country_or_partition_id": country_or_partition_id,
+        "strata_label": strata_label,
+        "declared_substantive_menu": menu_norm,
+        "substantive_cells": substantive_cells_out,
+        "typed_nonanswer_cells": nonanswer_counts,
+        "totals": {
+            "raw_frame_total_n": raw_total_frame_n,
+            "inapplicable_or_skip_excluded_n": inapplicable_excluded_n,
+            "eligible_n": eligible_n,
+            "unasked_filtered_n": unasked_filtered_n,
+            "asked_n": asked_n,
+            "resolved_recorded_n": resolved_n,
+            "answered_substantive_n": answered_substantive_n,
+            "typed_nonanswer_n": typed_nonanswer_n,
+            "unknown_or_unresolved_n": unresolved_unknown_n,
+        },
+        "asked_eligible_raw_distribution_v1": asked_eligible_recomputed,
+        "actual_substantive_zeros_retained": sum(1 for c in substantive_cells_out if c["is_observed_zero"]),
+    }
+    cjson = canonical_json(doc)
+    return S04TypedIncidenceReceipt(cjson, semantic_hash(doc))
+
+
+def classify_sparse_s04_cell_state(knowledge: S04ObservedKnowledge, cell: Sequence[Any]) -> str:
+    """Classify any cell against a dense or SPARSE_OBSERVED_SUPPORT@1 S04 joint without inventing counts (T26).
+
+    Keeps OBSERVED_POSITIVE, SAMPLING_ZERO, STRUCTURAL_IMPOSSIBILITY, SUPPRESSED,
+    UNRESOLVED, and OUT_OF_SCOPE strictly distinct.
+    """
+    m = _read(knowledge)
+    if m["state"] != "SUPPORTED_SAMPLE_DESCRIPTIVE":
+        return "UNRESOLVED"
+    norm = canonicalize(list(cell))
+    if not isinstance(norm, list) or len(norm) != m["target_arity"]:
+        return "OUT_OF_SCOPE"
+    in_dom = all(
+        canonical_json(norm[i]) in {canonical_json(v) for v in m["target_domains"][i]}
+        for i in range(m["target_arity"])
+    )
+    if not in_dom:
+        return "OUT_OF_SCOPE"
+    key = canonical_json(norm)
+    desc = m.get("sparse_full_domain_descriptor") or {}
+    if key in {canonical_json(x) for x in desc.get("structural_impossibility_cells", ())}:
+        return "STRUCTURAL_IMPOSSIBILITY"
+    if key in {canonical_json(x) for x in desc.get("suppressed_cells", ())}:
+        return "SUPPRESSED"
+    pos_map = {canonical_json(r["cell"]): int(r["raw_count"]) for r in m["complete_cells"]}
+    if pos_map.get(key, 0) > 0:
+        return "OBSERVED_POSITIVE"
+    return "SAMPLING_ZERO"
+
+
+@dataclass(frozen=True)
+class CommonRiskMIMethodRecord:
+    method_id: str
+    authority_ref: Any
+    estimand_kind: str = "ASSOCIATION"  # ASSOCIATION, INCREMENTAL_INFORMATION, PREDICTIVE_GAIN
+    metric_formula: str = "SHANNON_COMMON_RISK_MI_BITS"
+
+    def __post_init__(self) -> None:
+        if type(self.method_id) is not str or not self.method_id.strip():
+            raise S04KnowledgeError("T27 CommonRiskMIMethodRecord requires nonempty str method_id")
+
+
+@dataclass(frozen=True)
+class SamplingDesignVarianceMethodRecord:
+    method_id: str
+    authority_ref: Any
+    design_receipt_ref: ExactRef
+    design_receipt_material: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        if type(self.method_id) is not str or not self.method_id.strip():
+            raise S04KnowledgeError("T27 SamplingDesignVarianceMethodRecord requires nonempty str method_id")
+
+
+@dataclass(frozen=True)
+class MultiplicityRankStabilityMethodRecord:
+    method_id: str
+    authority_ref: Any
+    family_size_m: int
+    alpha_rational: tuple[int, int] = (5, 100)
+    min_split_rank_concordance: tuple[int, int] = (7, 10)
+
+    def __post_init__(self) -> None:
+        from fractions import Fraction as _Frac
+        if type(self.method_id) is not str or not self.method_id.strip():
+            raise S04KnowledgeError("T27 MultiplicityRankStabilityMethodRecord requires nonempty str method_id")
+        if type(self.family_size_m) is not int or self.family_size_m < 1:
+            raise S04KnowledgeError("T27 family_size_m must be positive int")
+        for nm, pair, lo_open, hi in (
+            ("alpha_rational", self.alpha_rational, True, _Frac(1, 1)),
+            ("min_split_rank_concordance", self.min_split_rank_concordance, False, _Frac(1, 1)),
+        ):
+            if (not isinstance(pair, tuple) or len(pair) != 2
+                    or type(pair[0]) is not int or type(pair[1]) is not int or pair[1] <= 0):
+                raise S04KnowledgeError(f"T27 {nm} must be (int, positive int)")
+            fv = _Frac(pair[0], pair[1])
+            if (lo_open and not (_Frac(0, 1) < fv <= hi)) or (not lo_open and not (_Frac(-1, 1) <= fv <= hi)):
+                raise S04KnowledgeError(f"T27 {nm} out of valid probability/concordance range: {fv}")
+
+
+@dataclass(frozen=True)
+class AdaptiveStoppingMethodRecord:
+    method_id: str
+    authority_ref: Any
+    min_branch_support_n: int = 10
+    min_information_gain_bits_milli: int = 10
+    max_tree_depth: int = 4
+
+    def __post_init__(self) -> None:
+        if type(self.method_id) is not str or not self.method_id.strip():
+            raise S04KnowledgeError("T27 AdaptiveStoppingMethodRecord requires nonempty str method_id")
+        if type(self.min_branch_support_n) is not int or self.min_branch_support_n < 1:
+            raise S04KnowledgeError("T27 min_branch_support_n must be positive int")
+        if type(self.min_information_gain_bits_milli) is not int or self.min_information_gain_bits_milli < 0:
+            raise S04KnowledgeError("T27 min_information_gain_bits_milli must be non-negative int")
+        if type(self.max_tree_depth) is not int or self.max_tree_depth < 1:
+            raise S04KnowledgeError("T27 max_tree_depth must be positive int")
+
+
 __all__ = [
     "CONTRACT", "ANSWER_CONTRACT", "MAX_CELLS",
+    "E0_INCIDENCE_CONTRACT", "S04TypedIncidenceReceipt", "derive_e0_f1_typed_incidence",
+    "classify_sparse_s04_cell_state",
+    "CommonRiskMIMethodRecord", "SamplingDesignVarianceMethodRecord",
+    "MultiplicityRankStabilityMethodRecord", "AdaptiveStoppingMethodRecord",
     "S04KnowledgeError", "S04ObservedKnowledge", "S04ResearchAnswer",
     "receive_s04_i03_research", "ask_s04_exact_condition",
     "ask_s04_common_risk_predictor_evidence",

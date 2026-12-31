@@ -72,7 +72,8 @@ def _require(ok: bool, code: str) -> None:
 
 
 def _rss_bytes() -> int:
-    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * 1024
+    import sys
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * (1 if sys.platform == "darwin" else 1024)
 
 
 def _file_sig(p: Path) -> tuple[int, int, int, int]:
@@ -494,3 +495,434 @@ def execute_wave_partition_pipeline(
         "release_ref": publication.release_identity.release_ref,
         "cold_product": reopened,
     }
+
+
+def execute_multi_packet_wave_partition_pipeline(
+    estate: BoundWaveEstate,
+    prepared: PreparedPartitionContext,
+    *,
+    packets: tuple[dict[str, Any], ...],
+    host: str = "USER_LOCAL_MAC",
+    purpose: str = "PYAT_KLASSIK_UNIVERSAL_EMPIRICAL_INVESTIGATION",
+    allow_test_only: bool = False,
+) -> dict[str, Any]:
+    """Reuse ONE prepared country session across multiple compatible issued packets on one R157 partition (T15)."""
+    _require(type(allow_test_only) is bool, "T15_ALLOW_TEST_ONLY_EXACT_BOOL_REQUIRED")
+    _require(not allow_test_only, "T15_WAVE_PIPELINE_REFUSES_ALLOW_TEST_ONLY_IN_PRODUCTION")
+    _require(isinstance(packets, (tuple, list)) and len(packets) >= 1, "T15_NONEMPTY_PACKETS_REQUIRED")
+    req_keys = {
+        "packet_path",
+        "packet_sha256",
+        "decision_path",
+        "decision_sha256",
+        "product_root",
+        "result_use_current",
+        "recipe_binding",
+    }
+    for item in packets:
+        _require(isinstance(item, Mapping) and req_keys.issubset(item.keys()), "T15_PACKET_MAPPING_KEYS_REQUIRED")
+        _require(callable(item["result_use_current"]), "T15_CALLABLE_RESULT_USE_CURRENT_REQUIRED")
+        _require(isinstance(item["recipe_binding"], Mapping), "T15_MAPPING_RECIPE_BINDING_REQUIRED")
+        raw_pr = Path(item["product_root"])
+        _require(not raw_pr.is_symlink(), "T15_SYMLINKED_PRODUCT_ROOT_REFUSED")
+        for anc in raw_pr.parents:
+            if anc.exists() and anc.is_symlink():
+                raise WaveR157AdapterError("T15_SYMLINKED_PRODUCT_ROOT_ANCESTOR_REFUSED")
+    _require(type(estate) is BoundWaveEstate and type(prepared) is PreparedPartitionContext, "T15_EXACT_ESTATE_AND_PREPARED_CONTEXT_REQUIRED")
+
+    loaded_cases = []
+    meta_specs = []
+    for item in packets:
+        _require(isinstance(item, Mapping), "T15_PACKET_MAPPING_REQUIRED")
+        lc = load_packet(
+            Path(item["packet_path"]),
+            str(item["packet_sha256"]),
+            Path(item["decision_path"]),
+            str(item["decision_sha256"]),
+            projection=prepared.projection,
+            physical_receipt=prepared.physical_receipt,
+            release_identity=prepared.release_identity,
+            host=host,
+            purpose=purpose,
+        )
+        workload, resolver, wave = lc
+        _require(wave.atlas_id == estate.source_id, f"WAVE_ATLAS_MISMATCH:{wave.atlas_id}!={estate.source_id}")
+        loaded_cases.append(lc)
+        meta_specs.append(item)
+
+    executed_results = []
+    timings = []
+    prod_roots = [Path(item["product_root"]).resolve() for item in meta_specs]
+    for pr in prod_roots:
+        pr.mkdir(parents=True, exist_ok=True)
+
+    def _ret_current() -> bool:
+        return all(
+            estate.check_retention_current(prepared.preparation_path.parent, prepared.pin_path.parent, pr)
+            for pr in prod_roots
+        )
+
+    investigate_prepared(
+        prepared.carrier_path,
+        prepared.physical_receipt,
+        prepared.preparation_path,
+        prepared.pin,
+        prepared.release_identity,
+        tuple(loaded_cases),
+        host=host,
+        purpose=purpose,
+        source_current=estate.check_source_current,
+        retention_current=_ret_current,
+        on_result=lambda ex, sec: (executed_results.append(ex), timings.append(sec)),
+    )
+    _require(len(executed_results) == len(loaded_cases), "T15_MULTI_PACKET_EXECUTION_COUNT_MISMATCH")
+
+    closures = []
+    for idx, ((workload, resolver, _), ex, sec, item, pr) in enumerate(
+        zip(loaded_cases, executed_results, timings, meta_specs, prod_roots)
+    ):
+        ru_fn = item["result_use_current"]
+        rec_bind = dict(item["recipe_binding"])
+        pub = publish_executed_original_country(
+            ex,
+            workload,
+            resolver,
+            host=host,
+            purpose=purpose,
+            country_receipt=prepared.physical_receipt,
+            root_dir=pr,
+            recipe_binding=rec_bind,
+            original_delivery_current=ru_fn,
+        )
+        reopened = open_country_product(
+            pub.receipt.root_path,
+            expected_root=pub.receipt.root_identity,
+            expected_release_ref=pub.release_identity.release_ref,
+            country_receipt=prepared.physical_receipt,
+            workload=workload,
+            resolver=resolver,
+            host=host,
+            purpose=purpose,
+            allow_partial=False,
+            original_delivery_current=ru_fn,
+            recipe_binding=rec_bind,
+        )
+        _require(reopened.complete and reopened._record.scope == "ORIGINAL_SOURCE_GRANTED", f"T15_REOPEN_FAILED:{idx}")
+        closures.append({
+            "index": idx,
+            "executed": ex,
+            "execution_seconds": sec,
+            "publication": pub,
+            "closure_path": str(pub.receipt.root_path),
+            "root_identity": pub.receipt.root_identity,
+            "release_ref": pub.release_identity.release_ref,
+            "cold_product": reopened,
+        })
+
+    return {
+        "source_id": estate.source_id,
+        "partition_key": prepared.partition_key,
+        "partition_scalar": prepared.partition_scalar,
+        "packet_count": len(closures),
+        "shared_country_sessions_constructed": 1,
+        "closures": tuple(closures),
+    }
+
+
+# ===========================================================================
+# Order 12 (R24) T12 — Ordered Deferred & Frozen Cohort Resolution (EVS -> LiTS -> South Asia + FIABC)
+# ===========================================================================
+from collections.abc import Mapping as _T12Mapping, Sequence as _T12Sequence
+import hashlib as _t12_hashlib
+import json as _t12_json
+from types import MappingProxyType as _T12Proxy
+
+T12_ORDERED_RECOVERY_FAMILIES: tuple[str, ...] = ("EVS", "LITS", "SOUTH_ASIA", "FIABC")
+T12_FAMILY_WAVES: _T12Mapping[str, tuple[str, ...]] = _T12Proxy({
+    "EVS": ("SRC18", "SRC19", "SRC20"),
+    "LITS": ("SRC14", "SRC15"),
+    "SOUTH_ASIA": ("SRC11", "SRC12", "SRC13"),
+    "FIABC": ("SRC27", "SRC28", "SRC29", "SRC30", "SRC31", "SRC32"),
+})
+T12_ALL_14_DEFERRED_WAVES: frozenset[str] = frozenset(
+    w for grp in T12_FAMILY_WAVES.values() for w in grp
+)
+T12_REQUIRED_T05_T11_STAGE_KEYS: tuple[str, ...] = ("T05", "T06", "T07", "T08", "T09", "T10", "T11")
+
+
+def _t12_token(v: Any, label: str) -> str:
+    if type(v) is not str or not v.strip() or v != v.strip():
+        raise WaveR157AdapterError(f"T12 {label} must be non-empty trimmed str")
+    return v
+
+
+def _t12_hex64(v: Any, label: str) -> str:
+    if type(v) is not str or len(v) != 64 or any(c not in "0123456789abcdef" for c in v):
+        raise WaveR157AdapterError(f"T12 {label} must be lowercase hex64")
+    return v
+
+
+def _t12_sha(obj: Any) -> str:
+    return _t12_hashlib.sha256(
+        _t12_json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    ).hexdigest()
+
+
+@dataclass(frozen=True)
+class DeferredCohortRecoveryStepReceipt:
+    wave_id: str
+    cohort_family: str
+    disposition: str
+    wave_clock: int | None
+    release_decision_digest: str | None
+    t05_t11_stage_digests: _T12Mapping[str, str]
+    encoding_verified: str
+    unit_grain: str
+    rare_categorical_preserved: bool
+    fiabc_preimage_digest: str | None
+    g01_c4r2a_negatives_preserved: bool
+    family_order_reviewed: bool = False
+    authority_issuer: str | None = None
+
+    def __post_init__(self) -> None:
+        wid = _t12_token(self.wave_id, "wave_id")
+        cf = _t12_token(self.cohort_family, "cohort_family")
+        if cf not in T12_FAMILY_WAVES or wid not in T12_FAMILY_WAVES[cf]:
+            raise WaveR157AdapterError(f"T12 wave {wid} does not belong to cohort_family {cf}")
+        if self.disposition not in ("RECOVERED_SCOPED", "DEFERRED_EXPLICIT", "UNAVAILABLE_EXPLICIT"):
+            raise WaveR157AdapterError(f"T12 invalid disposition {self.disposition!r}")
+        if self.encoding_verified not in ("UTF8_EXACT", "LATIN1_PREIMAGE_CONSERVED"):
+            raise WaveR157AdapterError(f"T12 invalid encoding_verified {self.encoding_verified!r}")
+        if self.unit_grain not in ("PERSON", "HOUSEHOLD", "SEPARATED_HOUSEHOLD_AND_PERSON"):
+            raise WaveR157AdapterError(f"T12 invalid unit_grain {self.unit_grain!r}")
+        if type(self.rare_categorical_preserved) is not bool or not self.rare_categorical_preserved:
+            raise WaveR157AdapterError("T12 rare_categorical_preserved must be True")
+        if type(self.g01_c4r2a_negatives_preserved) is not bool or not self.g01_c4r2a_negatives_preserved:
+            raise WaveR157AdapterError("T12 G01 and C4R2A negatives must remain preserved")
+        if not isinstance(self.t05_t11_stage_digests, _T12Mapping):
+            raise WaveR157AdapterError("T12 t05_t11_stage_digests must be Mapping")
+        stg_d = {_t12_token(k, "stage_key"): _t12_hex64(v, f"{wid}.{k}") for k, v in self.t05_t11_stage_digests.items()}
+        object.__setattr__(self, "t05_t11_stage_digests", _T12Proxy(stg_d))
+
+        if type(self.family_order_reviewed) is not bool:
+            raise WaveR157AdapterError("T12 family review flag must be strict bool")
+        if self.authority_issuer is not None:
+            issuer = _t12_token(self.authority_issuer, "authority_issuer")
+            normalized = "_".join(issuer.casefold().replace("-", " ").replace("_", " ").split())
+            if normalized in {"synthetic", "synthetic_authority", "self", "test_only"}:
+                raise WaveR157AdapterError("T12_SYNTHETIC_AUTHORITY_FORBIDDEN")
+        if cf != "FIABC" and self.fiabc_preimage_digest is not None:
+            raise WaveR157AdapterError("T12 unexpected FIABC preimage on a different family")
+        if not set(stg_d) <= set(T12_REQUIRED_T05_T11_STAGE_KEYS) or len(set(stg_d.values())) != len(stg_d):
+            raise WaveR157AdapterError("T12 duplicate or unknown stage receipts")
+        if self.release_decision_digest in stg_d.values():
+            raise WaveR157AdapterError("T12 release and stage evidence must be independent")
+        if self.disposition == "RECOVERED_SCOPED":
+            if type(self.wave_clock) is not int or self.wave_clock < 1900:
+                raise WaveR157AdapterError(f"T12 recovered wave {wid} requires strict int wave_clock >= 1900")
+            if self.release_decision_digest is None:
+                raise WaveR157AdapterError(f"T12 recovered wave {wid} requires responsible release_decision_digest")
+            _t12_hex64(self.release_decision_digest, f"{wid}.release_decision_digest")
+            if set(stg_d.keys()) != set(T12_REQUIRED_T05_T11_STAGE_KEYS):
+                raise WaveR157AdapterError(f"T12 recovered wave {wid} must repeat T05..T11 with own receipts")
+            if cf == "FIABC":
+                if self.fiabc_preimage_digest is None:
+                    raise WaveR157AdapterError(f"T12 recovered FIABC wave {wid} requires fiabc_preimage_digest")
+                _t12_hex64(self.fiabc_preimage_digest, f"{wid}.fiabc_preimage_digest")
+        else:
+            if self.wave_clock is not None and type(self.wave_clock) is not int:
+                raise WaveR157AdapterError("T12 wave_clock must be strict int or None")
+            if self.release_decision_digest is not None:
+                _t12_hex64(self.release_decision_digest, f"{wid}.release_decision_digest")
+            if self.fiabc_preimage_digest is not None:
+                _t12_hex64(self.fiabc_preimage_digest, f"{wid}.fiabc_preimage_digest")
+
+
+@dataclass(frozen=True)
+class DeferredCohortResolutionLedger:
+    denominator_35_preserved: int
+    deferred_14_accounted: int
+    recovery_order_enforced: tuple[str, ...]
+    recovered_waves: tuple[str, ...]
+    explicit_deferred_or_unavailable_waves: tuple[str, ...]
+    steps: tuple[DeferredCohortRecoveryStepReceipt, ...]
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.denominator_35_preserved) is not int or self.denominator_35_preserved != 35:
+            raise WaveR157AdapterError("T12 original 35-cohort denominator cannot be unilaterally reduced")
+        if type(self.deferred_14_accounted) is not int or self.deferred_14_accounted != 14:
+            raise WaveR157AdapterError("T12 all 14 deferred cohorts must remain explicitly accounted")
+        if isinstance(self.recovery_order_enforced, (str, bytes)) or tuple(self.recovery_order_enforced) != T12_ORDERED_RECOVERY_FAMILIES:
+            raise WaveR157AdapterError("T12 recovery_order_enforced must equal ('EVS', 'LITS', 'SOUTH_ASIA', 'FIABC')")
+        object.__setattr__(self, "recovery_order_enforced", T12_ORDERED_RECOVERY_FAMILIES)
+        if isinstance(self.steps, (str, bytes)) or not isinstance(self.steps, _T12Sequence):
+            raise WaveR157AdapterError("T12 steps must be Sequence")
+        st_tup = tuple(self.steps)
+        if len(st_tup) != 14 or any(type(s) is not DeferredCohortRecoveryStepReceipt for s in st_tup):
+            raise WaveR157AdapterError("T12 steps must cover all 14 deferred waves")
+        if {s.wave_id for s in st_tup} != T12_ALL_14_DEFERRED_WAVES:
+            raise WaveR157AdapterError("T12 steps wave_id set mismatch against 14 deferred waves")
+        if tuple(s.wave_id for s in st_tup) != tuple(
+                w for family in T12_ORDERED_RECOVERY_FAMILIES for w in T12_FAMILY_WAVES[family]):
+            raise WaveR157AdapterError("T12 steps out of family order")
+        _t12_validate_recovery_order({s.wave_id: (s.disposition, s.family_order_reviewed) for s in st_tup})
+        clocks, receipts = set(), set()
+        for step in st_tup:
+            if step.disposition != "RECOVERED_SCOPED":
+                continue
+            if step.wave_clock in clocks:
+                raise WaveR157AdapterError("T12_POOLED_IDENTICAL_WAVE_CLOCKS_IN_SERIES:" + step.cohort_family)
+            clocks.add(step.wave_clock)
+            for receipt in (step.release_decision_digest, *step.t05_t11_stage_digests.values()):
+                if receipt in receipts:
+                    raise WaveR157AdapterError("T12_SHARED_POOLED_RELEASE_RECEIPT_FORBIDDEN:" + step.wave_id)
+                receipts.add(receipt)
+        object.__setattr__(self, "steps", st_tup)
+
+        exp_rec = tuple(sorted(s.wave_id for s in st_tup if s.disposition == "RECOVERED_SCOPED"))
+        exp_def = tuple(sorted(s.wave_id for s in st_tup if s.disposition != "RECOVERED_SCOPED"))
+        for seq in (self.recovered_waves, self.explicit_deferred_or_unavailable_waves):
+            if isinstance(seq, (str, bytes)) or not isinstance(seq, _T12Sequence):
+                raise WaveR157AdapterError("T12 explicit wave lists required")
+        if tuple(self.recovered_waves) != exp_rec or tuple(self.explicit_deferred_or_unavailable_waves) != exp_def:
+            raise WaveR157AdapterError("T12 recovered vs deferred wave accounting mismatch")
+        object.__setattr__(self, "recovered_waves", exp_rec)
+        object.__setattr__(self, "explicit_deferred_or_unavailable_waves", exp_def)
+
+        pay = {
+            "schema": "WAVE_R157_T12_DEFERRED_COHORT_LEDGER@1.0.0",
+            "denominator_35_preserved": 35,
+            "deferred_14_accounted": 14,
+            "recovery_order_enforced": list(T12_ORDERED_RECOVERY_FAMILIES),
+            "recovered_waves": list(exp_rec),
+            "explicit_deferred_or_unavailable_waves": list(exp_def),
+            "steps_digest": _t12_sha([
+                [
+                    s.wave_id, s.cohort_family, s.disposition, s.wave_clock,
+                    s.release_decision_digest, dict(sorted(s.t05_t11_stage_digests.items())),
+                    s.encoding_verified, s.unit_grain, s.fiabc_preimage_digest, s.family_order_reviewed, s.authority_issuer,
+                ]
+                for s in st_tup
+            ]),
+        }
+        ej = _t12_json.dumps(pay, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        eh = _t12_sha(pay)
+        if type(self.payload_json) is not str or self.payload_json != ej:
+            raise WaveR157AdapterError("T12 payload_json mismatch")
+        if type(self.content_hash) is not str or self.content_hash != eh:
+            raise WaveR157AdapterError("T12 content_hash mismatch")
+
+
+def _t12_validate_recovery_order(states):
+    outstanding = None
+    for family in T12_ORDERED_RECOVERY_FAMILIES:
+        group = tuple(states[w] for w in T12_FAMILY_WAVES[family])
+        if outstanding and any(disp == "RECOVERED_SCOPED" for disp, _ in group):
+            raise WaveR157AdapterError(f"T12_RECOVERY_ORDER_VIOLATION:{family}_BEFORE_{outstanding}")
+        if not outstanding and any(disp != "RECOVERED_SCOPED" and reviewed is not True for disp, reviewed in group):
+            outstanding = family
+
+
+def resolve_deferred_and_frozen_cohorts(
+    *,
+    cohort_specs: _T12Mapping[str, _T12Mapping[str, Any]],
+    automatic_thaw: bool = False,
+    pooled_clock: bool = False,
+    remove_deferred_from_denominator: bool = False,
+) -> DeferredCohortResolutionLedger:
+    """T12: Recover eligible deferred cohorts in strict EVS -> LiTS -> South Asia -> FIABC order while keeping unthawed waves explicit and preserving G01/C4R2A negatives."""
+    for b_lbl, b_val in (
+        ("automatic_thaw", automatic_thaw),
+        ("pooled_clock", pooled_clock),
+        ("remove_deferred_from_denominator", remove_deferred_from_denominator),
+    ):
+        if type(b_val) is not bool:
+            raise WaveR157AdapterError(f"T12 {b_lbl} must be strict bool")
+    if automatic_thaw:
+        raise WaveR157AdapterError("T12_AUTOMATIC_THAW_FORBIDDEN")
+    if pooled_clock:
+        raise WaveR157AdapterError("T12_POOLED_CLOCK_FORBIDDEN")
+    if remove_deferred_from_denominator:
+        raise WaveR157AdapterError("T12_UNILATERAL_DENOMINATOR_REMOVAL_FORBIDDEN")
+    if not isinstance(cohort_specs, _T12Mapping):
+        raise WaveR157AdapterError("T12 cohort_specs must be Mapping")
+
+    unknown = set(cohort_specs.keys()) - T12_ALL_14_DEFERRED_WAVES
+    if unknown:
+        raise WaveR157AdapterError(f"T12 unknown deferred wave keys: {sorted(unknown)}")
+    if set(cohort_specs.keys()) != T12_ALL_14_DEFERRED_WAVES:
+        missing = sorted(T12_ALL_14_DEFERRED_WAVES - set(cohort_specs.keys()))
+        raise WaveR157AdapterError(f"T12 omitted deferred waves from denominator: {missing}")
+
+    # Enforce strict EVS -> LiTS -> South Asia precedence when recovering waves:
+    # LiTS cannot recover unless at least one EVS wave has a reviewed release decision (recovered or explicitly reviewed hold),
+    # and South Asia cannot jump ahead of unreviewed EVS/LiTS!
+    for wid, sp in cohort_specs.items():
+        if not isinstance(sp, _T12Mapping):
+            raise WaveR157AdapterError(f"T12 invalid spec for {wid}")
+        for flag in ("household_person_conflated", "latin1_corrupted", "rare_categorical_collapsed"):
+            if type(sp.get(flag, False)) is not bool:
+                raise WaveR157AdapterError(f"T12 {flag} must be a strict bool")
+    _t12_validate_recovery_order({wid: (sp.get("disposition"), sp.get("family_order_reviewed"))
+                                  for wid, sp in cohort_specs.items()})
+    steps: list[DeferredCohortRecoveryStepReceipt] = []
+    for fam in T12_ORDERED_RECOVERY_FAMILIES:
+        for wid in T12_FAMILY_WAVES[fam]:
+            sp = cohort_specs[wid]
+            disp = _t12_token(sp.get("disposition"), f"{wid}.disposition")
+            if sp.get("household_person_conflated") is True:
+                raise WaveR157AdapterError(f"T12_HOUSEHOLD_PERSON_GRAIN_CONFLATION_FORBIDDEN:{wid}")
+            if sp.get("latin1_corrupted") is True:
+                raise WaveR157AdapterError(f"T12_LATIN1_PREIMAGE_CORRUPTION_FORBIDDEN:{wid}")
+            if sp.get("rare_categorical_collapsed") is True:
+                raise WaveR157AdapterError(f"T12_RARE_CATEGORICAL_COLLAPSE_FORBIDDEN:{wid}")
+            if disp == "RECOVERED_SCOPED" and not all(k in sp for k in (
+                    "encoding_verified", "unit_grain", "rare_categorical_preserved", "g01_c4r2a_negatives_preserved")):
+                raise WaveR157AdapterError("T12 missing recovered wave conservation receipts")
+            step = DeferredCohortRecoveryStepReceipt(
+                wave_id=wid,
+                cohort_family=fam,
+                disposition=disp,
+                wave_clock=sp.get("wave_clock"),
+                release_decision_digest=sp.get("release_decision_digest"),
+                t05_t11_stage_digests=sp.get("t05_t11_stage_digests", {}),
+                encoding_verified=sp.get("encoding_verified", "LATIN1_PREIMAGE_CONSERVED"),
+                unit_grain=sp.get("unit_grain", "SEPARATED_HOUSEHOLD_AND_PERSON"),
+                rare_categorical_preserved=sp.get("rare_categorical_preserved", True),
+                fiabc_preimage_digest=sp.get("fiabc_preimage_digest"),
+                g01_c4r2a_negatives_preserved=sp.get("g01_c4r2a_negatives_preserved", True),
+                family_order_reviewed=sp.get("family_order_reviewed", False),
+                authority_issuer=sp.get("authority_issuer"),
+            )
+            steps.append(step)
+
+    exp_rec = tuple(sorted(s.wave_id for s in steps if s.disposition == "RECOVERED_SCOPED"))
+    exp_def = tuple(sorted(s.wave_id for s in steps if s.disposition != "RECOVERED_SCOPED"))
+    pay = {
+        "schema": "WAVE_R157_T12_DEFERRED_COHORT_LEDGER@1.0.0",
+        "denominator_35_preserved": 35,
+        "deferred_14_accounted": 14,
+        "recovery_order_enforced": list(T12_ORDERED_RECOVERY_FAMILIES),
+        "recovered_waves": list(exp_rec),
+        "explicit_deferred_or_unavailable_waves": list(exp_def),
+        "steps_digest": _t12_sha([
+            [
+                s.wave_id, s.cohort_family, s.disposition, s.wave_clock,
+                s.release_decision_digest, dict(sorted(s.t05_t11_stage_digests.items())),
+                s.encoding_verified, s.unit_grain, s.fiabc_preimage_digest, s.family_order_reviewed, s.authority_issuer,
+            ]
+            for s in steps
+        ]),
+    }
+    return DeferredCohortResolutionLedger(
+        denominator_35_preserved=35,
+        deferred_14_accounted=14,
+        recovery_order_enforced=T12_ORDERED_RECOVERY_FAMILIES,
+        recovered_waves=exp_rec,
+        explicit_deferred_or_unavailable_waves=exp_def,
+        steps=tuple(steps),
+        payload_json=_t12_json.dumps(pay, sort_keys=True, separators=(",", ":"), allow_nan=False),
+        content_hash=_t12_sha(pay),
+    )

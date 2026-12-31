@@ -378,9 +378,342 @@ def assemble_comparable_predictor_tables(
     return ExactDescriptiveResearchAnswer(canonical_json(answer), semantic_hash(answer))
 
 
+# ============================================================================
+# Order 9 (R18) T39 — Qualify FF02 Material, Institutional & Causal Claims
+# ============================================================================
+
+import json
+from fractions import Fraction
+from typing import Mapping, Sequence
+from types import MappingProxyType as _FF02MappingProxyType
+
+FF02_QUALIFIED_RELATION_CONTRACT = "FF02_QUALIFIED_MATERIAL_AND_CAUSAL_RELATION@1.0.0"
+
+
+def _req_clean_ff02_str(val: Any, name: str) -> str:
+    if type(val) is not str or not val or val != val.strip():
+        raise ObservedResearchError(f"{name} must be a non-empty unpadded str")
+    return val
+
+
+@dataclass(frozen=True)
+class FF02QualifiedRelationPacket:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise ObservedResearchError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise ObservedResearchError("content_hash must be 64-hex str")
+        parsed = json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise ObservedResearchError("FF02QualifiedRelationPacket payload/hash integrity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "FF02_QUALIFIED_RELATION",
+            f"urn:rawlsing:ff02:relation:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return _FF02MappingProxyType(json.loads(self.payload_json))
+
+
+def qualify_ff02_material_and_causal_claim(
+    *,
+    relation_id: str,
+    author_id: str,
+    observed_distribution: Mapping[str, int],
+    route_effects: Mapping[str, str],
+    sanction_power: Mapping[str, str],
+    uncertainty_interval: Mapping[str, str],
+    material_evidence: Mapping[str, Any] | None = None,
+    institutional_evidence: Mapping[str, Any] | None = None,
+    modeled_mechanism_evidence: Mapping[str, Any] | None = None,
+    competent_causal_decision: Mapping[str, Any] | None = None,
+    requested_use_mode: str = "AUTO_QUALIFY_MAX_WARRANTED",
+    diagnosed_ambiguities: Sequence[str] = (),
+) -> FF02QualifiedRelationPacket:
+    """Qualify FF02 descriptive, structural, and strong-causal tiers; preserve ambiguity & descriptive fallback (T39)."""
+    rel_id = _req_clean_ff02_str(relation_id, "relation_id")
+    auth_actor = _req_clean_ff02_str(author_id, "author_id")
+    req_mode = _req_clean_ff02_str(requested_use_mode, "requested_use_mode")
+    if req_mode not in {"AUTO_QUALIFY_MAX_WARRANTED", "STRONG_CAUSAL", "STRUCTURAL_MECHANISM", "DESCRIPTIVE_ONLY"}:
+        raise ObservedResearchError(f"Unsupported requested_use_mode: {req_mode}")
+
+    if not isinstance(observed_distribution, Mapping) or not observed_distribution:
+        raise ObservedResearchError("observed_distribution must be a non-empty Mapping")
+    total_obs = 0
+    clean_dist: dict[str, int] = {}
+    for k, v in sorted(observed_distribution.items()):
+        ck = _req_clean_ff02_str(k, "observed_distribution.key")
+        if type(v) is not int or v < 0:
+            raise ObservedResearchError(f"observed_distribution[{ck!r}] must be non-negative int")
+        clean_dist[ck] = v
+        total_obs += v
+    if total_obs <= 0:
+        raise ObservedResearchError("observed_distribution total count must be positive")
+
+    descriptive_shares = {
+        k: f"{Fraction(v, total_obs).numerator}/{Fraction(v, total_obs).denominator}"
+        for k, v in sorted(clean_dist.items())
+    }
+    descriptive_digest = semantic_hash({"counts": clean_dist, "shares": descriptive_shares})
+
+    for map_lbl, map_val in (
+        ("route_effects", route_effects),
+        ("sanction_power", sanction_power),
+        ("uncertainty_interval", uncertainty_interval),
+    ):
+        if not isinstance(map_val, Mapping) or not map_val:
+            raise ObservedResearchError(f"{map_lbl} must be a non-empty Mapping")
+
+    if isinstance(diagnosed_ambiguities, (str, bytes)) or not isinstance(diagnosed_ambiguities, Sequence):
+        raise ObservedResearchError("diagnosed_ambiguities must be a Sequence of strings, not str/bytes")
+    ambiguities = tuple(_req_clean_ff02_str(a, "diagnosed_ambiguity") for a in diagnosed_ambiguities)
+
+    has_mat = material_evidence is not None
+    has_inst = institutional_evidence is not None
+    has_mech = modeled_mechanism_evidence is not None
+
+    inst_prov_ref: str | None = None
+    if has_inst:
+        if not isinstance(institutional_evidence, Mapping):
+            raise ObservedResearchError("institutional_evidence must be a Mapping")
+        raw_ip = institutional_evidence.get("institutional_provenance_ref")
+        if type(raw_ip) is not str or not raw_ip.strip():
+            raise ObservedResearchError("Missing institutional_provenance_ref on FF02 institutional_evidence")
+        inst_prov_ref = raw_ip.strip()
+
+    if has_mat and (not isinstance(material_evidence, Mapping) or not str(material_evidence.get("material_source_ref") or "").strip()):
+        raise ObservedResearchError("material_evidence requires non-empty material_source_ref")
+
+    if has_mech:
+        if not isinstance(modeled_mechanism_evidence, Mapping):
+            raise ObservedResearchError("modeled_mechanism_evidence must be a Mapping")
+        assoc_flag = modeled_mechanism_evidence.get("association_only", False)
+        if type(assoc_flag) is not bool or assoc_flag:
+            raise ObservedResearchError("Statistical association_only (or non-bool flag) cannot supply FF02 mechanism evidence")
+
+    structural_supported = bool(has_mat and has_inst and has_mech)
+
+    strong_causal_granted = False
+    competent_issuer_id: str | None = None
+    if competent_causal_decision is not None:
+        if not isinstance(competent_causal_decision, Mapping):
+            raise ObservedResearchError("competent_causal_decision must be a Mapping")
+        issuer_id = _req_clean_ff02_str(competent_causal_decision.get("issuer_id"), "competent_causal_decision.issuer_id")
+        issuer_role = _req_clean_ff02_str(competent_causal_decision.get("issuer_role"), "competent_causal_decision.issuer_role")
+        if issuer_id.casefold() == auth_actor.casefold() or issuer_role.upper() in {"AUTHOR", "RESEARCH_AUTHOR", "PROPOSER_AUTHOR", "SELF_AUTHOR"}:
+            raise ObservedResearchError("Author imitation of a competent causal issuer is forbidden (T39)")
+        if issuer_role != "COMPETENT_EXTERNAL_CAUSAL_AUTHORITY":
+            raise ObservedResearchError(f"Unqualified causal issuer_role: {issuer_role}")
+        based_assoc = competent_causal_decision.get("based_on_association_only", False)
+        if type(based_assoc) is not bool or based_assoc:
+            raise ObservedResearchError("Causal elevation from mere association (or non-bool flag) is forbidden (T39)")
+        approved_sc = competent_causal_decision.get("approved_strong_causal", False)
+        if type(approved_sc) is not bool:
+            raise ObservedResearchError("approved_strong_causal must be strictly bool")
+        if approved_sc:
+            if not structural_supported:
+                raise ObservedResearchError("Strong causal claim requires material, institutional, and mechanism evidence")
+            strong_causal_granted = True
+            competent_issuer_id = issuer_id
+
+    if req_mode == "STRONG_CAUSAL" and not strong_causal_granted:
+        raise ObservedResearchError("STRONG_CAUSAL requested without complete mechanism/institutional evidence and competent decision")
+    if req_mode == "STRUCTURAL_MECHANISM" and not structural_supported:
+        raise ObservedResearchError("STRUCTURAL_MECHANISM requested after mechanism/material/institutional evidence was removed")
+
+    if req_mode == "DESCRIPTIVE_ONLY" or not structural_supported:
+        admitted_tier = "DESCRIPTIVE_SUPPORT_ONLY"
+    elif strong_causal_granted:
+        admitted_tier = "STRONG_CAUSAL_ADMITTED"
+    else:
+        admitted_tier = "STRUCTURAL_MECHANISM_WITHOUT_STRONG_CAUSAL"
+
+    doc = {
+        "contract": FF02_QUALIFIED_RELATION_CONTRACT,
+        "relation_id": rel_id,
+        "author_id": auth_actor,
+        "descriptive_support_retained": True,
+        "descriptive_support_digest": descriptive_digest,
+        "observed_distribution": clean_dist,
+        "descriptive_shares": descriptive_shares,
+        "structural_claim_standing": structural_supported and req_mode != "DESCRIPTIVE_ONLY",
+        "strong_causal_use_admitted": strong_causal_granted and req_mode != "DESCRIPTIVE_ONLY",
+        "admitted_claim_tier": admitted_tier,
+        "competent_causal_issuer_id": competent_issuer_id,
+        "institutional_provenance_ref": inst_prov_ref,
+        "has_material_evidence": has_mat,
+        "has_institutional_evidence": has_inst,
+        "has_mechanism_evidence": has_mech,
+        "route_effects": dict(route_effects),
+        "sanction_power": dict(sanction_power),
+        "uncertainty_interval": dict(uncertainty_interval),
+        "diagnosed_ambiguities": list(ambiguities),
+    }
+    return FF02QualifiedRelationPacket(canonical_json(doc), semantic_hash(doc))
+
+
 __all__ = [
     "CONTRACT", "STATE_SUPPORTED", "STATE_ZERO", "STATE_BLOCKED",
     "ObservedResearchError", "ExactDescriptiveResearchAnswer",
     "ask_exact_descriptive_support", "ask_observed_minor_cell_candidates",
     "ask_unissued_comparative_ranking", "assemble_comparable_predictor_tables",
+    "V552_PRESSURE_CONTRACT", "REQUIRED_5_DENOMINATOR_KEYS", "V552StructuralPressurePacket", "publish_v552_structural_pressure",
+    "FF02_QUALIFIED_RELATION_CONTRACT",
+    "FF02QualifiedRelationPacket",
+    "qualify_ff02_material_and_causal_claim",
 ]
+
+# ===========================================================================
+# Order 8 / T30: V552 Five-Denominator Structural Pressure & Independent Recomputer
+# ===========================================================================
+
+V552_PRESSURE_CONTRACT = "S06_T30_V552_STRUCTURAL_PRESSURE@1.0.0"
+REQUIRED_5_DENOMINATOR_KEYS = (
+    "raw_universe_n",
+    "eligible_frame_n",
+    "asked_n",
+    "answered_complete_case_n",
+    "conditioned_stratum_n",
+)
+
+
+@dataclass(frozen=True)
+class V552StructuralPressurePacket:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        obj = loads(self.payload_json)
+        if (
+            type(obj) is not dict
+            or obj.get("contract") != V552_PRESSURE_CONTRACT
+            or canonical_json(obj) != self.payload_json
+            or semantic_hash(obj) != self.content_hash
+        ):
+            raise ObservedResearchError("V552StructuralPressurePacket identity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            V552_PRESSURE_CONTRACT,
+            f"urn:rawlsing:s06:v552-pressure:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return loads(self.payload_json)
+
+
+def publish_v552_structural_pressure(
+    *,
+    v551_packet: Any,
+    denominator_vector: Mapping[str, int],
+    scope_binding: Mapping[str, Any],
+) -> V552StructuralPressurePacket:
+    """Compute signed/neutral V552 structural-pressure observations across all 5
+    required denominator columns and verify exact zero-overcount distribution parity
+    via an independent recomputer.
+    """
+    from rawlsing_next.pre553_s04_first_consumer import V551DirectAtomPacket
+    if type(v551_packet) is not V551DirectAtomPacket:
+        raise ObservedResearchError("v551_packet must be an exact verified V551DirectAtomPacket")
+    v551_mat = v551_packet.material()
+    if v551_mat.get("contract") != "S04_T30_V551_DIRECT_SIGNED_ATOMS@1.0.0":
+        raise ObservedResearchError("v551_packet must carry S04_T30_V551_DIRECT_SIGNED_ATOMS@1.0.0 contract")
+
+    if not isinstance(denominator_vector, Mapping) or set(denominator_vector.keys()) != set(REQUIRED_5_DENOMINATOR_KEYS):
+        raise ObservedResearchError(
+            f"denominator_vector must supply all 5 distinct denominator columns {REQUIRED_5_DENOMINATOR_KEYS} (single-denominator collapse refused)"
+        )
+    denoms: dict[str, int] = {}
+    for k in REQUIRED_5_DENOMINATOR_KEYS:
+        val = denominator_vector[k]
+        if type(val) is not int or val <= 0:
+            raise ObservedResearchError(f"denominator_vector[{k!r}] must be a positive exact int")
+        denoms[k] = val
+    if not (
+        denoms["conditioned_stratum_n"]
+        <= denoms["answered_complete_case_n"]
+        <= denoms["asked_n"]
+        <= denoms["eligible_frame_n"]
+        <= denoms["raw_universe_n"]
+    ):
+        raise ObservedResearchError("denominator_vector violates monotone survey nesting order")
+
+    if not isinstance(scope_binding, Mapping):
+        raise ObservedResearchError("scope_binding must be a mapping")
+    clean_scope: dict[str, str] = {}
+    for sk in ("source_id", "edition_sha256", "partition_id", "authority_epoch", "risk_set_id"):
+        sv = scope_binding.get(sk)
+        if type(sv) is not str or not sv or sv != sv.strip():
+            raise ObservedResearchError(f"scope_binding[{sk!r}] must be a non-empty unpadded str")
+        clean_scope[sk] = sv
+    if len(clean_scope["edition_sha256"]) != 64 or any(c not in "0123456789abcdef" for c in clean_scope["edition_sha256"]):
+        raise ObservedResearchError("scope_binding['edition_sha256'] must be 64 lowercase hex chars")
+
+    cells: dict[str, int] = v551_mat["cell_support_counts"]
+    seals = {s["atom_id"]: s["direction_polarity"] for s in v551_mat["directional_seals"]}
+    sum_cells = sum(cells.values())
+    if sum_cells > denoms["conditioned_stratum_n"]:
+        raise ObservedResearchError(
+            f"overcount debt detected: atom cell sum {sum_cells} exceeds conditioned_stratum_n {denoms['conditioned_stratum_n']}"
+        )
+
+    # Primary signed & per-atom pressure vector
+    cond_n = denoms["conditioned_stratum_n"]
+    elig_n = denoms["eligible_frame_n"]
+    atom_pressures: dict[str, dict[str, str]] = {}
+    net_signed_num = 0
+    for aid, cnt in sorted(cells.items()):
+        pol = seals[aid]
+        sign = 1 if pol == "POSITIVE_ALIGNED" else (-1 if pol == "NEGATIVE_OPPOSED" else 0)
+        net_signed_num += sign * cnt
+        p_cond = Fraction(cnt, cond_n)
+        p_elig = Fraction(cnt, elig_n)
+        atom_pressures[aid] = {
+            "polarity": pol,
+            "count": str(cnt),
+            "conditioned_share": f"{p_cond.numerator}/{p_cond.denominator}",
+            "eligible_coverage_share": f"{p_elig.numerator}/{p_elig.denominator}",
+        }
+
+    net_signed_pressure = Fraction(net_signed_num, cond_n)
+    coverage_ratio = Fraction(cond_n, elig_n)
+
+    # Independent distribution-contract recomputer & overcount debt audit (ZAK02:T:0015)
+    recomp_pos = sum(cnt for aid, cnt in cells.items() if seals[aid] == "POSITIVE_ALIGNED")
+    recomp_neg = sum(cnt for aid, cnt in cells.items() if seals[aid] == "NEGATIVE_OPPOSED")
+    recomp_neu = sum(cnt for aid, cnt in cells.items() if seals[aid] == "NEUTRAL_UNSIGNED")
+    if recomp_pos + recomp_neg + recomp_neu != sum_cells:
+        raise ObservedResearchError("independent recomputer partition mismatch")
+    recomp_net = Fraction(recomp_pos - recomp_neg, cond_n)
+    overcount_debt = Fraction(max(0, sum_cells - cond_n), cond_n)
+    if recomp_net != net_signed_pressure or overcount_debt != Fraction(0, 1):
+        raise ObservedResearchError("independent pressure recomputation failed zero-debt parity")
+
+    payload = {
+        "contract": V552_PRESSURE_CONTRACT,
+        "producer_contract": "PRODUCER_LEG_1_V552_ORDINARY_PRESSURE",
+        "v551_parent_ref": v551_packet.ref.as_dict(),
+        "scope_binding": clean_scope,
+        "denominator_vector": denoms,
+        "atom_pressures": atom_pressures,
+        "net_signed_pressure": f"{net_signed_pressure.numerator}/{net_signed_pressure.denominator}",
+        "eligible_coverage_ratio": f"{coverage_ratio.numerator}/{coverage_ratio.denominator}",
+        "aux_conditional_socket_carried": v551_mat["aux_conditional_socket"] is not None,
+        "independent_recomputer_audit": {
+            "recomputed_net_signed_pressure": f"{recomp_net.numerator}/{recomp_net.denominator}",
+            "overcount_debt": "0/1",
+            "parity_verified": True,
+        },
+        "causal_elevation_granted": False,
+    }
+    return V552StructuralPressurePacket(canonical_json(payload), semantic_hash(payload))
+

@@ -1941,3 +1941,965 @@ def inject_universal_recorded_index(
         _RECORDED_RELEASE_INDEX_CACHE.clear()
     _RECORDED_RELEASE_INDEX_CACHE[cache_key] = (release, new_index, att, receipt_out)
     return dict(receipt_out)
+
+
+# ===========================================================================
+# Order 12 (R24) T09 & T11 — Selected-Edition Registrar Anti-Join Repair &
+# 6-Domain Candidate Estate Requalification (0 ast.Assert, D-01..D-10 Hardened)
+# ===========================================================================
+from collections.abc import Mapping as _O12HMapping, Sequence as _O12HSequence
+import os as _o12h_os
+import tempfile as _o12h_tempfile
+from types import MappingProxyType as _O12HProxy
+
+T09_VALID_DISCREPANCY_CLASSES: tuple[str, ...] = (
+    "CONSERVED",
+    "REVIEWED_REBIND",
+    "SUPERSEDED",
+    "HELD",
+)
+T09_REPORTED_BASELINE_STALE_MEMBERSHIPS: int = 5631
+T09_REPORTED_BASELINE_STALE_COMPARISONS: int = 986
+
+T11_MANDATORY_SIX_DOMAINS: tuple[str, ...] = (
+    "labor",
+    "household",
+    "care",
+    "power",
+    "recognition",
+    "counterpatterns",
+)
+T11_MANDATORY_SIX_REM_TRACKS: tuple[str, ...] = (
+    "REM-01",
+    "REM-02",
+    "REM-03",
+    "REM-04",
+    "REM-05",
+    "REM-06",
+)
+T11_CANDIDATE_22_WAVES: tuple[str, ...] = (
+    "SRC01", "SRC02", "SRC03", "SRC04", "SRC05", "SRC06", "SRC07", "SRC08",
+    "SRC09", "SRC10", "SRC16", "SRC17", "SRC21", "SRC22", "SRC23", "SRC24",
+    "SRC25", "SRC26", "SRC33", "SRC34", "SRC35", "SRC36",
+)
+T11_MAX_VARS_PER_BOUNDED_PACK: int = 180
+
+_T11_RULE8_BANNED_TOKENS: tuple[str, ...] = (
+    "psychological_float",
+    "attitude_inheritance",
+    "hegemony_score",
+    "scalar_collapse",
+    "outcome_propensity",
+    "membership_count_target_only",
+)
+
+
+def _o12h_token(v: Any, label: str) -> str:
+    if type(v) is not str or not v.strip() or v != v.strip():
+        raise UniversalODCompilerError(f"{label} must be non-empty trimmed str")
+    return v
+
+
+def _o12h_hex64(v: Any, label: str) -> str:
+    if type(v) is not str or len(v) != 64 or any(c not in "0123456789abcdef" for c in v):
+        raise UniversalODCompilerError(f"{label} must be lowercase hex64")
+    return v
+
+
+def _o12h_int(v: Any, label: str, *, min_value: int = 0) -> int:
+    if type(v) is not int or v < min_value:
+        raise UniversalODCompilerError(f"{label} must be strict int >= {min_value}")
+    return v
+
+
+def _o12h_seq(v: Any, label: str, *, allow_empty: bool = False) -> tuple[Any, ...]:
+    if isinstance(v, (str, bytes)) or not isinstance(v, _O12HSequence):
+        raise UniversalODCompilerError(f"{label} must be non-str Sequence")
+    out = tuple(v)
+    if not allow_empty and not out:
+        raise UniversalODCompilerError(f"{label} must be non-empty Sequence")
+    return out
+
+
+def _o12h_freeze(obj: Any, label: str = "value") -> Any:
+    if obj is None or type(obj) is bool or type(obj) is int or type(obj) is str:
+        return obj
+    if type(obj) is float:
+        raise UniversalODCompilerError(f"{label} cannot contain float")
+    if isinstance(obj, _O12HMapping):
+        out: dict[str, Any] = {}
+        for k in sorted(obj.keys(), key=lambda x: str(x)):
+            ks = _o12h_token(k, f"{label}.key")
+            out[ks] = _o12h_freeze(obj[k], f"{label}.{ks}")
+        return _O12HProxy(out)
+    if isinstance(obj, (list, tuple)):
+        return tuple(_o12h_freeze(x, label) for x in obj)
+    raise UniversalODCompilerError(f"unsupported container in {label}: {type(obj).__name__}")
+
+
+def _o12h_unfreeze(obj: Any) -> Any:
+    if isinstance(obj, _O12HMapping):
+        return {k: _o12h_unfreeze(obj[k]) for k in sorted(obj.keys())}
+    if isinstance(obj, (list, tuple)):
+        return [_o12h_unfreeze(x) for x in obj]
+    return obj
+
+
+def _o12h_no_symlink_chain(path: Path) -> Path:
+    cur = path
+    while True:
+        if cur.is_symlink():
+            raise UniversalODCompilerError(f"symlink forbidden in custody path: {cur}")
+        if cur == cur.parent:
+            break
+        cur = cur.parent
+    return path
+
+
+def _o12h_snapshot_name(value: str) -> str:
+    name = _o12h_token(value, "snapshot_id")
+    if name in (".", "..") or any(c in name for c in ("/", "\\", "\x00")):
+        raise UniversalODCompilerError("T09 snapshot_id must be a local name")
+    return name
+
+
+def _o12h_atomic_write_bytes(path: Path, raw: bytes) -> None:
+    _o12h_no_symlink_chain(path.parent)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    _o12h_no_symlink_chain(path)
+    fd, tmp_s = _o12h_tempfile.mkstemp(prefix=".tmp_o12h_", dir=str(path.parent))
+    tmp_p = Path(tmp_s)
+    try:
+        with _o12h_os.fdopen(fd, "wb") as f:
+            f.write(raw)
+            f.flush()
+            _o12h_os.fsync(f.fileno())
+        _o12h_os.replace(tmp_p, path)
+    except BaseException:
+        tmp_p.unlink(missing_ok=True)
+        raise
+
+
+def _o12h_norm_principal(p: Any, label: str) -> str:
+    s = _o12h_token(p, label)
+    return s.casefold().replace("-", "_").replace(" ", "_")
+
+
+@dataclass(frozen=True)
+class SelectedEditionDiscrepancyRecord:
+    row_kind: str
+    row_id: str
+    source_id: str
+    row_edition_id: str
+    selected_edition_id: str
+    is_orphaned: bool
+    classification: str
+    target_edition_or_null: str | None
+    relation_effect_id: str
+    review_authority_ref: str | None
+
+    def __post_init__(self) -> None:
+        if self.row_kind not in ("MEMBERSHIP", "COMPARISON"):
+            raise UniversalODCompilerError(f"T09 invalid row_kind {self.row_kind!r}")
+        _o12h_token(self.row_id, "T09.row_id")
+        _o12h_token(self.source_id, "T09.source_id")
+        _o12h_token(self.row_edition_id, "T09.row_edition_id")
+        _o12h_token(self.selected_edition_id, "T09.selected_edition_id")
+        if type(self.is_orphaned) is not bool:
+            raise UniversalODCompilerError("T09.is_orphaned must be strict bool")
+        if self.classification not in T09_VALID_DISCREPANCY_CLASSES:
+            raise UniversalODCompilerError(f"T09 invalid classification {self.classification!r}")
+        _o12h_token(self.relation_effect_id, "T09.relation_effect_id")
+        if self.classification == "CONSERVED":
+            if self.review_authority_ref is not None:
+                raise UniversalODCompilerError("T09 CONSERVED row cannot carry a resolution")
+            if self.is_orphaned or self.row_edition_id != self.selected_edition_id:
+                raise UniversalODCompilerError("T09 CONSERVED row cannot be orphaned or stale")
+            if self.target_edition_or_null != self.selected_edition_id:
+                raise UniversalODCompilerError("T09 CONSERVED target_edition_or_null must match selected_edition_id")
+        elif self.classification == "REVIEWED_REBIND":
+            if self.review_authority_ref is None:
+                raise UniversalODCompilerError("T09 REVIEWED_REBIND requires review_authority_ref")
+            _o12h_hex64(self.review_authority_ref, "T09.review_authority_ref")
+            if self.target_edition_or_null != self.selected_edition_id:
+                raise UniversalODCompilerError("T09 REVIEWED_REBIND must bind to selected_edition_id")
+        elif self.classification == "SUPERSEDED":
+            if self.review_authority_ref is None:
+                raise UniversalODCompilerError("T09 SUPERSEDED requires review_authority_ref")
+            _o12h_hex64(self.review_authority_ref, "T09.review_authority_ref")
+            if self.target_edition_or_null is not None:
+                raise UniversalODCompilerError("T09 SUPERSEDED row must have target_edition_or_null=None")
+        else:
+            if self.target_edition_or_null is not None:
+                raise UniversalODCompilerError("T09 HELD row cannot activate target_edition_or_null")
+            if self.review_authority_ref is not None:
+                _o12h_hex64(self.review_authority_ref, "T09.review_authority_ref")
+
+
+@dataclass(frozen=True)
+class HarmonizerSelectedEditionRepairSnapshot:
+    snapshot_id: str
+    immutable_baseline_sha256: str
+    staged_snapshot_sha256: str
+    pointer_sha256: str
+    reported_baseline_stale_memberships: int
+    reported_baseline_stale_comparisons: int
+    reconciled_stale_memberships: int
+    reconciled_stale_comparisons: int
+    active_stale_rows_after_repair: int
+    active_orphan_rows_after_repair: int
+    preserved_relation_effects: tuple[str, ...]
+    classification_counts: _O12HMapping[str, int]
+    discrepancies: tuple[SelectedEditionDiscrepancyRecord, ...]
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        _o12h_snapshot_name(self.snapshot_id)
+        _o12h_hex64(self.immutable_baseline_sha256, "T09.immutable_baseline_sha256")
+        _o12h_hex64(self.staged_snapshot_sha256, "T09.staged_snapshot_sha256")
+        _o12h_hex64(self.pointer_sha256, "T09.pointer_sha256")
+        if self.immutable_baseline_sha256 == self.staged_snapshot_sha256:
+            raise UniversalODCompilerError("T09 staged snapshot must not overwrite immutable baseline digest")
+        _o12h_int(self.reported_baseline_stale_memberships, "reported_baseline_stale_memberships")
+        _o12h_int(self.reported_baseline_stale_comparisons, "reported_baseline_stale_comparisons")
+        _o12h_int(self.reconciled_stale_memberships, "reconciled_stale_memberships")
+        _o12h_int(self.reconciled_stale_comparisons, "reconciled_stale_comparisons")
+        if (
+            self.reported_baseline_stale_memberships != T09_REPORTED_BASELINE_STALE_MEMBERSHIPS
+            or self.reported_baseline_stale_comparisons != T09_REPORTED_BASELINE_STALE_COMPARISONS
+            or self.reconciled_stale_memberships != T09_REPORTED_BASELINE_STALE_MEMBERSHIPS
+            or self.reconciled_stale_comparisons != T09_REPORTED_BASELINE_STALE_COMPARISONS
+        ):
+            raise UniversalODCompilerError("T09 baseline 5,631 memberships and 986 comparisons reconciliation mismatch")
+        if type(self.active_stale_rows_after_repair) is not int or self.active_stale_rows_after_repair != 0:
+            raise UniversalODCompilerError("T09 repaired snapshot must have zero active stale rows")
+        if type(self.active_orphan_rows_after_repair) is not int or self.active_orphan_rows_after_repair != 0:
+            raise UniversalODCompilerError("T09 repaired snapshot must have zero active orphan rows")
+
+        effs = tuple(_o12h_token(x, "preserved_relation_effect") for x in _o12h_seq(self.preserved_relation_effects, "preserved_relation_effects"))
+        discs = tuple(_o12h_seq(self.discrepancies, "discrepancies"))
+        if any(type(d) is not SelectedEditionDiscrepancyRecord for d in discs):
+            raise UniversalODCompilerError("T09 discrepancies must contain SelectedEditionDiscrepancyRecord items")
+        if len({(d.row_kind, d.row_id) for d in discs}) != len(discs):
+            raise UniversalODCompilerError("T09 duplicate discrepancy (row_kind, row_id)")
+        active = {d.relation_effect_id for d in discs if d.classification in ("CONSERVED", "REVIEWED_REBIND")}
+        if effs != tuple(sorted(active)):
+            raise UniversalODCompilerError("T09 effect inventory disagrees with selected rows")
+        object.__setattr__(self, "preserved_relation_effects", effs)
+        object.__setattr__(self, "discrepancies", discs)
+
+        exp_counts = {c: sum(1 for d in discs if d.classification == c) for c in T09_VALID_DISCREPANCY_CLASSES}
+        if (not isinstance(self.classification_counts, _O12HMapping)
+                or any(type(n) is not int for n in self.classification_counts.values())
+                or dict(self.classification_counts) != exp_counts):
+            raise UniversalODCompilerError("T09 classification_counts mismatch")
+        object.__setattr__(self, "classification_counts", _O12HProxy(exp_counts))
+
+        pay = {
+            "schema": "HARMONIZER_T09_SELECTED_EDITION_REPAIR_SNAPSHOT@1.0.0",
+            "snapshot_id": self.snapshot_id,
+            "immutable_baseline_sha256": self.immutable_baseline_sha256,
+            "staged_snapshot_sha256": self.staged_snapshot_sha256,
+            "pointer_sha256": self.pointer_sha256,
+            "reported_baseline_stale_memberships": self.reported_baseline_stale_memberships,
+            "reported_baseline_stale_comparisons": self.reported_baseline_stale_comparisons,
+            "reconciled_stale_memberships": self.reconciled_stale_memberships,
+            "reconciled_stale_comparisons": self.reconciled_stale_comparisons,
+            "active_stale_rows_after_repair": 0,
+            "active_orphan_rows_after_repair": 0,
+            "preserved_relation_effects": list(effs),
+            "classification_counts": exp_counts,
+            "discrepancies_digest": _canonical_sha([
+                [
+                    d.row_kind, d.row_id, d.source_id, d.row_edition_id, d.selected_edition_id,
+                    d.is_orphaned, d.classification, d.target_edition_or_null, d.relation_effect_id,
+                    d.review_authority_ref,
+                ]
+                for d in discs
+            ]),
+        }
+        ej = _canonical_bytes(pay).decode("utf-8")
+        eh = _canonical_sha(pay)
+        if type(self.payload_json) is not str or self.payload_json != ej:
+            raise UniversalODCompilerError("T09 payload_json mismatch")
+        if type(self.content_hash) is not str or self.content_hash != eh:
+            raise UniversalODCompilerError("T09 content_hash mismatch")
+
+
+def repair_selected_edition_registrar_joins(
+    *,
+    staging_dir: Path,
+    baseline_db_path: Path,
+    snapshot_id: str,
+    survey_selection: _O12HMapping[str, str],
+    membership_rows: _O12HSequence[_O12HMapping[str, Any]],
+    comparison_rows: _O12HSequence[_O12HMapping[str, Any]],
+    wave_stale_ledger_rows: _O12HSequence[_O12HMapping[str, Any]],
+    rebind_resolutions: _O12HMapping[str, _O12HMapping[str, Any]] | None = None,
+    verify_clean_only: bool = False,
+) -> HarmonizerSelectedEditionRepairSnapshot:
+    """T09: Anti-join selected editions (including non-orphaned stale rows), reconcile 5,631/986 baseline, and stage reversible snapshot leaving old DB immutable."""
+    if type(verify_clean_only) is not bool:
+        raise UniversalODCompilerError("T09 verify_clean_only must be strict bool")
+    snap_id = _o12h_snapshot_name(snapshot_id)
+    if not isinstance( baseline_db_path, Path ):
+        baseline_db_path = Path(baseline_db_path)
+    if not isinstance(staging_dir, Path):
+        staging_dir = Path(staging_dir)
+    _o12h_no_symlink_chain(baseline_db_path)
+    _o12h_no_symlink_chain(staging_dir)
+    if not baseline_db_path.is_file():
+        raise UniversalODCompilerError("T09 immutable baseline_db_path must exist as regular file")
+    snap_path = staging_dir / f"{snap_id}.snapshot.json"
+    pointer_path = staging_dir / "ACTIVE_HARMONIZER_POINTER.json"
+    for target in (snap_path, pointer_path):
+        _o12h_no_symlink_chain(target)
+        if target.exists() and (not target.is_file() or target.samefile(baseline_db_path)):
+            raise UniversalODCompilerError("T09 staging target conflicts with immutable baseline or regular-file custody")
+
+    baseline_bytes_before = baseline_db_path.read_bytes()
+    baseline_sha = _sha256_bytes(baseline_bytes_before)
+
+    if not isinstance(survey_selection, _O12HMapping) or not survey_selection:
+        raise UniversalODCompilerError("T09 survey_selection must be non-empty Mapping")
+    sel_map = {_o12h_token(k, "survey_selection.source_id"): _o12h_token(v, "survey_selection.edition_id") for k, v in survey_selection.items()}
+
+    # Reconcile reported 5,631 stale memberships and 986 stale comparisons across baseline wave ledger
+    ledger_seq = _o12h_seq(wave_stale_ledger_rows, "wave_stale_ledger_rows")
+    stale_mem_total = 0
+    stale_cmp_total = 0
+    seen_wave_ids: set[str] = set()
+    wave_counts = {}
+    for wrow in ledger_seq:
+        if not isinstance(wrow, _O12HMapping):
+            raise UniversalODCompilerError("T09 wave_stale_ledger_row must be Mapping")
+        wid = _o12h_token(wrow.get("id"), "wave_ledger.id")
+        if wid in seen_wave_ids:
+            raise UniversalODCompilerError(f"T09 duplicate wave_ledger id {wid}")
+        seen_wave_ids.add(wid)
+        # The offline plan encodes unspecified zero counts as empty CSV cells.
+        sm = wrow.get("reported_stale_memberships")
+        sc = wrow.get("reported_stale_comparisons")
+        sm = _o12h_int(0 if sm == "" else sm, f"{wid}.reported_stale_memberships")
+        sc = _o12h_int(0 if sc == "" else sc, f"{wid}.reported_stale_comparisons")
+        stale_mem_total += sm
+        stale_cmp_total += sc
+        wave_counts[wid] = [sm, sc]
+    if seen_wave_ids != {f"SRC{i:02d}" for i in range(1, 37)} or not set(sel_map) <= seen_wave_ids:
+        raise UniversalODCompilerError("T09 incomplete wave ledger or selection outside the estate")
+    if stale_mem_total != T09_REPORTED_BASELINE_STALE_MEMBERSHIPS or stale_cmp_total != T09_REPORTED_BASELINE_STALE_COMPARISONS:
+        raise UniversalODCompilerError(
+            f"T09 stale ledger totals ({stale_mem_total}, {stale_cmp_total}) != ({T09_REPORTED_BASELINE_STALE_MEMBERSHIPS}, {T09_REPORTED_BASELINE_STALE_COMPARISONS})"
+        )
+
+    res_map: dict[str, _O12HMapping[str, Any]] = {}
+    if rebind_resolutions is not None:
+        if not isinstance(rebind_resolutions, _O12HMapping):
+            raise UniversalODCompilerError("T09 rebind_resolutions must be Mapping")
+        for rk, rv in rebind_resolutions.items():
+            if not isinstance(rv, _O12HMapping):
+                raise UniversalODCompilerError("T09 resolution entry must be Mapping")
+            res_map[_o12h_token(rk, "resolution_row_id")] = rv
+
+    mem_seq = _o12h_seq(membership_rows, "membership_rows")
+    cmp_seq = _o12h_seq(comparison_rows, "comparison_rows")
+
+    discrepancies: list[SelectedEditionDiscrepancyRecord] = []
+    active_repaired_rows: list[dict[str, Any]] = []
+    required_valid_effects: set[tuple[str, str]] = set()
+    preserved_effects: set[tuple[str, str]] = set()
+    resolved_ids: set[str] = set()
+    seen_rows: set[tuple[str, str]] = set()
+    selected_counts = {wid: [0, 0] for wid in sel_map}
+
+    for rkind, seq in (("MEMBERSHIP", mem_seq), ("COMPARISON", cmp_seq)):
+        for raw_row in seq:
+            if not isinstance(raw_row, _O12HMapping):
+                raise UniversalODCompilerError(f"T09 {rkind} row must be Mapping")
+            rid = _o12h_token(raw_row.get("row_id"), f"{rkind}.row_id")
+            if (rkind, rid) in seen_rows:
+                raise UniversalODCompilerError("T09 duplicate discrepancy (row_kind, row_id)")
+            seen_rows.add((rkind, rid))
+            sid = _o12h_token(raw_row.get("source_id"), f"{rkind}.source_id")
+            red = _o12h_token(raw_row.get("edition_id"), f"{rkind}.edition_id")
+            eff = _o12h_token(raw_row.get("relation_effect_id"), f"{rkind}.relation_effect_id")
+            known_editions_raw = raw_row.get("known_source_editions", (red,))
+            known_eds = {_o12h_token(x, "known_edition") for x in _o12h_seq(known_editions_raw, "known_source_editions")}
+            if sid not in sel_map:
+                raise UniversalODCompilerError(f"T09 row {rid} references unselected source {sid}")
+            sel_ed = sel_map[sid]
+            is_orphan = red not in known_eds
+            is_stale = red != sel_ed
+            valid_on_selected = bool(raw_row.get("valid_on_selected_wave", not is_orphan))
+            if type(raw_row.get("valid_on_selected_wave", True)) is not bool:
+                raise UniversalODCompilerError("T09 valid_on_selected_wave must be strict bool")
+            if valid_on_selected and not is_stale and not is_orphan:
+                required_valid_effects.add((sid, eff))
+
+            if not is_orphan and not is_stale:
+                rec = SelectedEditionDiscrepancyRecord(
+                    row_kind=rkind,
+                    row_id=rid,
+                    source_id=sid,
+                    row_edition_id=red,
+                    selected_edition_id=sel_ed,
+                    is_orphaned=False,
+                    classification="CONSERVED",
+                    target_edition_or_null=sel_ed,
+                    relation_effect_id=eff,
+                    review_authority_ref=None,
+                )
+                discrepancies.append(rec)
+                active_repaired_rows.append({
+                    "row_kind": rkind, "row_id": rid, "source_id": sid,
+                    "edition_id": sel_ed, "relation_effect_id": eff,
+                })
+                preserved_effects.add((sid, eff))
+            else:
+                selected_counts[sid][0 if rkind == "MEMBERSHIP" else 1] += 1
+                if rid in resolved_ids:
+                    raise UniversalODCompilerError("T09 ambiguous resolution row_id across row kinds")
+                resolved_ids.add(rid)
+                if verify_clean_only:
+                    # Negative control: even 0 orphans with 1 stale edition fails clean verification!
+                    raise UniversalODCompilerError(
+                        f"T09_STALE_OR_ORPHAN_EDITION_DETECTED:{rkind}:{rid}:row={red}!=selected={sel_ed}:orphan={is_orphan}"
+                    )
+                res = res_map.get(rid)
+                if res is None:
+                    raise UniversalODCompilerError(f"T09 unresolved stale/orphan row {rid} lacks explicit disposition")
+                cls_name = _o12h_token(res.get("classification"), f"{rid}.classification")
+                if cls_name == "CONSERVED":
+                    raise UniversalODCompilerError(f"T09 stale/orphan row {rid} cannot be classified CONSERVED")
+                auth_ref = res.get("review_authority_ref")
+                target = sel_ed if cls_name == "REVIEWED_REBIND" else None
+                if (res.get("target_edition_or_null", target) != target
+                        or res.get("source_id", sid) != sid or res.get("row_kind", rkind) != rkind
+                        or res.get("selected_edition_id", sel_ed) != sel_ed):
+                    raise UniversalODCompilerError("T09 resolution does not cover this selected edition and row")
+                if target is not None and target not in known_eds:
+                    raise UniversalODCompilerError("T09 reviewed target edition absent from known editions")
+                if cls_name == "REVIEWED_REBIND":
+                    rec = SelectedEditionDiscrepancyRecord(
+                        row_kind=rkind,
+                        row_id=rid,
+                        source_id=sid,
+                        row_edition_id=red,
+                        selected_edition_id=sel_ed,
+                        is_orphaned=is_orphan,
+                        classification="REVIEWED_REBIND",
+                        target_edition_or_null=sel_ed,
+                        relation_effect_id=eff,
+                        review_authority_ref=_o12h_hex64(auth_ref, f"{rid}.review_authority_ref"),
+                    )
+                    discrepancies.append(rec)
+                    active_repaired_rows.append({
+                        "row_kind": rkind, "row_id": rid, "source_id": sid,
+                        "edition_id": sel_ed, "relation_effect_id": eff,
+                    })
+                    preserved_effects.add((sid, eff))
+                elif cls_name == "SUPERSEDED":
+                    if valid_on_selected and res.get("replacement_effect_preserved") is not True:
+                        raise UniversalODCompilerError(f"T09 SUPERSEDED row {rid} dropped valid relation effect {eff}")
+                    rec = SelectedEditionDiscrepancyRecord(
+                        row_kind=rkind,
+                        row_id=rid,
+                        source_id=sid,
+                        row_edition_id=red,
+                        selected_edition_id=sel_ed,
+                        is_orphaned=is_orphan,
+                        classification="SUPERSEDED",
+                        target_edition_or_null=None,
+                        relation_effect_id=eff,
+                        review_authority_ref=_o12h_hex64(auth_ref, f"{rid}.review_authority_ref"),
+                    )
+                    discrepancies.append(rec)
+                elif cls_name == "HELD":
+                    if valid_on_selected:
+                        required_valid_effects.add((sid, eff))
+                    rec = SelectedEditionDiscrepancyRecord(
+                        row_kind=rkind,
+                        row_id=rid,
+                        source_id=sid,
+                        row_edition_id=red,
+                        selected_edition_id=sel_ed,
+                        is_orphaned=is_orphan,
+                        classification="HELD",
+                        target_edition_or_null=None,
+                        relation_effect_id=eff,
+                        review_authority_ref=_o12h_hex64(auth_ref, f"{rid}.review_authority_ref") if auth_ref is not None else None,
+                    )
+                    discrepancies.append(rec)
+                else:
+                    raise UniversalODCompilerError(f"T09 invalid discrepancy classification {cls_name!r}")
+
+    if set(res_map) != resolved_ids:
+        raise UniversalODCompilerError("T09 unbound reviewed resolution")
+    if set(sel_map) == seen_wave_ids and selected_counts != wave_counts:
+        raise UniversalODCompilerError("T09 full estate rows do not reconcile to the wave ledger")
+    if not (required_valid_effects <= preserved_effects):
+        missing_effs = sorted(required_valid_effects - preserved_effects)
+        raise UniversalODCompilerError(f"T09 valid relation effects lost during repair: {missing_effs}")
+    if not active_repaired_rows:
+        raise UniversalODCompilerError("T09 repaired snapshot has zero active rows")
+
+    # Verify zero stale and zero orphan rows in active_repaired_rows
+    for arow in active_repaired_rows:
+        if arow["edition_id"] != sel_map[arow["source_id"]]:
+            raise UniversalODCompilerError("T09 active repaired row still carries stale edition")
+
+    staged_doc = {
+        "schema": "HARMONIZER_T09_STAGED_REGISTRAR_SNAPSHOT@1.0.0",
+        "snapshot_id": snap_id,
+        "immutable_baseline_path": baseline_db_path.name,
+        "immutable_baseline_sha256": baseline_sha,
+        "survey_selection": dict(sorted(sel_map.items())),
+        "baseline_counts_by_wave": dict(sorted(wave_counts.items())),
+        "selected_discrepancies_by_wave": dict(sorted(selected_counts.items())),
+        "full_ledger_coverage": set(sel_map) == seen_wave_ids,
+        "active_rows": active_repaired_rows,
+        "held_row_ids": sorted(d.row_id for d in discrepancies if d.classification == "HELD"),
+        "superseded_row_ids": sorted(d.row_id for d in discrepancies if d.classification == "SUPERSEDED"),
+    }
+    staged_bytes = _canonical_bytes(staged_doc)
+    staged_sha = _sha256_bytes(staged_bytes)
+
+    pointer_doc = {
+        "schema": "HARMONIZER_T09_REVERSIBLE_SNAPSHOT_POINTER@1.0.0",
+        "active_snapshot_id": snap_id,
+        "active_snapshot_file": snap_path.name,
+        "active_snapshot_sha256": staged_sha,
+        "rollback_immutable_baseline_file": str(baseline_db_path.resolve()),
+        "rollback_immutable_baseline_sha256": baseline_sha,
+        "reversible": True,
+    }
+    pointer_bytes = _canonical_bytes(pointer_doc)
+    pointer_sha = _sha256_bytes(pointer_bytes)
+    effs_sorted = tuple(sorted({eff for _, eff in preserved_effects}))
+    cls_counts = {c: sum(1 for d in discrepancies if d.classification == c) for c in T09_VALID_DISCREPANCY_CLASSES}
+    pay = {
+        "schema": "HARMONIZER_T09_SELECTED_EDITION_REPAIR_SNAPSHOT@1.0.0",
+        "snapshot_id": snap_id,
+        "immutable_baseline_sha256": baseline_sha,
+        "staged_snapshot_sha256": staged_sha,
+        "pointer_sha256": pointer_sha,
+        "reported_baseline_stale_memberships": T09_REPORTED_BASELINE_STALE_MEMBERSHIPS,
+        "reported_baseline_stale_comparisons": T09_REPORTED_BASELINE_STALE_COMPARISONS,
+        "reconciled_stale_memberships": stale_mem_total,
+        "reconciled_stale_comparisons": stale_cmp_total,
+        "active_stale_rows_after_repair": 0,
+        "active_orphan_rows_after_repair": 0,
+        "preserved_relation_effects": list(effs_sorted),
+        "classification_counts": cls_counts,
+        "discrepancies_digest": _canonical_sha([
+            [
+                d.row_kind, d.row_id, d.source_id, d.row_edition_id, d.selected_edition_id,
+                d.is_orphaned, d.classification, d.target_edition_or_null, d.relation_effect_id,
+                d.review_authority_ref,
+            ]
+            for d in discrepancies
+        ]),
+    }
+    result = HarmonizerSelectedEditionRepairSnapshot(
+        snapshot_id=snap_id,
+        immutable_baseline_sha256=baseline_sha,
+        staged_snapshot_sha256=staged_sha,
+        pointer_sha256=pointer_sha,
+        reported_baseline_stale_memberships=T09_REPORTED_BASELINE_STALE_MEMBERSHIPS,
+        reported_baseline_stale_comparisons=T09_REPORTED_BASELINE_STALE_COMPARISONS,
+        reconciled_stale_memberships=stale_mem_total,
+        reconciled_stale_comparisons=stale_cmp_total,
+        active_stale_rows_after_repair=0,
+        active_orphan_rows_after_repair=0,
+        preserved_relation_effects=effs_sorted,
+        classification_counts=cls_counts,
+        discrepancies=tuple(discrepancies),
+        payload_json=_canonical_bytes(pay).decode("utf-8"),
+        content_hash=_canonical_sha(pay),
+    )
+
+    # Validate the complete receipt before publication. A snapshot is immutable.
+    # The atomic pointer replacement is the only visibility change for readers.
+    import fcntl
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    fd = _o12h_os.open(staging_dir, _o12h_os.O_RDONLY | _o12h_os.O_DIRECTORY | _o12h_os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        for target in (snap_path, pointer_path):
+            _o12h_no_symlink_chain(target)
+            if target.exists() and target.samefile(baseline_db_path):
+                raise UniversalODCompilerError("T09 staging target collides with immutable baseline")
+        exists = snap_path.exists()
+        if exists and snap_path.read_bytes() != staged_bytes:
+            raise UniversalODCompilerError("T09 snapshot id already bound to distinct content")
+        try:
+            if not exists:
+                _o12h_atomic_write_bytes(snap_path, staged_bytes)
+            _o12h_no_symlink_chain(baseline_db_path)
+            if baseline_db_path.read_bytes() != baseline_bytes_before:
+                raise UniversalODCompilerError("T09 immutable baseline changed before publication")
+            _o12h_atomic_write_bytes(pointer_path, pointer_bytes)
+        except BaseException:
+            if not exists:
+                snap_path.unlink(missing_ok=True)
+            raise
+    finally:
+        _o12h_os.close(fd)
+    return result
+
+
+@dataclass(frozen=True)
+class DomainPackRequalificationRecord:
+    pack_id: str
+    domain: str
+    variable_count: int
+    rule8_violations: int
+    source_to_use_comparison_fresh: bool
+    semantic_regression_detected: bool
+    reviewer_signed: bool
+    pack_digest: str
+
+    def __post_init__(self) -> None:
+        _o12h_token(self.pack_id, "T11.pack_id")
+        if self.domain not in T11_MANDATORY_SIX_DOMAINS:
+            raise UniversalODCompilerError(f"T11 unknown domain {self.domain!r}")
+        vc = _o12h_int(self.variable_count, "T11.variable_count", min_value=1)
+        if vc > T11_MAX_VARS_PER_BOUNDED_PACK:
+            raise Rule8SemanticViolationError(f"T11 pack {self.pack_id} exceeds 180-variable tranche cap ({vc})")
+        rv = _o12h_int(self.rule8_violations, "T11.rule8_violations", min_value=0)
+        if rv != 0:
+            raise Rule8SemanticViolationError(f"T11 pack {self.pack_id} has {rv} Rule 8 violations")
+        for bname, bval in (
+            ("source_to_use_comparison_fresh", self.source_to_use_comparison_fresh),
+            ("semantic_regression_detected", self.semantic_regression_detected),
+            ("reviewer_signed", self.reviewer_signed),
+        ):
+            if type(bval) is not bool:
+                raise UniversalODCompilerError(f"T11.{bname} must be strict bool")
+        if not self.source_to_use_comparison_fresh or self.semantic_regression_detected or not self.reviewer_signed:
+            raise UniversalODCompilerError(f"T11 pack {self.pack_id} failed freshness/regression/review check")
+        _o12h_hex64(self.pack_digest, "T11.pack_digest")
+
+
+@dataclass(frozen=True)
+class CandidateEstateRequalificationReceipt:
+    harmonizer_owner_id: str
+    separate_reviewer_id: str
+    t09_snapshot_hash: str
+    product_transition_hash: str
+    domains_covered: tuple[str, ...]
+    packs: tuple[DomainPackRequalificationRecord, ...]
+    remediation_tracks_status: _O12HMapping[str, str]
+    unaffected_products_preserved_bit_for_bit: bool
+    recomputed_changed_descendants: tuple[str, ...]
+    unaffected_product_ids: tuple[str, ...]
+    certified_waves: tuple[str, ...]
+    pending_t10_waves: tuple[str, ...]
+    twenty_two_wave_cut_disposition: str
+    separate_cut_acceptance_digest: str | None
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        own_n = _o12h_norm_principal(self.harmonizer_owner_id, "T11.harmonizer_owner_id")
+        rev_n = _o12h_norm_principal(self.separate_reviewer_id, "T11.separate_reviewer_id")
+        if own_n == rev_n:
+            raise UniversalODCompilerError("T11 separate_reviewer_id must be distinct from harmonizer_owner_id")
+        _o12h_hex64(self.t09_snapshot_hash, "T11.t09_snapshot_hash")
+        _o12h_hex64(self.product_transition_hash, "T11.product_transition_hash")
+        doms = tuple(_o12h_token(d, "T11.domain") for d in _o12h_seq(self.domains_covered, "T11.domains_covered"))
+        if set(doms) != set(T11_MANDATORY_SIX_DOMAINS) or len(doms) != 6:
+            raise UniversalODCompilerError("T11 must cover all 6 mandatory substantive domains")
+        pks = tuple(_o12h_seq(self.packs, "T11.packs"))
+        if any(type(p) is not DomainPackRequalificationRecord for p in pks):
+            raise UniversalODCompilerError("T11.packs requires DomainPackRequalificationRecord items")
+        if len({p.pack_id for p in pks}) != len(pks):
+            raise UniversalODCompilerError("T11 duplicate reviewed pack")
+        if {p.domain for p in pks} != set(T11_MANDATORY_SIX_DOMAINS):
+            raise UniversalODCompilerError("T11 packs must cover every mandatory domain")
+        object.__setattr__(self, "domains_covered", doms)
+        object.__setattr__(self, "packs", pks)
+
+        if not isinstance(self.remediation_tracks_status, _O12HMapping):
+            raise UniversalODCompilerError("T11.remediation_tracks_status must be Mapping")
+        rem_d = {_o12h_token(k, "rem_key"): _o12h_token(v, "rem_status") for k, v in self.remediation_tracks_status.items()}
+        if set(rem_d.keys()) != set(T11_MANDATORY_SIX_REM_TRACKS):
+            raise UniversalODCompilerError("T11 must reconcile all 6 remediation tracks REM-01..REM-06")
+        if any(v not in ("RECONCILED_CLOSED", "SCOPED_ACTIVE_HOLD_PENDING_T10") for v in rem_d.values()):
+            raise UniversalODCompilerError("T11 invalid remediation track status")
+        object.__setattr__(self, "remediation_tracks_status", _O12HProxy(rem_d))
+
+        if type(self.unaffected_products_preserved_bit_for_bit) is not bool or not self.unaffected_products_preserved_bit_for_bit:
+            raise UniversalODCompilerError("T11 unaffected products must remain bit-for-bit identical")
+        recomp = tuple(_o12h_token(x, "changed_descendant") for x in _o12h_seq(self.recomputed_changed_descendants, "recomputed_changed_descendants", allow_empty=True))
+        unaff = tuple(_o12h_token(x, "unaffected_product") for x in _o12h_seq(self.unaffected_product_ids, "unaffected_product_ids", allow_empty=True))
+        if (recomp != tuple(sorted(set(recomp))) or unaff != tuple(sorted(set(unaff))) or not (recomp or unaff)):
+            raise UniversalODCompilerError("T11 noncanonical product partition")
+        if set(recomp) & set(unaff):
+            raise UniversalODCompilerError("T11 product cannot be both recomputed and unaffected")
+        object.__setattr__(self, "recomputed_changed_descendants", recomp)
+        object.__setattr__(self, "unaffected_product_ids", unaff)
+
+        cwaves = tuple(_o12h_token(w, "certified_wave") for w in _o12h_seq(self.certified_waves, "certified_waves"))
+        pwaves = tuple(_o12h_token(w, "pending_wave") for w in _o12h_seq(self.pending_t10_waves, "pending_t10_waves", allow_empty=True))
+        if cwaves != tuple(sorted(set(cwaves))) or pwaves != tuple(sorted(set(pwaves))):
+            raise UniversalODCompilerError("T11 duplicate or noncanonical wave partition")
+        if set(cwaves) & set(pwaves) or (set(cwaves) | set(pwaves)) != set(T11_CANDIDATE_22_WAVES):
+            raise UniversalODCompilerError("T11 certified_waves + pending_t10_waves must partition T11_CANDIDATE_22_WAVES")
+        object.__setattr__(self, "certified_waves", cwaves)
+        object.__setattr__(self, "pending_t10_waves", pwaves)
+
+        if len(pwaves) == 0:
+            if any(status != "RECONCILED_CLOSED" for status in rem_d.values()):
+                raise UniversalODCompilerError("T11 unresolved remediation blocks full acceptance")
+            if self.separate_cut_acceptance_digest in (self.t09_snapshot_hash, self.product_transition_hash,
+                                                       *(p.pack_digest for p in pks)):
+                raise UniversalODCompilerError("T11 acceptance must be separate from product or input receipts")
+            if self.twenty_two_wave_cut_disposition != "ACCEPTED_22_WAVE_CUT" or self.separate_cut_acceptance_digest is None:
+                raise UniversalODCompilerError("T11 full 22-wave cut requires ACCEPTED_22_WAVE_CUT and acceptance digest")
+            _o12h_hex64(self.separate_cut_acceptance_digest, "separate_cut_acceptance_digest")
+        else:
+            if self.twenty_two_wave_cut_disposition != "SCOPED_ACTIVE_WAVES_QUALIFIED__FULL_22_CUT_GATED_ON_T10":
+                raise UniversalODCompilerError("T11 partial wave closure cannot claim full 22-wave cut acceptance")
+            if self.separate_cut_acceptance_digest is not None:
+                _o12h_hex64(self.separate_cut_acceptance_digest, "separate_cut_acceptance_digest")
+
+        pay = {
+            "schema": "HARMONIZER_T11_CANDIDATE_ESTATE_REQUALIFICATION@1.0.0",
+            "harmonizer_owner_id": self.harmonizer_owner_id,
+            "separate_reviewer_id": self.separate_reviewer_id,
+            "t09_snapshot_hash": self.t09_snapshot_hash,
+            "product_transition_hash": self.product_transition_hash,
+            "domains_covered": list(doms),
+            "packs": [
+                {
+                    "pack_id": p.pack_id,
+                    "domain": p.domain,
+                    "variable_count": p.variable_count,
+                    "rule8_violations": p.rule8_violations,
+                    "pack_digest": p.pack_digest,
+                }
+                for p in pks
+            ],
+            "remediation_tracks_status": dict(sorted(rem_d.items())),
+            "unaffected_products_preserved_bit_for_bit": True,
+            "recomputed_changed_descendants": list(recomp),
+            "unaffected_product_ids": list(unaff),
+            "certified_waves": list(cwaves),
+            "pending_t10_waves": list(pwaves),
+            "twenty_two_wave_cut_disposition": self.twenty_two_wave_cut_disposition,
+            "separate_cut_acceptance_digest": self.separate_cut_acceptance_digest,
+        }
+        ej = _canonical_bytes(pay).decode("utf-8")
+        eh = _canonical_sha(pay)
+        if type(self.payload_json) is not str or self.payload_json != ej:
+            raise UniversalODCompilerError("T11 payload_json mismatch")
+        if type(self.content_hash) is not str or self.content_hash != eh:
+            raise UniversalODCompilerError("T11 content_hash mismatch")
+
+
+def requalify_candidate_estate_and_extend_domain_mappings(
+    *,
+    harmonizer_owner_id: str,
+    separate_reviewer_id: str,
+    t09_snapshot: HarmonizerSelectedEditionRepairSnapshot,
+    domain_packs: _O12HSequence[_O12HMapping[str, Any]],
+    product_dag_edges: _O12HMapping[str, _O12HSequence[str]],
+    product_digests_before: _O12HMapping[str, str],
+    product_digests_after: _O12HMapping[str, str],
+    changed_root_products: _O12HSequence[str],
+    remediation_tracks_status: _O12HMapping[str, str],
+    certified_waves: _O12HSequence[str],
+    separate_cut_acceptance_digest: str | None = None,
+    membership_count_target_only: bool = False,
+) -> CandidateEstateRequalificationReceipt:
+    """T11: Extend reviewed mappings across 6 domains, enforce Rule 8, verify bit-for-bit preservation of unaffected products & exact changed-descendant recomputation, and reconcile REM-01..REM-06."""
+    if type(membership_count_target_only) is not bool:
+        raise UniversalODCompilerError("T11 membership_count_target_only must be strict bool")
+    if membership_count_target_only:
+        raise UniversalODCompilerError("T11_MEMBERSHIP_COUNT_TARGET_ALONE_CANNOT_QUALIFY_ESTATE")
+    if type(t09_snapshot) is not HarmonizerSelectedEditionRepairSnapshot:
+        raise UniversalODCompilerError("T11 requires verified HarmonizerSelectedEditionRepairSnapshot from T09")
+
+    own_id = _o12h_token(harmonizer_owner_id, "harmonizer_owner_id")
+    rev_id = _o12h_token(separate_reviewer_id, "separate_reviewer_id")
+    if _o12h_norm_principal(own_id, "owner") == _o12h_norm_principal(rev_id, "reviewer"):
+        raise UniversalODCompilerError("T11_SELF_REVIEW_FORBIDDEN")
+
+    raw_packs = _o12h_seq(domain_packs, "domain_packs")
+    built_packs: list[DomainPackRequalificationRecord] = []
+    seen_pack_ids: set[str] = set()
+    for rp in raw_packs:
+        if not isinstance(rp, _O12HMapping):
+            raise UniversalODCompilerError("T11 domain_pack must be Mapping")
+        pid = _o12h_token(rp.get("pack_id"), "pack.pack_id")
+        if pid in seen_pack_ids:
+            raise UniversalODCompilerError(f"T11 duplicate pack_id {pid}")
+        seen_pack_ids.add(pid)
+        dom = _o12h_token(rp.get("domain"), "pack.domain")
+        variables = _o12h_seq(rp.get("variables"), f"{pid}.variables")
+        var_ids = set()
+        for var_spec in variables:
+            if not isinstance(var_spec, _O12HMapping):
+                raise UniversalODCompilerError(f"T11 {pid} variable entry must be Mapping")
+            vname = _o12h_token(var_spec.get("var_id"), f"{pid}.var_id")
+            if vname in var_ids:
+                raise UniversalODCompilerError("T11 duplicate variable in bounded pack")
+            var_ids.add(vname)
+            od_qual = _o12h_token(var_spec.get("od_qualification"), f"{pid}.{vname}.od_qualification")
+            low_blob = "_".join(f"{vname} {od_qual}".casefold().replace("-", "_").split())
+            if any(bt in low_blob for bt in _T11_RULE8_BANNED_TOKENS):
+                raise Rule8SemanticViolationError(f"T11 Rule 8 violation in {pid}/{vname}: {od_qual}")
+            if var_spec.get("rule8_violation", False) is not False:
+                raise Rule8SemanticViolationError(f"T11 explicit Rule 8 violation in {pid}/{vname}")
+        fresh = rp.get("source_to_use_comparison_fresh")
+        reg = rp.get("semantic_regression_detected")
+        rev_ok = rp.get("reviewer_signed")
+        p_dig = _canonical_sha({"pack_id": pid, "domain": dom, "variables": _o12h_unfreeze(_o12h_freeze(list(variables), pid))})
+        built_packs.append(
+            DomainPackRequalificationRecord(
+                pack_id=pid,
+                domain=dom,
+                variable_count=len(variables),
+                rule8_violations=0,
+                source_to_use_comparison_fresh=fresh,
+                semantic_regression_detected=reg,
+                reviewer_signed=rev_ok,
+                pack_digest=p_dig,
+            )
+        )
+
+    if {p.domain for p in built_packs} != set(T11_MANDATORY_SIX_DOMAINS):
+        missing_doms = sorted(set(T11_MANDATORY_SIX_DOMAINS) - {p.domain for p in built_packs})
+        raise UniversalODCompilerError(f"T11 partial domain review blocks expansion; missing: {missing_doms}")
+
+    # Compute exact transitive changed descendants in product_dag_edges
+    if not isinstance(product_dag_edges, _O12HMapping) or not isinstance(product_digests_before, _O12HMapping) or not isinstance(product_digests_after, _O12HMapping):
+        raise UniversalODCompilerError("T11 product DAG and digest mappings required")
+    before_d = {_o12h_token(k, "prod_before"): _o12h_hex64(v, f"before.{k}") for k, v in product_digests_before.items()}
+    after_d = {_o12h_token(k, "prod_after"): _o12h_hex64(v, f"after.{k}") for k, v in product_digests_after.items()}
+    if set(before_d.keys()) != set(after_d.keys()) or not before_d:
+        raise UniversalODCompilerError("T11 product_digests_before and after must have identical non-empty key sets")
+
+    adj: dict[str, tuple[str, ...]] = {}
+    for pk, ch_seq in product_dag_edges.items():
+        pks = _o12h_token(pk, "dag_parent")
+        if pks not in before_d:
+            raise UniversalODCompilerError(f"T11 unknown DAG node {pks}")
+        chs = tuple(_o12h_token(c, "dag_child") for c in _o12h_seq(ch_seq, f"dag.{pks}", allow_empty=True))
+        if len(set(chs)) != len(chs):
+            raise UniversalODCompilerError("T11 duplicate dependency edge")
+        if any(c not in before_d for c in chs):
+            raise UniversalODCompilerError(f"T11 unknown DAG child in {pks}")
+        adj[pks] = chs
+
+    color: dict[str, int] = {}
+    for node_k in before_d:
+        if color.get(node_k, 0) != 0:
+            continue
+        dfs_st: list[tuple[str, int]] = [(node_k, 0)]
+        while dfs_st:
+            u_n, st_i = dfs_st.pop()
+            if st_i == 0:
+                color[u_n] = 1
+                dfs_st.append((u_n, 1))
+                for v_n in adj.get(u_n, ()):
+                    c_v = color.get(v_n, 0)
+                    if c_v == 1:
+                        raise UniversalODCompilerError(f"T11 product_dag_edges contains cycle involving {v_n}")
+                    if c_v == 0:
+                        dfs_st.append((v_n, 0))
+            else:
+                color[u_n] = 2
+
+    roots = {_o12h_token(r, "changed_root") for r in _o12h_seq(changed_root_products, "changed_root_products", allow_empty=True)}
+    if not (roots <= set(before_d.keys())):
+        raise UniversalODCompilerError("T11 changed_root_products outside known products")
+    expected_changed: set[str] = set()
+    stack = list(roots)
+    while stack:
+        cur = stack.pop()
+        if cur in expected_changed:
+            continue
+        expected_changed.add(cur)
+        for nxt in adj.get(cur, ()):
+            if nxt not in expected_changed:
+                stack.append(nxt)
+
+    expected_unaffected = sorted(set(before_d.keys()) - expected_changed)
+    expected_changed_sorted = sorted(expected_changed)
+    for u_id in expected_unaffected:
+        if before_d[u_id] != after_d[u_id]:
+            raise UniversalODCompilerError(f"T11 unaffected product {u_id} drifted bit-for-bit")
+    for c_id in expected_changed_sorted:
+        if before_d[c_id] == after_d[c_id]:
+            raise UniversalODCompilerError(f"T11 changed descendant {c_id} was not recomputed (stale product)")
+
+    cwaves_set = {_o12h_token(w, "certified_wave") for w in _o12h_seq(certified_waves, "certified_waves")}
+    if len(cwaves_set) != len(certified_waves):
+        raise UniversalODCompilerError("T11 duplicate certified wave")
+    if not (cwaves_set <= set(T11_CANDIDATE_22_WAVES)):
+        raise UniversalODCompilerError("T11 certified_waves outside T11_CANDIDATE_22_WAVES")
+    cwaves_sorted = tuple(sorted(cwaves_set))
+    pwaves_sorted = tuple(sorted(set(T11_CANDIDATE_22_WAVES) - cwaves_set))
+
+    if len(pwaves_sorted) == 0:
+        if separate_cut_acceptance_digest is None:
+            raise UniversalODCompilerError("T11 full 22-wave cut requires separate_cut_acceptance_digest")
+        acc_dig = _o12h_hex64(separate_cut_acceptance_digest, "separate_cut_acceptance_digest")
+        cut_disp = "ACCEPTED_22_WAVE_CUT"
+    else:
+        acc_dig = _o12h_hex64(separate_cut_acceptance_digest, "separate_cut_acceptance_digest") if separate_cut_acceptance_digest is not None else None
+        cut_disp = "SCOPED_ACTIVE_WAVES_QUALIFIED__FULL_22_CUT_GATED_ON_T10"
+
+    rem_norm = {_o12h_token(k, "rem_key"): _o12h_token(v, "rem_val") for k, v in remediation_tracks_status.items()} if isinstance(remediation_tracks_status, _O12HMapping) else {}
+    transition_hash = _canonical_sha({
+        "before": before_d, "after": after_d, "roots": sorted(roots),
+        "edges": {k: sorted(adj.get(k, ())) for k in sorted(before_d)},
+    })
+    doms_tuple = tuple(T11_MANDATORY_SIX_DOMAINS)
+    pay = {
+        "schema": "HARMONIZER_T11_CANDIDATE_ESTATE_REQUALIFICATION@1.0.0",
+        "harmonizer_owner_id": own_id,
+        "separate_reviewer_id": rev_id,
+        "t09_snapshot_hash": t09_snapshot.content_hash,
+        "product_transition_hash": transition_hash,
+        "domains_covered": list(doms_tuple),
+        "packs": [
+            {
+                "pack_id": p.pack_id,
+                "domain": p.domain,
+                "variable_count": p.variable_count,
+                "rule8_violations": p.rule8_violations,
+                "pack_digest": p.pack_digest,
+            }
+            for p in built_packs
+        ],
+        "remediation_tracks_status": dict(sorted(rem_norm.items())),
+        "unaffected_products_preserved_bit_for_bit": True,
+        "recomputed_changed_descendants": expected_changed_sorted,
+        "unaffected_product_ids": expected_unaffected,
+        "certified_waves": list(cwaves_sorted),
+        "pending_t10_waves": list(pwaves_sorted),
+        "twenty_two_wave_cut_disposition": cut_disp,
+        "separate_cut_acceptance_digest": acc_dig,
+    }
+    return CandidateEstateRequalificationReceipt(
+        harmonizer_owner_id=own_id,
+        separate_reviewer_id=rev_id,
+        t09_snapshot_hash=t09_snapshot.content_hash,
+        product_transition_hash=transition_hash,
+        domains_covered=doms_tuple,
+        packs=tuple(built_packs),
+        remediation_tracks_status=rem_norm,
+        unaffected_products_preserved_bit_for_bit=True,
+        recomputed_changed_descendants=tuple(expected_changed_sorted),
+        unaffected_product_ids=tuple(expected_unaffected),
+        certified_waves=cwaves_sorted,
+        pending_t10_waves=pwaves_sorted,
+        twenty_two_wave_cut_disposition=cut_disp,
+        separate_cut_acceptance_digest=acc_dig,
+        payload_json=_canonical_bytes(pay).decode("utf-8"),
+        content_hash=_canonical_sha(pay),
+    )

@@ -451,10 +451,117 @@ def replay_v3_sourcefree_context_path(
     return rebuilt
 
 
+# ============================================================================
+# Order 9 (R18) T36 — Novel Followup & Exact Replay Bound to FFP032 Receipt
+# ============================================================================
+
+import json
+from typing import Mapping, Sequence
+
+@dataclass(frozen=True)
+class FFXFollowupNavigationReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise V3ContextNavigationError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise V3ContextNavigationError("content_hash must be 64-hex str")
+        try:
+            parsed = json.loads(self.payload_json)
+        except Exception as exc:
+            raise V3ContextNavigationError("payload_json must be valid JSON") from exc
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise V3ContextNavigationError("FFXFollowupNavigationReceipt payload/hash mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "FFX_FOLLOWUP_NAVIGATION_RECEIPT",
+            f"urn:rawlsing:ffx:followup-nav:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def exercise_ffx_novel_followup_and_replay(
+    *,
+    reconciliation: Any,
+    disposition: Any,
+    envelope: V3SeamEnvelope,
+    external_pin: V3SeamExternalPin,
+    baseline_starting_conditions: Mapping[str, Any],
+    novel_followup_steps: Sequence[tuple[str, Any]],
+    seed: int = 0,
+    min_context_n: int = 2,
+) -> FFXFollowupNavigationReceipt:
+    """Exercise novel followup context navigation and exact cold replay without collapsing abstentions into zero (T36)."""
+    from rawlsing_next.field_forge_conditional_support import FFXHistoricalDispositionReceipt
+    from rawlsing_next.pre553_s04_field_forge_v3_bridge import FFP032OutcomeReconciliationReceipt
+
+    if type(reconciliation) is not FFP032OutcomeReconciliationReceipt:
+        raise V3ContextNavigationError("reconciliation must be an FFP032OutcomeReconciliationReceipt")
+    if type(disposition) is not FFXHistoricalDispositionReceipt:
+        raise V3ContextNavigationError("disposition must be an FFXHistoricalDispositionReceipt")
+    if type(seed) is not int:
+        raise V3ContextNavigationError("seed must be strictly int (not bool)")
+    if type(min_context_n) is not int or min_context_n < 1:
+        raise V3ContextNavigationError("min_context_n must be strictly positive int (not bool)")
+    if not novel_followup_steps:
+        raise V3ContextNavigationError("novel_followup_steps must contain at least one novel step")
+
+    base_map = plan_v3_sourcefree_context_branches(
+        envelope=envelope,
+        external_pin=external_pin,
+        conditions=baseline_starting_conditions,
+        min_context_n=min_context_n,
+    )
+    followup_path = run_v3_sourcefree_context_path(
+        envelope=envelope,
+        external_pin=external_pin,
+        starting_conditions=baseline_starting_conditions,
+        steps=novel_followup_steps,
+        seed=seed,
+        min_context_n=min_context_n,
+    )
+    replayed_path = replay_v3_sourcefree_context_path(
+        path=followup_path,
+        envelope=envelope,
+        external_pin=external_pin,
+    )
+    f_mat = followup_path.material()
+    if f_mat["final_context"] == f_mat["starting_context"]:
+        raise V3ContextNavigationError("novel followup did not advance beyond starting_context")
+    if followup_path.ref != replayed_path.ref:
+        raise V3ContextNavigationError("exact replay ref mismatch between followup_path and replayed_path")
+    if f_mat.get("new_i03_queries") != 0:
+        raise V3ContextNavigationError(f"source-free followup must emit 0 new_i03_queries, got {f_mat.get('new_i03_queries')!r}")
+
+    doc = {
+        "contract": "FFX_NOVEL_FOLLOWUP_AND_EXACT_REPLAY@1.0.0",
+        "ffp032_reconciliation_ref": reconciliation.ref.as_dict(),
+        "ffx_disposition_ref": disposition.ref.as_dict(),
+        "baseline_branch_map_ref": base_map.ref.as_dict(),
+        "novel_followup_path_ref": followup_path.ref.as_dict(),
+        "replayed_followup_path_ref": replayed_path.ref.as_dict(),
+        "exact_replay_verified": followup_path.ref == replayed_path.ref,
+        "final_status": f_mat["status"],
+        "final_raw_complete_case_n": f_mat["final_raw_complete_case_n"],
+        "new_i03_queries": f_mat["new_i03_queries"],
+        "abstentions_kept_distinct_from_zero": True,
+    }
+    return FFXFollowupNavigationReceipt(canonical_json(doc), semantic_hash(doc))
+
+
 __all__ = [
     "PLAN_CONTRACT", "PATH_CONTRACT", "GRADE", "V3ContextNavigationError",
     "V3ContextPossibilityMap", "V3ContextPath",
     "plan_v3_sourcefree_context_branches",
     "run_v3_sourcefree_context_path",
     "replay_v3_sourcefree_context_path",
+    "FFXFollowupNavigationReceipt",
+    "exercise_ffx_novel_followup_and_replay",
 ]

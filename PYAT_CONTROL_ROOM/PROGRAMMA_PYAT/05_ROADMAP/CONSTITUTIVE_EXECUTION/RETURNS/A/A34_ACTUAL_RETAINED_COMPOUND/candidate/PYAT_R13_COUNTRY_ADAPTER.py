@@ -9,6 +9,7 @@ worktree; only the pinned R13 tools module is imported from that worktree.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import importlib.util
 import json
@@ -30,6 +31,7 @@ DEFAULT_PROJECT = Path(
     "SRC04/GOLDDUST-SRC04-R8-candidate-20261201"
 )
 DEFAULT_PRODUCTION_ROOT = Path("/Users/matthewsmith/Desktop/PYAT_PRODUCTION_RUN_20261217")
+LOCAL_CANDIDATE_ROOT = Path(__file__).resolve().parent
 
 PROFILE_SHA = "49f153aab25362444b78a2ddaa97664f88819e9b4f1185ed4d0b66b08d368bd4"
 PLAN_SHA = "1e7aed3a9891a68145b52250b8e465540b4632efa99b675a14e0098aede6ad02"
@@ -53,11 +55,116 @@ class R13DependencyError(RuntimeError):
     pass
 
 
-def _paths():
-    worktree = Path(os.environ.get("PYAT_R13_WORKTREE", str(DEFAULT_WORKTREE)))
-    project = Path(os.environ.get("PYAT_R13_PROJECT_ROOT", str(DEFAULT_PROJECT)))
-    production = Path(os.environ.get("PYAT_PRODUCTION_RUN_ROOT", str(DEFAULT_PRODUCTION_ROOT)))
-    return worktree, project, production
+@dataclass(frozen=True)
+class R13RootResolution:
+    worktree: Path
+    worktree_source: str
+    worktree_tools_present: bool
+    project_root: Path
+    project_source: str
+    project_provider_present: bool
+    production_root: Path
+    production_source: str
+    production_root_present: bool
+
+    def as_dict(self) -> dict:
+        return {
+            "worktree": str(self.worktree),
+            "worktree_source": self.worktree_source,
+            "worktree_tools_present": self.worktree_tools_present,
+            "project_root": str(self.project_root),
+            "project_source": self.project_source,
+            "project_provider_present": self.project_provider_present,
+            "production_root": str(self.production_root),
+            "production_source": self.production_source,
+            "production_root_present": self.production_root_present,
+        }
+
+
+def resolve_r13_roots(
+    *,
+    worktree: str | Path | None = None,
+    project_root: str | Path | None = None,
+    production_root: str | Path | None = None,
+    require_existing: bool = False,
+) -> R13RootResolution:
+    """Resolve the three R13 root overrides explicitly (T04).
+
+    Precedence per root: explicit argument > environment variable > local
+    candidate worktree fallback (for tools/pyat_src04_original_preparation.py
+    only when DEFAULT_WORKTREE is absent) > historical host default.
+    Never invents missing project providers or production roots.
+    """
+    def _explicit_root(raw: str | Path, label: str) -> Path:
+        _require(isinstance(raw, (str, Path)), f"R13 {label} override must be str or Path")
+        text = str(raw).strip()
+        _require(bool(text), f"R13 {label} override must not be empty or whitespace")
+        return Path(text).expanduser().absolute()
+
+    if worktree is not None:
+        wt_path = _explicit_root(worktree, "worktree")
+        wt_src = "EXPLICIT_ARGUMENT"
+    elif "PYAT_R13_WORKTREE" in os.environ and os.environ["PYAT_R13_WORKTREE"].strip():
+        wt_path = Path(os.environ["PYAT_R13_WORKTREE"].strip()).expanduser().absolute()
+        wt_src = "ENV:PYAT_R13_WORKTREE"
+    elif (DEFAULT_WORKTREE / "tools" / "pyat_src04_original_preparation.py").is_file():
+        wt_path = DEFAULT_WORKTREE
+        wt_src = "DEFAULT_WORKTREE"
+    elif (LOCAL_CANDIDATE_ROOT / "tools" / "pyat_src04_original_preparation.py").is_file():
+        wt_path = LOCAL_CANDIDATE_ROOT
+        wt_src = "LOCAL_CANDIDATE_TOOLS_FALLBACK"
+    else:
+        wt_path = DEFAULT_WORKTREE
+        wt_src = "DEFAULT_WORKTREE_MISSING"
+
+    if project_root is not None:
+        proj_path = _explicit_root(project_root, "project_root")
+        proj_src = "EXPLICIT_ARGUMENT"
+    elif "PYAT_R13_PROJECT_ROOT" in os.environ and os.environ["PYAT_R13_PROJECT_ROOT"].strip():
+        proj_path = Path(os.environ["PYAT_R13_PROJECT_ROOT"].strip()).expanduser().absolute()
+        proj_src = "ENV:PYAT_R13_PROJECT_ROOT"
+    else:
+        proj_path = DEFAULT_PROJECT
+        proj_src = "DEFAULT_PROJECT"
+
+    if production_root is not None:
+        prod_path = _explicit_root(production_root, "production_root")
+        prod_src = "EXPLICIT_ARGUMENT"
+    elif "PYAT_PRODUCTION_RUN_ROOT" in os.environ and os.environ["PYAT_PRODUCTION_RUN_ROOT"].strip():
+        prod_path = Path(os.environ["PYAT_PRODUCTION_RUN_ROOT"].strip()).expanduser().absolute()
+        prod_src = "ENV:PYAT_PRODUCTION_RUN_ROOT"
+    else:
+        prod_path = DEFAULT_PRODUCTION_ROOT
+        prod_src = "DEFAULT_PRODUCTION_ROOT"
+
+    tools_ok = wt_path.is_dir() and (wt_path / "tools" / "pyat_src04_original_preparation.py").is_file()
+    provider_ok = proj_path.is_dir() and (proj_path / PROVIDER_REL).is_file()
+    prod_ok = prod_path.is_dir()
+
+    if require_existing:
+        _require(tools_ok, f"R13 worktree tools module missing at {wt_path}; set PYAT_R13_WORKTREE")
+        _require(provider_ok, f"R13 owner provider missing at {proj_path / PROVIDER_REL}; set PYAT_R13_PROJECT_ROOT")
+        _require((proj_path / PROFILE_REL).is_file(), f"R13 bound profile missing at {proj_path / PROFILE_REL}")
+        _require(prod_ok, f"R13 production run root directory missing at {prod_path}; set PYAT_PRODUCTION_RUN_ROOT")
+
+    return R13RootResolution(
+        worktree=wt_path,
+        worktree_source=wt_src,
+        worktree_tools_present=tools_ok,
+        project_root=proj_path,
+        project_source=proj_src,
+        project_provider_present=provider_ok,
+        production_root=prod_path,
+        production_source=prod_src,
+        production_root_present=prod_ok,
+    )
+
+
+def _paths(worktree=None, project_root=None, production_root=None):
+    resolved = resolve_r13_roots(
+        worktree=worktree, project_root=project_root, production_root=production_root
+    )
+    return resolved.worktree, resolved.project_root, resolved.production_root
 
 
 def _require(ok, message):
@@ -70,23 +177,23 @@ def _rt(ok, message):
         raise RuntimeError(message)
 
 
-def _load_g():
-    worktree, _, _ = _paths()
-    if not (worktree / "tools" / "pyat_src04_original_preparation.py").is_file():
+def _load_g(worktree=None):
+    wt, _, _ = _paths(worktree=worktree)
+    if not (wt / "tools" / "pyat_src04_original_preparation.py").is_file():
         raise R13DependencyError(
-            "R13 worktree tools module missing at %s; set PYAT_R13_WORKTREE" % worktree
+            "R13 worktree tools module missing at %s; set PYAT_R13_WORKTREE" % wt
         )
-    text = str(worktree)
+    text = str(wt)
     if text not in sys.path:
         sys.path.append(text)
     from tools import pyat_src04_original_preparation as g
     return g
 
 
-def _load_provider(project):
-    provider_path = project / PROVIDER_REL
+def _load_provider(project, *, worktree=None):
+    provider_path = Path(project) / PROVIDER_REL
     _require(provider_path.is_file(), "R13 owner provider missing: " + str(provider_path))
-    g = _load_g()
+    g = _load_g(worktree=worktree)
     _require(g.digest(provider_path) == PROVIDER_SHA, "SRC04_PROVIDER_SHA_MISMATCH")
     spec = importlib.util.spec_from_file_location("src04_owner_provider", provider_path)
     provider = importlib.util.module_from_spec(spec)
@@ -125,10 +232,12 @@ def held_preparation_identity(old, pin, *, country, receipt, pin_sha):
     return identity
 
 
-def _country_context(country=8):
-    g = _load_g()
-    worktree, project, production = _paths()
-    provider = _load_provider(project)
+def _country_context(country=8, *, worktree=None, project_root=None, production_root=None):
+    g = _load_g(worktree=worktree)
+    wt, project, production = _paths(
+        worktree=worktree, project_root=project_root, production_root=production_root
+    )
+    provider = _load_provider(project, worktree=wt)
     profile_path = project / PROFILE_REL
     plan_path = project / PLAN_REL
     profile, config, pairs = g.load_bound_profile(profile_path, PROFILE_SHA)
@@ -168,7 +277,7 @@ def _country_context(country=8):
     )
     g.require(retention_current() is True, "RETENTION_NOT_CURRENT")
     return {
-        "g": g, "worktree": worktree, "project": project, "production": production,
+        "g": g, "worktree": wt, "project": project, "production": production,
         "provider": provider, "profile": profile, "config": config, "pairs": pairs,
         "source_current": source_current, "retention_current": retention_current,
         "entry": entry, "key": key, "path": path, "receipt": receipt, "ordinals": ordinals,
@@ -233,9 +342,12 @@ def _recipe_set():
 
 
 def construct_issuance_request(output=None, *, country=8, host_label="USER_LOCAL_MAC",
-                               purpose=PURPOSE):
+                               purpose=PURPOSE, worktree=None, project_root=None,
+                               production_root=None):
     from PYAT_FORGE_TRANCHE import issuance_request
-    ctx = _country_context(country)
+    ctx = _country_context(
+        country, worktree=worktree, project_root=project_root, production_root=production_root
+    )
     g, entry, receipt, identity, projection = (
         ctx["g"], ctx["entry"], ctx["receipt"], ctx["identity"], ctx["projection"]
     )
@@ -463,8 +575,11 @@ def _load_cases(ctx, country, purpose, packet_paths, packet_shas, decision_paths
 def execute_country(country=8, *, purpose=PURPOSE, packet_paths=(), packet_shas=(),
                     decision_paths=(), decision_shas=(), output=None,
                     forge_plan=None, forge_plan_sha256=None, field_authority_archive=None,
-                    product_root=None, host="USER_LOCAL_MAC", forge=False):
-    ctx = _country_context(country)
+                    product_root=None, host="USER_LOCAL_MAC", forge=False,
+                    worktree=None, project_root=None, production_root=None):
+    ctx = _country_context(
+        country, worktree=worktree, project_root=project_root, production_root=production_root
+    )
     cases = _load_cases(ctx, country, purpose, tuple(packet_paths), tuple(packet_shas),
                         tuple(decision_paths), tuple(decision_shas), host=host)
     g = ctx["g"]

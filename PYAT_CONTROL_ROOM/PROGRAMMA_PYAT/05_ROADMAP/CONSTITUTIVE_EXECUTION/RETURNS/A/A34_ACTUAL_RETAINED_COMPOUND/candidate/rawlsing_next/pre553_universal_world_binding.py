@@ -307,8 +307,15 @@ def select_world_view(request: WorldSelectionRequest) -> WorldSelectedView:
 
 
 __all__ = [
-    "WorldBindingError", "WorldFieldBinding", "WorldSelectionRequest",
-    "WorldSelectedView", "select_world_view",
+    "WorldBindingError",
+    "WorldFieldBinding",
+    "WorldSelectionRequest",
+    "WorldSelectedView",
+    "select_world_view",
+    "PortableWorldRuntimeQualificationReceipt",
+    "qualify_gitless_world_portability_and_r08_adapter",
+    "GeneralN9WorldMaterialView",
+    "bind_general_n9_world_material_view",
 ]
 
 
@@ -1521,4 +1528,277 @@ def progressive_world_view(request: ProgressiveWorldRequest) -> ProgressiveWorld
         receipt_hash=receipt.get("content_hash"),
         actor_state="NOT_TOUCHED",
         view_hash=semantic_hash(material),
+    )
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T51 & T52 — Git-Less World Portability Qualification & General N9 Material View
+# ---------------------------------------------------------------------------
+import json as _uwb_json
+from types import MappingProxyType as _UWBMappingProxy
+from rawlsing_next.m5_runtime_rsc_peer_prior import DualClockM5WorldPortabilityReceipt
+
+
+import re as _uwb_re
+
+_UWB_HEX64 = _uwb_re.compile(r"^[0-9a-f]{64}$")
+
+
+def _uwb_check_no_float(obj: Any) -> None:
+    if isinstance(obj, float):
+        raise WorldBindingError("GENERAL_WORLD_FLOAT_FORBIDDEN", "float value forbidden in world material")
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            if not isinstance(k, str) or not k.strip() or k != k.strip():
+                raise WorldBindingError("GENERAL_WORLD_MATERIAL_KEY_INVALID", "key must be non-empty trimmed str")
+            _uwb_check_no_float(v)
+    elif isinstance(obj, (list, tuple)):
+        for x in obj:
+            _uwb_check_no_float(x)
+
+
+def _uwb_freeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return _UWBMappingProxy({str(k): _uwb_freeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))})
+    if isinstance(obj, (list, tuple)):
+        return tuple(_uwb_freeze(x) for x in obj)
+    return obj
+
+
+def _uwb_unfreeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return {str(k): _uwb_unfreeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [_uwb_unfreeze(x) for x in obj]
+    return obj
+
+
+@dataclass(frozen=True)
+class PortableWorldRuntimeQualificationReceipt:
+    installed_p41_root: str
+    p41_tree_sha256: str
+    git_history_absent: bool
+    p41_test_only_preserved: bool
+    r08_replayed_prefix_count: int
+    consumer_tracking_state: str
+    m5_portability_receipt_hash: str
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.installed_p41_root, str) or not self.installed_p41_root.strip() or self.installed_p41_root != self.installed_p41_root.strip():
+            raise WorldBindingError("PORTABILITY_RECEIPT_INVALID", "installed_p41_root must be non-empty trimmed str")
+        if not isinstance(self.p41_tree_sha256, str) or not _UWB_HEX64.fullmatch(self.p41_tree_sha256):
+            raise WorldBindingError("PORTABILITY_RECEIPT_INVALID", "p41_tree_sha256 must be lowercase hex64")
+        if not isinstance(self.m5_portability_receipt_hash, str) or not _UWB_HEX64.fullmatch(self.m5_portability_receipt_hash):
+            raise WorldBindingError("PORTABILITY_RECEIPT_INVALID", "m5_portability_receipt_hash must be lowercase hex64")
+        if not isinstance(self.consumer_tracking_state, str) or not self.consumer_tracking_state.strip():
+            raise WorldBindingError("PORTABILITY_RECEIPT_INVALID", "consumer_tracking_state required")
+        if not isinstance(self.git_history_absent, bool) or not self.git_history_absent:
+            raise WorldBindingError("PORTABILITY_GIT_DEPENDENCY_FORBIDDEN", "git_history_absent must be True")
+        if not isinstance(self.p41_test_only_preserved, bool) or not self.p41_test_only_preserved:
+            raise WorldBindingError("P41_TEST_ONLY_WIDENING_FORBIDDEN", "p41_test_only_preserved must be True")
+        if isinstance(self.r08_replayed_prefix_count, bool) or not isinstance(self.r08_replayed_prefix_count, int) or self.r08_replayed_prefix_count < 0:
+            raise WorldBindingError("PORTABILITY_RECEIPT_INVALID", "r08_replayed_prefix_count must be non-negative strict int")
+        expected_payload = {
+            "schema": "UWB_T51_PORTABLE_WORLD_QUALIFICATION@1.0.0",
+            "installed_p41_root": self.installed_p41_root,
+            "p41_tree_sha256": self.p41_tree_sha256,
+            "git_history_absent": self.git_history_absent,
+            "p41_test_only_preserved": self.p41_test_only_preserved,
+            "r08_replayed_prefix_count": self.r08_replayed_prefix_count,
+            "consumer_tracking_state": self.consumer_tracking_state,
+            "m5_portability_receipt_hash": self.m5_portability_receipt_hash,
+        }
+        expected_json = _uwb_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if not isinstance(self.payload_json, str) or self.payload_json != expected_json:
+            raise WorldBindingError("PORTABILITY_RECEIPT_TAMPERED", "payload_json mismatch")
+        expected_hash = semantic_hash(expected_payload)
+        if not isinstance(self.content_hash, str) or self.content_hash != expected_hash:
+            raise WorldBindingError("PORTABILITY_RECEIPT_TAMPERED", "content_hash mismatch")
+
+
+def qualify_gitless_world_portability_and_r08_adapter(
+    *,
+    installed_p41_dir: str | Path,
+    m5_dual_clock_receipt: DualClockM5WorldPortabilityReceipt,
+    prefixes_with_r08_readers: Sequence[Any] = (),
+    broaden_test_only_status: bool = False,
+    authorized_fixture: bool = True,
+) -> PortableWorldRuntimeQualificationReceipt:
+    """Verify Git-less runtime tree identity, P41 TEST_ONLY boundary, R08 reader replay, and dual-clock consumer tracking."""
+    if not isinstance(broaden_test_only_status, bool) or not isinstance(authorized_fixture, bool):
+        raise WorldBindingError("PORTABILITY_FLAG_TYPE_INVALID", "boolean flags must be strict bool")
+    if broaden_test_only_status:
+        raise WorldBindingError("P41_TEST_ONLY_WIDENING_FORBIDDEN", "cannot broaden TEST_ONLY status of P41/R06/R08")
+    if not authorized_fixture:
+        raise WorldBindingError("UNAUTHORIZED_PORTABILITY_FIXTURE", "unauthorized fixture rejected")
+    if not isinstance(m5_dual_clock_receipt, DualClockM5WorldPortabilityReceipt):
+        raise WorldBindingError("M5_DUAL_CLOCK_RECEIPT_REQUIRED", "DualClockM5WorldPortabilityReceipt required")
+    if m5_dual_clock_receipt.non_event_state == "INVALID":
+        raise WorldBindingError("M5_NON_EVENT_REVOKED", "cannot qualify portable world against INVALID/revoked M5 receipt")
+
+    raw_p = Path(installed_p41_dir)
+    if raw_p.is_symlink():
+        raise WorldBindingError("UNTRUSTED_P41_RUNTIME", "symlinked installed_p41_dir rejected")
+    cand_dir = raw_p.resolve()
+    if not cand_dir.is_dir():
+        raise WorldBindingError("UNTRUSTED_P41_RUNTIME", "installed_p41_dir does not exist")
+    for sub in cand_dir.rglob("*"):
+        if sub.is_symlink():
+            raise WorldBindingError("UNTRUSTED_P41_RUNTIME", f"symlink inside runtime dir forbidden: {sub.name}")
+    if (cand_dir / ".git").exists() or (cand_dir.parent / ".git").exists():
+        raise WorldBindingError("GIT_HISTORY_PRESENT_IN_GITLESS_INSTALL_CHECK", "install root must not rely on .git directory")
+
+    # Delegate directly to _validate_pinned_runtime (refuses any modified runtime tree with UNTRUSTED_P41_RUNTIME!)
+    pinned_dir = _validate_pinned_runtime(str(cand_dir))
+    tree_hash = _tree_sha256(cand_dir)
+
+    # Check P41 loader permissions remain strictly TEST_ONLY / REFUSED without broadening
+    from rawlsing_next.sourcefree_world import p41_service as _p41_mod
+    perms = dict(_p41_mod.CONSUMER_PERMISSIONS)
+    if (
+        perms.get("NONPARENT_OPTIONS") != "ADMITTED_TEST_ONLY"
+        or perms.get("GENERIC_POSITIONED_SUBJECT") != "ADMITTED_TEST_ONLY"
+        or not str(perms.get("SOROK_ACTOR", "")).startswith("REFUSED")
+    ):
+        raise WorldBindingError("P41_TEST_ONLY_BOUNDARY_COMPROMISED", "P41 CONSUMER_PERMISSIONS drifted")
+
+    if isinstance(prefixes_with_r08_readers, (str, bytes)) or not isinstance(prefixes_with_r08_readers, Sequence):
+        raise WorldBindingError("R08_PREFIX_SEQUENCE_REQUIRED", "prefixes_with_r08_readers must be sequence")
+    from rawlsing_next.pre553_evidence_world_consumer import read_prefix_evidence
+    replayed_count = 0
+    for pfx in prefixes_with_r08_readers:
+        read_prefix_evidence(pfx)
+        replayed_count += 1
+
+    payload_obj = {
+        "schema": "UWB_T51_PORTABLE_WORLD_QUALIFICATION@1.0.0",
+        "installed_p41_root": str(pinned_dir),
+        "p41_tree_sha256": tree_hash,
+        "git_history_absent": True,
+        "p41_test_only_preserved": True,
+        "r08_replayed_prefix_count": replayed_count,
+        "consumer_tracking_state": m5_dual_clock_receipt.consumer_tracking_state,
+        "m5_portability_receipt_hash": m5_dual_clock_receipt.content_hash,
+    }
+    pj = _uwb_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return PortableWorldRuntimeQualificationReceipt(
+        installed_p41_root=str(pinned_dir),
+        p41_tree_sha256=tree_hash,
+        git_history_absent=True,
+        p41_test_only_preserved=True,
+        r08_replayed_prefix_count=replayed_count,
+        consumer_tracking_state=m5_dual_clock_receipt.consumer_tracking_state,
+        m5_portability_receipt_hash=m5_dual_clock_receipt.content_hash,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
+    )
+
+
+@dataclass(frozen=True)
+class GeneralN9WorldMaterialView:
+    world_root: str
+    edition_id: str
+    as_of_cut: int
+    known_at_cut: int
+    material_values: Mapping[str, Any]
+    selected_release_ids: tuple[str, ...]
+    selected_parent_digests: Mapping[str, str]
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.world_root, str) or not _UWB_HEX64.fullmatch(self.world_root):
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "world_root must be lowercase hex64")
+        if not isinstance(self.edition_id, str) or not self.edition_id.strip() or self.edition_id != self.edition_id.strip():
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "edition_id must be non-empty trimmed str")
+        if isinstance(self.as_of_cut, bool) or not isinstance(self.as_of_cut, int):
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "as_of_cut must be strict int")
+        if isinstance(self.known_at_cut, bool) or not isinstance(self.known_at_cut, int) or self.known_at_cut < self.as_of_cut:
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "known_at_cut must be strict int >= as_of_cut")
+        if not isinstance(self.material_values, Mapping) or not self.material_values:
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "material_values must be non-empty mapping")
+        _uwb_check_no_float(self.material_values)
+        if not isinstance(self.selected_release_ids, tuple) or not self.selected_release_ids:
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "selected_release_ids must be non-empty tuple")
+        for r in self.selected_release_ids:
+            if not isinstance(r, str) or not r.strip() or r != r.strip():
+                raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "release_id must be non-empty trimmed str")
+        if self.selected_release_ids != tuple(sorted(set(self.selected_release_ids))):
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "selected_release_ids must be sorted unique")
+        if not isinstance(self.selected_parent_digests, Mapping) or not self.selected_parent_digests:
+            raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", "selected_parent_digests must be non-empty mapping")
+        for pk, pv in self.selected_parent_digests.items():
+            if pk not in ("F5", "F6", "F7") or not isinstance(pv, str) or not _UWB_HEX64.fullmatch(pv):
+                raise WorldBindingError("GENERAL_WORLD_VIEW_INVALID", f"invalid parent digest ({pk!r}, {pv!r})")
+        frozen_mat = _uwb_freeze(self.material_values)
+        frozen_parents = _uwb_freeze(self.selected_parent_digests)
+        object.__setattr__(self, "material_values", frozen_mat)
+        object.__setattr__(self, "selected_parent_digests", frozen_parents)
+        expected_payload = {
+            "schema": "UWB_T52_GENERAL_N9_WORLD_MATERIAL_VIEW@1.0.0",
+            "world_root": self.world_root,
+            "edition_id": self.edition_id,
+            "as_of_cut": self.as_of_cut,
+            "known_at_cut": self.known_at_cut,
+            "material_values": _uwb_unfreeze(frozen_mat),
+            "selected_release_ids": list(self.selected_release_ids),
+            "selected_parent_digests": _uwb_unfreeze(frozen_parents),
+        }
+        expected_json = _uwb_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if self.payload_json != expected_json or self.content_hash != semantic_hash(expected_payload):
+            raise WorldBindingError("GENERAL_WORLD_VIEW_TAMPERED", "payload_json or content_hash mismatch")
+
+
+def bind_general_n9_world_material_view(
+    *,
+    world_root: str,
+    edition_id: str,
+    as_of_cut: int,
+    known_at_cut: int,
+    material_values: Mapping[str, Any],
+    selected_release_ids: Sequence[str],
+    selected_parent_digests: Mapping[str, str],
+) -> GeneralN9WorldMaterialView:
+    """Bind source-separated material world values to an edition, cut, releases, and F5-F7 parent digests."""
+    if not isinstance(material_values, Mapping) or not material_values:
+        raise WorldBindingError("GENERAL_WORLD_MATERIAL_EMPTY", "material_values must be non-empty mapping")
+    _uwb_check_no_float(material_values)
+    if isinstance(selected_release_ids, (str, bytes)) or not isinstance(selected_release_ids, Sequence) or not selected_release_ids:
+        raise WorldBindingError("GENERAL_WORLD_RELEASES_REQUIRED", "selected_release_ids must be non-empty sequence")
+    rels = tuple(sorted({str(r).strip() for r in selected_release_ids if isinstance(r, str) and r.strip()}))
+    if len(rels) != len(selected_release_ids):
+        raise WorldBindingError("GENERAL_WORLD_RELEASES_INVALID", "duplicate or blank release_id")
+    if not isinstance(selected_parent_digests, Mapping):
+        raise WorldBindingError("GENERAL_WORLD_PARENTS_INVALID", "selected_parent_digests must be mapping")
+    clean_parents = {}
+    if not selected_parent_digests:
+        raise WorldBindingError("GENERAL_WORLD_PARENTS_INVALID", "selected_parent_digests must be non-empty")
+    for pk, pv in sorted(selected_parent_digests.items()):
+        if pk not in ("F5", "F6", "F7") or not isinstance(pv, str) or not _UWB_HEX64.fullmatch(pv):
+            raise WorldBindingError("GENERAL_WORLD_PARENTS_INVALID", f"invalid parent digest ({pk!r}, {pv!r})")
+        clean_parents[pk] = pv
+    frozen_mat = _uwb_freeze(dict(material_values))
+    frozen_par = _uwb_freeze(clean_parents)
+    payload_obj = {
+        "schema": "UWB_T52_GENERAL_N9_WORLD_MATERIAL_VIEW@1.0.0",
+        "world_root": world_root,
+        "edition_id": edition_id.strip() if isinstance(edition_id, str) else "",
+        "as_of_cut": as_of_cut,
+        "known_at_cut": known_at_cut,
+        "material_values": _uwb_unfreeze(frozen_mat),
+        "selected_release_ids": list(rels),
+        "selected_parent_digests": _uwb_unfreeze(frozen_par),
+    }
+    pj = _uwb_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return GeneralN9WorldMaterialView(
+        world_root=world_root,
+        edition_id=payload_obj["edition_id"],
+        as_of_cut=as_of_cut,
+        known_at_cut=known_at_cut,
+        material_values=frozen_mat,
+        selected_release_ids=rels,
+        selected_parent_digests=frozen_par,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
     )

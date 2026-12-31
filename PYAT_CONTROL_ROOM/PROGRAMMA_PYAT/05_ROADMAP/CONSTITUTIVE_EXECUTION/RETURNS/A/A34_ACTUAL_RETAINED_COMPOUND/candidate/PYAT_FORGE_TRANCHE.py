@@ -263,3 +263,109 @@ def run_forge(args,*,path,receipt,preparation,pin,identity,cases,host,purpose,
     print(json.dumps({"phase":"FORGE_COUNTRY_TERMINAL","country":args.country,
           **counts,"unselected_or_held_recipes":sorted(set(recipes)-set(ids)),
           "wall_seconds":monotonic()-start,"cpu_seconds":process_time()-cpu}),flush=True)
+
+
+# ===========================================================================
+# Order 12 (R24) T60 — Bounded Partition Queue & Generation/Source Confinement
+# ===========================================================================
+from collections.abc import Mapping as _FT60Mapping, Sequence as _FT60Sequence
+from dataclasses import dataclass as _ft60_dataclass
+import hashlib as _ft60_hl
+
+
+def _ft60_tok(v, label: str) -> str:
+    require(type(v) is str and bool(v.strip()) and v == v.strip(), f"T60_FORGE_INVALID_TOKEN:{label}")
+    return v
+
+
+def _ft60_hex64(v, label: str) -> str:
+    require(
+        type(v) is str and len(v) == 64 and all(c in "0123456789abcdef" for c in v),
+        f"T60_FORGE_INVALID_HEX64:{label}",
+    )
+    return v
+
+
+@_ft60_dataclass(frozen=True)
+class BoundedPartitionQueueEntry:
+    partition_id: str
+    source_id: str
+    partition_key: str
+    generation_epoch: int
+    grant_sha256: str
+    dependency_digests: tuple[str, ...]
+    max_rss_bytes: int
+    max_disk_bytes: int
+
+    def __post_init__(self) -> None:
+        _ft60_tok(self.partition_id, "partition_id")
+        _ft60_tok(self.source_id, "source_id")
+        _ft60_tok(self.partition_key, "partition_key")
+        require(type(self.generation_epoch) is int and self.generation_epoch >= 1, "T60_FORGE_EPOCH_INT_REQUIRED")
+        _ft60_hex64(self.grant_sha256, "grant_sha256")
+        require(
+            not isinstance(self.dependency_digests, (str, bytes)) and isinstance(self.dependency_digests, _FT60Sequence) and len(self.dependency_digests) > 0,
+            "T60_FORGE_DEPENDENCIES_REQUIRED",
+        )
+        deps = tuple(_ft60_hex64(d, "dependency_digest") for d in self.dependency_digests)
+        require(len(deps) == len(set(deps)), "T60_FORGE_DUPLICATE_DEPENDENCY")
+        object.__setattr__(self, "dependency_digests", deps)
+        require(type(self.max_rss_bytes) is int and 1 <= self.max_rss_bytes <= 6 * (1024 ** 3), "T60_FORGE_RSS_BUDGET_OUT_OF_BOUNDS")
+        require(type(self.max_disk_bytes) is int and self.max_disk_bytes >= 1024, "T60_FORGE_DISK_BUDGET_OUT_OF_BOUNDS")
+
+
+def build_bounded_forge_partition_queue(
+    *,
+    selected_sources: _FT60Sequence[str],
+    partition_specs: _FT60Sequence[_FT60Mapping],
+    expected_generation_epoch: int,
+    max_queue_size: int = 64,
+    all_wave_semantic_authoring: bool = False,
+) -> tuple[BoundedPartitionQueueEntry, ...]:
+    """T60: Build a bounded partition queue enforcing selected-source confinement, uniform generation_epoch, and no all-wave semantic authoring."""
+    require(type(all_wave_semantic_authoring) is bool, "T60_FORGE_BOOL_REQUIRED")
+    require(not all_wave_semantic_authoring, "T60_ALL_WAVE_SEMANTIC_AUTHORING_FORBIDDEN")
+    require(type(expected_generation_epoch) is int and expected_generation_epoch >= 1, "T60_EXPECTED_EPOCH_INT_REQUIRED")
+    require(type(max_queue_size) is int and 1 <= max_queue_size <= 256, "T60_MAX_QUEUE_SIZE_OUT_OF_BOUNDS")
+    require(
+        not isinstance(selected_sources, (str, bytes)) and isinstance(selected_sources, _FT60Sequence) and len(selected_sources) > 0,
+        "T60_SELECTED_SOURCES_SEQUENCE_REQUIRED",
+    )
+    sel_set = {_ft60_tok(s, "selected_source") for s in selected_sources}
+    require(len(sel_set) == len(selected_sources), "T60_DUPLICATE_SELECTED_SOURCE")
+    require(
+        not isinstance(partition_specs, (str, bytes)) and isinstance(partition_specs, _FT60Sequence) and len(partition_specs) > 0,
+        "T60_PARTITION_SPECS_SEQUENCE_REQUIRED",
+    )
+    require(len(partition_specs) <= max_queue_size, "T60_PARTITION_QUEUE_CAP_EXCEEDED")
+
+    entries = []
+    seen_pids = set()
+    seen_coordinates = set()
+    allowed = {"partition_id", "source_id", "partition_key", "generation_epoch", "grant_sha256",
+               "dependency_digests", "max_rss_bytes", "max_disk_bytes", "branch_receipts"}
+    for sp in partition_specs:
+        require(isinstance(sp, _FT60Mapping), "T60_PARTITION_SPEC_MAPPING_REQUIRED")
+        require(set(sp) <= allowed, "T60_UNKNOWN_PARTITION_INPUT")
+        pid = _ft60_tok(sp.get("partition_id"), "partition_id")
+        require(pid not in seen_pids, f"T60_DUPLICATE_PARTITION_ID:{pid}")
+        seen_pids.add(pid)
+        sid = _ft60_tok(sp.get("source_id"), "source_id")
+        require(sid in sel_set, f"T60_UNSELECTED_SOURCE_READ_FORBIDDEN:{sid}")
+        ge = sp.get("generation_epoch")
+        require(type(ge) is int and ge == expected_generation_epoch, f"T60_MIXED_GENERATION_EPOCH_FORBIDDEN:{pid}")
+        ent = BoundedPartitionQueueEntry(
+            partition_id=pid,
+            source_id=sid,
+            partition_key=_ft60_tok(sp.get("partition_key"), "partition_key"),
+            generation_epoch=ge,
+            grant_sha256=_ft60_hex64(sp.get("grant_sha256"), "grant_sha256"),
+            dependency_digests=sp.get("dependency_digests", ()),
+            max_rss_bytes=sp.get("max_rss_bytes", 2 * (1024 ** 3)),
+            max_disk_bytes=sp.get("max_disk_bytes", 1024 ** 3),
+        )
+        coord = (ent.source_id, ent.partition_key)
+        require(coord not in seen_coordinates, "T60_DUPLICATE_SOURCE_PARTITION")
+        seen_coordinates.add(coord)
+        entries.append(ent)
+    return tuple(entries)

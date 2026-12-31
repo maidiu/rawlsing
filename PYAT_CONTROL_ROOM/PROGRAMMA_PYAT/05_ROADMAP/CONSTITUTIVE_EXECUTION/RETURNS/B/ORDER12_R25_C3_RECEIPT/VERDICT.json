@@ -1,0 +1,384 @@
+{
+  "schema": "REVIEWER_B_C3_ORDER12_VERDICT@1.0.0",
+  "order": "ORDER_12_R24_TO_R25",
+  "reviewer": "Independent Verification Reviewer B",
+  "verdict": "REPAIRED_AND_CERTIFIED_AT_PINNED_R25_SHA",
+  "receiving_status": "HQ_CURRENTNESS_HOLD",
+  "architecture_admission": "CLOSED",
+  "a124_upstream_admission": "NONE_PROVEN",
+  "immutable_r11_merkle_sha256": "6afc7417326044d420e687ad1c88e0c08d5c64bc73e973af8a3d1a1c42d83e3d",
+  "immutable_r11_file_count": 882,
+  "parent_r23_merkle_sha256": "d28ccc7f78ea58ff777fe333bf0fe8f04db595953d7974078afaabe3cca3ba2a",
+  "parent_r23_verdict_zip_sha256": "9c028b8683f66430fdc924e644ffba0dbed9ceb9514723ea113bce9de81a227f",
+  "parent_r23_file_count": 896,
+  "incoming_r24_candidate_zip_sha256": "f3edeb8773cc49f4c3b57dbc02ca5e2138798e071426b4e95134d606b1544a52",
+  "incoming_r24_candidate_zip_bytes": 4690970,
+  "incoming_r24_merkle_sha256": "cfbdce67d2c7830bb3709ed1b874456037c38cfc6d4143ef00f8e257e8bd5286",
+  "incoming_r24_file_count": 897,
+  "incoming_plan_r14_zip_sha256": "b8d6f1f707411c6c60fdc85240f802a6b7b5e31d9ee4e40a1ecf8f247fa4aa82",
+  "incoming_plan_r14_zip_bytes": 1031749,
+  "certified_r25_merkle_sha256": "688147450f52ee3d9b0f4e7994b585289a1758b1ef52543111891142d7fc9c12",
+  "certified_r25_file_count": 898,
+  "unchanged_complement_file_count": 887,
+  "unchanged_complement_merkle_sha256": "60ee4b7cf62f43a8f819dfdb9b643615559d67c8a50574f44fb8af61dc7e53a9",
+  "abi_converged_1527_sha256": "1080e78b4b2faca91b75c5d1e465ffc358ea42c713e6cf807fb169c6df626432",
+  "frozen_cold_ff01_weld_sha256": "deac3628baf345ff1eeeb09cf0623c99be35f1d41e23bf6720e2d351cab90e9b",
+  "r24_to_r25_repair_patch": {
+    "path": "R24_TO_R25_REPAIR.patch",
+    "sha256": "1be3c91319b26119d19e10ae90d169b1eb9ba470235b49c8b26b3486a3e86892",
+    "bytes": 311215,
+    "forward_and_reverse_patch_p1_verified": true
+  },
+  "reviewer_b_court": {
+    "path": "candidate/test_REVIEWER_B_C3_ORDER12_R24.py",
+    "sha256": "25cf3bceb708128507feac19c06a54488fa4c308bca53851c655d059eae0963d",
+    "cases": 325,
+    "ast_assert_count": 0
+  },
+  "executed_slice_tasks_11": [
+    "T09",
+    "T11",
+    "T12",
+    "T17",
+    "T60",
+    "T61",
+    "T63",
+    "T64",
+    "T65",
+    "T67",
+    "T70"
+  ],
+  "cumulative_completed_tasks_70_of_75": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15",
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25",
+    "T26",
+    "T27",
+    "T28",
+    "T29",
+    "T30",
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T41",
+    "T42",
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50",
+    "T51",
+    "T52",
+    "T53",
+    "T54",
+    "T55",
+    "T56",
+    "T57",
+    "T58",
+    "T59",
+    "T60",
+    "T61",
+    "T62",
+    "T63",
+    "T64",
+    "T65",
+    "T67",
+    "T68",
+    "T69",
+    "T70",
+    "T71",
+    "T74"
+  ],
+  "remaining_5_tasks": {
+    "empirical_wave_remediation_gated_1": [
+      "T10"
+    ],
+    "constitutionally_closed_gate_reservations_4": [
+      "T66",
+      "T72",
+      "T73",
+      "T75"
+    ]
+  },
+  "certified_clean_waves_15": [
+    "SRC01",
+    "SRC02",
+    "SRC03",
+    "SRC07",
+    "SRC08",
+    "SRC09",
+    "SRC10",
+    "SRC16",
+    "SRC17",
+    "SRC21",
+    "SRC22",
+    "SRC23",
+    "SRC24",
+    "SRC25",
+    "SRC26"
+  ],
+  "locked_17_files_zero_diff_verified": {
+    "PYAT_OPERATOR_COLD_FF01_WELD.py": "deac3628baf345ff1eeeb09cf0623c99be35f1d41e23bf6720e2d351cab90e9b",
+    "authored_world_handoff.py": "43213f931df3a79fdc2cf7fdbe42063489fbc2af1ef91fd7bb595413198497e3",
+    "rawlsing_next/_pre553_c11_execution_view.py": "58c2e6aa3d2f4456611f6b1e0fe8836cd1c94441644b7f926af31b6e75e7315f",
+    "rawlsing_next/_pre553_country_preparation.py": "1066f74f902245296780eb32d0811c52e6187790564ef550dbc77ca3c65280be",
+    "rawlsing_next/pre553_c11_ingest.py": "2227ae4c9542289767b808eaa716843fef7174675f42f63894c4022d159d1b70",
+    "rawlsing_next/pre553_c11_integrity.py": "af511be987568ccf4c46c37c146093d047667f1cfee4c5d9cfe3af2e2a7ad571",
+    "rawlsing_next/pre553_c11_repository.py": "344e45278737acd43f7c997feeac92989c330e6937108d69ae29386e0500fa84",
+    "rawlsing_next/pre553_carrier_execution.py": "9e773e4936b0208d29e3f5a7ef4419f23829b34f9e99946b3c66af4e55b5eb6c",
+    "rawlsing_next/pre553_country_numeric_carrier.py": "ecb3a0caeb39df47fedc5a157bbe34086536c5ce84a292a67f8f574910bd1ead",
+    "rawlsing_next/pre553_empirical_authority.py": "17221cba49e86fdeb861c62e1fbfdd9fe69d3f08f55d0bb5498f676ad8273506",
+    "rawlsing_next/pre553_empirical_objects.py": "bf10b0fb4671736fb1befa841463c175c83d480e64d652a83585e1d6fdd34672",
+    "rawlsing_next/pre553_physical_decoder.py": "2b58bf9608c02c762b4dc896905e14118d8ed206c46dc7bd748c3a86c5215661",
+    "rawlsing_next/pre553_r5_codec.py": "fc3aaec95d1ea6b396afb7484e5b58a242a878f9a003b47a30d7f35d48eaa9ae",
+    "rawlsing_next/pre553_source_backed_c11_facade.py": "1b046497e6038f2cea0e16e1c307d1e6c0c8f8e5e19b29ba6fbbbba1a1f9255e",
+    "rawlsing_next/pre553_source_mapping_metadata.py": "e82b43b5d246d6876955cae157aa395368a764c4851af9b066967ec79b9097c1",
+    "relational_context.py": "be3f8fef14cdebc725b566292c1100bf24f636fc2d652d2456287e9127050587",
+    "tools/golddust.py": "bc44bcbe5908b2f40e0f0bb10155bcaa194b4bb638d5362a671f44e9d460d61f"
+  },
+  "repaired_canonical_owner_modules_10": [
+    {
+      "path": "PYAT_FORGE_TRANCHE.py",
+      "r24_sha256": "77fde42eccd5925459a4bfbc8369f2072c1a0559d3a23557cddf0b5cff9e2a2e",
+      "r25_sha256": "784c5269575eb7bc2f60b2723bd5251b89a072dd8c14e924518a06df85d8a4f2",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "PYAT_GSS_MULTIWAVE_WORKLOADS.py",
+      "r24_sha256": "67b013b3c6123d6484b0dbb44d88f8669ee72f1cc7f0fc53f59e18929526d6f9",
+      "r25_sha256": "4f2aaf5c38c6edfb08baf24d929f8077b8f7352110dfb4cea486cadfb51326f7",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "PYAT_N9_N10W_WORLD_SERVICE.py",
+      "r24_sha256": "69240524a2117a012c6f741a849e605c592eeb17fb3f5d0909baf752b923fde3",
+      "r25_sha256": "f6043439c00cd47723523cc156b96b1c921b9ec1045ef9d31b6a0d02ed73b2b2",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "PYAT_OD_HARMONIZER_COMPILER.py",
+      "r24_sha256": "80f1887a8e2fd2756caeebdf32434a82e31c192b2f81cc9f012c09d073b9c1dd",
+      "r25_sha256": "b56e5d3a1b16c23780ec5f2d97a802fa0c1ea483a3d427421a81c94d2ed2325f",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "PYAT_PRODUCTION_OPERATOR.py",
+      "r24_sha256": "a636c4980b130079184f55775e494efd860a43f15715ece448694f8c307df83a",
+      "r25_sha256": "eebf9d254eeb76699a813cdddaec314fbfef0930e7da32896fa842bbc9169e2e",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "PYAT_SEAM_PROPOSED_WIRE_V1.py",
+      "r24_sha256": "54369c54be3afc3c5fbc73c5f9123347fb1aaf593222ec69c62771299f9d15cf",
+      "r25_sha256": "e56e77e807a4420049e0620cda9b1bd886460bc5a7d08a9750ae1350c7351b62",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "PYAT_WAVE_R157_ADAPTER.py",
+      "r24_sha256": "6fb10b444c8992c96bc49342bbcf817cc36660d01b14a1d5dda4423d9994c426",
+      "r25_sha256": "59b83af349151dcebb9016e701c359df89804e3dfd8e11ae7537bbf1c99b7c43",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "mastra/adjudication.py",
+      "r24_sha256": "47300b013f70049e358ef8bb6394a35bcf6d3fe5721bc104ac7bc8bbbd600132",
+      "r25_sha256": "be569bee996652733ff5949ec05e7c10f2712ba89450d7c0cf6ca45af52957b6",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "mastra/custody.py",
+      "r24_sha256": "7d5eb27c895092eaada755cff321ce81d8cc21cb49d9ee32acee9ab3f915cdc4",
+      "r25_sha256": "5eba71eef9105500db793435485e1d599fa911a9755c6bad063b7dfbd2487358",
+      "ast_assert_count": 0
+    },
+    {
+      "path": "rawlsing_next/pre553_distinct_cold_i03_batch.py",
+      "r24_sha256": "98cc6656b31b837df62a88f28dc51502c557f4692eb3af693f79e7061c3fefd6",
+      "r25_sha256": "57962136448408465f19836a7c38bae9cd199fb54a789249e45bdba078302f3b",
+      "ast_assert_count": 0
+    }
+  ],
+  "defects_closed_10": [
+    {
+      "id": "RVB-R24-01",
+      "tasks": [
+        "T09"
+      ],
+      "owners": [
+        "PYAT_OD_HARMONIZER_COMPILER.py"
+      ],
+      "summary": "Selected-edition registrar staging conflict, pointer-failure orphan snapshot, dangling symlink, duplicate/unbound resolution, HELD valid-effect loss, and post-init derivation checks"
+    },
+    {
+      "id": "RVB-R24-02",
+      "tasks": [
+        "T11"
+      ],
+      "owners": [
+        "PYAT_OD_HARMONIZER_COMPILER.py"
+      ],
+      "summary": "Unsigned/unfresh domain-pack defaults, unbound changed-product transition digest, open remediation track / recycled digest full-cut acceptance, and duplicate pack/variable/wave rejection"
+    },
+    {
+      "id": "RVB-R24-03",
+      "tasks": [
+        "T12"
+      ],
+      "owners": [
+        "PYAT_WAVE_R157_ADAPTER.py",
+        "PYAT_GSS_MULTIWAVE_WORKLOADS.py"
+      ],
+      "summary": "Darwin ru_maxrss byte-unit 1024x inflation, unreviewed family precedence bypass, reused stage/release receipts, normalized synthetic authorities, and cross-ballot/empty GSS PAGE: locators"
+    },
+    {
+      "id": "RVB-R24-04",
+      "tasks": [
+        "T17"
+      ],
+      "owners": [
+        "PYAT_PRODUCTION_OPERATOR.py",
+        "rawlsing_next/pre553_distinct_cold_i03_batch.py"
+      ],
+      "summary": "Single-pass probe claiming two runs, omitted cold-control reads and temp-index writes, RUSAGE_CHILDREN omitting live child RSS, missing cache-policy enforcement, and unbound parity keys/answers"
+    },
+    {
+      "id": "RVB-R24-05",
+      "tasks": [
+        "T60"
+      ],
+      "owners": [
+        "PYAT_FORGE_TRANCHE.py",
+        "PYAT_PRODUCTION_OPERATOR.py"
+      ],
+      "summary": "Unbound resume checkpoint inputs (grants, dependencies, budgets, branches, gate status), sorted-JSON map hold reordering, blanket COMPLETED without stage receipts, unbound pending dry/interrupted grants, and CLI duplicate-key/float/symlink acceptance"
+    },
+    {
+      "id": "RVB-R24-06",
+      "tasks": [
+        "T61"
+      ],
+      "owners": [
+        "PYAT_N9_N10W_WORLD_SERVICE.py",
+        "PYAT_SEAM_PROPOSED_WIRE_V1.py",
+        "PYAT_PRODUCTION_OPERATOR.py"
+      ],
+      "summary": "Twin Offer derived from raw input count contradicting reopened 17-key N10W decision, bypassed V551J/V552J/FF01/universal inquiry producers, option-subject swap parity, pre-refusal checkpoint staging, and unbound replay/orchestrator receipt preimages"
+    },
+    {
+      "id": "RVB-R24-07",
+      "tasks": [
+        "T63"
+      ],
+      "owners": [
+        "PYAT_PRODUCTION_OPERATOR.py"
+      ],
+      "summary": "Fabricated MEASURED cells from scope labels alone (810 -> 1,890 inflation), omitted 1,944 cell preimages, reused sibling proofs, over-cap T17 witnesses, and uncommitted adverse digests/external node IDs"
+    },
+    {
+      "id": "RVB-R24-08",
+      "tasks": [
+        "T64",
+        "T65"
+      ],
+      "owners": [
+        "mastra/adjudication.py"
+      ],
+      "summary": "N11 scoped acceptance issued under active source holds or missing authorities, untyped stand-in matrices, partial-wave orphan cell counts, NFKC/whitespace self-acceptance, uncommitted authority digests, and N12 reseal scope/clock escalation"
+    },
+    {
+      "id": "RVB-R24-09",
+      "tasks": [
+        "T67"
+      ],
+      "owners": [
+        "PYAT_PRODUCTION_OPERATOR.py"
+      ],
+      "summary": "Unsynchronized concurrent CAS double-winners, non-transactional partial writes without recovery journal/rollback on second file failure, Markdown marker injection/duplicate JSON keys, and resealed hold head advancement"
+    },
+    {
+      "id": "RVB-R24-10",
+      "tasks": [
+        "T70"
+      ],
+      "owners": [
+        "mastra/custody.py"
+      ],
+      "summary": "Out-of-scope extra source-map keys ignored, campaign receipt hash omitting partitions/grants/comparisons/reviewer/LiTS digest, mutable nested partition aliasing, NFKC self-review, and resealed source/N11 escalation"
+    }
+  ],
+  "two_arm_differential_proof": {
+    "arm1_before_repair_on_untouched_r24": {
+      "candidate_merkle_sha256": "cfbdce67d2c7830bb3709ed1b874456037c38cfc6d4143ef00f8e257e8bd5286",
+      "seed_5_B": {
+        "tests": 325,
+        "failures": 180,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seed_89_B_O": {
+        "tests": 325,
+        "failures": 180,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "arm2_after_repair_on_repaired_r25": {
+      "candidate_merkle_sha256": "688147450f52ee3d9b0f4e7994b585289a1758b1ef52543111891142d7fc9c12",
+      "seed_5_B": {
+        "tests": 325,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seed_89_B_O": {
+        "tests": 325,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "intree_regression_suites_on_repaired_r25": {
+      "bundled_order12_court_per_seed": 16,
+      "prior_order10_11_courts_per_seed": 168,
+      "prior_order6_9_courts_per_seed": 113,
+      "intree_baseline_ratchet_per_seed": 297,
+      "intree_baseline_ratchet_dual_seed_total": 594,
+      "combined_intree_total_per_seed": 622,
+      "combined_intree_dual_seed_total": 1244,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

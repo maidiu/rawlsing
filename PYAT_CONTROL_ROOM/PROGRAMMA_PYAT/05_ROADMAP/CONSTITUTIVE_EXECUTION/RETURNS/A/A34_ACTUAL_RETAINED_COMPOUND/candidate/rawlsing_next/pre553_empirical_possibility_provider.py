@@ -709,4 +709,165 @@ __all__ = [
     "provide_empirical_possibility_slice",
     "replay_empirical_possibility_slice",
     "evaluate_generated_slice_directly",
+    "QualifiedN10ESliceAdmissionContract",
+    "make_qualified_n10e_slice_admission_contract",
+    "verify_qualified_n10e_provider_admission",
 ]
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T53 — Qualified 8-Determinant Non-Canary N10E Admission Binding
+# ---------------------------------------------------------------------------
+from collections.abc import Mapping as Mapping, Sequence as Sequence
+from typing import Any as Any
+import json as _epp_json
+import re as _epp_re
+
+_EPP_HEX64 = _epp_re.compile(r"^[0-9a-f]{64}$")
+
+
+def _epp_clean_str(v: Any, name: str) -> str:
+    if not isinstance(v, str) or not v.strip() or v != v.strip():
+        raise EmpiricalPossibilityProviderError(f"N10E_QUALIFIED_ADMISSION_INVALID:{name}")
+    return v
+
+
+def _epp_hex64(v: Any, name: str) -> str:
+    s = _epp_clean_str(v, name)
+    if not _EPP_HEX64.fullmatch(s):
+        raise EmpiricalPossibilityProviderError(f"N10E_QUALIFIED_ADMISSION_HEX64_REQUIRED:{name}")
+    return s
+
+
+@dataclass(frozen=True)
+class QualifiedN10ESliceAdmissionContract:
+    admission_id: str
+    query_digest: str
+    risk_set_digest: str
+    release_digest: str
+    authorized_use: str
+    grant_digest: str
+    target_digest: str
+    consumer_id: str
+    product_digest: str
+    active_family_ids: tuple[str, ...]
+    private_only: bool
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        aid = _epp_clean_str(self.admission_id, "admission_id")
+        qd = _epp_hex64(self.query_digest, "query_digest")
+        rsd = _epp_hex64(self.risk_set_digest, "risk_set_digest")
+        reld = _epp_hex64(self.release_digest, "release_digest")
+        use = _epp_clean_str(self.authorized_use, "authorized_use")
+        gd = _epp_hex64(self.grant_digest, "grant_digest")
+        td = _epp_hex64(self.target_digest, "target_digest")
+        cid = _epp_clean_str(self.consumer_id, "consumer_id")
+        pd = _epp_hex64(self.product_digest, "product_digest")
+        if not isinstance(self.private_only, bool) or not self.private_only:
+            raise EmpiricalPossibilityProviderError("N10E_PRIVATE_ONLY_INVARIANT_VIOLATION:private_only must be True")
+        if not isinstance(self.active_family_ids, tuple) or not self.active_family_ids:
+            raise EmpiricalPossibilityProviderError("N10E_ACTIVE_FAMILIES_REQUIRED")
+        fams = tuple(_epp_clean_str(f, "active_family_id") for f in self.active_family_ids)
+        if fams != tuple(sorted(set(fams))):
+            raise EmpiricalPossibilityProviderError("N10E_ACTIVE_FAMILIES_MUST_BE_SORTED_UNIQUE")
+        expected_payload = {
+            "schema": "N10E_T53_QUALIFIED_ADMISSION_CONTRACT@1.0.0",
+            "admission_id": aid,
+            "query_digest": qd,
+            "risk_set_digest": rsd,
+            "release_digest": reld,
+            "authorized_use": use,
+            "grant_digest": gd,
+            "target_digest": td,
+            "consumer_id": cid,
+            "product_digest": pd,
+            "active_family_ids": list(fams),
+            "private_only": True,
+        }
+        expected_json = _epp_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if not isinstance(self.payload_json, str) or self.payload_json != expected_json:
+            raise EmpiricalPossibilityProviderError("N10E_QUALIFIED_ADMISSION_PAYLOAD_TAMPERED")
+        if not isinstance(self.content_hash, str) or self.content_hash != semantic_hash(expected_payload):
+            raise EmpiricalPossibilityProviderError("N10E_QUALIFIED_ADMISSION_HASH_TAMPERED")
+
+
+def make_qualified_n10e_slice_admission_contract(
+    *,
+    admission_id: str,
+    query_digest: str,
+    risk_set_digest: str,
+    release_digest: str,
+    authorized_use: str,
+    grant_digest: str,
+    target_digest: str,
+    consumer_id: str,
+    product_digest: str,
+    active_family_ids: Sequence[str],
+) -> QualifiedN10ESliceAdmissionContract:
+    if isinstance(active_family_ids, (str, bytes)) or not isinstance(active_family_ids, Sequence) or not active_family_ids:
+        raise EmpiricalPossibilityProviderError("N10E_ACTIVE_FAMILIES_SEQUENCE_REQUIRED")
+    fams = tuple(sorted({_epp_clean_str(f, "active_family_id") for f in active_family_ids}))
+    payload_obj = {
+        "schema": "N10E_T53_QUALIFIED_ADMISSION_CONTRACT@1.0.0",
+        "admission_id": _epp_clean_str(admission_id, "admission_id"),
+        "query_digest": _epp_hex64(query_digest, "query_digest"),
+        "risk_set_digest": _epp_hex64(risk_set_digest, "risk_set_digest"),
+        "release_digest": _epp_hex64(release_digest, "release_digest"),
+        "authorized_use": _epp_clean_str(authorized_use, "authorized_use"),
+        "grant_digest": _epp_hex64(grant_digest, "grant_digest"),
+        "target_digest": _epp_hex64(target_digest, "target_digest"),
+        "consumer_id": _epp_clean_str(consumer_id, "consumer_id"),
+        "product_digest": _epp_hex64(product_digest, "product_digest"),
+        "active_family_ids": list(fams),
+        "private_only": True,
+    }
+    pj = _epp_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return QualifiedN10ESliceAdmissionContract(
+        admission_id=payload_obj["admission_id"],
+        query_digest=payload_obj["query_digest"],
+        risk_set_digest=payload_obj["risk_set_digest"],
+        release_digest=payload_obj["release_digest"],
+        authorized_use=payload_obj["authorized_use"],
+        grant_digest=payload_obj["grant_digest"],
+        target_digest=payload_obj["target_digest"],
+        consumer_id=payload_obj["consumer_id"],
+        product_digest=payload_obj["product_digest"],
+        active_family_ids=fams,
+        private_only=True,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
+    )
+
+
+def verify_qualified_n10e_provider_admission(
+    admission: Any,
+    *,
+    expected_query_digest: str,
+    expected_risk_set_digest: str,
+    expected_release_digest: str,
+    expected_use: str,
+    expected_grant_digest: str,
+    expected_target_digest: str,
+    expected_consumer_id: str,
+    expected_product_digest: str,
+) -> QualifiedN10ESliceAdmissionContract:
+    """Verify all 8 mandatory N10E admission determinants; a release-level certificate alone always fails closed."""
+    if not isinstance(admission, QualifiedN10ESliceAdmissionContract):
+        raise EmpiricalPossibilityProviderError(
+            "N10E_RELEASE_CERTIFICATE_ALONE_INSUFFICIENT:QualifiedN10ESliceAdmissionContract required"
+        )
+    checks = (
+        ("QUERY_MISMATCH", admission.query_digest, _epp_hex64(expected_query_digest, "expected_query_digest")),
+        ("RISK_SET_MISMATCH", admission.risk_set_digest, _epp_hex64(expected_risk_set_digest, "expected_risk_set_digest")),
+        ("RELEASE_MISMATCH", admission.release_digest, _epp_hex64(expected_release_digest, "expected_release_digest")),
+        ("USE_MISMATCH", admission.authorized_use, _epp_clean_str(expected_use, "expected_use")),
+        ("GRANT_MISMATCH", admission.grant_digest, _epp_hex64(expected_grant_digest, "expected_grant_digest")),
+        ("TARGET_MISMATCH", admission.target_digest, _epp_hex64(expected_target_digest, "expected_target_digest")),
+        ("CONSUMER_MISMATCH", admission.consumer_id, _epp_clean_str(expected_consumer_id, "expected_consumer_id")),
+        ("PRODUCT_DIGEST_MISMATCH", admission.product_digest, _epp_hex64(expected_product_digest, "expected_product_digest")),
+    )
+    for code, actual_val, exp_val in checks:
+        if actual_val != exp_val:
+            raise EmpiricalPossibilityProviderError(f"N10E_ADMISSION_{code}:{actual_val}!={exp_val}")
+    return admission

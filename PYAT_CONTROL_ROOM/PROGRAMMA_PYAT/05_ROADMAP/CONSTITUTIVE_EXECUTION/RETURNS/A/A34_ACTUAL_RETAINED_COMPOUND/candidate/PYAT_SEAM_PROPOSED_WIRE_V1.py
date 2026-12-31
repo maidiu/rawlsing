@@ -348,8 +348,8 @@ def canonical_wire_bytes(obj: Any) -> bytes:
     return txt.encode("utf-8")
 
 
-def parse_canonical_wire_bytes(raw: bytes) -> Any:
-    """Parse UTF-8 JSON strictly rejecting duplicate keys, floats, NaN/Inf, and non-canonical byte encodings."""
+def _decode_strict_json(raw: bytes) -> Any:
+    """Decode one UTF-8 object without losing duplicate keys or numerical exactness."""
     _require(type(raw) is bytes and len(raw) > 0, "NONEMPTY_WIRE_BYTES_REQUIRED")
     try:
         text = raw.decode("utf-8")
@@ -382,6 +382,12 @@ def parse_canonical_wire_bytes(raw: bytes) -> Any:
     except Exception as exc:
         raise WireValidationError(f"INVALID_WIRE_JSON:{exc}") from exc
 
+    return parsed
+
+
+def parse_canonical_wire_bytes(raw: bytes) -> Any:
+    """Check wire byte parity in addition to the store and CLI decoding rules."""
+    parsed = _decode_strict_json(raw)
     reencoded = canonical_wire_bytes(parsed)
     _require(reencoded == raw, "NONCANONICAL_WIRE_JSON_BYTES")
     return parsed
@@ -480,17 +486,28 @@ def _inline_refs(kind: str, body: Mapping[str, Any], schema: str) -> Iterable[st
             yield from _inline_refs(child_kind, child, schema)
 
 
-def _explicit_refs(obj: Any) -> Iterable[str]:
+def _explicit_refs(obj: Any, _depth: int = 0) -> Iterable[str]:
+    """Follow ordinary references and nested JSON without treating opaque text as authority."""
+    _require(_depth <= 64, "PUBLIC_REFERENCE_NESTING_LIMIT")
     if type(obj) is str:
         if is_hex64(obj):
             yield obj
-    elif type(obj) is list:
+        elif obj.lstrip().startswith(("{", "[", '"')):
+            try:
+                embedded = _decode_strict_json(obj.encode("utf-8"))
+            except WireValidationError as exc:
+                raise WireReverseEdgeError("MALFORMED_SERIALIZED_PUBLIC_FIELD") from exc
+            yield from _explicit_refs(embedded, _depth + 1)
+    elif isinstance(obj, (tuple, list)):
         for item in obj:
-            yield from _explicit_refs(item)
-    elif type(obj) is dict:
+            yield from _explicit_refs(item, _depth + 1)
+    elif isinstance(obj, Mapping):
+        if (obj.get("visibility") == "private_withheld" or obj.get("private_withheld") is True
+                or any(key in obj for key in ("respondent_id", "respondent_row", "raw_respondent"))):
+            raise WireReverseEdgeError("PRIVATE_ROW_IN_PUBLIC_RECORD")
         for key, value in obj.items():
-            yield from _explicit_refs(key)
-            yield from _explicit_refs(value)
+            yield from _explicit_refs(key, _depth + 1)
+            yield from _explicit_refs(value, _depth + 1)
 
 
 @dataclass
@@ -506,6 +523,9 @@ class TypedWireStore:
     _withdrawn_n9_refs: set[str] = field(default_factory=set, init=False, repr=False)
     _n9_claim_sources: dict[str, frozenset[str]] = field(default_factory=dict, init=False, repr=False)
     _withdrawn_sources: set[str] = field(default_factory=set, init=False, repr=False)
+
+    # A general world remains conditional on its issuer's durable revocation state.
+    _world_read_guards: dict[str, Any] = field(default_factory=dict, init=False, repr=False)
 
     def register_n9_sources(self, n9_ref: str, sources: Iterable[str]) -> frozenset[str]:
         merged = self._n9_claim_sources.get(n9_ref, frozenset()) | frozenset(sources)
@@ -533,6 +553,9 @@ class TypedWireStore:
         )
 
     def has_active_n9(self, ref: str, recipient: str, consumer: str, use: str, plan: str) -> bool:
+        guard = self._world_read_guards.get(ref)
+        if guard is not None:
+            guard()
         return (ref not in self._withdrawn_n9_refs
                 and self._withdrawn_sources.isdisjoint(self._n9_claim_sources.get(ref, ()))
                 and (ref, recipient, consumer, use, plan) in self._issued_n9)
@@ -542,8 +565,9 @@ class TypedWireStore:
             ref in self._records and self._records[ref][0] in PRIVATE_WIRE_RECORD_TYPES
         )
 
-    def put(self, record_type: str, record: Mapping[str, Any], *, private_withheld: bool = False) -> str:
-        validated = validate_wire_record(record_type, record, store=self)
+    def put(self, record_type: str, record: Mapping[str, Any], *, private_withheld: bool = False, custodian_authorized: bool = False) -> str:
+        _require(is_strict_bool(private_withheld) and is_strict_bool(custodian_authorized), "PUT_STRICT_BOOL_FLAGS_REQUIRED")
+        validated = validate_wire_record(record_type, record, store=self, custodian_authorized=custodian_authorized)
         raw = canonical_wire_bytes(validated)
         digest = compute_record_ref(record_type, validated, schema=self.schema)
         if digest in self._records:
@@ -582,6 +606,8 @@ class TypedWireStore:
         pending = list(refs)
         while pending:
             ref = pending.pop()
+            if ref in self._world_read_guards:
+                self._world_read_guards[ref]()
             if self._private_ref(ref):
                 raise WireReverseEdgeError(f"HIDDEN_REVERSE_EDGE_TO_WITHHELD_ANCESTOR:{ref}")
             if ref not in self._records:
@@ -1716,3 +1742,753 @@ def run_audithook_chamber_isolation_twin_test(
         "audithook_open_blocked": True,
         "audithook_import_sqlite3_blocked": True,
     }
+
+# ============================================================================
+# Order 10 (R20) Step 5.5 — All 4 Offer Kinds, Two-Locus Evidence Loci & Transitive Privacy Firewall
+# ============================================================================
+def verify_no_inline_or_transitive_private_leakage(
+    store: TypedWireStore,
+    offer: Mapping[str, Any],
+    *,
+    custodian_authorized: bool = False,
+    additional_private_refs: Iterable[str] = (),
+) -> dict[str, Any]:
+    """Validate an Offer across all 4 VALID_OFFER_KINDS and prove zero inline or transitive private refs."""
+    _require(is_strict_bool(custodian_authorized), "CUSTODIAN_AUTHORIZED_STRICT_BOOL_REQUIRED")
+    _require(not isinstance(additional_private_refs, (str, bytes)), "ADDITIONAL_PRIVATE_REFS_SEQUENCE_REQUIRED")
+    extra_priv = {require_hex64(r, "additional_private_ref") for r in additional_private_refs}
+    validated = validate_offer(dict(offer), store=store, custodian_authorized=custodian_authorized)
+    offer_ref = compute_record_ref("Offer", validated, schema=store.schema)
+    closure_refs, linked_public = store.public_record_closure("Offer", validated)
+    leaked = sorted((closure_refs | {offer_ref}) & (store._withheld_private_refs | extra_priv))
+    if leaked:
+        raise WireReverseEdgeError(f"TRANSITIVE_OR_INLINE_PRIVATE_REF_LEAKED:{leaked[0]}")
+    for ref_hex in closure_refs:
+        if ref_hex in store._records and store._records[ref_hex][0] in PRIVATE_WIRE_RECORD_TYPES:
+            raise WireReverseEdgeError(f"PRIVATE_WIRE_RECORD_TYPE_IN_PUBLIC_CLOSURE:{ref_hex}")
+    return {
+        "offer_ref": offer_ref,
+        "offer_kind": validated["kind"],
+        "domain": validated["domain"],
+        "projection_ref": validated["projection_ref"],
+        "public_closure_count": len(closure_refs),
+        "linked_public_records": dict(sorted(linked_public.items())),
+    }
+
+
+def verify_two_locus_observed_link_evidence_loci(
+    store: TypedWireStore,
+    pair_record: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Validate a two-locus Pair and classify which affirmative evidence locus (ref-binding vs token-binding) warrants it."""
+    v_pair = validate_pair(dict(pair_record), store=store)
+    left_ent = store.require_typed_ref(v_pair["left_ref"], frozenset({"Entrance"}))
+    right_ent = store.require_typed_ref(v_pair["right_ref"], frozenset({"Entrance"}))
+    left_locus = left_ent["locus_id"]
+    right_locus = right_ent["locus_id"]
+    left_ref = v_pair["left_ref"]
+    right_ref = v_pair["right_ref"]
+    basis = v_pair["pairing_basis"]
+    ref_locus_bound = False
+    token_locus_bound = False
+    if basis == "OBSERVED_LINK":
+        warrant_rec = store.require_typed_ref(v_pair["pairing_warrant_ref"], frozenset({"Evidence"}), public_only=True)
+        expected_pair_digests = {
+            hashlib.sha256(canonical_wire_bytes({"left_ref": left_ref, "right_ref": right_ref})).hexdigest(),
+            hashlib.sha256(canonical_wire_bytes([left_ref, right_ref])).hexdigest(),
+            hashlib.sha256(canonical_wire_bytes(sorted([left_ref, right_ref]))).hexdigest(),
+            hashlib.sha256(canonical_wire_bytes({"left_locus": left_locus, "right_locus": right_locus})).hexdigest(),
+        }
+        affirmative = {warrant_rec["construct_ref"], warrant_rec["identity_warrant_ref"]}
+        ref_locus_bound = ({left_ref, right_ref} <= affirmative) or bool(affirmative & expected_pair_digests)
+
+        def _split_loci_tokens(raw_s: str) -> set[str]:
+            for ch in (":", "|", ",", ";"):
+                raw_s = raw_s.replace(ch, " ")
+            return {tok for tok in raw_s.split(" ") if tok}
+
+        loc_toks = _split_loci_tokens(warrant_rec["locator"])
+        ent_toks = _split_loci_tokens(warrant_rec["entity_id"])
+        token_locus_bound = any(
+            ({left_locus, right_locus} <= toks) or ({left_ref, right_ref} <= toks)
+            for toks in (loc_toks, ent_toks)
+        )
+        _require(ref_locus_bound or token_locus_bound, "NEITHER_EVIDENCE_LOCUS_BOUND")
+    return {
+        "pair_ref": compute_record_ref("Pair", v_pair, schema=store.schema),
+        "pairing_basis": basis,
+        "left_locus": left_locus,
+        "right_locus": right_locus,
+        "ref_evidence_locus_bound": ref_locus_bound,
+        "token_evidence_locus_bound": token_locus_bound,
+    }
+
+# ============================================================================
+# Order 11 (R22) Phase VI Producer Boundary Seam (T56, T57, T58, T59)
+# Strict Order-5 AST Purity: 0 ast.Assert, 0 ast.Div, 0 float literals, 0 coupled imports
+# ============================================================================
+CONTRACT0_SCHEMA_PIN: str = hashlib.sha256(b"PYAT_CONTRACT0_SEAM_ENVELOPE_SCHEMA@v1").hexdigest()
+CONTRACT1_SCHEMA_PIN: str = hashlib.sha256(b"PYAT_CONTRACT1_BOUNDARY_INTEGRAL_OFFER_SCHEMA@v1").hexdigest()
+
+_PSYCHOLOGICAL_WIRE_TOKENS: tuple[str, ...] = (
+    "private belief",
+    "personal belief",
+    "mental state",
+    "psychological",
+    "propensity",
+    "disposition",
+    "personality trait",
+    "character trait",
+    "sincerity",
+    "deception",
+    "heuristic coeff",
+    "parent type coeff",
+)
+
+
+def _scan_no_psychological_tokens(obj: Any, label: str = "wire_payload") -> None:
+    if isinstance(obj, str):
+        norm = obj.casefold().replace("-", " ").replace("_", " ")
+        for bad in _PSYCHOLOGICAL_WIRE_TOKENS:
+            _require(bad not in norm, f"PSYCHOLOGICAL_OR_HEURISTIC_FIELD_FORBIDDEN:{label}:{bad}")
+        return
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            _scan_no_psychological_tokens(k, label)
+            _scan_no_psychological_tokens(v, label)
+        return
+    if isinstance(obj, (list, tuple, set, frozenset)):
+        for x in obj:
+            _scan_no_psychological_tokens(x, label)
+
+
+def _normalize_wire_spec_containers(obj: Any) -> Any:
+    """Normalize Mapping/Sequence caller specs into canonical dict/list while rejecting test-helper MROs."""
+    cls_obj = obj if isinstance(obj, type) else type(obj)
+    for base in getattr(cls_obj, "__mro__", ()):
+        bmod = getattr(base, "__module__", "")
+        for bad_mod in FORBIDDEN_TEST_MODULES:
+            if bmod == bad_mod or bmod.startswith(bad_mod + "."):
+                raise WireValidationError(f"TEST_HELPER_MRO_FORBIDDEN:{bmod}")
+    if isinstance(obj, float):
+        raise WireValidationError("FLOAT_FORBIDDEN_IN_WIRE_SPEC")
+    if obj is None or is_strict_bool(obj) or is_strict_int(obj) or type(obj) is str:
+        return obj
+    if isinstance(obj, Mapping):
+        out_d: dict[str, Any] = {}
+        for k, v in obj.items():
+            _require(type(k) is str, "NON_STRING_DICT_KEY_FORBIDDEN")
+            out_d[k] = _normalize_wire_spec_containers(v)
+        return out_d
+    if isinstance(obj, (list, tuple)):
+        return [_normalize_wire_spec_containers(item) for item in obj]
+    return obj
+
+
+def check_caller_proposal_sampleability(
+    wire_store: TypedWireStore,
+    *,
+    proposal: Mapping[str, Any],
+    context_ref: str,
+    table_support_spec: Mapping[str, Any],
+    admitted_veto_spec: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """T56: Classify caller proposal sampleability across OBSERVED, RARE_SUPPORTED, BOUNDED_UNOBSERVED, STRUCTURAL_CONTRADICTION, DENIED, or UNRESOLVED."""
+    from mastra.field import evaluate_admitted_veto_on_proposal
+    from rawlsing_next.pre553_s04_partially_identified_repertoire import (
+        PartialIdentificationError,
+        evaluate_proposal_table_sampleability_bounds,
+    )
+
+    _require(isinstance(wire_store, TypedWireStore), "TYPED_WIRE_STORE_REQUIRED")
+    require_hex64(context_ref, "context_ref")
+    ctx_rec = wire_store.require_typed_ref(context_ref, frozenset({"Context", "InitialContext"}), public_only=True)
+    wire_store.assert_no_withheld_reverse_edge(ctx_rec, record_type="Context")
+
+    _require(isinstance(proposal, Mapping), "PROPOSAL_MAPPING_REQUIRED")
+    proposal_norm = _normalize_wire_spec_containers(proposal)
+    scan_prohibited_payload(proposal_norm)
+    _scan_no_psychological_tokens(proposal_norm, "proposal")
+    wire_store.assert_no_withheld_reverse_edge(proposal_norm, record_type="Proposal")
+    proposal_id = require_token(proposal_norm.get("proposal_id"), "proposal.proposal_id")
+    target_cell_key = require_token(proposal_norm.get("target_cell_key"), "proposal.target_cell_key")
+    raw_atoms = proposal_norm.get("proposal_atoms", [target_cell_key])
+    _require(isinstance(raw_atoms, (list, tuple)) and len(raw_atoms) > 0, "PROPOSAL_ATOMS_NONEMPTY_REQUIRED")
+    proposal_atoms = tuple(require_token(a, "proposal_atom") for a in raw_atoms)
+
+    _require(isinstance(table_support_spec, Mapping), "TABLE_SUPPORT_SPEC_MAPPING_REQUIRED")
+    table_norm = _normalize_wire_spec_containers(table_support_spec)
+    scan_prohibited_payload(table_norm)
+    _scan_no_psychological_tokens(table_norm, "table_support_spec")
+    wire_store.assert_no_withheld_reverse_edge(table_norm, record_type="TableSupportSpec")
+    table_support_spec = table_norm
+    auth_granted = table_support_spec.get("authority_granted", True)
+    timed_out = table_support_spec.get("search_timed_out", False)
+    _require(is_strict_bool(auth_granted) and is_strict_bool(timed_out), "STRICT_BOOL_FLAGS_REQUIRED")
+
+    veto_receipt = None
+    if auth_granted and not timed_out and admitted_veto_spec is not None:
+        _require(isinstance(admitted_veto_spec, Mapping), "ADMITTED_VETO_SPEC_MAPPING_REQUIRED")
+        veto_norm = _normalize_wire_spec_containers(admitted_veto_spec)
+        scan_prohibited_payload(veto_norm)
+        _scan_no_psychological_tokens(veto_norm, "admitted_veto_spec")
+        wire_store.assert_no_withheld_reverse_edge(veto_norm, record_type="AdmittedVetoSpec")
+        admitted_veto_spec = veto_norm
+        raw_va_id = admitted_veto_spec.get("veto_authority_id")
+        raw_va_dig = admitted_veto_spec.get("veto_authority_digest")
+        _require(type(raw_va_id) is str and type(raw_va_dig) is str, "VETO_AUTHORITY_ID_AND_DIGEST_MUST_BE_STR")
+        try:
+            veto_receipt = evaluate_admitted_veto_on_proposal(
+                proposal_id=proposal_id,
+                proposal_atoms=proposal_atoms,
+                veto_hyperedges=admitted_veto_spec.get("veto_hyperedges", ()),
+                veto_authority_id=raw_va_id,
+                veto_authority_digest=raw_va_dig,
+                is_independently_admitted=admitted_veto_spec.get("is_independently_admitted", True),
+                cut_budget=admitted_veto_spec.get("cut_budget", 128),
+            )
+        except ValueError as exc:
+            raise WireValidationError(f"INVALID_ADMITTED_VETO_SPEC:{exc}") from exc
+
+        if veto_receipt.contradicted:
+            raw_prov_refs = table_support_spec.get("evidence_provenance_refs", ())
+            _require(
+                not isinstance(raw_prov_refs, (str, bytes)) and isinstance(raw_prov_refs, Sequence),
+                "EVIDENCE_PROVENANCE_REFS_SEQUENCE_REQUIRED",
+            )
+            prov_refs = tuple(
+                require_hex64(r, "provenance_ref")
+                for r in raw_prov_refs
+            )
+            out_contradicted = {
+                "schema": "PYAT_T56_PROPOSAL_SAMPLEABILITY@v1",
+                "proposal_id": proposal_id,
+                "context_ref": context_ref,
+                "classification": "STRUCTURAL_CONTRADICTION",
+                "support_ratio_q": None,
+                "uncertainty_interval_q": None,
+                "observed_count": None,
+                "denominator": None,
+                "evidence_provenance_refs": sorted(set(prov_refs)),
+                "veto_authority_digest": veto_receipt.veto_authority_digest,
+                "violated_hyperedges": [list(e) for e in veto_receipt.violated_hyperedges],
+                "minimal_veto_cuts": [list(c) for c in veto_receipt.minimal_veto_cuts],
+                "reason_code": "INDEPENDENTLY_ADMITTED_VETO_CONTRADICTION",
+            }
+            out_contradicted["sampleability_digest"] = compute_record_ref("SampleabilityClassification", out_contradicted)
+            return out_contradicted
+
+    try:
+        ev = evaluate_proposal_table_sampleability_bounds(
+            proposal_id=proposal_id,
+            context_ref=context_ref,
+            cell_counts=table_support_spec.get("cell_counts"),
+            target_cell_key=target_cell_key,
+            denominator=table_support_spec.get("denominator"),
+            rare_threshold=table_support_spec.get("rare_threshold", 3),
+            unobserved_upper_bound_q=table_support_spec.get("unobserved_upper_bound_q"),
+            authority_granted=auth_granted,
+            authority_digest=table_support_spec.get("authority_digest"),
+            search_timed_out=timed_out,
+            evidence_provenance_refs=table_support_spec.get("evidence_provenance_refs", ()),
+        )
+    except PartialIdentificationError as exc:
+        raise WireValidationError(f"INVALID_SAMPLEABILITY_TABLE_SPEC:{exc}") from exc
+
+    interval_q = (
+        [list(ev.uncertainty_lower_q), list(ev.uncertainty_upper_q)]
+        if (ev.uncertainty_lower_q is not None and ev.uncertainty_upper_q is not None)
+        else None
+    )
+    out = {
+        "schema": "PYAT_T56_PROPOSAL_SAMPLEABILITY@v1",
+        "proposal_id": ev.proposal_id,
+        "context_ref": ev.context_ref,
+        "classification": ev.classification,
+        "support_ratio_q": list(ev.support_ratio_q) if ev.support_ratio_q is not None else None,
+        "uncertainty_interval_q": interval_q,
+        "observed_count": ev.observed_count,
+        "denominator": ev.denominator,
+        "evidence_provenance_refs": list(ev.evidence_provenance_refs),
+        "veto_authority_digest": veto_receipt.veto_authority_digest if veto_receipt is not None else None,
+        "violated_hyperedges": [],
+        "minimal_veto_cuts": [list(c) for c in veto_receipt.minimal_veto_cuts] if veto_receipt is not None else [],
+        "reason_code": ev.reason_code,
+    }
+    out["sampleability_digest"] = compute_record_ref("SampleabilityClassification", out)
+    return out
+
+
+def resolve_conditional_entrance_corridor(
+    wire_store: TypedWireStore,
+    *,
+    focal_context: Mapping[str, Any],
+    dyadic_role_constraints: Sequence[Mapping[str, Any]],
+    rare_threshold: int = 3,
+) -> dict[str, Any]:
+    """T57: Resolve an ordered, forward-only chronological entrance corridor on a producer-side twin with 0 actor calls."""
+    from rawlsing_next.pre553_c6_seam_contextual_entrances import (
+        C6SeamError,
+        resolve_chronological_c6_entrance_corridor,
+    )
+
+    _require(isinstance(wire_store, TypedWireStore), "TYPED_WIRE_STORE_REQUIRED")
+    _require(isinstance(focal_context, Mapping), "FOCAL_CONTEXT_MAPPING_REQUIRED")
+    focal_norm = _normalize_wire_spec_containers(focal_context)
+    scan_prohibited_payload(focal_norm)
+    _scan_no_psychological_tokens(focal_norm, "focal_context")
+    wire_store.assert_no_withheld_reverse_edge(focal_norm, record_type="FocalContext")
+    _require(
+        not isinstance(dyadic_role_constraints, (str, bytes)) and isinstance(dyadic_role_constraints, Sequence),
+        "DYADIC_ROLE_CONSTRAINTS_SEQUENCE_REQUIRED",
+    )
+    norm_constraints: list[dict[str, Any]] = []
+    for item in dyadic_role_constraints:
+        _require(isinstance(item, Mapping), "DYADIC_ROLE_CONSTRAINT_MAPPING_REQUIRED")
+        item_norm = _normalize_wire_spec_containers(item)
+        scan_prohibited_payload(item_norm)
+        _scan_no_psychological_tokens(item_norm, "dyadic_role_constraints")
+        wire_store.assert_no_withheld_reverse_edge(item_norm, record_type="DyadicConstraint")
+        norm_constraints.append(item_norm)
+
+    trap = InstrumentedReceiverTrap()
+    try:
+        corridor = resolve_chronological_c6_entrance_corridor(
+            focal_context=focal_norm,
+            dyadic_role_constraints=norm_constraints,
+            rare_threshold=rare_threshold,
+        )
+    except C6SeamError as exc:
+        raise WireValidationError(f"ENTRANCE_CORRIDOR_REFUSED:{exc}") from exc
+
+    trap_effects = (
+        trap.receiver_lookup_calls
+        + trap.settlement_changes
+        + trap.identity_allocations
+        + trap.actor_transitions
+        + trap.ledger_writes
+        + trap.chronicle_appends
+    )
+    _require(trap_effects == 0 and corridor.actor_calls_invoked == 0, "ACTOR_CALL_FORBIDDEN_IN_T57")
+
+    entrance_refs_by_role: dict[str, str] = {}
+    history_chain: list[str] = []
+    for st in corridor.steps:
+        if st.selected_candidate_id is not None:
+            ent_rec = {
+                "locus_id": f"{st.role_id}__{st.selected_candidate_id}",
+                "basis": "OBSERVED_COHERENT",
+                "support_ref": st.stage_parent_hash,
+                "route_ref": st.cumulative_history_hash,
+                "coexposure_ref": corridor.focal_context_hash,
+                "availability_ref": st.world_snapshot_hash,
+                "history_refs": list(history_chain),
+                "constraint_refs": [],
+            }
+            eref = wire_store.put("Entrance", ent_rec, private_withheld=False)
+            entrance_refs_by_role[st.role_id] = eref
+            history_chain.append(eref)
+
+    return {
+        "schema": "PYAT_T57_CHRONOLOGICAL_ENTRANCE_CORRIDOR@v1",
+        "corridor_id": corridor.corridor_id,
+        "corridor_content_hash": corridor.content_hash,
+        "focal_context_hash": corridor.focal_context_hash,
+        "initial_parent_hash": corridor.initial_parent_hash,
+        "world_root_hash": corridor.world_root_hash,
+        "entrance_refs_by_role": entrance_refs_by_role,
+        "steps": [
+            {
+                "stage_index": s.stage_index,
+                "stage_clock": s.stage_clock,
+                "role_id": s.role_id,
+                "selected_candidate_id": s.selected_candidate_id,
+                "corridor_status": s.corridor_status,
+                "eligible_candidate_support": dict(s.eligible_candidate_support),
+                "stage_parent_hash": s.stage_parent_hash,
+                "world_snapshot_hash": s.world_snapshot_hash,
+                "cumulative_history_hash": s.cumulative_history_hash,
+            }
+            for s in corridor.steps
+        ],
+        "actor_side_effects": trap_effects,
+    }
+
+
+def emit_d8_surrounding_others_field(
+    wire_store: TypedWireStore,
+    *,
+    place_time_position_ref: str,
+    d8_request: Mapping[str, Any],
+    n9_ref: str,
+    copresence_spec: Mapping[str, Any],
+    d1_d2_translation_spec: Mapping[str, Any],
+    modality_ledger: Mapping[str, Mapping[str, Any]],
+    recipient_id: str,
+    consumer_id: str,
+    use_code: str,
+    expiry_cut: int,
+    allowed_modalities_for_use: Sequence[str] = ("repertoire", "performance", "expectation", "sanction"),
+    min_cell_n: int = 5,
+    reject_small_cell: bool = False,
+    custodian_authorized: bool = True,
+) -> dict[str, Any]:
+    """T58: Emit minimized D8Release Offer for surrounding-others encounter availability with separate copresence and withheld private belief."""
+    from rawlsing_next.pre553_c6_seam_contextual_entrances import (
+        C6SeamError,
+        qualify_d8_copresence_and_five_modalities,
+    )
+
+    _require(isinstance(wire_store, TypedWireStore), "TYPED_WIRE_STORE_REQUIRED")
+    _require(is_strict_bool(custodian_authorized) and is_strict_bool(reject_small_cell), "STRICT_BOOL_FLAGS_REQUIRED")
+    _require(custodian_authorized, "D8_RELEASE_RESTRICTED_TO_INDEPENDENT_CUSTODIAN")
+    _require(is_strict_int(expiry_cut) and is_strict_int(min_cell_n) and min_cell_n >= 2, "EXPIRY_AND_MIN_CELL_INT_REQUIRED")
+    require_token(recipient_id, "recipient_id")
+    require_token(consumer_id, "consumer_id")
+    require_token(use_code, "use_code")
+    require_hex64(place_time_position_ref, "place_time_position_ref")
+    require_hex64(n9_ref, "n9_ref")
+
+    ptp_rec = wire_store.require_typed_ref(
+        place_time_position_ref,
+        frozenset({"Entrance", "Axis", "FactProposal"}),
+        public_only=True,
+    )
+    n9_rec = wire_store.require_typed_ref(n9_ref, frozenset({"N9"}), public_only=True)
+    n9_guard = wire_store._world_read_guards.get(n9_ref)
+    if n9_guard is not None:
+        n9_guard()
+    _require_hold(
+        n9_ref not in wire_store._withdrawn_n9_refs
+        and wire_store._withdrawn_sources.isdisjoint(wire_store._n9_claim_sources.get(n9_ref, ()))
+        and any(ev.get("consumer_id") == consumer_id and ev.get("use_code") == use_code for ev in n9_rec.get("evidence", ())),
+        "D8_N9_WORLD_WITHDRAWN_OR_PURPOSE_UNISSUED",
+    )
+    n9_cut = n9_rec["cut"]
+    n9_scope = n9_rec["scope"]
+    _require(n9_cut["edition"] != "INTEGRAL_1", "DIRECT_SERIALIZATION_INTO_SEALED_WP3_INTEGRAL_1_FORBIDDEN")
+    _require(n9_cut["as_of"] <= expiry_cut and n9_scope["valid_from"] <= n9_cut["as_of"] <= n9_scope["valid_to"], "D8_PLACE_TIME_OUTSIDE_PERMITTED_WINDOW")
+
+    v_d8_req = validate_d8_request(d8_request)
+    d8_req_ref = wire_store.put("D8Request", v_d8_req, private_withheld=False)
+
+    _require(
+        isinstance(copresence_spec, Mapping)
+        and isinstance(d1_d2_translation_spec, Mapping)
+        and isinstance(modality_ledger, Mapping),
+        "COPRESENCE_TRANSLATION_AND_MODALITY_SPECS_REQUIRED",
+    )
+    copresence_spec = _normalize_wire_spec_containers(copresence_spec)
+    d1_d2_translation_spec = _normalize_wire_spec_containers(d1_d2_translation_spec)
+    modality_ledger_norm = _normalize_wire_spec_containers(modality_ledger)
+    scan_prohibited_payload(copresence_spec)
+    scan_prohibited_payload(d1_d2_translation_spec)
+    scan_prohibited_payload(modality_ledger_norm)
+    wire_store.assert_no_withheld_reverse_edge(copresence_spec, record_type="CopresenceSpec")
+    wire_store.assert_no_withheld_reverse_edge(d1_d2_translation_spec, record_type="D1D2TranslationSpec")
+    wire_store.assert_no_withheld_reverse_edge(modality_ledger_norm, record_type="ModalityLedger")
+    modality_ledger = modality_ledger_norm
+    place_id = require_token(copresence_spec.get("place_id"), "copresence_spec.place_id")
+    position_id = require_token(copresence_spec.get("position_id"), "copresence_spec.position_id")
+    time_cut = copresence_spec.get("time_cut")
+    _require(is_strict_int(time_cut), "COPRESENCE_TIME_CUT_INT_REQUIRED")
+    _require(n9_scope["valid_from"] <= time_cut <= min(n9_scope["valid_to"], expiry_cut), "D8_REQUESTED_TIME_OUTSIDE_EXPIRY_OR_SCOPE")
+
+    expected_place = ptp_rec.get("site_id") or ptp_rec.get("locus_id") or ptp_rec.get("axis_id")
+    _require(expected_place == place_id, f"D8_PLACE_MISMATCH:{place_id}!={expected_place}")
+
+    cop_ev_ref = require_hex64(copresence_spec.get("copresence_evidence_ref"), "copresence_evidence_ref")
+    cop_ev_rec = wire_store.require_typed_ref(cop_ev_ref, frozenset({"Evidence"}), public_only=True)
+    _require(cop_ev_rec.get("premise_kind") != "SURVEY_PREVALENCE_ONLY", "SURVEY_PREVALENCE_ALONE_CANNOT_PROVE_COPRESENCE")
+
+    d1_ref = require_hex64(d1_d2_translation_spec.get("d1_ref"), "d1_ref")
+    d2_ref = require_hex64(d1_d2_translation_spec.get("d2_ref"), "d2_ref")
+    _require(not wire_store._private_ref(d1_ref) and not wire_store._private_ref(d2_ref), "PRIVATE_D1_D2_TRANSLATION_REF_FORBIDDEN")
+    _require(
+        d1_d2_translation_spec.get("permitted_places") is not None
+        and isinstance(d1_d2_translation_spec.get("permitted_places"), (list, tuple))
+        and place_id in d1_d2_translation_spec.get("permitted_places"),
+        f"D8_PLACE_NOT_PERMITTED_BY_TRANSLATION:{place_id}",
+    )
+
+    raw_cop_basis = copresence_spec.get("copresence_basis")
+    _require(type(raw_cop_basis) is str, "COPRESENCE_BASIS_STR_REQUIRED")
+    try:
+        sep = qualify_d8_copresence_and_five_modalities(
+            place_id=place_id,
+            time_cut=time_cut,
+            position_id=position_id,
+            copresence_basis=raw_cop_basis,
+            copresence_justified_independently=copresence_spec.get("copresence_justified_independently", False),
+            copresence_evidence_ref=cop_ev_ref,
+            d1_translation_ref=d1_ref,
+            d2_translation_ref=d2_ref,
+            n9_world_ref=n9_ref,
+            raw_modalities=modality_ledger,
+            allowed_modalities_for_use=allowed_modalities_for_use,
+            min_cell_n=min_cell_n,
+            reject_small_cell=reject_small_cell,
+        )
+    except C6SeamError as exc:
+        raise WireValidationError(f"D8_SURROUNDING_OTHERS_REFUSED:{exc}") from exc
+
+    supported_mods = [
+        (mname, mbody)
+        for mname, mbody in sorted(sep.public_modalities.items())
+        if mbody.get("status") == "SUPPORTED"
+    ]
+    num_sup = len(supported_mods)
+    cells_out: list[dict[str, Any]] = []
+    if num_sup > 0:
+        for mname, mbody in supported_mods:
+            mq = mbody["mass_q"]
+            scaled_mass = make_q(mq[0], mq[1] * num_sup)
+            unc_ref = compute_record_ref("ModalityUncertainty", {"modality": mname, "cell_n": mbody["cell_n"], "place": place_id, "time": time_cut})
+            cells_out.append({
+                "category_id": f"{mname.upper()}__{mbody['category_id']}",
+                "mass": scaled_mass,
+                "uncertainty_ref": unc_ref,
+            })
+    else:
+        unc_ref = compute_record_ref("ModalityUncertainty", {"all_unknown": True, "place": place_id, "time": time_cut})
+        cells_out.append({
+            "category_id": "EXPLICIT_UNKNOWN_ONLY",
+            "mass": [0, 1],
+            "uncertainty_ref": unc_ref,
+        })
+
+    minimization_scope = {
+        "recipient_id": recipient_id,
+        "consumer_id": consumer_id,
+        "use_code": use_code,
+        "expiry_cut": expiry_cut,
+        "place_id": place_id,
+        "time_cut": time_cut,
+        "position_id": position_id,
+        "minimized_modalities": sorted(sep.public_modalities.keys()),
+        "explicit_unknown_modalities": list(sep.explicit_unknown_modalities),
+    }
+    stratum_ref = compute_record_ref("D8MinimizedStratum", minimization_scope)
+    denom_ref = compute_record_ref("D8Denominator", {"min_cell_n": min_cell_n, "supported_count": num_sup, "place_id": place_id})
+    miss_ref = compute_record_ref("D8MissingnessPolicy", {"explicit_unknown_modalities": list(sep.explicit_unknown_modalities)})
+    disc_ref = compute_record_ref("D8DisclosureProof", {"private_belief_withheld": True, "min_cell_n": min_cell_n, "copresence_ref": cop_ev_ref})
+    cust_rel_ref = compute_record_ref("D8CustodianRelease", {"n9_ref": n9_ref, "d1_ref": d1_ref, "d2_ref": d2_ref, "expiry_cut": expiry_cut})
+
+    d8_rel_payload = validate_d8_release({
+        "request_ref": d8_req_ref,
+        "custodian_release_ref": cust_rel_ref,
+        "stratum_ref": stratum_ref,
+        "denominator_ref": denom_ref,
+        "missingness_policy_ref": miss_ref,
+        "cells": cells_out,
+        "disclosure_proof_ref": disc_ref,
+    })
+    proj_ref = compute_record_ref("D8Release", d8_rel_payload)
+    scoped_window = {
+        **n9_scope,
+        "valid_to": min(n9_scope["valid_to"], expiry_cut),
+    }
+    offer_cand = {
+        "schema": PROPOSED_WIRE_SCHEMA,
+        "kind": "D8_RELEASE",
+        "cut": dict(n9_cut),
+        "scope": scoped_window,
+        "projection_ref": proj_ref,
+        "evidence": [cop_ev_rec],
+        "dependencies": list(n9_rec["dependencies"]),
+        "root_lock": dict(WP3_SEALED_ROOT_LOCK),
+        "domain": "D8",
+        "open_conditions": sorted(MANDATORY_DOMAIN_OPEN_CONDITIONS["D8"]),
+        "join": "NONE",
+        "default": "NO_INFERENCE",
+        "authority": "REPLAY_ONLY",
+        "payload": d8_rel_payload,
+    }
+    verify_no_inline_or_transitive_private_leakage(wire_store, offer_cand, custodian_authorized=True)
+    validated_offer = validate_offer(offer_cand, store=wire_store, custodian_authorized=True)
+    offer_ref = wire_store.put("Offer", validated_offer, private_withheld=False, custodian_authorized=True)
+    return {
+        "offer_ref": offer_ref,
+        "offer": validated_offer,
+        "separation_hash": sep.content_hash,
+        "minimized_modalities": tuple(sorted(sep.public_modalities.keys())),
+        "explicit_unknown_modalities": sep.explicit_unknown_modalities,
+        "private_belief_withheld": sep.private_belief_withheld,
+        "expiry_cut": scoped_window["valid_to"],
+        "recipient_id": recipient_id,
+        "use_code": use_code,
+    }
+
+
+def validate_boundary_integral_offer_table_doc(
+    doc: Any,
+    *,
+    wire_store: TypedWireStore | None = None,
+    custodian_authorized: bool = False,
+) -> dict[str, Any]:
+    """T59: Validate a versioned precomputed BoundaryIntegralOffer table keeping schema pins strictly separate from instance digests."""
+    _require(type(doc) is dict, "BOUNDARY_TABLE_DICT_REQUIRED")
+    scan_prohibited_payload(doc)
+    _scan_no_psychological_tokens(doc, "BoundaryIntegralTable")
+    _require_exact_keys(
+        doc,
+        frozenset({
+            "schema",
+            "table_version_label",
+            "table_version_root",
+            "valid_from_cut",
+            "expiry_cut",
+            "schema_pins",
+            "instance_digests",
+            "psr1_demands_covered",
+            "entries",
+            "dry_run_only",
+            "actor_credit_earned",
+        }),
+        "BoundaryIntegralTable",
+    )
+    _require(doc["schema"] == "PYAT_T59_BOUNDARY_INTEGRAL_OFFER_TABLE@v1", "BOUNDARY_TABLE_SCHEMA_MISMATCH")
+    require_token(doc["table_version_label"], "table_version_label")
+    require_hex64(doc["table_version_root"], "table_version_root")
+    _require(is_strict_int(doc["valid_from_cut"]) and is_strict_int(doc["expiry_cut"]), "BOUNDARY_TABLE_CUT_INTS_REQUIRED")
+    _require(doc["valid_from_cut"] <= doc["expiry_cut"], "BOUNDARY_TABLE_INVERTED_WINDOW")
+    _require(doc["dry_run_only"] is True and is_strict_int(doc["actor_credit_earned"]) and doc["actor_credit_earned"] == 0, "DRY_RUN_ZERO_ACTOR_CREDIT_REQUIRED")
+
+    sp = doc["schema_pins"]
+    idig = doc["instance_digests"]
+    _require(type(sp) is dict and type(idig) is dict, "SCHEMA_PINS_AND_INSTANCE_DIGESTS_DICTS_REQUIRED")
+    _require_exact_keys(sp, frozenset({"contract0_schema_pin", "contract1_schema_pin", "wire_schema", "wp3_root_lock_pin"}), "SchemaPins")
+    _require_exact_keys(idig, frozenset({"n9_instance_ref", "world_root_instance_digest", "entries_merkle_digest"}), "InstanceDigests")
+    _require(sp["contract0_schema_pin"] == CONTRACT0_SCHEMA_PIN and sp["contract1_schema_pin"] == CONTRACT1_SCHEMA_PIN, "CONTRACT01_SCHEMA_PIN_DRIFT")
+    _require(sp["wire_schema"] == PROPOSED_WIRE_SCHEMA, "WIRE_SCHEMA_PIN_DRIFT")
+    wp3_pin = compute_record_ref("RootLock", dict(WP3_SEALED_ROOT_LOCK))
+    _require(sp["wp3_root_lock_pin"] == wp3_pin, "WP3_ROOT_LOCK_SCHEMA_PIN_DRIFT")
+    for k_inst in ("n9_instance_ref", "world_root_instance_digest", "entries_merkle_digest"):
+        require_hex64(idig[k_inst], f"InstanceDigests.{k_inst}")
+    _require(set(sp.values()).isdisjoint(set(idig.values())), "SCHEMA_PINS_CONFLATED_WITH_INSTANCE_DIGESTS")
+
+    expected_psr1 = [f"PSR1:SEAM:{i:02d}" for i in range(1, 12)]
+    _require(doc["psr1_demands_covered"] == expected_psr1, "BOUNDARY_TABLE_MUST_COVER_ALL_11_PSR1_DEMANDS")
+    entries = doc["entries"]
+    _require(type(entries) is list and len(entries) >= 11, "BOUNDARY_TABLE_NONEMPTY_ENTRIES_REQUIRED")
+
+    seen_lookup_keys: set[str] = set()
+    entry_hashes: list[str] = []
+    covered_demands: set[str] = set()
+    for ent in entries:
+        _require(type(ent) is dict, "BOUNDARY_TABLE_ENTRY_DICT_REQUIRED")
+        _require_exact_keys(
+            ent,
+            frozenset({"lookup_key", "psr1_demand_id", "position_key", "place_time_key", "use_code", "offer_ref", "offer"}),
+            "BoundaryIntegralEntry",
+        )
+        lk = require_token(ent["lookup_key"], "entry.lookup_key", max_len=256)
+        _require(lk not in seen_lookup_keys, f"DUPLICATE_BOUNDARY_LOOKUP_KEY:{lk}")
+        seen_lookup_keys.add(lk)
+        did = ent["psr1_demand_id"]
+        _require(did in expected_psr1, f"UNKNOWN_PSR1_DEMAND_ID:{did}")
+        covered_demands.add(did)
+        pos_k = require_token(ent["position_key"], "entry.position_key")
+        pt_k = require_token(ent["place_time_key"], "entry.place_time_key")
+        uc_k = require_token(ent["use_code"], "entry.use_code")
+        _require(lk == f"{did}|{pos_k}|{pt_k}|{uc_k}", f"NONCANONICAL_LOOKUP_KEY:{lk}")
+        v_off = validate_offer(ent["offer"], store=wire_store, custodian_authorized=custodian_authorized)
+        if wire_store is not None:
+            verify_no_inline_or_transitive_private_leakage(wire_store, v_off, custodian_authorized=custodian_authorized)
+        exp_oref = compute_record_ref("Offer", v_off)
+        _require(ent["offer_ref"] == exp_oref, "BOUNDARY_ENTRY_OFFER_REF_MISMATCH")
+        entry_hashes.append(compute_record_ref("BoundaryIntegralEntry", ent))
+
+    _require(covered_demands == set(expected_psr1), "MISSING_PSR1_DEMAND_IN_ENTRIES")
+    exp_merkle = hashlib.sha256("|".join(entry_hashes).encode("utf-8")).hexdigest()
+    _require(idig["entries_merkle_digest"] == exp_merkle, "BOUNDARY_ENTRIES_MERKLE_MISMATCH")
+
+    root_body = {
+        "table_version_label": doc["table_version_label"],
+        "valid_from_cut": doc["valid_from_cut"],
+        "expiry_cut": doc["expiry_cut"],
+        "schema_pins": sp,
+        "instance_digests": idig,
+    }
+    exp_vroot = compute_record_ref("BoundaryIntegralTableRoot", root_body)
+    _require(doc["table_version_root"] == exp_vroot, "BOUNDARY_TABLE_VERSION_ROOT_MISMATCH")
+    return doc
+
+
+# ============================================================================
+# Order 12 (R24) T61 — End-to-End Reader Offer Value & Twin Isolation Proof
+# Strict Order-5 AST Purity: 0 ast.Assert, 0 ast.Div, 0 float literals
+# ============================================================================
+def verify_end_to_end_reader_offer_value_isolation(
+    wire_store: TypedWireStore,
+    *,
+    baseline_offer: Mapping[str, Any],
+    parity_twin_offer: Mapping[str, Any],
+    equivalent_input_offer: Mapping[str, Any],
+    unrelated_input_offer: Mapping[str, Any],
+    query_as_of_clock: int,
+    query_known_at_clock: int,
+    used_matched_survey_outcomes_as_input: bool = False,
+) -> dict[str, Any]:
+    """T61: Prove actual reader value sensitivity under joint parity flip and bit-invariance under equivalent/unrelated inputs with zero D9 outcome leakage."""
+    _require(isinstance(wire_store, TypedWireStore), "TYPED_WIRE_STORE_REQUIRED")
+    _require(is_strict_bool(used_matched_survey_outcomes_as_input), "STRICT_BOOL_REQUIRED")
+    _require(not used_matched_survey_outcomes_as_input, "MATCHED_SURVEY_OUTCOMES_AS_INPUT_FORBIDDEN")
+    _require(is_strict_int(query_as_of_clock) and is_strict_int(query_known_at_clock), "CLOCK_INTS_REQUIRED")
+    _require(query_as_of_clock <= query_known_at_clock, "FUTURE_CLOCK_LEAKAGE_AS_OF_EXCEEDS_KNOWN_AT")
+
+    v_base = validate_offer(_normalize_wire_spec_containers(baseline_offer), store=wire_store, custodian_authorized=False)
+    v_twin = validate_offer(_normalize_wire_spec_containers(parity_twin_offer), store=wire_store, custodian_authorized=False)
+    v_equiv = validate_offer(_normalize_wire_spec_containers(equivalent_input_offer), store=wire_store, custodian_authorized=False)
+    v_unrel = validate_offer(_normalize_wire_spec_containers(unrelated_input_offer), store=wire_store, custodian_authorized=False)
+
+    for lbl, off in (("baseline", v_base), ("parity_twin", v_twin), ("equivalent", v_equiv), ("unrelated", v_unrel)):
+        verify_no_inline_or_transitive_private_leakage(wire_store, off, custodian_authorized=False)
+        ocut = off["cut"]
+        oscope = off["scope"]
+        _require(ocut["as_of"] <= query_as_of_clock and ocut["known_at"] <= query_known_at_clock, f"FUTURE_LEAKAGE_IN_OFFER:{lbl}")
+        _require(oscope["valid_from"] <= query_as_of_clock <= oscope["valid_to"], f"STALE_OR_EXPIRED_OFFER_OUTPUT:{lbl}")
+
+    def _actual_reader_value(off: dict[str, Any]) -> dict[str, Any]:
+        pay = off["payload"]
+        return {
+            "kind": off["kind"],
+            "domain": off["domain"],
+            "option_id": pay.get("option_id"),
+            "status": pay.get("status"),
+        }
+
+    if v_base["kind"] != "PUBLIC_ALTERNATIVE":
+        raise WireValidationError("T61_READER_REQUIRES_PUBLIC_ALTERNATIVE")
+    for off in (v_twin, v_equiv, v_unrel):
+        _require(all(off[k] == v_base[k] for k in ("kind", "domain", "scope", "cut", "authority"))
+                 and off["payload"]["option_id"] == v_base["payload"]["option_id"],
+                 "T61_CHANGED_READER_SCOPE_OR_OPTION")
+    val_base = _actual_reader_value(v_base)
+    val_twin = _actual_reader_value(v_twin)
+    val_equiv = _actual_reader_value(v_equiv)
+    val_unrel = _actual_reader_value(v_unrel)
+
+    ref_base = compute_record_ref("Offer", v_base)
+    ref_twin = compute_record_ref("Offer", v_twin)
+    ref_equiv = compute_record_ref("Offer", v_equiv)
+    ref_unrel = compute_record_ref("Offer", v_unrel)
+
+    # Reject hash-only changes where actual reader-observed value did not change!
+    _require(ref_base != ref_twin and val_base["status"] != val_twin["status"], "HASH_CHANGE_WITHOUT_ACTUAL_READER_VALUE_CHANGE_INVALID")
+    _require(ref_base == ref_equiv and val_base == val_equiv, "EQUIVALENT_INPUT_DRIFTED")
+    _require(ref_base == ref_unrel and val_base == val_unrel, "UNRELATED_INPUT_PERTURBED_OUTPUT")
+
+    out = {
+        "schema": "PYAT_T61_READER_OFFER_VALUE_ISOLATION@v1",
+        "baseline_offer_ref": ref_base,
+        "parity_twin_offer_ref": ref_twin,
+        "baseline_reader_value": val_base,
+        "parity_twin_reader_value": val_twin,
+        "equivalent_invariant": True,
+        "unrelated_invariant": True,
+        "future_leakage_blocked": True,
+        "survey_outcomes_used_as_input": False,
+    }
+    out["isolation_digest"] = compute_record_ref("T61OfferValueIsolation", out)
+    return out

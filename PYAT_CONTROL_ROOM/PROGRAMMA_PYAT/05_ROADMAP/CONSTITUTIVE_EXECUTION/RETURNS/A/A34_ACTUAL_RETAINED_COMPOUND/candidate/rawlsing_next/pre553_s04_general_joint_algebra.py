@@ -166,6 +166,8 @@ class S04GeneralJointWorkspace:
         if not self._supported and rows:
             raise S04GeneralAlgebraError("held I03 knowledge cannot furnish full cell counts")
 
+        self._is_sparse = m.get("representation_mode") == "SPARSE_OBSERVED_SUPPORT@1"
+        self._sparse_descriptor = m.get("sparse_full_domain_descriptor") if self._is_sparse else None
         self._positive_cells: list[tuple[tuple[Any, ...], int]] = []
         postings: dict[tuple[int, str], set[int]] = {}
         seen: set[str] = set()
@@ -201,8 +203,10 @@ class S04GeneralJointWorkspace:
                 self._positive_cells.append((cell, n))
                 for axis, value in enumerate(cell):
                     postings.setdefault((axis, canonical_json(value)), set()).add(pos)
-        if self._supported and len(seen) != prod(len(d) for d in self._domains):
+        if self._supported and not self._is_sparse and len(seen) != prod(len(d) for d in self._domains):
             raise S04GeneralAlgebraError("S04 complete joint domain omitted source-declared cells")
+        if self._supported and self._is_sparse and any(row["raw_count"] <= 0 for row in rows):
+            raise S04GeneralAlgebraError("S04 sparse joint cannot store nonpositive invented cells")
         if self._supported and total != m["raw_fully_resolved_joint_n"]:
             raise S04GeneralAlgebraError("S04 full-case cell counts violate source denominator")
         if not self._supported and total:
@@ -274,7 +278,7 @@ class S04GeneralJointWorkspace:
             if result is not None and result is not True:
                 raise S04GeneralAlgebraError("CURRENT denied by bound source guard")
 
-    def query(self, request: S04Projection) -> S04ProjectionAnswer:
+    def query(self, request: S04Projection, *, sparse_output: bool = False) -> S04ProjectionAnswer:
         self._check_current()
         if type(request) is not S04Projection or type(request.output_axes) is not tuple:
             raise S04GeneralAlgebraError("typed ordered projection required")
@@ -293,25 +297,49 @@ class S04GeneralJointWorkspace:
                 output = [values[axis] for axis in axes]
                 key = canonical_json(output)
                 aggregation[key] = aggregation.get(key, 0) + count
-            possible = product(*(self._domains[axis] for axis in axes))
+            out_card = prod(len(self._domains[axis]) for axis in axes) if axes else 1
+            use_sparse_out = bool(sparse_output and (self._is_sparse or out_card > 16384))
+            if not use_sparse_out and out_card > 16384:
+                raise S04GeneralAlgebraError("dense output projection exceeds 16384 cells; pass sparse_output=True")
             cells = []
-            for values in possible:
-                output = list(values)
-                count = aggregation.get(canonical_json(output), 0)
-                proportion = Fraction(count, n) if n else None
-                cells.append({
-                    "output_states": output,
-                    "raw_count": count,
-                    "raw_fraction_of_selected_full_cases": (
-                        {"$exact_fraction": [proportion.numerator, proportion.denominator]}
-                        if proportion is not None else None
-                    ),
-                    "cell_state": (
-                        "OBSERVED_POSITIVE" if count
-                        else "OBSERVED_ZERO_IN_SUPPORTED_RISK_SET"
-                        if n else "ZERO_WITHIN_RESOLVED_FULL_CASES"
-                    ),
-                })
+            if use_sparse_out:
+                by_key_vals: dict[str, list[Any]] = {}
+                for index in selected_rows:
+                    values, _ = self._positive_cells[index]
+                    out_v = [values[axis] for axis in axes]
+                    by_key_vals[canonical_json(out_v)] = out_v
+                for k_sorted in sorted(by_key_vals):
+                    output = by_key_vals[k_sorted]
+                    count = aggregation[k_sorted]
+                    proportion = Fraction(count, n) if n else None
+                    cells.append({
+                        "output_states": output,
+                        "raw_count": count,
+                        "raw_fraction_of_selected_full_cases": (
+                            {"$exact_fraction": [proportion.numerator, proportion.denominator]}
+                            if proportion is not None else None
+                        ),
+                        "cell_state": "OBSERVED_POSITIVE",
+                    })
+            else:
+                possible = product(*(self._domains[axis] for axis in axes))
+                for values in possible:
+                    output = list(values)
+                    count = aggregation.get(canonical_json(output), 0)
+                    proportion = Fraction(count, n) if n else None
+                    cells.append({
+                        "output_states": output,
+                        "raw_count": count,
+                        "raw_fraction_of_selected_full_cases": (
+                            {"$exact_fraction": [proportion.numerator, proportion.denominator]}
+                            if proportion is not None else None
+                        ),
+                        "cell_state": (
+                            "OBSERVED_POSITIVE" if count
+                            else "OBSERVED_ZERO_IN_SUPPORTED_RISK_SET"
+                            if n else "ZERO_WITHIN_RESOLVED_FULL_CASES"
+                        ),
+                    })
             if sum(cell["raw_count"] for cell in cells) != n:
                 raise S04GeneralAlgebraError("projection lost original full-case support")
             state = "OBSERVED_FULL_CASE_SUPPORT" if n else "ZERO_WITHIN_RESOLVED_FULL_CASES"
@@ -431,7 +459,174 @@ class S04GeneralJointWorkspace:
         }
 
 
+
+
+BIDIRECTIONAL_F2_CONTRACT = "S04_T25_BIDIRECTIONAL_F2_CONDITIONAL@1.0.0"
+
+
+@dataclass(frozen=True)
+class S04BidirectionalF2Receipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        doc = loads(self.payload_json)
+        if (type(doc) is not dict
+                or doc.get("contract") != BIDIRECTIONAL_F2_CONTRACT
+                or canonical_json(doc) != self.payload_json
+                or semantic_hash(doc) != self.content_hash):
+            raise S04GeneralAlgebraError("T25 bidirectional F2 receipt hash/contract mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            BIDIRECTIONAL_F2_CONTRACT,
+            f"urn:rawlsing:s04:bidirectional-f2:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return loads(self.payload_json)
+
+
+def derive_bidirectional_f2_conditionals(
+    workspace: S04GeneralJointWorkspace,
+    *,
+    left_axes: tuple[int, ...],
+    right_axes: tuple[int, ...],
+    fixed_strata: Mapping[int, Any] | None = None,
+    scope_grain: str = "POOLED_WAVE",
+    country_or_partition_id: str | None = None,
+    design_receipt: Any | None = None,
+    claim_causal_direction: bool = False,
+    reject_transposition_matrix: Mapping[str, Any] | None = None,
+) -> S04BidirectionalF2Receipt:
+    """Produce E1 forward P(left | right, strata) and reverse P(right | left, strata) directly from proper support (T25).
+
+    Preserves conditional denominators, explicit direction, strata, support overlap,
+    authorized design weights (when supplied via T07), uncertainty state, and source scope.
+    Refuses inversion by matrix transposition, denominator substitution, out-of-domain
+    conditioning, and causal interpretation of a conditional contrast.
+    """
+    if type(workspace) is not S04GeneralJointWorkspace:
+        raise S04GeneralAlgebraError("T25 exact S04GeneralJointWorkspace required")
+    if type(claim_causal_direction) is not bool:
+        raise S04GeneralAlgebraError("T25 claim_causal_direction must be exact bool")
+    if claim_causal_direction:
+        raise S04GeneralAlgebraError("T25_CAUSAL_INTERPRETATION_OF_CONDITIONAL_REFUSED")
+    if fixed_strata is not None and not isinstance(fixed_strata, Mapping):
+        raise S04GeneralAlgebraError("T25 fixed_strata must be Mapping or None")
+    if reject_transposition_matrix is not None:
+        raise S04GeneralAlgebraError("T25_INVERSION_BY_MATRIX_TRANSPOSITION_REFUSED")
+    if scope_grain not in ("POOLED_WAVE", "COUNTRY_PARTITION"):
+        raise S04GeneralAlgebraError("T25 scope_grain must be POOLED_WAVE or COUNTRY_PARTITION")
+    if scope_grain == "COUNTRY_PARTITION" and (type(country_or_partition_id) is not str or not country_or_partition_id.strip()):
+        raise S04GeneralAlgebraError("T25 COUNTRY_PARTITION requires country_or_partition_id")
+    if scope_grain == "POOLED_WAVE" and country_or_partition_id is not None:
+        raise S04GeneralAlgebraError("T25 POOLED_WAVE cannot carry a single country_or_partition_id")
+
+    if (type(left_axes) is not tuple or not left_axes
+            or type(right_axes) is not tuple or not right_axes
+            or len(set(left_axes)) != len(left_axes)
+            or len(set(right_axes)) != len(right_axes)
+            or set(left_axes) & set(right_axes)):
+        raise S04GeneralAlgebraError("T25 disjoint nonempty ordered left_axes and right_axes tuples required")
+
+    strata = dict(fixed_strata or {})
+    if set(strata.keys()) & (set(left_axes) | set(right_axes)):
+        raise S04GeneralAlgebraError("T25 fixed_strata overlaps left_axes or right_axes")
+
+    # Joint over (left + right) conditioned on fixed_strata establishes exact shared overlap support
+    overlap_proj = workspace.query(
+        S04Projection(output_axes=left_axes + right_axes, conditions=strata),
+        sparse_output=True,
+    ).material()
+    shared_support_n = overlap_proj["raw_selected_full_case_n"]
+
+    # Marginal conditioning profiles over right_axes (for forward) and left_axes (for reverse).
+    # Preserve exact dense-vs-sparse equivalence (including zero-support conditioning slices) whenever <= 16384.
+    valid_axes = all(type(ax) is int and 0 <= ax < len(workspace._domains) for ax in (*left_axes, *right_axes))
+    right_card = prod(len(workspace._domains[ax]) for ax in right_axes) if valid_axes else 0
+    left_card = prod(len(workspace._domains[ax]) for ax in left_axes) if valid_axes else 0
+    sparse_right = right_card > 16384
+    sparse_left = left_card > 16384
+    right_marg = workspace.query(S04Projection(output_axes=right_axes, conditions=strata), sparse_output=sparse_right).material()
+    left_marg = workspace.query(S04Projection(output_axes=left_axes, conditions=strata), sparse_output=sparse_left).material()
+
+    forward_tables = []
+    for r_cell in right_marg["complete_output_cells"]:
+        r_vals = r_cell["output_states"]
+        cond_map = {**strata, **{ax: val for ax, val in zip(right_axes, r_vals)}}
+        ans = workspace.query(S04Projection(output_axes=left_axes, conditions=cond_map), sparse_output=sparse_left)
+        am = ans.material()
+        if am["raw_selected_full_case_n"] != r_cell["raw_count"]:
+            raise S04GeneralAlgebraError("T25_DENOMINATOR_SUBSTITUTION_DETECTED_FORWARD")
+        forward_tables.append({
+            "direction": "FORWARD_LEFT_GIVEN_RIGHT",
+            "given_right_states": r_vals,
+            "conditional_denominator_n": am["raw_selected_full_case_n"],
+            "distribution_cells": am["complete_output_cells"],
+            "projection_ref": ans.ref.as_dict(),
+        })
+
+    reverse_tables = []
+    for l_cell in left_marg["complete_output_cells"]:
+        l_vals = l_cell["output_states"]
+        cond_map = {**strata, **{ax: val for ax, val in zip(left_axes, l_vals)}}
+        ans = workspace.query(S04Projection(output_axes=right_axes, conditions=cond_map), sparse_output=sparse_right)
+        am = ans.material()
+        if am["raw_selected_full_case_n"] != l_cell["raw_count"]:
+            raise S04GeneralAlgebraError("T25_DENOMINATOR_SUBSTITUTION_DETECTED_REVERSE")
+        reverse_tables.append({
+            "direction": "REVERSE_RIGHT_GIVEN_LEFT",
+            "given_left_states": l_vals,
+            "conditional_denominator_n": am["raw_selected_full_case_n"],
+            "distribution_cells": am["complete_output_cells"],
+            "projection_ref": ans.ref.as_dict(),
+        })
+
+    if (shared_support_n is not None
+            and (sum(t["conditional_denominator_n"] for t in forward_tables) != shared_support_n
+                 or sum(t["conditional_denominator_n"] for t in reverse_tables) != shared_support_n)):
+        raise S04GeneralAlgebraError("T25 forward/reverse conditional denominators failed overlap conservation")
+
+    weights_binding = None
+    if design_receipt is not None:
+        dm = design_receipt.material() if hasattr(design_receipt, "material") else None
+        if not isinstance(dm, Mapping) or dm.get("schema") != "PRE553_T07_EXTERNAL_SURVEY_DESIGN_SIDECAR@1.0.0":
+            raise S04GeneralAlgebraError("T25 design_receipt must be a verified T07 SurveyDesignEvaluationReceipt")
+        if canonical_json(dm["release_ref"]) != canonical_json(overlap_proj["source_release_ref"]):
+            raise S04GeneralAlgebraError("T25 design_receipt release_ref mismatch")
+        weights_binding = {
+            "design_receipt_ref": design_receipt.ref.as_dict(),
+            "r03_two_leaf_gate": dm["r03_two_leaf_gate"],
+            "weight_sum": dm["weight_sum"],
+        }
+
+    doc = {
+        "contract": BIDIRECTIONAL_F2_CONTRACT,
+        "knowledge_ref": overlap_proj["knowledge_ref"],
+        "source_release_ref": overlap_proj["source_release_ref"],
+        "source_risk_set_ref": overlap_proj["source_risk_set_ref"],
+        "scope_grain": scope_grain,
+        "country_or_partition_id": country_or_partition_id,
+        "left_axes": list(left_axes),
+        "right_axes": list(right_axes),
+        "fixed_strata": [{"axis": k, "value": canonicalize(v)} for k, v in sorted(strata.items())],
+        "shared_overlap_resolved_n": shared_support_n,
+        "forward_left_given_right": forward_tables,
+        "reverse_right_given_left": reverse_tables,
+        "weights_binding": weights_binding,
+        "uncertainty_state": workspace._material.get("producer_uncertainty_state"),
+        "causal_claim_issued": False,
+        "unissued": list(UNISSUED),
+    }
+    cjson = canonical_json(doc)
+    return S04BidirectionalF2Receipt(cjson, semantic_hash(doc))
+
+
 __all__ = [
     "CONTRACT", "SCIENTIFIC_GRADE", "S04GeneralAlgebraError", "S04Projection",
     "S04ProjectionAnswer", "S04GeneralJointWorkspace",
+    "BIDIRECTIONAL_F2_CONTRACT", "S04BidirectionalF2Receipt", "derive_bidirectional_f2_conditionals",
 ]

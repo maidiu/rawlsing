@@ -559,4 +559,172 @@ __all__ = [
     "assert_extension_delegates_to_inherited_c1",
     "provide_empirical_possibility_slice_ext",
     "replay_extension_slice",
+    "QualifiedNonCanaryN10ESlicePacket",
+    "issue_qualified_noncanary_n10e_extension",
 ]
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T53 — Safe Non-Canary N10E Extension Issuance Across Active Qualified Families
+# ---------------------------------------------------------------------------
+from collections.abc import Mapping as Mapping, Sequence as Sequence
+from dataclasses import fields as _uee_fields, is_dataclass as _uee_is_dc, replace as _uee_replace
+from types import MappingProxyType as _UEEMappingProxy
+from typing import Any as Any
+import json as _uee_json
+
+
+def _uee_deep_freeze(obj: Any, _memo: dict[int, Any] | None = None) -> Any:
+    if _memo is None:
+        _memo = {}
+    oid = id(obj)
+    if oid in _memo:
+        return _memo[oid]
+    if _uee_is_dc(obj) and not isinstance(obj, type):
+        frozen_dc = _uee_replace(obj, **{f.name: _uee_deep_freeze(getattr(obj, f.name), _memo) for f in _uee_fields(obj)})
+        _memo[oid] = frozen_dc
+        return frozen_dc
+    if isinstance(obj, Mapping):
+        res = _UEEMappingProxy({k: _uee_deep_freeze(v, _memo) for k, v in obj.items()})
+        _memo[oid] = res
+        return res
+    if isinstance(obj, (list, tuple)):
+        res_t = tuple(_uee_deep_freeze(x, _memo) for x in obj)
+        _memo[oid] = res_t
+        return res_t
+    return obj
+from rawlsing_next.pre553_empirical_objects import canonicalize as canonicalize
+from rawlsing_next.pre553_empirical_possibility_provider import (
+    QualifiedN10ESliceAdmissionContract,
+    verify_qualified_n10e_provider_admission,
+)
+
+
+@dataclass(frozen=True)
+class QualifiedNonCanaryN10ESlicePacket:
+    admission_contract: QualifiedN10ESliceAdmissionContract
+    extension_result: EmpiricalPossibilitySliceExtensionResult
+    active_family_ids: tuple[str, ...]
+    retained_conditioner_ids: tuple[str, ...]
+    support_lineage_refs: tuple[ExactRef, ...]
+    private_withheld_only: bool
+    public_link_forbidden: bool
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.admission_contract, QualifiedN10ESliceAdmissionContract):
+            raise ProviderExtensionError("N10E_QUALIFIED_CONTRACT_REQUIRED")
+        if not isinstance(self.extension_result, EmpiricalPossibilitySliceExtensionResult):
+            raise ProviderExtensionError("N10E_EXTENSION_RESULT_REQUIRED")
+        if self.extension_result.provider_state != PROVIDER_STATE_EXACT or self.extension_result.generated_evidence_or_null is None:
+            raise ProviderExtensionError("N10E_NON_EXACT_SLICE_CANNOT_BE_ISSUED")
+        if not isinstance(self.active_family_ids, tuple) or self.active_family_ids != self.admission_contract.active_family_ids:
+            raise ProviderExtensionError("N10E_PACKET_ACTIVE_FAMILIES_MISMATCH")
+        ev = self.extension_result.generated_evidence_or_null
+        if not isinstance(self.retained_conditioner_ids, tuple) or self.retained_conditioner_ids != tuple(ev.retained_conditioner_ids):
+            raise ProviderExtensionError("N10E_PACKET_RETAINED_CONDITIONERS_MISMATCH")
+        expected_lineage = (
+            self.extension_result.extension_receipt.producer_query_ref,
+            self.extension_result.extension_receipt.producer_predicate_ref,
+            self.extension_result.extension_receipt.producer_fact_ref,
+            ev.evidence_ref,
+        )
+        if not isinstance(self.support_lineage_refs, tuple) or self.support_lineage_refs != expected_lineage:
+            raise ProviderExtensionError("N10E_PACKET_SUPPORT_LINEAGE_MISMATCH")
+        if (self.extension_result.extension_receipt.producer_query_ref.content_hash != self.admission_contract.query_digest
+                or ev.target_ref.content_hash != self.admission_contract.target_digest):
+            raise ProviderExtensionError("N10E_PACKET_ADMISSION_EXTENSION_DETERMINANT_MISMATCH")
+        if not isinstance(self.private_withheld_only, bool) or not self.private_withheld_only:
+            raise ProviderExtensionError("N10E_MUST_REMAIN_PRIVATE_WITHHELD")
+        if not isinstance(self.public_link_forbidden, bool) or not self.public_link_forbidden:
+            raise ProviderExtensionError("N10E_PUBLIC_LINK_MUST_BE_FORBIDDEN")
+        object.__setattr__(self, "extension_result", _uee_deep_freeze(self.extension_result))
+        expected_payload = {
+            "schema": "N10E_T53_QUALIFIED_NONCANARY_PACKET@1.0.0",
+            "admission_hash": self.admission_contract.content_hash,
+            "extension_result_hash": self.extension_result.result_identity_hash,
+            "active_family_ids": list(self.active_family_ids),
+            "retained_conditioner_ids": list(self.retained_conditioner_ids),
+            "support_lineage_refs": [r.as_dict() for r in self.support_lineage_refs],
+            "private_withheld_only": True,
+            "public_link_forbidden": True,
+        }
+        expected_json = _uee_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if self.payload_json != expected_json or self.content_hash != semantic_hash(expected_payload):
+            raise ProviderExtensionError("N10E_QUALIFIED_PACKET_TAMPERED")
+
+
+def issue_qualified_noncanary_n10e_extension(
+    *,
+    admission_contract: Any,
+    authorized_use: str,
+    grant_digest: str,
+    consumer_id: str,
+    product_digest: str,
+    allow_public_link: bool = False,
+    **provider_kwargs: Any,
+) -> QualifiedNonCanaryN10ESlicePacket:
+    """Issue a non-canary N10E extension slice gated by an 8-determinant QualifiedN10ESliceAdmissionContract."""
+    if not isinstance(allow_public_link, bool):
+        raise ProviderExtensionError("allow_public_link must be strict bool")
+    if allow_public_link:
+        raise ProviderExtensionError("N10E_PRIVATE_SLICE_CANNOT_BECOME_PUBLIC_LINKED_RECORD")
+
+    emp_q = provider_kwargs.get("empirical_query")
+    cons_q = provider_kwargs.get("consumer_query")
+    rel_refs = tuple(provider_kwargs.get("release_refs", ()))
+    if emp_q is None or cons_q is None or not rel_refs:
+        raise ProviderExtensionError("N10E_PROVIDER_DETERMINANTS_INCOMPLETE")
+
+    q_digest = emp_q.ref.content_hash
+    rs_digest = semantic_hash(canonicalize(emp_q.risk_set_ref))
+    rel_digest = rel_refs[0].content_hash if len(rel_refs) == 1 else semantic_hash([r.as_dict() for r in sorted(rel_refs, key=lambda x: x.key)])
+    tgt_digest = cons_q.target_ref.content_hash
+
+    verified_adm = verify_qualified_n10e_provider_admission(
+        admission_contract,
+        expected_query_digest=q_digest,
+        expected_risk_set_digest=rs_digest,
+        expected_release_digest=rel_digest,
+        expected_use=authorized_use,
+        expected_grant_digest=grant_digest,
+        expected_target_digest=tgt_digest,
+        expected_consumer_id=consumer_id,
+        expected_product_digest=product_digest,
+    )
+
+    ext_res = provide_empirical_possibility_slice_ext(**provider_kwargs)
+    if ext_res.provider_state != PROVIDER_STATE_EXACT or ext_res.generated_evidence_or_null is None:
+        raise ProviderExtensionError(
+            f"N10E_SLICE_NOT_EXACT:{ext_res.refusal_state}:{ext_res.refusal_reason}"
+        )
+
+    ev = ext_res.generated_evidence_or_null
+    lineage = (
+        ext_res.extension_receipt.producer_query_ref,
+        ext_res.extension_receipt.producer_predicate_ref,
+        ext_res.extension_receipt.producer_fact_ref,
+        ev.evidence_ref,
+    )
+    payload_obj = {
+        "schema": "N10E_T53_QUALIFIED_NONCANARY_PACKET@1.0.0",
+        "admission_hash": verified_adm.content_hash,
+        "extension_result_hash": ext_res.result_identity_hash,
+        "active_family_ids": list(verified_adm.active_family_ids),
+        "retained_conditioner_ids": list(ev.retained_conditioner_ids),
+        "support_lineage_refs": [r.as_dict() for r in lineage],
+        "private_withheld_only": True,
+        "public_link_forbidden": True,
+    }
+    pj = _uee_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return QualifiedNonCanaryN10ESlicePacket(
+        admission_contract=verified_adm,
+        extension_result=ext_res,
+        active_family_ids=verified_adm.active_family_ids,
+        retained_conditioner_ids=tuple(ev.retained_conditioner_ids),
+        support_lineage_refs=lineage,
+        private_withheld_only=True,
+        public_link_forbidden=True,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
+    )

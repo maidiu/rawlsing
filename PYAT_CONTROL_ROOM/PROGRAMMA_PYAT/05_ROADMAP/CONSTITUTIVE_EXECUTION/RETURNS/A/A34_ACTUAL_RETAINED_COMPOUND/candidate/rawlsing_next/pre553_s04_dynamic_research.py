@@ -339,6 +339,33 @@ class S04DynamicResearchSession:
         for question in questions:
             yield self.ask(question)
 
+
+    def ask_bidirectional_f2(
+        self,
+        question: S04DynamicQuestion,
+        *,
+        left_axes: tuple[int, ...],
+        right_axes: tuple[int, ...],
+        fixed_strata: Any | None = None,
+        scope_grain: str = "POOLED_WAVE",
+        country_or_partition_id: str | None = None,
+        design_receipt: Any | None = None,
+        claim_causal_direction: bool = False,
+    ):
+        """Execute/read one S04 joint and derive both forward and reverse E1 conditionals (T25)."""
+        from rawlsing_next.pre553_s04_general_joint_algebra import derive_bidirectional_f2_conditionals
+        res = self.ask(question)
+        return res, derive_bidirectional_f2_conditionals(
+            res.joint_workspace,
+            left_axes=left_axes,
+            right_axes=right_axes,
+            fixed_strata=fixed_strata,
+            scope_grain=scope_grain,
+            country_or_partition_id=country_or_partition_id,
+            design_receipt=design_receipt,
+            claim_causal_direction=claim_causal_direction,
+        )
+
     def stats(self) -> dict[str, Any]:
         if hasattr(self,"_selected_routes"):
             any_orig = any(src.original_delivery_current is not None for _, src in self._selected_routes.values())
@@ -373,6 +400,93 @@ class S04DynamicResearchSession:
             "scientific_rank_or_original_source_authority": None,
         }
 
+    def _check_open_live_session(self) -> None:
+        if not self._opened:
+            raise S04DynamicResearchError("open verified saved session required")
+        if hasattr(self, "_selected_routes"):
+            self._selected_current()
+        elif self._retained is not None:
+            self._retained._live()
+        else:
+            self._executor.repository._live()
+
+    def recover_minority_branches(self, **kwargs: Any) -> Any:
+        from rawlsing_next.pre553_discovery_adaptive import (
+            recover_v547_v548_recursive_minority_branches,
+        )
+        self._check_open_live_session()
+        out = recover_v547_v548_recursive_minority_branches(**kwargs)
+        self._check_open_live_session()
+        return out
+
+    def derive_signatures_and_clouds(self, *, basis_query_ref: Any, **kwargs: Any) -> Any:
+        from rawlsing_next.pre553_s04_dhikr_comparative import (
+            derive_v549_v550_signatures_and_clouds,
+        )
+        self._check_open_live_session()
+        if type(basis_query_ref) is not S04DynamicQuestion:
+            raise S04DynamicResearchError("basis_query_ref must be an exact S04DynamicQuestion on an open session")
+        ws = self.ask(basis_query_ref).joint_workspace
+        out = derive_v549_v550_signatures_and_clouds(workspace=ws, **kwargs)
+        self._check_open_live_session()
+        return out
+
+    def evaluate_observability_and_contradiction(
+        self,
+        *,
+        discovery_rows: Sequence[Mapping[str, Any]],
+        heldout_reference_rows: Sequence[Mapping[str, Any]],
+        subgroup_frame_specs: Sequence[Mapping[str, Any]],
+        target_axis: str,
+        positive_target_value: str,
+        inquiry_plan_kwargs: Mapping[str, Any],
+        use_validation_cohort_for_hypothesis_selection: bool = False,
+        treat_unavailable_as_absence: bool = False,
+        self_certify_generated_hypothesis: bool = False,
+        external_certifier_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Run T69 observability, held-out comparison, and contradiction followup on an open verified session."""
+        from rawlsing_next.pre553_discovery_adaptive import (
+            evaluate_observability_and_heldout_discovery,
+        )
+        from UNIVERSAL_INQUIRY_ENGINE import (
+            evaluate_reachability_and_contradiction_followup,
+        )
+
+        from collections.abc import Mapping as _RuntimeMapping
+        self._check_open_live_session()
+        if not isinstance(inquiry_plan_kwargs, _RuntimeMapping):
+            raise S04DynamicResearchError("inquiry_plan_kwargs must be a Mapping")
+        forbidden_override_keys = {
+            "treat_unavailable_as_absence",
+            "self_certify_generated_hypothesis",
+            "external_validation_authority_id",
+        }
+        overlap = sorted(forbidden_override_keys.intersection(inquiry_plan_kwargs.keys()))
+        if overlap:
+            raise S04DynamicResearchError(f"inquiry_plan_kwargs cannot override guarded keys: {overlap}")
+        obs_receipt = evaluate_observability_and_heldout_discovery(
+            discovery_rows=discovery_rows,
+            heldout_reference_rows=heldout_reference_rows,
+            subgroup_frame_specs=subgroup_frame_specs,
+            target_axis=target_axis,
+            positive_target_value=positive_target_value,
+            use_validation_cohort_for_hypothesis_selection=use_validation_cohort_for_hypothesis_selection,
+            treat_unavailable_as_absence=treat_unavailable_as_absence,
+            self_certify_generated_hypothesis=self_certify_generated_hypothesis,
+            external_certifier_id=external_certifier_id,
+        )
+        plan = evaluate_reachability_and_contradiction_followup(
+            treat_unavailable_as_absence=treat_unavailable_as_absence,
+            self_certify_generated_hypothesis=self_certify_generated_hypothesis,
+            external_validation_authority_id=external_certifier_id,
+            **dict(inquiry_plan_kwargs),
+        )
+        self._check_open_live_session()
+        return {
+            "observability_receipt": obs_receipt,
+            "contradiction_followup_plan": plan,
+        }
 
 __all__ = [
     "S04DynamicResearchError", "S04DynamicQuestion",

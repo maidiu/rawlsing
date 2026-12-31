@@ -456,6 +456,240 @@ def m2_position_ref_handoff(
     }
 
 
+# ============================================================================
+# Order 9 (R18) T38 — Generalized O08 Objective Position & Independent Spaces
+# ============================================================================
+
+from typing import Mapping, Sequence
+from types import MappingProxyType as _OPMappingProxyType
+import json as _op_json
+from rawlsing_next.pre553_empirical_objects import canonical_json as _op_canonical_json, semantic_hash as _op_semantic_hash
+
+LAWFUL_O08_GRAINS: frozenset[str] = frozenset({
+    "O08_RESPONDENT_IN_HOUSEHOLD",
+    "O08_HOUSEHOLD_UNIT",
+    "O08_POSITIONAL_COHORT",
+})
+LAWFUL_RESPONDENT_ROLES: frozenset[str] = frozenset({
+    "PRIMARY_EARNER_RESPONDENT",
+    "DEPENDENT_ADULT_RESPONDENT",
+    "CO_HEAD_RESPONDENT",
+    "HOUSEHOLD_MEMBER_RESPONDENT",
+})
+LAWFUL_HOUSEHOLD_ROLES: frozenset[str] = frozenset({
+    "WAGE_DEPENDENT_HOUSEHOLD",
+    "SMALLHOLDER_HOUSEHOLD",
+    "MIXED_LIVELIHOOD_HOUSEHOLD",
+    "UNWAGED_CARE_HOUSEHOLD",
+})
+FORBIDDEN_BOOTSTRAP_SOURCE_KINDS: frozenset[str] = frozenset({
+    "PERSON_TO_OBJECTIVE_BOOTSTRAP",
+    "ACTOR_ATTITUDE_BOOTSTRAP",
+    "DISPOSITION_CLOUD",
+    "SIMULATED_V3_PERSON",
+})
+
+
+_FORBIDDEN_O08_AXIS_TOKENS: tuple[str, ...] = (
+    "ATTITUDE",
+    "DISPOSITION",
+    "ORIENTATION",
+    "CLOUD",
+    "OPINION",
+    "BELIEF",
+    "PREFERENCE",
+)
+
+
+@dataclass(frozen=True)
+class O08GeneralizedPositionCoordinate:
+    source_id: str
+    coordinate_axis: str
+    coordinate_value: str
+    valid_time: str
+    source_ref: ExactRef
+
+    def __post_init__(self) -> None:
+        _text(self.source_id, "source_id")
+        axis = _text(self.coordinate_axis, "coordinate_axis")
+        _text(self.coordinate_value, "coordinate_value")
+        _text(self.valid_time, "valid_time")
+        if type(self.source_ref) is not ExactRef:
+            raise PositionMaterializerError("source_ref must be ExactRef")
+        axis_upper = axis.upper()
+        if any(tok in axis_upper for tok in _FORBIDDEN_O08_AXIS_TOKENS):
+            raise PositionMaterializerError(f"Attitude/disposition/cloud axis forbidden in O08 position space: {axis}")
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "source_id": self.source_id,
+            "coordinate_axis": self.coordinate_axis,
+            "coordinate_value": self.coordinate_value,
+            "valid_time": self.valid_time,
+            "source_ref": self.source_ref.as_dict(),
+        }
+
+
+@dataclass(frozen=True)
+class GeneralizedObjectivePositionBundle:
+    payload_json: str
+    content_hash: str
+    position_space_hash: str
+    separated_disposition_cloud_hash: str | None
+    retained_j04_fact: ObjectivePositionFact | None
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise PositionMaterializerError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise PositionMaterializerError("content_hash must be 64-hex str")
+        parsed = _op_json.loads(self.payload_json)
+        if _op_canonical_json(parsed) != self.payload_json or _op_semantic_hash(parsed) != self.content_hash:
+            raise PositionMaterializerError("GeneralizedObjectivePositionBundle payload/hash mismatch")
+        if parsed.get("position_space_hash") != self.position_space_hash:
+            raise PositionMaterializerError("position_space_hash mismatch")
+        if parsed.get("separated_disposition_cloud_hash") != self.separated_disposition_cloud_hash:
+            raise PositionMaterializerError("separated_disposition_cloud_hash mismatch")
+        if self.retained_j04_fact is not None and type(self.retained_j04_fact) is not ObjectivePositionFact:
+            raise PositionMaterializerError("retained_j04_fact must be ObjectivePositionFact or None")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "GENERALIZED_O08_POSITION_BUNDLE",
+            f"urn:rawlsing:prev3:o08-position:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return _OPMappingProxyType(_op_json.loads(self.payload_json))
+
+
+def materialize_generalized_o08_position_space(
+    *,
+    o08_grain: str,
+    respondent_role: str,
+    household_role: str,
+    observation_time: str,
+    position_sources: Sequence[Mapping[str, Any]],
+    attitude_disposition_cloud: Mapping[str, Any] | None = None,
+    retained_proving_input: ObjectivePositionInput | None = None,
+    crosswalk_grade: str = "QUALIFIED_EXACT",
+    requested_use: str = "CONTEXT",
+    domain_use_binding_token: str = "O08_BOUND_POSITION_OPERAND",
+    infer_agency_or_endorsement: bool = False,
+) -> GeneralizedObjectivePositionBundle:
+    """Bind O08 grain, respondent/household roles, time & external position facts separate from disposition clouds (T38)."""
+    if type(infer_agency_or_endorsement) is not bool or infer_agency_or_endorsement:
+        raise PositionMaterializerError("T38 forbids inferring agency or endorsement from objective position")
+    grain = _text(o08_grain, "o08_grain")
+    if grain not in LAWFUL_O08_GRAINS:
+        raise PositionMaterializerError(f"Unsupported O08 grain: {grain}")
+    r_role = _text(respondent_role, "respondent_role")
+    if r_role not in LAWFUL_RESPONDENT_ROLES:
+        raise PositionMaterializerError(f"Invalid or swapped respondent_role: {r_role}")
+    h_role = _text(household_role, "household_role")
+    if h_role not in LAWFUL_HOUSEHOLD_ROLES:
+        raise PositionMaterializerError(f"Invalid or swapped household_role: {h_role}")
+    obs_time = _text(observation_time, "observation_time")
+    cw_grade = _text(crosswalk_grade, "crosswalk_grade")
+    if cw_grade in {"WORD_ONLY", "LEXICAL_ONLY", "UNQUALIFIED_WORD_MATCH"}:
+        raise PositionMaterializerError(f"T38 rejects word-only crosswalk ({cw_grade})")
+    if cw_grade not in {"QUALIFIED_EXACT", "QUALIFIED_BOUNDED"}:
+        raise PositionMaterializerError(f"Unknown crosswalk_grade: {cw_grade}")
+
+    req_use = _text(requested_use, "requested_use")
+    if req_use == "BARE_CONTEXT" or not (type(domain_use_binding_token) is str and domain_use_binding_token.strip()):
+        raise PositionMaterializerError("Bare CONTEXT without exact domain_use_binding_token is rejected")
+    if req_use != "CONTEXT":
+        raise PositionMaterializerError(f"Objective position use widening forbidden: {req_use}")
+    dom_tok = _text(domain_use_binding_token, "domain_use_binding_token")
+
+    if isinstance(position_sources, (str, bytes)) or not isinstance(position_sources, Sequence) or not position_sources:
+        raise PositionMaterializerError("At least one lawful position source is required")
+
+    coords: list[O08GeneralizedPositionCoordinate] = []
+    seen_sources: set[str] = set()
+    for idx, src in enumerate(position_sources):
+        if not isinstance(src, Mapping):
+            raise PositionMaterializerError(f"position_sources[{idx}] must be a Mapping")
+        if src.get("inferred_agency") or src.get("inferred_endorsement"):
+            raise PositionMaterializerError("Position source cannot carry inferred agency or endorsement")
+        sid = _text(src.get("source_id"), f"position_sources[{idx}].source_id")
+        if sid in seen_sources:
+            raise PositionMaterializerError(f"Duplicate position source_id: {sid}")
+        seen_sources.add(sid)
+        sref = _exact_ref(src.get("source_ref"), f"position_sources[{idx}].source_ref")
+        _reject_person_bootstrap(sref, f"position_sources[{idx}].source_ref")
+        if sref.kind in FORBIDDEN_BOOTSTRAP_SOURCE_KINDS or "PERSON" in sref.kind.upper() or "ATTITUDE" in sref.kind.upper():
+            raise PositionMaterializerError(f"Person-to-objective or attitude bootstrap source kind forbidden: {sref.kind}")
+        coords.append(
+            O08GeneralizedPositionCoordinate(
+                source_id=sid,
+                coordinate_axis=_text(src.get("coordinate_axis"), f"position_sources[{idx}].coordinate_axis"),
+                coordinate_value=_text(src.get("coordinate_value"), f"position_sources[{idx}].coordinate_value"),
+                valid_time=_text(src.get("valid_time"), f"position_sources[{idx}].valid_time"),
+                source_ref=sref,
+            )
+        )
+
+    coords_sorted = sorted(coords, key=lambda c: (c.source_id, c.coordinate_axis))
+    position_only_material = {
+        "o08_grain": grain,
+        "respondent_role": r_role,
+        "household_role": h_role,
+        "observation_time": obs_time,
+        "coordinates": [c.as_dict() for c in coords_sorted],
+    }
+    pos_space_hash = _op_semantic_hash(position_only_material)
+
+    disp_hash: str | None = None
+    if attitude_disposition_cloud is not None:
+        if not isinstance(attitude_disposition_cloud, Mapping) or not attitude_disposition_cloud:
+            raise PositionMaterializerError("attitude_disposition_cloud must be a non-empty Mapping when supplied")
+        pos_axes_lower = {c.coordinate_axis.strip().lower() for c in coords_sorted}
+        for ck in attitude_disposition_cloud.keys():
+            if type(ck) is not str or not ck.strip():
+                raise PositionMaterializerError("attitude_disposition_cloud keys must be non-empty str")
+            if ck.strip().lower() in pos_axes_lower:
+                raise PositionMaterializerError(f"O08 position axis overlaps attitude_disposition_cloud key: {ck}")
+        disp_hash = _op_semantic_hash(dict(attitude_disposition_cloud))
+
+    j04_fact: ObjectivePositionFact | None = None
+    if retained_proving_input is not None:
+        if type(retained_proving_input) is not ObjectivePositionInput:
+            raise PositionMaterializerError("retained_proving_input must be an ObjectivePositionInput")
+        j04_fact = materialize_objective_position(
+            retained_proving_input,
+            require_target_outcome_firewall=True,
+        )
+
+    doc = {
+        "contract": "PREV3_GENERALIZED_O08_OBJECTIVE_POSITION_SPACE@1.0.0",
+        "o08_grain": grain,
+        "respondent_role": r_role,
+        "household_role": h_role,
+        "observation_time": obs_time,
+        "crosswalk_grade": cw_grade,
+        "requested_use": req_use,
+        "domain_use_binding_token": dom_tok,
+        "active_source_ids": [c.source_id for c in coords_sorted],
+        "position_coordinates": [c.as_dict() for c in coords_sorted],
+        "position_space_hash": pos_space_hash,
+        "separated_disposition_cloud_hash": disp_hash,
+        "disposition_mixed_into_position_coordinates": False,
+        "agency_or_endorsement_inferred": False,
+        "retained_j04_fact_ref": None if j04_fact is None else j04_fact.fact_ref.as_dict(),
+    }
+    return GeneralizedObjectivePositionBundle(
+        payload_json=_op_canonical_json(doc),
+        content_hash=_op_semantic_hash(doc),
+        position_space_hash=pos_space_hash,
+        separated_disposition_cloud_hash=disp_hash,
+        retained_j04_fact=j04_fact,
+    )
+
+
 __all__ = [
     "CONTRACT_ID",
     "FACT_SCHEMA_ID",
@@ -472,4 +706,10 @@ __all__ = [
     "replay_objective_position",
     "typed_nonpositive_result",
     "m2_position_ref_handoff",
+    "LAWFUL_O08_GRAINS",
+    "LAWFUL_RESPONDENT_ROLES",
+    "LAWFUL_HOUSEHOLD_ROLES",
+    "O08GeneralizedPositionCoordinate",
+    "GeneralizedObjectivePositionBundle",
+    "materialize_generalized_o08_position_space",
 ]

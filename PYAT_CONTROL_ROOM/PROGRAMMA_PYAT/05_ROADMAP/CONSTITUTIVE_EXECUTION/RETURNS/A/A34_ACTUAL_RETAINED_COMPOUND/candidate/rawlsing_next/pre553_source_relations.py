@@ -1085,6 +1085,189 @@ def execute_i03_composite_query_guarded(
     )
 
 
+# ============================================================================
+# Order 9 (R18) T39 — Authorize & Publish Admitted FF02 Relation for N6 Reader
+# ============================================================================
+
+import json as _sr_json
+
+
+@dataclass(frozen=True)
+class FF02RelationPublicationReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise SourceRelationIntegrityError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise SourceRelationIntegrityError("content_hash must be 64-hex str")
+        parsed = _sr_json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise SourceRelationIntegrityError("FF02RelationPublicationReceipt payload/hash mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "FF02_N6_PUBLISHED_RELATION",
+            f"urn:rawlsing:i07:ff02-n6-publication:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return MappingProxyType(_sr_json.loads(self.payload_json))
+
+
+def authorize_ff02_relation_for_n6(
+    *,
+    ff02_packet: Any,
+    resolver: SourceRelationResolver,
+    relation_ref: ExactRef | Mapping[str, Any],
+    target_n6_service_id: str,
+) -> FF02RelationPublicationReceipt:
+    """Validate FF02 relation packet against an authorized I07 SourceRelationResolver entry for N6 consumption (T39)."""
+    from rawlsing_next.field_forge_observed_research import FF02QualifiedRelationPacket
+
+    if type(ff02_packet) is not FF02QualifiedRelationPacket:
+        raise SourceRelationIntegrityError("ff02_packet must be an exact FF02QualifiedRelationPacket")
+    if type(resolver) is not SourceRelationResolver:
+        raise SourceRelationIntegrityError("resolver must be an exact SourceRelationResolver")
+    svc_id = _text(target_n6_service_id, "target_n6_service_id")
+
+    rel_obj = resolver.resolve_exact(relation_ref)
+    _operation_material(rel_obj)
+    rel_auth, _ = resolver._validate_positive(rel_obj, expected_authority_operation=None)
+    p_mat = ff02_packet.material()
+    if rel_auth.authority_id == p_mat["author_id"]:
+        raise SourceRelationAuthorizationError(
+            "FORBIDDEN_SELF_ISSUANCE",
+            "Author cannot imitate competent relation authority issuer",
+        )
+    if p_mat["structural_claim_standing"] and not p_mat["institutional_provenance_ref"]:
+        raise SourceRelationIntegrityError("Structural FF02 publication requires institutional_provenance_ref")
+
+    doc = {
+        "contract": "I07_FF02_N6_RELATION_PUBLICATION@1.0.0",
+        "ff02_packet_ref": ff02_packet.ref.as_dict(),
+        "i07_relation_ref": rel_obj.ref.as_dict(),
+        "i07_authority_ref": rel_auth.as_dict(),
+        "target_n6_service_id": svc_id,
+        "admitted_claim_tier": p_mat["admitted_claim_tier"],
+        "descriptive_support_retained": p_mat["descriptive_support_retained"],
+        "descriptive_support_digest": p_mat["descriptive_support_digest"],
+        "structural_claim_standing": p_mat["structural_claim_standing"],
+        "strong_causal_use_admitted": p_mat["strong_causal_use_admitted"],
+        "route_effects": dict(p_mat["route_effects"]),
+        "sanction_power": dict(p_mat["sanction_power"]),
+        "uncertainty_interval": dict(p_mat["uncertainty_interval"]),
+        "diagnosed_ambiguities": list(p_mat["diagnosed_ambiguities"]),
+    }
+    return FF02RelationPublicationReceipt(canonical_json(doc), semantic_hash(doc))
+
+
+# ============================================================================
+# Order 9 (R18) T44 & T46 — F6 QSM/Estimand/Transport & F7 Comparability Guards
+# ============================================================================
+
+@dataclass(frozen=True)
+class F6TransportAndQSMDecisionReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise SourceRelationIntegrityError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise SourceRelationIntegrityError("content_hash must be 64-hex str")
+        parsed = _sr_json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise SourceRelationIntegrityError("F6TransportAndQSMDecisionReceipt payload/hash mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "F6_QSM_ESTIMAND_TRANSPORT_GUARD",
+            f"urn:rawlsing:i07:f6-transport-guard:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return MappingProxyType(_sr_json.loads(self.payload_json))
+
+
+def guard_f6_qsm_estimand_and_transport(
+    *,
+    left_universe_ref: ExactRef | Mapping[str, Any],
+    right_universe_ref: ExactRef | Mapping[str, Any],
+    qsm_decision: Mapping[str, Any],
+    estimand_decision: Mapping[str, Any],
+    transport_decision: Mapping[str, Any],
+    requested_inference_scope: str,
+    i07_use_authority_ref: AuthorityRef | None = None,
+) -> F6TransportAndQSMDecisionReceipt:
+    """Bind QSM, estimand, and certified transport decisions separately from I07 use authority (T44)."""
+    from rawlsing_next.pre553_empirical_objects import exact_ref as _mk_exact_ref
+
+    l_ref = _mk_exact_ref(left_universe_ref, "left_universe_ref")
+    r_ref = _mk_exact_ref(right_universe_ref, "right_universe_ref")
+    if l_ref == r_ref or l_ref.content_hash == r_ref.content_hash:
+        raise SourceRelationAuthorizationError("DUPLICATE_UNIVERSE", "F6 requires two distinct source universes")
+
+    for lbl, dec in (("qsm_decision", qsm_decision), ("estimand_decision", estimand_decision), ("transport_decision", transport_decision)):
+        if not isinstance(dec, Mapping) or not dec:
+            raise SourceRelationIntegrityError(f"{lbl} must be a non-empty Mapping")
+        _text(dec.get("decision_id"), f"{lbl}.decision_id")
+        if dec.get("approved") is not True:
+            raise SourceRelationAuthorizationError("DECISION_NOT_APPROVED", f"{lbl} is not approved")
+
+    cert_scope = _text(transport_decision.get("certified_transport_scope"), "transport_decision.certified_transport_scope")
+    req_scope = _text(requested_inference_scope, "requested_inference_scope")
+    if req_scope != cert_scope:
+        raise SourceRelationAuthorizationError(
+            "BEYOND_CERTIFIED_TRANSPORT",
+            f"Inference scope {req_scope!r} exceeds certified transport scope {cert_scope!r}",
+        )
+
+    if i07_use_authority_ref is not None and type(i07_use_authority_ref) is not AuthorityRef:
+        raise SourceRelationIntegrityError("i07_use_authority_ref must be an exact AuthorityRef or None")
+
+    doc = {
+        "contract": "I07_F6_QSM_ESTIMAND_TRANSPORT_SEPARATION@1.0.0",
+        "left_universe_ref": l_ref.as_dict(),
+        "right_universe_ref": r_ref.as_dict(),
+        "qsm_decision_id": qsm_decision["decision_id"],
+        "estimand_decision_id": estimand_decision["decision_id"],
+        "transport_decision_id": transport_decision["decision_id"],
+        "certified_transport_scope": cert_scope,
+        "requested_inference_scope": req_scope,
+        "i07_use_authority_kept_separate": True,
+        "i07_use_authority_ref": None if i07_use_authority_ref is None else i07_use_authority_ref.as_dict(),
+    }
+    return F6TransportAndQSMDecisionReceipt(canonical_json(doc), semantic_hash(doc))
+
+
+def guard_f7_wave_pair_comparability(
+    resolver: SourceRelationResolver,
+    earlier_universe_ref: ExactRef | Mapping[str, Any],
+    later_universe_ref: ExactRef | Mapping[str, Any],
+    *,
+    attempt_nearest_anchor_substitution: bool = False,
+    attempt_pooled_pseudo_panel: bool = False,
+) -> OperationGuardReceipt:
+    """Guard F7 wave-pair comparability while refusing nearest-anchor substitution and pooled pseudo-panels (T46)."""
+    if type(attempt_nearest_anchor_substitution) is not bool or attempt_nearest_anchor_substitution:
+        raise SourceRelationAuthorizationError(
+            "NEAREST_ANCHOR_SUBSTITUTION_FORBIDDEN",
+            "T46 forbids nearest-anchor substitution across waves",
+        )
+    if type(attempt_pooled_pseudo_panel) is not bool or attempt_pooled_pseudo_panel:
+        raise SourceRelationAuthorizationError(
+            "POOLED_PSEUDO_PANEL_FORBIDDEN",
+            "T46 forbids pooled-wave pseudo-panel construction",
+        )
+    return guard_backfill(resolver, earlier_universe_ref, later_universe_ref)
+
+
 __all__ = [
     "I07_CONTRACT_ID", "DEFAULT_RELATION_STATE", "I03_COMPOSITE_TARGET_USE",
     "RELATION_AUTHORITY_KIND", "RELATION_REQUIRED_MATERIAL_KEYS", "RELATION_DECISION_MATRIX",
@@ -1093,4 +1276,9 @@ __all__ = [
     "I03CompositeGuardReceipt", "make_source_universe_relation", "SourceRelationResolver",
     "guard_sample_pooling", "guard_estimand_composition", "guard_backfill",
     "guard_i03_authorized_composite_query", "execute_i03_composite_query_guarded",
+    "FF02RelationPublicationReceipt",
+    "authorize_ff02_relation_for_n6",
+    "F6TransportAndQSMDecisionReceipt",
+    "guard_f6_qsm_estimand_and_transport",
+    "guard_f7_wave_pair_comparability",
 ]

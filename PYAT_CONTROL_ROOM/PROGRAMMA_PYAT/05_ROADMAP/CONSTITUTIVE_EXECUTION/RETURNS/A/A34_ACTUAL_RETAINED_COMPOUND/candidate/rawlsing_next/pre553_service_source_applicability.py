@@ -811,19 +811,243 @@ def replace_coverage(decision: ServiceSourceApplicabilityDecision, coverage: str
     return _replace(decision, candidate_class_coverage=coverage)
 
 
+# ============================================================================
+# Order 9 (R18) T39 — N6 Reader Consumption of Admitted FF02 Relation
+# ============================================================================
+
+import json as _ssa_json
+
+
+@dataclass(frozen=True)
+class N6FF02ReaderConsumptionReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        from rawlsing_next.pre553_empirical_objects import canonical_json
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise ServiceSourceApplicabilityError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise ServiceSourceApplicabilityError("content_hash must be 64-hex str")
+        parsed = _ssa_json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise ServiceSourceApplicabilityError("N6FF02ReaderConsumptionReceipt payload/hash mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "N6_FF02_READER_RECEIPT",
+            f"urn:rawlsing:n6:ff02-reader:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return MappingProxyType(_ssa_json.loads(self.payload_json))
+
+
+def consume_admitted_ff02_relation_at_n6(
+    *,
+    publication_receipt: Any,
+    applicability_receipt: CandidateClassApplicabilityReceipt,
+    n6_reader_service_id: str,
+) -> N6FF02ReaderConsumptionReceipt:
+    """Consume an admitted FF02 relation at an N6 service reader after complete applicability check (T39)."""
+    from rawlsing_next.pre553_empirical_objects import canonical_json
+    from rawlsing_next.pre553_source_relations import FF02RelationPublicationReceipt
+
+    if type(publication_receipt) is not FF02RelationPublicationReceipt:
+        raise ServiceSourceApplicabilityError("publication_receipt must be an exact FF02RelationPublicationReceipt")
+    if type(applicability_receipt) is not CandidateClassApplicabilityReceipt:
+        raise ServiceSourceApplicabilityError("applicability_receipt must be an exact CandidateClassApplicabilityReceipt")
+    svc = _text(n6_reader_service_id, "n6_reader_service_id")
+
+    assert_complete_coverage(applicability_receipt, "N6_FF02_RELATION_READ")
+    if applicability_receipt.outcome != OUTCOME_ADMISSIBLE_SET or not applicability_receipt.admissible_source_universe_refs():
+        raise ServiceSourceApplicabilityError("N6 FF02 reader requires non-empty OUTCOME_ADMISSIBLE_SET applicability receipt")
+    if applicability_receipt.service_id != svc:
+        raise ServiceSourceApplicabilityError("N6 reader service_id mismatch against applicability_receipt")
+
+    pub_mat = publication_receipt.material()
+    if pub_mat["target_n6_service_id"] != svc:
+        raise ServiceSourceApplicabilityError("N6 reader service_id mismatch against FF02 publication_receipt")
+
+    doc = {
+        "contract": "N6_FF02_ADMITTED_RELATION_READER@1.0.0",
+        "n6_reader_service_id": svc,
+        "ff02_publication_ref": publication_receipt.ref.as_dict(),
+        "applicability_receipt_id": applicability_receipt.receipt_id,
+        "admissible_source_universes": [r.as_dict() for r in applicability_receipt.admissible_source_universe_refs()],
+        "admitted_claim_tier": pub_mat["admitted_claim_tier"],
+        "descriptive_support_retained": pub_mat["descriptive_support_retained"],
+        "descriptive_support_digest": pub_mat["descriptive_support_digest"],
+        "structural_claim_standing": pub_mat["structural_claim_standing"],
+        "strong_causal_use_admitted": pub_mat["strong_causal_use_admitted"],
+        "diagnosed_ambiguities": list(pub_mat["diagnosed_ambiguities"]),
+    }
+    return N6FF02ReaderConsumptionReceipt(canonical_json(doc), semantic_hash(doc))
+
+
 __all__ = [
-    "HQC_CONTRACT_ID", "IMPLEMENTATION_ID", "DECISION_FAMILY", "RECEIPT_FAMILY",
-    "STATE_FAMILY", "AUTHORISED_AUTHORITY", "DECISION_PRECEDENCE", "NONPOSITIVE_DECISIONS",
-    "POSITIVE_DECISION", "NONTERMINAL_DECISIONS", "PUBLIC_STATE_BY_DECISION", "PUBLIC_STATES",
-    "POSITIVE_PUBLIC_STATE", "COVERAGE_COMPLETE", "COVERAGE_INCOMPLETE", "COVERAGE_VALUES",
-    "DECISION_MATRIX", "FORBIDDEN_AUTHORIZED_PURPOSES", "FORBIDDEN_REQUEST_KEY_NAMES",
-    "REQUEST_KEY_COMPONENTS", "NON_COLLAPSE_LAWS", "ORDERING_SEMANTICS",
+    "HQC_CONTRACT_ID",
+    "IMPLEMENTATION_ID",
+    "DECISION_FAMILY",
+    "RECEIPT_FAMILY",
+    "STATE_FAMILY",
+    "AUTHORISED_AUTHORITY",
+    "DECISION_PRECEDENCE",
+    "NONPOSITIVE_DECISIONS",
+    "POSITIVE_DECISION",
+    "NONTERMINAL_DECISIONS",
+    "PUBLIC_STATE_BY_DECISION",
+    "PUBLIC_STATES",
+    "POSITIVE_PUBLIC_STATE",
+    "COVERAGE_COMPLETE",
+    "COVERAGE_INCOMPLETE",
+    "COVERAGE_VALUES",
+    "DECISION_MATRIX",
+    "FORBIDDEN_AUTHORIZED_PURPOSES",
+    "FORBIDDEN_REQUEST_KEY_NAMES",
+    "REQUEST_KEY_COMPONENTS",
+    "NON_COLLAPSE_LAWS",
+    "ORDERING_SEMANTICS",
     "MUST_NOT_ALIAS_STATE_FAMILIES",
-    "OUTCOME_ADMISSIBLE_SET", "OUTCOME_ADMISSIBLE_SET_INCOMPLETE", "OUTCOME_NO_ADMITTED_SOURCE",
-    "OUTCOME_REQUEST_UNDETERMINED", "OUTCOME_AUTHORITY_UNDETERMINED", "OUTCOME_AUTHORITY_CONFLICT",
-    "OUTCOME_CANDIDATE_CLASS_UNBOUNDED", "POST_COVERAGE_LAW",
-    "ServiceSourceApplicabilityError", "CandidateClassBinding", "ServiceApplicabilityRequest",
-    "ApplicabilityAuthorityRecord", "ServiceSourceApplicabilityDecision",
-    "CandidateClassApplicabilityReceipt", "assert_complete_coverage",
-    "assert_receipt_does_not_authorize", "resolve_service_source_applicability",
+    "OUTCOME_ADMISSIBLE_SET",
+    "OUTCOME_ADMISSIBLE_SET_INCOMPLETE",
+    "OUTCOME_NO_ADMITTED_SOURCE",
+    "OUTCOME_REQUEST_UNDETERMINED",
+    "OUTCOME_AUTHORITY_UNDETERMINED",
+    "OUTCOME_AUTHORITY_CONFLICT",
+    "OUTCOME_CANDIDATE_CLASS_UNBOUNDED",
+    "POST_COVERAGE_LAW",
+    "ServiceSourceApplicabilityError",
+    "CandidateClassBinding",
+    "ServiceApplicabilityRequest",
+    "ApplicabilityAuthorityRecord",
+    "ServiceSourceApplicabilityDecision",
+    "CandidateClassApplicabilityReceipt",
+    "assert_complete_coverage",
+    "assert_receipt_does_not_authorize",
+    "resolve_service_source_applicability",
+    "N6FF02ReaderConsumptionReceipt",
+    "consume_admitted_ff02_relation_at_n6",
+    "JointN9N10WApplicabilityAlignmentReceipt",
+    "verify_joint_n9_n10e_applicability_alignment",
 ]
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T54 — Joint N9 & N10E Applicability Alignment Gate for N10W
+# ---------------------------------------------------------------------------
+from collections.abc import Mapping as Mapping, Sequence as Sequence
+from typing import Any as Any
+import json as _ssa_json
+import re as _ssa_re
+
+_SSA_HEX64 = _ssa_re.compile(r"^[0-9a-f]{64}$")
+
+
+@dataclass(frozen=True)
+class JointN9N10WApplicabilityAlignmentReceipt:
+    applicability_replay_identity: str
+    admitted_source_ref: ExactRef
+    release_digest: str
+    as_of_cut: int
+    known_at_cut: int
+    purpose_use_code: str
+    recipient_id: str
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        _text(self.applicability_replay_identity, "applicability_replay_identity")
+        if not isinstance(self.admitted_source_ref, ExactRef):
+            raise ServiceSourceApplicabilityError("admitted_source_ref must be ExactRef")
+        if not isinstance(self.release_digest, str) or not _SSA_HEX64.fullmatch(self.release_digest):
+            raise ServiceSourceApplicabilityError("release_digest must be lowercase hex64")
+        p_code = _text(self.purpose_use_code, "purpose_use_code")
+        r_id = _text(self.recipient_id, "recipient_id")
+        if p_code != self.purpose_use_code or r_id != self.recipient_id:
+            raise ServiceSourceApplicabilityError("purpose_use_code and recipient_id must be trimmed strings")
+        if isinstance(self.as_of_cut, bool) or not isinstance(self.as_of_cut, int):
+            raise ServiceSourceApplicabilityError("as_of_cut must be strict int")
+        if isinstance(self.known_at_cut, bool) or not isinstance(self.known_at_cut, int) or self.known_at_cut < self.as_of_cut:
+            raise ServiceSourceApplicabilityError("known_at_cut must be strict int >= as_of_cut")
+        expected_payload = {
+            "schema": "SSA_T54_JOINT_N9_N10W_APPLICABILITY_ALIGNMENT@1.0.0",
+            "applicability_replay_identity": self.applicability_replay_identity,
+            "admitted_source_ref": self.admitted_source_ref.as_dict(),
+            "release_digest": self.release_digest,
+            "as_of_cut": self.as_of_cut,
+            "known_at_cut": self.known_at_cut,
+            "purpose_use_code": self.purpose_use_code,
+            "recipient_id": self.recipient_id,
+        }
+        expected_json = _ssa_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if self.payload_json != expected_json or self.content_hash != semantic_hash(expected_payload):
+            raise ServiceSourceApplicabilityError("JointN9N10WApplicabilityAlignmentReceipt tampered")
+
+
+def verify_joint_n9_n10e_applicability_alignment(
+    applicability_receipt: CandidateClassApplicabilityReceipt,
+    *,
+    queried_source_universe_ref: ExactRef,
+    n9_release_digest: str,
+    n10e_release_digest: str,
+    n9_as_of: int,
+    n10e_query_time: int,
+    n9_known_at: int,
+    n9_purpose_use_code: str,
+    n10e_purpose_use_code: str,
+    n9_recipient_id: str,
+    n10e_recipient_id: str,
+) -> JointN9N10WApplicabilityAlignmentReceipt:
+    """Verify complete source applicability coverage and exact N9/N10E alignment on release, cut, purpose, and recipient."""
+    if not isinstance(applicability_receipt, CandidateClassApplicabilityReceipt):
+        raise ServiceSourceApplicabilityError("CandidateClassApplicabilityReceipt required")
+    assert_complete_coverage(applicability_receipt, "N10W_DUAL_PARENT_JOIN")
+    if not isinstance(queried_source_universe_ref, ExactRef):
+        raise ServiceSourceApplicabilityError("queried_source_universe_ref must be ExactRef")
+    if queried_source_universe_ref not in set(applicability_receipt.admissible_source_universe_refs()):
+        raise ServiceSourceApplicabilityError(
+            f"source {queried_source_universe_ref.object_id!r} not in admissible set"
+        )
+    rel_n9 = _text(n9_release_digest, "n9_release_digest")
+    rel_n10e = _text(n10e_release_digest, "n10e_release_digest")
+    if not _SSA_HEX64.fullmatch(rel_n9) or rel_n9 != rel_n10e:
+        raise ServiceSourceApplicabilityError(f"N10W_RELEASE_ALIGNMENT_MISMATCH:{rel_n9}!={rel_n10e}")
+    for clk_name, clk_val in (("n9_as_of", n9_as_of), ("n10e_query_time", n10e_query_time), ("n9_known_at", n9_known_at)):
+        if isinstance(clk_val, bool) or not isinstance(clk_val, int):
+            raise ServiceSourceApplicabilityError(f"{clk_name} must be strict int")
+    if n9_as_of != n10e_query_time or n9_known_at < n9_as_of:
+        raise ServiceSourceApplicabilityError(f"N10W_TIME_CUT_ALIGNMENT_MISMATCH:n9={n9_as_of},n10e={n10e_query_time},known={n9_known_at}")
+    p_n9 = _text(n9_purpose_use_code, "n9_purpose_use_code")
+    p_n10e = _text(n10e_purpose_use_code, "n10e_purpose_use_code")
+    if p_n9 != p_n10e:
+        raise ServiceSourceApplicabilityError(f"N10W_PURPOSE_ALIGNMENT_MISMATCH:{p_n9}!={p_n10e}")
+    rec_n9 = _text(n9_recipient_id, "n9_recipient_id")
+    rec_n10e = _text(n10e_recipient_id, "n10e_recipient_id")
+    if rec_n9 != rec_n10e:
+        raise ServiceSourceApplicabilityError(f"N10W_RECIPIENT_ALIGNMENT_MISMATCH:{rec_n9}!={rec_n10e}")
+
+    rep_id = applicability_receipt.replay_identity()
+    payload_obj = {
+        "schema": "SSA_T54_JOINT_N9_N10W_APPLICABILITY_ALIGNMENT@1.0.0",
+        "applicability_replay_identity": rep_id,
+        "admitted_source_ref": queried_source_universe_ref.as_dict(),
+        "release_digest": rel_n9,
+        "as_of_cut": n9_as_of,
+        "known_at_cut": n9_known_at,
+        "purpose_use_code": p_n9,
+        "recipient_id": rec_n9,
+    }
+    pj = _ssa_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return JointN9N10WApplicabilityAlignmentReceipt(
+        applicability_replay_identity=rep_id,
+        admitted_source_ref=queried_source_universe_ref,
+        release_digest=rel_n9,
+        as_of_cut=n9_as_of,
+        known_at_cut=n9_known_at,
+        purpose_use_code=p_n9,
+        recipient_id=rec_n9,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
+    )

@@ -1447,6 +1447,10 @@ __all__ = [
     "LEARNED_CONSUMER_SCHEMA",
     "LearnedWorldConsumerError",
     "LearnedWorldConsumerResult",
+    "T34_B5_I4_CONTRACT",
+    "I01KCompatibilityAudit",
+    "B5AsOfLifecycleResolutionReceipt",
+    "resolve_b5_as_of_and_evaluate_i4_reader",
     "NativeProductGraph",
     "evaluate_learned_world_consumer",
 ]
@@ -2415,4 +2419,250 @@ def evaluate_learned_world_consumer(
         recursive_handoff_refs=graph["recursive_handoff_refs"],
         recursive_lineage_refs=graph["recursive_lineage_refs"],
         z_unresolved=False,
+    )
+
+
+# ===========================================================================
+# Order 8 / T34: B5 Current / As-Of Lifecycle Selection, I4 Reader & I01K Audit
+# ===========================================================================
+
+import json
+from rawlsing_next.pre553_empirical_objects import canonical_json
+
+T34_B5_I4_CONTRACT = "S05_T34_B5_LIFECYCLE_AND_I4_FIRST_USE@1.0.0"
+
+
+@dataclass(frozen=True)
+class I01KCompatibilityAudit:
+    modern_i4_mode: str
+    legacy_i01k_mode: str
+    partial_slot_dereference_supported: bool
+    implicit_latest_global_overlay_permitted: bool
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "modern_i4_mode": self.modern_i4_mode,
+            "legacy_i01k_mode": self.legacy_i01k_mode,
+            "partial_slot_dereference_supported": self.partial_slot_dereference_supported,
+            "implicit_latest_global_overlay_permitted": self.implicit_latest_global_overlay_permitted,
+        }
+
+
+@dataclass(frozen=True)
+class B5AsOfLifecycleResolutionReceipt:
+    payload_json: str
+    content_hash: str
+    selected_release_ref: ExactRef
+    i4_consumer_result: LearnedWorldConsumerResult
+    i01k_audit: I01KCompatibilityAudit
+
+    def __post_init__(self) -> None:
+        try:
+            doc = json.loads(self.payload_json)
+        except Exception as exc:
+            raise LearnedWorldCompositionError("B5AsOfLifecycleResolutionReceipt invalid payload_json") from exc
+        if (
+            type(doc) is not dict
+            or doc.get("contract") != T34_B5_I4_CONTRACT
+            or canonical_json(doc) != self.payload_json
+            or semantic_hash(doc) != self.content_hash
+            or type(self.selected_release_ref) is not ExactRef
+            or type(self.i4_consumer_result) is not LearnedWorldConsumerResult
+            or type(self.i01k_audit) is not I01KCompatibilityAudit
+            or doc.get("selected_release_ref") != self.selected_release_ref.as_dict()
+            or doc.get("i4_consumer_result_hash") != self.i4_consumer_result.result_hash
+        ):
+            raise LearnedWorldCompositionError("B5AsOfLifecycleResolutionReceipt integrity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            T34_B5_I4_CONTRACT,
+            f"urn:rawlsing:s05:b5-i4-resolution:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def resolve_b5_as_of_and_evaluate_i4_reader(
+    *,
+    release_history: Sequence[Mapping[str, Any]],
+    query_mode: str,
+    requested_as_of_epoch: int | None = None,
+    allow_authorized_prior_as_of: bool = False,
+    active_dependency_refs: frozenset[ExactRef] | set[ExactRef],
+    revoked_constituent_refs: frozenset[ExactRef] | set[ExactRef] = frozenset(),
+    current_clock_epoch: int = 100,
+    consumer_query: Any,
+    model_rule: Any,
+    producer_query_ref: ExactRef,
+    producer_predicate_ref: ExactRef,
+) -> B5AsOfLifecycleResolutionReceipt:
+    """Resolve exact current or authorized prior-as-of B5 releases with explicit
+    issue epochs, supersession links, dependency/expiry/revocation refusal, and
+    evaluate the actual I4 consumer (`evaluate_learned_world_consumer`) while
+    recording the exact modern-I4 vs historical-I01K compatibility distinction.
+    """
+    if type(allow_authorized_prior_as_of) is not bool:
+        raise LearnedWorldCompositionError("allow_authorized_prior_as_of must be an exact bool")
+    if type(current_clock_epoch) is not int or current_clock_epoch < 0:
+        raise LearnedWorldCompositionError("current_clock_epoch must be a non-negative exact int")
+    if query_mode not in ("CURRENT_EXACT", "PRIOR_AS_OF"):
+        raise LearnedWorldCompositionError("query_mode must be CURRENT_EXACT or PRIOR_AS_OF")
+    if query_mode == "PRIOR_AS_OF":
+        if type(requested_as_of_epoch) is not int or requested_as_of_epoch < 0:
+            raise LearnedWorldCompositionError("PRIOR_AS_OF requires non-negative exact int requested_as_of_epoch")
+        if not allow_authorized_prior_as_of:
+            raise LearnedWorldCompositionBlocked("prior-as-of resolution refused without explicit prior-as-of authorization")
+    elif requested_as_of_epoch is not None:
+        raise LearnedWorldCompositionError("requested_as_of_epoch must be None when query_mode == CURRENT_EXACT")
+
+    for dep_lbl, dep_set in (
+        ("active_dependency_refs", active_dependency_refs),
+        ("revoked_constituent_refs", revoked_constituent_refs),
+    ):
+        if not isinstance(dep_set, (set, frozenset)) or any(type(x) is not ExactRef for x in dep_set):
+            raise LearnedWorldCompositionError(f"{dep_lbl} must be a set or frozenset of ExactRef")
+    if not isinstance(release_history, (tuple, list)) or not release_history:
+        raise LearnedWorldCompositionError("release_history must be a non-empty sequence of release entries")
+
+    entries_by_ref: dict[ExactRef, dict[str, Any]] = {}
+    superseded_refs: set[ExactRef] = set()
+    explicitly_promoted_current: list[dict[str, Any]] = []
+
+    for idx, entry in enumerate(release_history):
+        if not isinstance(entry, Mapping):
+            raise LearnedWorldCompositionError(f"release_history[{idx}] must be a mapping")
+        r_ref = entry.get("release_ref")
+        if type(r_ref) is not ExactRef or r_ref in entries_by_ref:
+            raise LearnedWorldCompositionError("each entry requires a unique ExactRef release_ref")
+        issue_ep = entry.get("issue_epoch")
+        expiry_ep = entry.get("expiry_epoch")
+        is_promoted = entry.get("promoted_current", False)
+        is_revoked = entry.get("revoked", False)
+        if (
+            type(issue_ep) is not int
+            or issue_ep < 0
+            or type(expiry_ep) is not int
+            or expiry_ep <= issue_ep
+            or type(is_promoted) is not bool
+            or type(is_revoked) is not bool
+        ):
+            raise LearnedWorldCompositionError(f"invalid epoch/flag typing on release entry {idx}")
+        supersedes = entry.get("supersedes_release_ref")
+        if supersedes is not None:
+            if type(supersedes) is not ExactRef or supersedes not in entries_by_ref:
+                raise LearnedWorldCompositionError("supersedes_release_ref must reference an earlier registered release")
+            if issue_ep <= entries_by_ref[supersedes]["issue_epoch"]:
+                raise LearnedWorldCompositionError("superseding release must have strictly greater issue_epoch")
+            if supersedes in superseded_refs:
+                raise LearnedWorldCompositionError(
+                    "forked B5 supersession DAG refused: multiple releases cannot supersede the same parent release"
+                )
+            superseded_refs.add(supersedes)
+        deps = entry.get("dependency_refs")
+        if not isinstance(deps, (tuple, list)) or not deps or any(type(d) is not ExactRef for d in deps):
+            raise LearnedWorldCompositionError("dependency_refs must be a non-empty sequence of ExactRef")
+        learned_obj = entry.get("learned_result")
+        comp_obj = entry.get("composition")
+        if type(learned_obj) is not LearnedWorldCompositionResult or type(comp_obj) is not AnalyticalCompositionResult:
+            raise LearnedWorldCompositionError(
+                "entry must carry exact LearnedWorldCompositionResult and AnalyticalCompositionResult"
+            )
+
+        norm = {
+            "release_ref": r_ref,
+            "issue_epoch": issue_ep,
+            "expiry_epoch": expiry_ep,
+            "supersedes_release_ref": supersedes,
+            "promoted_current": is_promoted,
+            "revoked": is_revoked,
+            "dependency_refs": tuple(deps),
+            "learned_result": learned_obj,
+            "composition": comp_obj,
+        }
+        entries_by_ref[r_ref] = norm
+        if is_promoted and r_ref not in superseded_refs:
+            explicitly_promoted_current.append(norm)
+
+    # Filter out any earlier promoted entry that was subsequently superseded
+    live_current = [e for e in explicitly_promoted_current if e["release_ref"] not in superseded_refs]
+
+    if query_mode == "CURRENT_EXACT":
+        if len(live_current) != 1:
+            raise LearnedWorldCompositionBlocked(
+                "no implicit latest selection allowed: exactly one explicitly promoted non-superseded current release required"
+            )
+        chosen = live_current[0]
+        eval_clock = current_clock_epoch
+    else:
+        assert_ep = int(requested_as_of_epoch)  # verified exact int above
+        # Find the release active at assert_ep (issued <= assert_ep, and not superseded by any release issued <= assert_ep)
+        superseded_at_ep = {
+            e["supersedes_release_ref"]
+            for e in entries_by_ref.values()
+            if e["supersedes_release_ref"] is not None and e["issue_epoch"] <= assert_ep
+        }
+        candidates_at_ep = [
+            e
+            for e in entries_by_ref.values()
+            if e["issue_epoch"] <= assert_ep and e["release_ref"] not in superseded_at_ep
+        ]
+        if len(candidates_at_ep) != 1:
+            raise LearnedWorldCompositionBlocked(f"no unique active release at as_of_epoch={assert_ep}")
+        chosen = candidates_at_ep[0]
+        eval_clock = assert_ep
+
+    if chosen["revoked"]:
+        raise LearnedWorldCompositionBlocked("selected release has been revoked")
+    if eval_clock >= chosen["expiry_epoch"]:
+        raise LearnedWorldCompositionBlocked("selected release use has expired at evaluation clock")
+    req_deps = set(chosen["dependency_refs"])
+    if not req_deps.issubset(set(active_dependency_refs)):
+        raise LearnedWorldCompositionBlocked("dropped constituent dependency blocks B5/I4 resolution")
+    if req_deps & set(revoked_constituent_refs):
+        raise LearnedWorldCompositionBlocked("revoked constituent dependency invalidates B5/I4 selection")
+
+    i4_res = evaluate_learned_world_consumer(
+        chosen["learned_result"],
+        composition=chosen["composition"],
+        consumer_query=consumer_query,
+        model_rule=model_rule,
+        producer_query_ref=producer_query_ref,
+        producer_predicate_ref=producer_predicate_ref,
+        require_current_selection=(query_mode == "CURRENT_EXACT"),
+    )
+    if i4_res.state != "LEARNED_CONSUMER_EXACT_SUPPORTED":
+        raise LearnedWorldCompositionBlocked(
+            f"I4 consumer evaluation refused under selected B5 release: state={i4_res.state}, reason={i4_res.reason_code}"
+        )
+
+    i01k_audit = I01KCompatibilityAudit(
+        modern_i4_mode="EXACT_SLOT_DEREFERENCE_WITH_EXPLICIT_B5_EPOCH_AND_DEPENDENCY_CLOSURE",
+        legacy_i01k_mode="HISTORIC_MONOLITHIC_FULL_WORLD_OVERLAY_SUPERSEDED",
+        partial_slot_dereference_supported=True,
+        implicit_latest_global_overlay_permitted=False,
+    )
+    doc = {
+        "contract": T34_B5_I4_CONTRACT,
+        "query_mode": query_mode,
+        "requested_as_of_epoch": requested_as_of_epoch,
+        "evaluation_clock_epoch": eval_clock,
+        "selected_release_ref": chosen["release_ref"].as_dict(),
+        "selected_issue_epoch": chosen["issue_epoch"],
+        "supersedes_release_ref": (
+            None if chosen["supersedes_release_ref"] is None else chosen["supersedes_release_ref"].as_dict()
+        ),
+        "i4_consumer_result_hash": i4_res.result_hash,
+        "i4_consumer_denominator": i4_res.denominator,
+        "i01k_compatibility_audit": i01k_audit.as_dict(),
+    }
+    return B5AsOfLifecycleResolutionReceipt(
+        payload_json=canonical_json(doc),
+        content_hash=semantic_hash(doc),
+        selected_release_ref=chosen["release_ref"],
+        i4_consumer_result=i4_res,
+        i01k_audit=i01k_audit,
     )

@@ -155,5 +155,23 @@ def run_s04_context_batch(
 
 __all__ = [
     "CONTRACT", "MAX_REQUESTS", "S04BatchError", "S04ContextRequest",
-    "S04BatchReceipt", "run_s04_context_batch",
+    "S04BatchReceipt", "run_s04_context_batch", "run_s04_signature_cloud_batch",
 ]
+
+def run_s04_signature_cloud_batch(
+    *,
+    workspace: Any,
+    batch_specs: Sequence[Mapping[str, Any]],
+) -> tuple[Any, ...]:
+    from rawlsing_next.pre553_s04_dhikr_comparative import (
+        derive_v549_v550_signatures_and_clouds,
+    )
+    if not isinstance(batch_specs, (tuple, list)) or not batch_specs or len(batch_specs) > MAX_REQUESTS:
+        raise S04BatchError("batch_specs must be a non-empty sequence within MAX_REQUESTS")
+    outputs = []
+    for spec in batch_specs:
+        if not isinstance(spec, Mapping):
+            raise S04BatchError("each signature/cloud batch spec must be a mapping")
+        outputs.append(derive_v549_v550_signatures_and_clouds(workspace=workspace, **dict(spec)))
+    return tuple(outputs)
+

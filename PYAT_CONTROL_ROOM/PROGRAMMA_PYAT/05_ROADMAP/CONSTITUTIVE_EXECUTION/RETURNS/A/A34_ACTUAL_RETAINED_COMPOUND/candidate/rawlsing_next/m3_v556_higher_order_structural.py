@@ -956,4 +956,287 @@ __all__ = [
     "M3DecisionState",
     "M3Evaluation",
     "evaluate_m3_v556_higher_order_structural",
+    "M3PrerequisitePreservationError",
+    "V556HigherOrderPrerequisitePacket",
+    "preserve_v556_prerequisites_and_rivals",
 ]
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T49 — V556 Role Order, Cardinality, Motif, History Prerequisites & Rival Explanations
+# ---------------------------------------------------------------------------
+from dataclasses import fields as _m3_fields, replace as _m3_replace
+import json as _m3_json
+from types import MappingProxyType as _M3MappingProxy
+from UNIVERSAL_STRUCTURAL_EXPLANATION import (
+    _u04_strict_str,
+    ActionScenario as _U04ActionScenario,
+    StructuralAccount as _U04StructuralAccount,
+    StructuralPrerequisiteRivalProfile,
+    evaluate_structural_motif_and_rival_accounts,
+)
+from rawlsing_next.m2_v555_atomic_route import V555SevenFieldTopologyRoute
+
+
+class M3PrerequisitePreservationError(ValueError):
+    pass
+
+
+def _m3_freeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return _M3MappingProxy({str(k): _m3_freeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))})
+    if isinstance(obj, (list, tuple)):
+        return tuple(_m3_freeze(x) for x in obj)
+    return obj
+
+
+def _m3_unfreeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return {str(k): _m3_unfreeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [_m3_unfreeze(x) for x in obj]
+    return obj
+
+
+@dataclass(frozen=True)
+class V556HigherOrderPrerequisitePacket:
+    v556_object_id: str
+    motif_tag: str
+    ordered_participant_roles: tuple[tuple[str, str], ...]
+    cardinality: int
+    history_prerequisite_refs: tuple[Mapping[str, str], ...]
+    undefeated_rival_account_ids: tuple[str, ...]
+    applicability_digest: str
+    bound_routes: tuple[V555SevenFieldTopologyRoute, ...]
+    m3_evaluation: M3Evaluation
+    rival_profile: StructuralPrerequisiteRivalProfile
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        oid = _text(self.v556_object_id, "v556_object_id")
+        m_tag = _text(self.motif_tag, "motif_tag")
+        if not isinstance(self.m3_evaluation, M3Evaluation) or self.m3_evaluation.decision_state is not M3DecisionState.SUPPORTED or self.m3_evaluation.v556_object is None:
+            raise M3PrerequisitePreservationError("V556HigherOrderPrerequisitePacket requires SUPPORTED M3Evaluation")
+        if self.m3_evaluation.v556_object.get("object_id") != oid:
+            raise M3PrerequisitePreservationError("v556_object_id mismatch with M3Evaluation")
+        if not isinstance(self.rival_profile, StructuralPrerequisiteRivalProfile):
+            raise M3PrerequisitePreservationError("rival_profile must be StructuralPrerequisiteRivalProfile")
+        if isinstance(self.cardinality, bool) or not isinstance(self.cardinality, int) or self.cardinality <= 0:
+            raise M3PrerequisitePreservationError("cardinality must be a positive strict int")
+        if not isinstance(self.ordered_participant_roles, tuple) or len(self.ordered_participant_roles) != self.cardinality:
+            raise M3PrerequisitePreservationError("ordered_participant_roles length must equal cardinality")
+        norm_roles = []
+        for idx, pair in enumerate(self.ordered_participant_roles):
+            if not isinstance(pair, tuple) or len(pair) != 2:
+                raise M3PrerequisitePreservationError(f"ordered_participant_roles[{idx}] must be 2-tuple")
+            r_tok = _text(pair[0], f"participant_role[{idx}]")
+            if r_tok in _PERSON_STATE_ROLES:
+                raise M3PrerequisitePreservationError(f"personal attribute role forbidden: {r_tok}")
+            norm_roles.append([r_tok, _text(pair[1], f"participant_route_id[{idx}]")])
+        if not isinstance(self.history_prerequisite_refs, tuple):
+            raise M3PrerequisitePreservationError("history_prerequisite_refs must be a tuple")
+        norm_hist = tuple(_m3_freeze(_ref(h, "history_prerequisite_ref")) for h in self.history_prerequisite_refs)
+        object.__setattr__(self, "history_prerequisite_refs", norm_hist)
+        if not isinstance(self.undefeated_rival_account_ids, tuple) or tuple(self.undefeated_rival_account_ids) != self.rival_profile.undefeated_account_ids:
+            raise M3PrerequisitePreservationError("undefeated_rival_account_ids mismatch with rival_profile")
+
+        ev = self.m3_evaluation
+        obj = ev.v556_object
+        if (ev.contract_id != M3_CONTRACT_ID or obj.get("person_state_absent") is not True
+                or obj.get("replay_key_hash") != ev.replay_key_hash
+                or oid != "urn:rawlsing:v556:higher-order:sha256:" + str(ev.replay_key_hash)
+                or obj.get("participant_bindings") != ev.canonical_participant_bindings
+                or len(ev.canonical_participant_bindings) != self.cardinality
+                or self.rival_profile.ordered_role_slots != self.ordered_participant_roles
+                or self.rival_profile.motif_tag != self.motif_tag
+                or self.rival_profile.history_prerequisite_ids != tuple(h["object_id"] for h in norm_hist)):
+            raise M3PrerequisitePreservationError("inconsistent V556 evaluator and rival bindings")
+        for h in norm_hist:
+            _u04_strict_str(h["kind"], "history kind")
+        if type(self.bound_routes) is not tuple or len(self.bound_routes) != self.cardinality:
+            raise M3PrerequisitePreservationError("missing bound V555 routes")
+        credited = set()
+        for binding, role, route in zip(ev.canonical_participant_bindings, self.ordered_participant_roles, self.bound_routes):
+            if (not isinstance(route, V555SevenFieldTopologyRoute)
+                    or role != (binding["role"], route.route_id)
+                    or binding["v555_route_identity_ref"]["object_id"] != route.route_id
+                    or binding["v555_route_identity_ref"]["content_hash"] != semantic_hash(route.m2_evaluation.route)):
+                raise M3PrerequisitePreservationError("V555 participant route mismatch")
+            channel = route.ordered_participants[1]["binding"]["object_id"]
+            if channel in credited and obj["rule_authority"]["same_route_reuse_policy"] == "FORBIDDEN":
+                raise M3PrerequisitePreservationError("repeated causal mediation channel")
+            credited.add(channel)
+        object.__setattr__(self, "m3_evaluation", _m3_replace(ev, **{
+            f.name: _m3_freeze(getattr(ev, f.name)) for f in _m3_fields(ev)}))
+        expected_app = semantic_hash({
+            "v556_object_id": oid,
+            "motif_tag": m_tag,
+            "ordered_participant_roles": norm_roles,
+            "route_signatures": [r.route_applicability_signature for r in self.bound_routes],
+            "cardinality": self.cardinality,
+            "history_prerequisite_refs": [_m3_unfreeze(h) for h in norm_hist],
+            "rival_applicability_signature": self.rival_profile.applicability_signature,
+        })
+        if self.applicability_digest != expected_app:
+            raise M3PrerequisitePreservationError("applicability_digest mismatch against V556 fields")
+        expected_payload = {
+            "schema": "M3_T49_V556_PREREQUISITE_AND_RIVAL_PACKET@1.0.0",
+            "v556_object_id": oid,
+            "motif_tag": m_tag,
+            "ordered_participant_roles": norm_roles,
+            "route_signatures": [r.route_applicability_signature for r in self.bound_routes],
+            "cardinality": self.cardinality,
+            "history_prerequisite_refs": [_m3_unfreeze(h) for h in norm_hist],
+            "undefeated_rival_account_ids": sorted(self.undefeated_rival_account_ids),
+            "rival_profile_hash": self.rival_profile.content_hash,
+            "applicability_digest": expected_app,
+        }
+        expected_json = _m3_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if not isinstance(self.payload_json, str) or self.payload_json != expected_json:
+            raise M3PrerequisitePreservationError("payload_json mismatch against canonical V556 packet")
+        expected_hash = semantic_hash(expected_payload)
+        if not isinstance(self.content_hash, str) or self.content_hash != expected_hash:
+            raise M3PrerequisitePreservationError("content_hash mismatch against canonical V556 packet")
+
+    def dereference_at_downstream_reader(self) -> Mapping[str, Any]:
+        return _m3_freeze({
+            "kind": str(self.m3_evaluation.v556_object["semantic_family"]),
+            "object_id": self.v556_object_id,
+            "content_hash": self.content_hash,
+            "motif_tag": self.motif_tag,
+            "ordered_participant_roles": [list(p) for p in self.ordered_participant_roles],
+            "cardinality": self.cardinality,
+            "route_signatures": [r.route_applicability_signature for r in self.bound_routes],
+            "history_prerequisite_refs": [_m3_unfreeze(h) for h in self.history_prerequisite_refs],
+            "undefeated_rival_account_ids": sorted(self.undefeated_rival_account_ids),
+            "applicability_digest": self.applicability_digest,
+        })
+
+
+def preserve_v556_prerequisites_and_rivals(
+    seven_field_routes: Sequence[V555SevenFieldTopologyRoute],
+    request: Mapping[str, Any],
+    *,
+    active_rule_keys: Sequence[Any],
+    active_source_composition_keys: Sequence[Any],
+    active_result_contract_refs: Sequence[Any],
+    motif_tag: str,
+    history_prerequisite_refs: Sequence[Mapping[str, str]],
+    rival_accounts: Sequence[_U04StructuralAccount],
+    rival_observations: Mapping[str, object],
+    rival_scenarios: Sequence[_U04ActionScenario],
+    inferred_participants_present: bool = False,
+    topology_comparable: bool = True,
+) -> V556HigherOrderPrerequisitePacket:
+    """Evaluate V556 higher-order structure while preserving role order, cardinality, motif, history prerequisites & rival accounts."""
+    if not isinstance(inferred_participants_present, bool) or not isinstance(topology_comparable, bool):
+        raise M3PrerequisitePreservationError("boolean flags must be strict bool")
+    if inferred_participants_present:
+        raise M3PrerequisitePreservationError("inferred participants rejected at V556")
+    if not topology_comparable:
+        raise M3PrerequisitePreservationError("noncomparable topology rejected at V556")
+    if isinstance(seven_field_routes, (str, bytes)) or not isinstance(seven_field_routes, Sequence) or not seven_field_routes:
+        raise M3PrerequisitePreservationError("seven_field_routes must be a non-empty sequence of V555SevenFieldTopologyRoute")
+    for r_item in seven_field_routes:
+        if not isinstance(r_item, V555SevenFieldTopologyRoute):
+            raise M3PrerequisitePreservationError("every upstream route must be an authorized V555SevenFieldTopologyRoute")
+
+    if isinstance(history_prerequisite_refs, (str, bytes)) or not isinstance(history_prerequisite_refs, Sequence):
+        raise M3PrerequisitePreservationError("history_prerequisite_refs must be a sequence of canonical refs")
+    norm_hist_refs = []
+    hist_ids = []
+    for h_raw in history_prerequisite_refs:
+        href = _ref(h_raw, "history_prerequisite_ref")
+        try:
+            _u04_strict_str(href["kind"], "history kind")
+            _u04_strict_str(href["object_id"], "history id")
+            if href["kind"] in _PERSON_STATE_ROLES:
+                raise ValueError("personal attribute")
+        except ValueError as exc:
+            raise M3PrerequisitePreservationError(f"structural history prerequisite cannot be projected into personal attribute: {href}") from exc
+        norm_hist_refs.append(href)
+        hist_ids.append(href["object_id"])
+    if len(set(hist_ids)) != len(hist_ids):
+        raise M3PrerequisitePreservationError("duplicate history prerequisite refs rejected")
+
+    m2_evals = tuple(r.m2_evaluation for r in seven_field_routes)
+    m3_eval = evaluate_m3_v556_higher_order_structural(
+        m2_evals,
+        request,
+        active_rule_keys=active_rule_keys,
+        active_source_composition_keys=active_source_composition_keys,
+        active_result_contract_refs=active_result_contract_refs,
+    )
+    if m3_eval.decision_state is not M3DecisionState.SUPPORTED or m3_eval.v556_object is None:
+        raise M3PrerequisitePreservationError(
+            f"V556 evaluation did not produce SUPPORTED object: {m3_eval.decision_state}: {m3_eval.reason}"
+        )
+
+    bindings = m3_eval.canonical_participant_bindings
+    if not bindings:
+        raise M3PrerequisitePreservationError("missing participant bindings in V556")
+    ordered_roles: list[tuple[str, str]] = []
+    used_route_ids: list[str] = []
+    for b in bindings:
+        r_name = _text(b.get("role"), "binding.role")
+        r_id = _text(b["v555_route_identity_ref"]["object_id"], "binding.route_id")
+        ordered_roles.append((r_name, r_id))
+        used_route_ids.append(r_id)
+
+    # Check repeated causal counting: even if rule allowed reuse or caller tried to double-credit identical causal channel
+    rule_reuse = m3_eval.v556_object["rule_authority"].get("same_route_reuse_policy", "FORBIDDEN")
+    if rule_reuse == "FORBIDDEN" and len(set(used_route_ids)) != len(used_route_ids):
+        raise M3PrerequisitePreservationError("repeated causal counting of identical V555 route rejected")
+
+    rival_prof = evaluate_structural_motif_and_rival_accounts(
+        rival_accounts,
+        rival_observations,
+        rival_scenarios,
+        motif_tag=motif_tag,
+        ordered_role_slots=ordered_roles,
+        history_prerequisite_ids=hist_ids,
+        causal_edge_credits=used_route_ids if rule_reuse == "FORBIDDEN" else tuple(dict.fromkeys(used_route_ids)),
+    )
+
+    oid = str(m3_eval.v556_object["object_id"])
+    card = len(ordered_roles)
+    by_id = {r.route_id: r for r in seven_field_routes}
+    if len(by_id) != len(seven_field_routes):
+        raise M3PrerequisitePreservationError("ambiguous V555 route roster")
+    bound_routes = tuple(by_id[rid] for rid in used_route_ids)
+    app_digest = semantic_hash({
+        "v556_object_id": oid,
+        "motif_tag": _text(motif_tag, "motif_tag"),
+        "ordered_participant_roles": [[r, rid] for r, rid in ordered_roles],
+        "cardinality": card,
+        "route_signatures": [r.route_applicability_signature for r in bound_routes],
+        "history_prerequisite_refs": norm_hist_refs,
+        "rival_applicability_signature": rival_prof.applicability_signature,
+    })
+    payload_obj = {
+        "schema": "M3_T49_V556_PREREQUISITE_AND_RIVAL_PACKET@1.0.0",
+        "v556_object_id": oid,
+        "motif_tag": _text(motif_tag, "motif_tag"),
+        "ordered_participant_roles": [[r, rid] for r, rid in ordered_roles],
+        "cardinality": card,
+        "route_signatures": [r.route_applicability_signature for r in bound_routes],
+        "history_prerequisite_refs": norm_hist_refs,
+        "undefeated_rival_account_ids": sorted(rival_prof.undefeated_account_ids),
+        "rival_profile_hash": rival_prof.content_hash,
+        "applicability_digest": app_digest,
+    }
+    p_json = _m3_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return V556HigherOrderPrerequisitePacket(
+        v556_object_id=oid,
+        motif_tag=_text(motif_tag, "motif_tag"),
+        ordered_participant_roles=tuple(ordered_roles),
+        cardinality=card,
+        history_prerequisite_refs=tuple(_m3_freeze(h) for h in norm_hist_refs),
+        undefeated_rival_account_ids=rival_prof.undefeated_account_ids,
+        applicability_digest=app_digest,
+        bound_routes=bound_routes,
+        m3_evaluation=m3_eval,
+        rival_profile=rival_prof,
+        payload_json=p_json,
+        content_hash=semantic_hash(payload_obj),
+    )

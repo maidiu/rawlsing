@@ -1484,3 +1484,441 @@ def resolve_v558(
         tuple(unresolved), replay,
     )
     return ResolutionResult(tuple(selections), tuple(resolved), receipt, None)
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T50 — Explicit Predicate Ownership & CAN-001 / CAN-006 Phase A + B Applicability
+# ---------------------------------------------------------------------------
+import json as _m4_json
+from types import MappingProxyType as _M4MappingProxy
+
+CAN006_DESIGNATED_LAYER = "M4_CAN006_APPLICABILITY_LAYER@1.0.0"
+CAN001_SCOPE_ID = "CAN001_POSITION_SCOPED_RULE_APPLICABILITY@1.0.0"
+
+
+class M4ApplicabilityContractError(ValueError):
+    def __init__(self, code: str, detail: str = "") -> None:
+        self.code = code
+        self.detail = detail
+        super().__init__(f"{code}: {detail}" if detail else code)
+
+
+def _m4_strict_bool(v: Any, name: str) -> bool:
+    if not isinstance(v, bool):
+        raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", f"{name} must be strict bool")
+    return v
+
+
+def _m4_no_float_or_bad_key(obj: Any) -> None:
+    if isinstance(obj, float):
+        raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "float coordinate value forbidden")
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            _text(k, "coordinate_key")
+            _m4_no_float_or_bad_key(v)
+    elif isinstance(obj, (list, tuple)):
+        for x in obj:
+            _m4_no_float_or_bad_key(x)
+
+
+def _m4_deep_freeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return _M4MappingProxy({str(k): _m4_deep_freeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))})
+    if isinstance(obj, (list, tuple)):
+        return tuple(_m4_deep_freeze(x) for x in obj)
+    return obj
+
+
+def _m4_unfreeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return {str(k): _m4_unfreeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [_m4_unfreeze(x) for x in obj]
+    return obj
+
+
+@dataclass(frozen=True)
+class PredicateOwnershipContract:
+    predicate_id: str
+    target_resolution_key: str
+    owner_layer: str
+    can001_scope_id: str
+    requires_position_binding: bool
+    allowed_domains: tuple[str, ...]
+    valid_location_ids: tuple[str, ...]
+    required_coordinates: Mapping[str, Any]
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        pid = _text(self.predicate_id, "predicate_id")
+        rkey = _text(self.target_resolution_key, "target_resolution_key")
+        olayer = _text(self.owner_layer, "owner_layer")
+        if olayer != CAN006_DESIGNATED_LAYER:
+            raise M4ApplicabilityContractError(
+                "PREDICATE_OWNERSHIP_WRONG_LAYER",
+                f"predicate ownership must reside at {CAN006_DESIGNATED_LAYER}, got {olayer!r}",
+            )
+        cscope = _text(self.can001_scope_id, "can001_scope_id")
+        if cscope != CAN001_SCOPE_ID:
+            raise M4ApplicabilityContractError("CAN001_SCOPE_MISMATCH", f"unexpected scope {cscope!r}")
+        _m4_strict_bool(self.requires_position_binding, "requires_position_binding")
+        if not isinstance(self.allowed_domains, tuple) or not self.allowed_domains:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "allowed_domains must be non-empty tuple")
+        doms = tuple(sorted({_text(d, "allowed_domain") for d in self.allowed_domains}))
+        if doms != self.allowed_domains:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "allowed_domains must be canonical sorted unique tuple")
+        if not isinstance(self.valid_location_ids, tuple) or not self.valid_location_ids:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "valid_location_ids must be non-empty tuple")
+        locs = tuple(sorted({_text(l, "valid_location_id") for l in self.valid_location_ids}))
+        if locs != self.valid_location_ids:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "valid_location_ids must be canonical sorted unique tuple")
+        if not isinstance(self.required_coordinates, Mapping):
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "required_coordinates must be mapping")
+        if self.requires_position_binding and not self.required_coordinates:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "requires_position_binding=True requires non-empty required_coordinates")
+        if not self.requires_position_binding and self.required_coordinates:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "predicate-less rule must have empty required_coordinates")
+        _m4_no_float_or_bad_key(self.required_coordinates)
+        frozen_coords = _m4_deep_freeze(self.required_coordinates)
+        object.__setattr__(self, "required_coordinates", frozen_coords)
+        expected_hash = semantic_hash({
+            "predicate_id": pid,
+            "target_resolution_key": rkey,
+            "owner_layer": olayer,
+            "can001_scope_id": cscope,
+            "requires_position_binding": self.requires_position_binding,
+            "allowed_domains": list(doms),
+            "valid_location_ids": list(locs),
+            "required_coordinates": _m4_unfreeze(frozen_coords),
+        })
+        if self.content_hash != expected_hash:
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_HASH_MISMATCH", "PredicateOwnershipContract hash tampered")
+
+
+def make_predicate_ownership_contract(
+    *,
+    predicate_id: str,
+    target_resolution_key: str,
+    requires_position_binding: bool,
+    allowed_domains: Sequence[str],
+    valid_location_ids: Sequence[str],
+    required_coordinates: Mapping[str, Any] | None = None,
+    owner_layer: str = CAN006_DESIGNATED_LAYER,
+    can001_scope_id: str = CAN001_SCOPE_ID,
+) -> PredicateOwnershipContract:
+    _m4_strict_bool(requires_position_binding, "requires_position_binding")
+    if isinstance(allowed_domains, (str, bytes)) or not isinstance(allowed_domains, Sequence):
+        raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "allowed_domains must be sequence")
+    if isinstance(valid_location_ids, (str, bytes)) or not isinstance(valid_location_ids, Sequence):
+        raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "valid_location_ids must be sequence")
+    doms = tuple(sorted({_text(d, "allowed_domain") for d in allowed_domains}))
+    locs = tuple(sorted({_text(l, "valid_location_id") for l in valid_location_ids}))
+    if required_coordinates is not None and not isinstance(required_coordinates, Mapping):
+        raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "required_coordinates must be mapping")
+    coords = dict(required_coordinates or {})
+    _m4_no_float_or_bad_key(coords)
+    frozen_coords = _m4_deep_freeze(coords)
+    h = semantic_hash({
+        "predicate_id": _text(predicate_id, "predicate_id"),
+        "target_resolution_key": _text(target_resolution_key, "target_resolution_key"),
+        "owner_layer": _text(owner_layer, "owner_layer"),
+        "can001_scope_id": _text(can001_scope_id, "can001_scope_id"),
+        "requires_position_binding": requires_position_binding,
+        "allowed_domains": list(doms),
+        "valid_location_ids": list(locs),
+        "required_coordinates": _m4_unfreeze(frozen_coords),
+    })
+    return PredicateOwnershipContract(
+        predicate_id=_text(predicate_id, "predicate_id"),
+        target_resolution_key=_text(target_resolution_key, "target_resolution_key"),
+        owner_layer=_text(owner_layer, "owner_layer"),
+        can001_scope_id=_text(can001_scope_id, "can001_scope_id"),
+        requires_position_binding=requires_position_binding,
+        allowed_domains=doms,
+        valid_location_ids=locs,
+        required_coordinates=frozen_coords,
+        content_hash=h,
+    )
+
+
+@dataclass(frozen=True)
+class CAN006PhaseBApplicabilityResult:
+    phase_a_resolution_state: str
+    phase_b_state: str
+    applicable_rule_ids: tuple[str, ...]
+    applicable_rule_payloads: tuple[Mapping[str, Any], ...]
+    excluded_rule_reasons: Mapping[str, str]
+    closure_digests_by_key: Mapping[str, str]
+    semantic_effect_digest: str
+    phase_a_receipt_ref: ExactRef
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        pa_state = _text(self.phase_a_resolution_state, "phase_a_resolution_state")
+        pb_state = _text(self.phase_b_state, "phase_b_state")
+        if pb_state not in ("APPLICABILITY_COMPLETE", "APPLICABILITY_COMPLETE_VALID_EMPTY"):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", f"invalid phase_b_state {pb_state!r}")
+        if pa_state not in ("RESOLUTION_COMPLETE", "RESOLUTION_COMPLETE_VALID_EMPTY"):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", f"invalid phase_a_resolution_state {pa_state!r}")
+        if not isinstance(self.phase_a_receipt_ref, ExactRef):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "phase_a_receipt_ref must be ExactRef")
+        if not isinstance(self.applicable_rule_ids, tuple) or not isinstance(self.applicable_rule_payloads, tuple):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "applicable rules must be tuples")
+        if len(self.applicable_rule_ids) != len(self.applicable_rule_payloads):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "rule ids and payloads length mismatch")
+        for rid in self.applicable_rule_ids:
+            _text(rid, "applicable_rule_id")
+        if len(set(self.applicable_rule_ids)) != len(self.applicable_rule_ids):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "duplicate applicable_rule_ids")
+        if (pb_state == "APPLICABILITY_COMPLETE") != bool(self.applicable_rule_ids):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "phase_b_state contradicts applicable_rule_ids")
+        if not isinstance(self.excluded_rule_reasons, Mapping) or not isinstance(self.closure_digests_by_key, Mapping):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "reasons and closures must be mappings")
+        if set(self.applicable_rule_ids) & set(self.excluded_rule_reasons.keys()):
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "rule cannot be both applicable and excluded")
+        for p in self.applicable_rule_payloads:
+            if not isinstance(p, Mapping):
+                raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "rule payload must be mapping")
+        frozen_payloads = tuple(_m4_deep_freeze(p) for p in self.applicable_rule_payloads)
+        frozen_reasons = _m4_deep_freeze(self.excluded_rule_reasons)
+        frozen_closures = _m4_deep_freeze(self.closure_digests_by_key)
+        object.__setattr__(self, "applicable_rule_payloads", frozen_payloads)
+        object.__setattr__(self, "excluded_rule_reasons", frozen_reasons)
+        object.__setattr__(self, "closure_digests_by_key", frozen_closures)
+
+        # Semantic effect digest depends ONLY on selected rule IDs and their semantic rule bodies (not wrapper/receipt timestamps!)
+        expected_sem = semantic_hash({
+            "phase_b_state": self.phase_b_state,
+            "applicable_rule_ids": list(self.applicable_rule_ids),
+            "applicable_rule_payloads": [_m4_unfreeze(p) for p in frozen_payloads],
+        })
+        if self.semantic_effect_digest != expected_sem:
+            raise M4ApplicabilityContractError("M4_SEMANTIC_EFFECT_DIGEST_TAMPERED", "semantic_effect_digest mismatch")
+
+        expected_payload = {
+            "schema": "M4_T50_CAN006_PHASE_A_AND_B_APPLICABILITY@1.0.0",
+            "phase_a_resolution_state": self.phase_a_resolution_state,
+            "phase_b_state": self.phase_b_state,
+            "applicable_rule_ids": list(self.applicable_rule_ids),
+            "applicable_rule_payloads": [_m4_unfreeze(p) for p in frozen_payloads],
+            "excluded_rule_reasons": _m4_unfreeze(frozen_reasons),
+            "closure_digests_by_key": _m4_unfreeze(frozen_closures),
+            "semantic_effect_digest": expected_sem,
+            "phase_a_receipt_ref": self.phase_a_receipt_ref.as_dict(),
+        }
+        expected_json = _m4_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if not isinstance(self.payload_json, str) or self.payload_json != expected_json:
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "payload_json mismatch")
+        expected_hash = semantic_hash(expected_payload)
+        if not isinstance(self.content_hash, str) or self.content_hash != expected_hash:
+            raise M4ApplicabilityContractError("M4_PHASE_B_RECEIPT_TAMPERED", "content_hash mismatch")
+
+
+def evaluate_m4_can006_applicability(
+    repository: V558RepositoryBundle,
+    query: ContextQuery,
+    *,
+    predicate_contracts: Sequence[PredicateOwnershipContract] = (),
+    qualified_position_binding: Mapping[str, Any] | None = None,
+    requested_domain: str | None = None,
+    requested_location_id: str | None = None,
+    policy: ResolverPolicy = ResolverPolicy(),
+    external_store: Mapping[str, Mapping[str, Any]] | None = None,
+) -> CAN006PhaseBApplicabilityResult:
+    """Evaluate M4 applicability under explicit predicate ownership (CAN-006 Phase A -> CAN-001 position binding -> Phase B)."""
+    if isinstance(predicate_contracts, (str, bytes)) or not isinstance(predicate_contracts, Sequence):
+        raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "predicate_contracts must be sequence")
+    if not isinstance(repository, V558RepositoryBundle):
+        raise M4ApplicabilityContractError("M4_REPOSITORY_REQUIRED", "V558RepositoryBundle required")
+    repo_keys = {r.key for r in repository.index_manifest.records if r.index_name == "OBJECT_IDENTITY"}
+    contracts_by_key: dict[str, PredicateOwnershipContract] = {}
+    for c in predicate_contracts:
+        if not isinstance(c, PredicateOwnershipContract):
+            raise M4ApplicabilityContractError("M4_PREDICATE_CONTRACT_INVALID", "contract must be PredicateOwnershipContract")
+        if c.target_resolution_key in contracts_by_key:
+            raise M4ApplicabilityContractError("DUPLICATE_PREDICATE_OWNERSHIP", c.target_resolution_key)
+        if c.target_resolution_key not in repo_keys:
+            raise M4ApplicabilityContractError("UNRESOLVED_REPOSITORY_KEY", c.target_resolution_key)
+        contracts_by_key[c.target_resolution_key] = c
+
+    # CAN-006 Phase A: Run untouched identity-only resolve_v558
+    phase_a = resolve_v558(repository, query, policy=policy, external_store=external_store)
+
+    # Distinct Phase A failure diagnostics before Phase B
+    for sel in phase_a.selection_records:
+        if sel.decision == "PERMISSION_DENIED":
+            raise M4ApplicabilityContractError("UNAUTHORIZED_APPLICABILITY_USE", sel.reason)
+        if sel.decision == "INTEGRITY_FAILURE":
+            if "unavailable" in sel.reason:
+                raise M4ApplicabilityContractError("ABSENT_IMMUTABLE_OBJECT_BODY", sel.reason)
+            raise M4ApplicabilityContractError("PHASE_A_CLOSURE_INTEGRITY_FAILURE", sel.reason)
+        if sel.decision == "AUDIT_ONLY_NOT_CONTEXT":
+            raise M4ApplicabilityContractError("UNAUTHORIZED_AUDIT_ONLY_CLASS", sel.reason)
+        if sel.decision == "UNRESOLVED_EXACT_KEY":
+            raise M4ApplicabilityContractError("UNRESOLVED_REPOSITORY_KEY", sel.resolution_key)
+
+    if phase_a.receipt.result_state == "RESOLUTION_COMPLETE_VALID_EMPTY":
+        sem_empty = semantic_hash({
+            "phase_b_state": "APPLICABILITY_COMPLETE_VALID_EMPTY",
+            "applicable_rule_ids": [],
+            "applicable_rule_payloads": [],
+        })
+        empty_payload = {
+            "schema": "M4_T50_CAN006_PHASE_A_AND_B_APPLICABILITY@1.0.0",
+            "phase_a_resolution_state": phase_a.receipt.result_state,
+            "phase_b_state": "APPLICABILITY_COMPLETE_VALID_EMPTY",
+            "applicable_rule_ids": [],
+            "applicable_rule_payloads": [],
+            "excluded_rule_reasons": {},
+            "closure_digests_by_key": {},
+            "semantic_effect_digest": sem_empty,
+            "phase_a_receipt_ref": phase_a.receipt.ref.as_dict(),
+        }
+        ej = _m4_json.dumps(empty_payload, sort_keys=True, separators=(",", ":"))
+        return CAN006PhaseBApplicabilityResult(
+            phase_a_resolution_state=phase_a.receipt.result_state,
+            phase_b_state="APPLICABILITY_COMPLETE_VALID_EMPTY",
+            applicable_rule_ids=(),
+            applicable_rule_payloads=(),
+            excluded_rule_reasons=_freeze({}),
+            closure_digests_by_key=_freeze({}),
+            semantic_effect_digest=sem_empty,
+            phase_a_receipt_ref=phase_a.receipt.ref,
+            payload_json=ej,
+            content_hash=semantic_hash(empty_payload),
+        )
+
+    # Validate qualified_position_binding if supplied
+    pos_coords: Mapping[str, Any] = {}
+    pos_domain: str | None = None
+    pos_location: str | None = None
+    pos_location_current = True
+    if qualified_position_binding is not None:
+        if not isinstance(qualified_position_binding, Mapping):
+            raise M4ApplicabilityContractError("INVALID_POSITION_BINDING", "qualified_position_binding must be mapping")
+        if qualified_position_binding.get("j04_role") != "CONTEXT":
+            raise M4ApplicabilityContractError("J04_CONTEXT_ROLE_REQUIRED", "position binding must enforce J04 CONTEXT role")
+        raw_c = qualified_position_binding.get("coordinates")
+        if not isinstance(raw_c, Mapping) or not raw_c:
+            raise M4ApplicabilityContractError("INVALID_POSITION_BINDING", "coordinates must be non-empty mapping")
+        _m4_no_float_or_bad_key(raw_c)
+        from rawlsing_next.prev3_objective_position_v557_v558_publication import _contains_forbidden_semantic_token
+        for ck, cv in raw_c.items():
+            if _contains_forbidden_semantic_token(ck) or _contains_forbidden_semantic_token(cv):
+                raise M4ApplicabilityContractError("INVALID_POSITION_BINDING", f"forbidden disposition token in {ck!r}")
+        pos_coords_plain = _m4_unfreeze(raw_c)
+        pos_coords = _freeze(raw_c)
+        pos_domain = _text(qualified_position_binding.get("domain_use"), "position_binding.domain_use")
+        pos_location = _text(qualified_position_binding.get("location_id"), "position_binding.location_id")
+        is_cur = qualified_position_binding.get("is_location_current")
+        if not isinstance(is_cur, bool):
+            raise M4ApplicabilityContractError("INVALID_POSITION_BINDING", "is_location_current must be strict bool")
+        pos_location_current = is_cur
+        if "position_space_hash" in qualified_position_binding or "content_hash" in qualified_position_binding:
+            bid = _text(qualified_position_binding.get("binding_id"), "position_binding.binding_id")
+            exp_psh = semantic_hash(pos_coords_plain)
+            exp_ch = semantic_hash({
+                "binding_id": bid,
+                "j04_role": "CONTEXT",
+                "domain_use": pos_domain,
+                "location_id": pos_location,
+                "is_location_current": pos_location_current,
+                "position_space_hash": exp_psh,
+            })
+            if qualified_position_binding.get("position_space_hash") != exp_psh or qualified_position_binding.get("content_hash") != exp_ch:
+                raise M4ApplicabilityContractError("INVALID_POSITION_BINDING", "position binding hash mismatch")
+
+    by_locator = {_ref_key(e.locator.ref): e for e in repository.entries}
+    sel_by_key = {s.resolution_key: s for s in phase_a.selection_records}
+    ext_store = external_store or {}
+
+    applicable_ids: list[str] = []
+    applicable_bodies: list[Mapping[str, Any]] = []
+    excluded_reasons: dict[str, str] = {}
+    closures_by_key: dict[str, str] = {}
+
+    for res_entry in phase_a.resolved_entries:
+        rkey = res_entry.resolution_key
+        sel_rec = sel_by_key[rkey]
+        closures_by_key[rkey] = str(sel_rec.closure_digest or "")
+        repo_entry = by_locator[_ref_key(res_entry.producer_locator_ref)]
+        body = _entry_body(repo_entry, ext_store)
+
+        contract = contracts_by_key.get(rkey)
+        if contract is None or not contract.requires_position_binding:
+            # Identity-only query or rule without a position predicate: invariant across positions!
+            if contract is not None:
+                if requested_domain is not None and pos_domain is not None and requested_domain != pos_domain:
+                    raise M4ApplicabilityContractError("WRONG_APPLICABILITY_DOMAIN", f"{requested_domain!r} != {pos_domain!r}")
+                eff_dom = requested_domain if requested_domain is not None else pos_domain
+                if eff_dom is not None and eff_dom not in contract.allowed_domains:
+                    raise M4ApplicabilityContractError("WRONG_APPLICABILITY_DOMAIN", f"{eff_dom!r} not in {contract.allowed_domains}")
+                if not pos_location_current or (requested_location_id is not None and pos_location is not None and requested_location_id != pos_location):
+                    raise M4ApplicabilityContractError("STALE_POSITION_LOCATION", "stale or conflicting location on predicate-less contract")
+                eff_loc = requested_location_id if requested_location_id is not None else pos_location
+                if eff_loc is not None and eff_loc not in contract.valid_location_ids:
+                    raise M4ApplicabilityContractError("STALE_POSITION_LOCATION", f"{eff_loc!r} not in {contract.valid_location_ids}")
+            applicable_ids.append(repo_entry.obj.object_id)
+            applicable_bodies.append(_freeze(body))
+            continue
+
+        # Contract requires position binding (CAN-006 Phase B)
+        if qualified_position_binding is None:
+            raise M4ApplicabilityContractError("UNBOUND_POSITION_REQUEST", f"{rkey} requires qualified position binding")
+
+        eff_domain = _text(requested_domain, "requested_domain") if requested_domain is not None else pos_domain
+        if eff_domain != pos_domain or eff_domain not in contract.allowed_domains:
+            raise M4ApplicabilityContractError(
+                "WRONG_APPLICABILITY_DOMAIN",
+                f"domain {eff_domain!r} / binding {pos_domain!r} not authorized by {contract.allowed_domains}",
+            )
+
+        eff_loc = _text(requested_location_id, "requested_location_id") if requested_location_id is not None else pos_location
+        if not pos_location_current or eff_loc != pos_location or eff_loc not in contract.valid_location_ids:
+            raise M4ApplicabilityContractError(
+                "STALE_POSITION_LOCATION",
+                f"location {eff_loc!r} (current={pos_location_current}) invalid for {contract.valid_location_ids}",
+            )
+
+        # Evaluate exact CAN-001 predicate clause against position coordinates
+        mismatches = []
+        for axis_k, expected_v in sorted(contract.required_coordinates.items()):
+            actual_v = pos_coords.get(axis_k)
+            if type(actual_v) is not type(expected_v) or actual_v != expected_v:
+                mismatches.append(f"{axis_k}:{actual_v!r}!={expected_v!r}")
+        if mismatches:
+            excluded_reasons[repo_entry.obj.object_id] = "POSITION_PREDICATE_FALSE:" + ",".join(mismatches)
+        else:
+            applicable_ids.append(repo_entry.obj.object_id)
+            applicable_bodies.append(_freeze(body))
+
+    phase_b_state = "APPLICABILITY_COMPLETE" if applicable_ids else "APPLICABILITY_COMPLETE_VALID_EMPTY"
+    sem_digest = semantic_hash({
+        "phase_b_state": phase_b_state,
+        "applicable_rule_ids": applicable_ids,
+        "applicable_rule_payloads": [_m4_unfreeze(b) for b in applicable_bodies],
+    })
+    payload_obj = {
+        "schema": "M4_T50_CAN006_PHASE_A_AND_B_APPLICABILITY@1.0.0",
+        "phase_a_resolution_state": phase_a.receipt.result_state,
+        "phase_b_state": phase_b_state,
+        "applicable_rule_ids": applicable_ids,
+        "applicable_rule_payloads": [_m4_unfreeze(b) for b in applicable_bodies],
+        "excluded_rule_reasons": excluded_reasons,
+        "closure_digests_by_key": closures_by_key,
+        "semantic_effect_digest": sem_digest,
+        "phase_a_receipt_ref": phase_a.receipt.ref.as_dict(),
+    }
+    p_json = _m4_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return CAN006PhaseBApplicabilityResult(
+        phase_a_resolution_state=phase_a.receipt.result_state,
+        phase_b_state=phase_b_state,
+        applicable_rule_ids=tuple(applicable_ids),
+        applicable_rule_payloads=tuple(applicable_bodies),
+        excluded_rule_reasons=_freeze(excluded_reasons),
+        closure_digests_by_key=_freeze(closures_by_key),
+        semantic_effect_digest=sem_digest,
+        phase_a_receipt_ref=phase_a.receipt.ref,
+        payload_json=p_json,
+        content_hash=semantic_hash(payload_obj),
+    )

@@ -280,3 +280,153 @@ def trace_concept(origin, new_fabric, entity_kind, *, at=None, context=None, sco
     else:
         status = 'TRANSFORMED'
     return ConceptTrace(origin, current, status, gained, lost, intent_gained, intent_lost)
+
+
+
+_LIFECYCLE_ACTIONS = ('CREATE', 'SPLIT', 'REVISE', 'NEGATE', 'RETIRE')
+
+
+@dataclass(frozen=True)
+class ConceptLifecycleDecision:
+    action: str
+    origin_concept_id: str | None
+    resulting_concepts: tuple
+    retired_concept_ids: tuple
+    trace_status: str
+    snapshot_digest: str
+    dependent_claim_ids_invalidated: tuple
+    id: str = field(init=False)
+
+    def __post_init__(self):
+        if self.action not in _LIFECYCLE_ACTIONS:
+            raise ValueError('unsupported concept lifecycle action')
+        if self.origin_concept_id is not None and (type(self.origin_concept_id) is not str or not self.origin_concept_id):
+            raise ValueError('origin_concept_id must be non-empty str or None')
+        if type(self.resulting_concepts) is not tuple or any(type(c) is not Concept for c in self.resulting_concepts):
+            raise ValueError('resulting_concepts must be Concept tuple')
+        if type(self.retired_concept_ids) is not tuple or any(type(x) is not str or not x for x in self.retired_concept_ids):
+            raise ValueError('retired_concept_ids must be str tuple')
+        if type(self.dependent_claim_ids_invalidated) is not tuple or any(type(x) is not str or not x for x in self.dependent_claim_ids_invalidated):
+            raise ValueError('dependent_claim_ids_invalidated must be str tuple')
+        object.__setattr__(self, 'id', digest({
+            'action': self.action,
+            'origin': self.origin_concept_id,
+            'resulting': [c.id for c in self.resulting_concepts],
+            'retired': list(self.retired_concept_ids),
+            'trace_status': self.trace_status,
+            'snapshot': self.snapshot_digest,
+            'invalidated': list(self.dependent_claim_ids_invalidated),
+        }))
+
+
+def evaluate_concept_lifecycle_transition(
+    origin: Concept | None,
+    new_fabric: EvidenceFabric,
+    entity_kind: str,
+    *,
+    requested_action: str | None = None,
+    candidate_intent: tuple = (),
+    dependent_claim_ids: tuple = (),
+    at: str | None = None,
+    context: tuple = (),
+    scope: str = 'contemporaneous',
+) -> ConceptLifecycleDecision:
+    """Derive an evidence-bound formal concept lifecycle transition (CREATE, SPLIT,
+    REVISE, NEGATE, or RETIRE) over an EvidenceFabric without preset ontology privileges.
+    """
+    if origin is not None and type(origin) is not Concept:
+        raise ValueError('origin must be Concept or None')
+    if type(new_fabric) is not EvidenceFabric:
+        raise ValueError('EvidenceFabric required')
+    if requested_action is not None and requested_action not in _LIFECYCLE_ACTIONS:
+        raise ValueError('invalid requested_action')
+    if (
+        type(dependent_claim_ids) is not tuple
+        or any(type(c) is not str or not c or c != c.strip() for c in dependent_claim_ids)
+        or len(set(dependent_claim_ids)) != len(dependent_claim_ids)
+    ):
+        raise ValueError('dependent_claim_ids must be tuple of distinct non-empty unpadded str')
+
+    lattice = induce_concepts(new_fabric, entity_kind, at=at, context=context, scope=scope)
+    non_empty = tuple(c for c in lattice.concepts if c.intent and c.support > 0)
+
+    if origin is None:
+        if requested_action is not None and requested_action not in ('CREATE', 'NEGATE'):
+            raise ValueError('origin=None only supports CREATE or NEGATE')
+        if not candidate_intent:
+            raise ValueError('CREATE transition requires non-empty candidate_intent when origin is None')
+        want = tuple(sorted(set(candidate_intent)))
+        matches = tuple(c for c in non_empty if want and set(want).issubset(set(c.intent)))
+        if not matches:
+            return ConceptLifecycleDecision(
+                action='NEGATE',
+                origin_concept_id=None,
+                resulting_concepts=(),
+                retired_concept_ids=(),
+                trace_status='UNINSTANTIATED',
+                snapshot_digest=lattice.snapshot_digest,
+                dependent_claim_ids_invalidated=dependent_claim_ids,
+            )
+        best = sorted(matches, key=lambda c: (len(c.intent), -c.support, c.id))[0]
+        return ConceptLifecycleDecision(
+            action='CREATE',
+            origin_concept_id=None,
+            resulting_concepts=(best,),
+            retired_concept_ids=(),
+            trace_status='CREATED',
+            snapshot_digest=lattice.snapshot_digest,
+            dependent_claim_ids_invalidated=(),
+        )
+
+    if requested_action == 'CREATE':
+        raise ValueError("requested_action='CREATE' requires origin=None")
+
+    tr = trace_concept(origin, new_fabric, entity_kind, at=at, context=context, scope=scope)
+    old_intent = set(origin.intent)
+    old_extent = set(origin.extent)
+
+    if tr.current is None or tr.status == 'DISJOINT':
+        if requested_action in ('SPLIT', 'REVISE'):
+            raise ValueError(f"requested_action={requested_action!r} cannot be satisfied on disjoint/extinct concept")
+        act = 'NEGATE' if requested_action == 'NEGATE' else 'RETIRE'
+        return ConceptLifecycleDecision(
+            action=act,
+            origin_concept_id=origin.id,
+            resulting_concepts=(),
+            retired_concept_ids=(origin.id,),
+            trace_status=tr.status,
+            snapshot_digest=lattice.snapshot_digest,
+            dependent_claim_ids_invalidated=dependent_claim_ids,
+        )
+
+    if requested_action in ('NEGATE', 'RETIRE'):
+        raise ValueError(f"requested_action={requested_action!r} contradicted by surviving concept support")
+
+    # Check if counterevidence partitioned the original extent into >=2 finer sub-concepts (SPLIT)
+    refined_children = tuple(
+        c for c in non_empty
+        if old_intent < set(c.intent) and 0 < len(set(c.extent) & old_extent) < len(old_extent)
+    )
+    if requested_action == 'SPLIT' and len(refined_children) < 2:
+        raise ValueError("requested_action='SPLIT' requires >=2 counterevidence-partitioned sub-concepts")
+    if len(refined_children) >= 2:
+        chosen = tuple(sorted(refined_children, key=lambda c: (-c.support, c.id))[:4])
+        return ConceptLifecycleDecision(
+            action='SPLIT',
+            origin_concept_id=origin.id,
+            resulting_concepts=chosen,
+            retired_concept_ids=(origin.id,),
+            trace_status='SPLIT_BY_COUNTEREXAMPLE',
+            snapshot_digest=lattice.snapshot_digest,
+            dependent_claim_ids_invalidated=dependent_claim_ids,
+        )
+
+    return ConceptLifecycleDecision(
+        action='REVISE',
+        origin_concept_id=origin.id,
+        resulting_concepts=(tr.current,),
+        retired_concept_ids=() if tr.current.id == origin.id else (origin.id,),
+        trace_status=tr.status,
+        snapshot_digest=lattice.snapshot_digest,
+        dependent_claim_ids_invalidated=() if tr.status == 'IDENTICAL' else dependent_claim_ids,
+    )

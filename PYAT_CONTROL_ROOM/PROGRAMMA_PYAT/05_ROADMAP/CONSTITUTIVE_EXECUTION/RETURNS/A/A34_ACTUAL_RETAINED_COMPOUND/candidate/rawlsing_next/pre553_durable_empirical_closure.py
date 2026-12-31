@@ -2758,4 +2758,459 @@ __all__ = [
     "DurableM01ReplayView",
     "publish_empirical_closure",
     "open_empirical_closure",
+    "ATOMIC_POINTER_SCHEMA",
+    "REVOCATION_LEDGER_SCHEMA",
+    "CurrentPointerBinding",
+    "AtomicClosurePointerStore",
 ]
+
+# ===========================================================================
+# Order 7 / T16: Restart-Safe Atomic CAS Current Pointer & Non-Rollbackable Revocation Store
+# ===========================================================================
+
+import fcntl
+import hashlib
+import json
+import os
+import shutil
+import tempfile
+from typing import Callable
+
+ATOMIC_POINTER_SCHEMA = "PRE553_T16_RESTART_SAFE_CURRENT_POINTER@1.0.0"
+REVOCATION_LEDGER_SCHEMA = "PRE553_T16_MONOTONIC_REVOCATION_LEDGER@1.0.0"
+
+
+@dataclass(frozen=True)
+class CurrentPointerBinding:
+    """Eight-axis execution/publication binding required for restart-safe pointer promotion (T16)."""
+    source_ref: ExactRef
+    transport_id: str
+    pointer_slot: str
+    authority_digest: str
+    registry_digest: str
+    semantics_ref: ExactRef
+    schema_version: str
+    compiler_digest: str
+
+    def __post_init__(self) -> None:
+        if type(self.source_ref) is not ExactRef or type(self.semantics_ref) is not ExactRef:
+            raise DurableEmpiricalClosureError("T16 source_ref and semantics_ref must be ExactRef")
+        for nm, val in (
+            ("transport_id", self.transport_id),
+            ("pointer_slot", self.pointer_slot),
+            ("authority_digest", self.authority_digest),
+            ("registry_digest", self.registry_digest),
+            ("schema_version", self.schema_version),
+            ("compiler_digest", self.compiler_digest),
+        ):
+            if type(val) is not str or not val.strip():
+                raise DurableEmpiricalClosureError(f"T16 {nm} must be nonempty str")
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "source_ref": self.source_ref.as_dict(),
+            "transport_id": self.transport_id,
+            "pointer_slot": self.pointer_slot,
+            "authority_digest": self.authority_digest,
+            "registry_digest": self.registry_digest,
+            "semantics_ref": self.semantics_ref.as_dict(),
+            "schema_version": self.schema_version,
+            "compiler_digest": self.compiler_digest,
+        }
+
+
+class AtomicClosurePointerStore:
+    """Restart-safe staged CAS pointer manager over immutable closure roots (T16).
+
+    Enforces producer lockfile serialization, staged immutable body verification
+    before pointer swap, atomic os.replace promotion, idempotent replay,
+    permission-rechecked rollback, non-rollbackable revocations, and lawful eviction.
+    """
+
+    @staticmethod
+    def _require_64_hex_root(root_identity: Any, label: str = "root_identity") -> str:
+        if (type(root_identity) is not str
+                or len(root_identity) != 64
+                or any(c not in "0123456789abcdef" for c in root_identity)):
+            raise DurableEmpiricalClosureError(f"T16 64-lowercase-hex {label} required")
+        return root_identity
+
+    def __init__(self, store_root: str | Path) -> None:
+        raw_root = Path(store_root)
+        for p in (raw_root, *raw_root.parents):
+            if p.exists() and p.is_symlink():
+                raise DurableEmpiricalClosureUntrusted(f"T16 symlinked store_root or ancestor refused: {p}")
+        self.root = raw_root.resolve()
+        self.bodies_dir = self.root / "bodies"
+        self.staging_dir = self.root / "staging"
+        self.pointers_dir = self.root / "pointers"
+        self.lock_path = self.root / ".producer.lock"
+        self.revocations_path = self.root / "REVOCATIONS.json"
+        for d in (self.root, self.bodies_dir, self.staging_dir, self.pointers_dir):
+            if d.exists() and d.is_symlink():
+                raise DurableEmpiricalClosureUntrusted(f"T16 symlinked store directory refused: {d}")
+            d.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if d.is_symlink():
+                raise DurableEmpiricalClosureUntrusted(f"T16 symlinked store directory refused: {d}")
+
+    def _acquire_lock(self):
+        import fcntl
+        if self.lock_path.exists() and self.lock_path.is_symlink():
+            raise DurableEmpiricalClosureUntrusted("T16 symlinked .producer.lock refused")
+        fh = self.lock_path.open("a+", encoding="utf-8")
+        fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        return fh
+
+    def _release_lock(self, fh) -> None:
+        import fcntl
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
+
+    def _atomic_write_json(self, target: Path, doc: Mapping[str, Any]) -> str:
+        if target.exists() and target.is_symlink():
+            raise DurableEmpiricalClosureUntrusted(f"T16 symlinked target refused: {target}")
+        payload = (canonical_json(dict(doc)) + chr(10)).encode("utf-8")
+        digest = hashlib.sha256(payload).hexdigest()
+        fd, tmp_name = tempfile.mkstemp(prefix=".t16_tmp_", dir=str(target.parent))
+        tmp_path = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "wb") as handle:
+                handle.write(payload)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.chmod(tmp_path, 0o600)
+            os.replace(tmp_path, target)
+        except BaseException:
+            tmp_path.unlink(missing_ok=True)
+            raise
+        return digest
+
+    def _read_revocations(self) -> dict[str, str]:
+        if not self.revocations_path.exists():
+            return {}
+        if self.revocations_path.is_symlink():
+            raise DurableEmpiricalClosureUntrusted("T16 symlinked REVOCATIONS.json refused")
+        doc = json.loads(self.revocations_path.read_text(encoding="utf-8"))
+        if (type(doc) is not dict
+                or doc.get("schema") != REVOCATION_LEDGER_SCHEMA
+                or type(doc.get("revoked_roots")) is not dict):
+            raise DurableEmpiricalClosureUntrusted("T16 malformed REVOCATIONS.json")
+        expected = doc.get("content_hash")
+        core = {"schema": REVOCATION_LEDGER_SCHEMA, "revoked_roots": doc["revoked_roots"]}
+        if semantic_hash(core) != expected:
+            raise DurableEmpiricalClosureUntrusted("T16 poisoned REVOCATIONS.json hash mismatch")
+        return dict(doc["revoked_roots"])
+
+    def _pointer_path(self, slot: str) -> Path:
+        if (type(slot) is not str
+                or not slot.strip()
+                or slot != slot.strip()
+                or ".." in slot
+                or slot.startswith(".")
+                or any(not (c.isalnum() or c in "_-.") for c in slot)):
+            raise DurableEmpiricalClosureError(f"T16 invalid pointer_slot: {slot!r}")
+        return self.pointers_dir / f"{slot}.current.json"
+
+    def _verify_body_dir(
+        self,
+        body_dir: Path,
+        expected_root_identity: str,
+        verifier: Callable[[Path, str], None] | None,
+    ) -> None:
+        if not body_dir.exists() or body_dir.is_symlink() or not body_dir.is_dir():
+            raise DurableEmpiricalClosureUntrusted(f"T16 missing or symlinked closure body: {body_dir}")
+        for child in body_dir.rglob("*"):
+            if child.is_symlink():
+                raise DurableEmpiricalClosureUntrusted(f"T16 symlink inside closure body refused: {child}")
+        if verifier is not None:
+            verifier(body_dir, expected_root_identity)
+        else:
+            # Default: verify manifest/digest file or open_empirical_closure structure
+            marker = body_dir / "ROOT_IDENTITY.txt"
+            if marker.is_file():
+                if marker.read_text(encoding="utf-8").strip() != expected_root_identity:
+                    raise DurableEmpiricalClosureUntrusted("T16 body ROOT_IDENTITY mismatch")
+
+    def stage_and_promote(
+        self,
+        *,
+        binding: CurrentPointerBinding,
+        source_closure_dir: str | Path,
+        root_identity: str,
+        expected_previous_root: str | None,
+        expected_generation: int | None = None,
+        verifier: Callable[[Path, str], None] | None = None,
+        current_permission_check: Callable[[CurrentPointerBinding, str], bool] | None = None,
+        interrupt_hook: Callable[[str], None] | None = None,
+    ) -> dict[str, Any]:
+        """Serialize producer, stage immutable body, verify closure, and atomically CAS-swap pointer."""
+        if type(binding) is not CurrentPointerBinding:
+            raise DurableEmpiricalClosureError("T16 exact CurrentPointerBinding required")
+        self._require_64_hex_root(root_identity, "root_identity")
+        if expected_previous_root is not None:
+            self._require_64_hex_root(expected_previous_root, "expected_previous_root")
+        if expected_generation is not None and (type(expected_generation) is not int or expected_generation < 0):
+            raise DurableEmpiricalClosureError("T16 expected_generation must be non-negative int")
+        raw_src = Path(source_closure_dir)
+        if raw_src.is_symlink():
+            raise DurableEmpiricalClosureUntrusted("T16 symlinked source_closure_dir refused")
+        src_dir = raw_src.resolve()
+        self._verify_body_dir(src_dir, root_identity, verifier)
+
+        lock_fh = self._acquire_lock()
+        try:
+            revoked = self._read_revocations()
+            if root_identity in revoked:
+                raise DurableEmpiricalClosureUntrusted(f"T16_REVOKED_BODY_PROMOTION_REFUSED:{root_identity}")
+            if current_permission_check is not None and not current_permission_check(binding, root_identity):
+                raise DurableEmpiricalClosureUntrusted("T16_PROMOTION_PERMISSION_DENIED")
+
+            ptr_path = self._pointer_path(binding.pointer_slot)
+            cur_doc = None
+            if ptr_path.exists():
+                if ptr_path.is_symlink():
+                    raise DurableEmpiricalClosureUntrusted("T16 symlinked pointer refused")
+                cur_doc = json.loads(ptr_path.read_text(encoding="utf-8"))
+                cur_core = {k: v for k, v in cur_doc.items() if k != "pointer_hash"}
+                if (cur_doc.get("schema") != ATOMIC_POINTER_SCHEMA
+                        or type(cur_doc.get("generation")) is not int
+                        or cur_doc["generation"] < 1
+                        or semantic_hash(cur_core) != cur_doc.get("pointer_hash")):
+                    raise DurableEmpiricalClosureUntrusted("T16 poisoned current pointer detected")
+                self._require_64_hex_root(cur_doc.get("root_identity"), "current_pointer.root_identity")
+
+            # Idempotent replay check: if already promoted with identical binding and root_identity
+            final_body = self.bodies_dir / root_identity
+            if (cur_doc is not None
+                    and cur_doc.get("root_identity") == root_identity
+                    and cur_doc.get("binding") == binding.as_dict()
+                    and (expected_generation is None or cur_doc["generation"] == expected_generation)
+                    and final_body.is_dir()):
+                self._verify_body_dir(final_body, root_identity, verifier)
+                return {**cur_doc, "replayed_idempotent": True}
+
+            actual_gen = 0 if cur_doc is None else cur_doc["generation"]
+            if expected_generation is not None and actual_gen != expected_generation:
+                raise DurableEmpiricalClosureError(
+                    f"T16_CAS_GENERATION_CONFLICT:expected_gen={expected_generation},actual_gen={actual_gen}"
+                )
+            actual_prev = None if cur_doc is None else cur_doc.get("root_identity")
+            if actual_prev != expected_previous_root:
+                raise DurableEmpiricalClosureError(
+                    f"T16_CAS_CONFLICT:expected={expected_previous_root!r},actual={actual_prev!r}"
+                )
+
+            if not final_body.exists():
+                stage_tmp = Path(tempfile.mkdtemp(prefix=f"stage_{root_identity[:12]}_", dir=str(self.staging_dir)))
+                stage_copy = stage_tmp / "body"
+                try:
+                    shutil.copytree(src_dir, stage_copy, symlinks=True)
+                    self._verify_body_dir(stage_copy, root_identity, verifier)
+                    os.replace(stage_copy, final_body)
+                finally:
+                    shutil.rmtree(stage_tmp, ignore_errors=True)
+            else:
+                self._verify_body_dir(final_body, root_identity, verifier)
+
+            if interrupt_hook is not None:
+                interrupt_hook("BEFORE_POINTER_SWAP")
+
+            prev_history = list(cur_doc.get("history", ())) if cur_doc is not None else []
+            if actual_prev is not None and (not prev_history or prev_history[-1] != actual_prev):
+                prev_history.append(actual_prev)
+            gen = (int(cur_doc["generation"]) + 1) if cur_doc is not None else 1
+            core = {
+                "schema": ATOMIC_POINTER_SCHEMA,
+                "generation": gen,
+                "root_identity": root_identity,
+                "previous_root_identity": actual_prev,
+                "history": prev_history,
+                "binding": binding.as_dict(),
+            }
+            ptr_doc = {**core, "pointer_hash": semantic_hash(core)}
+            self._atomic_write_json(ptr_path, ptr_doc)
+
+            if interrupt_hook is not None:
+                interrupt_hook("AFTER_POINTER_SWAP")
+
+            return {**ptr_doc, "replayed_idempotent": False}
+        finally:
+            self._release_lock(lock_fh)
+
+    def read_current(
+        self,
+        *,
+        pointer_slot: str,
+        expected_binding: CurrentPointerBinding | None = None,
+        verifier: Callable[[Path, str], None] | None = None,
+        current_permission_check: Callable[[CurrentPointerBinding, str], bool] | None = None,
+    ) -> dict[str, Any]:
+        """Read and verify the active pointer & body; refuse stale, poisoned, unreferenced, or revoked bodies."""
+        ptr_path = self._pointer_path(pointer_slot)
+        if not ptr_path.exists() or ptr_path.is_symlink():
+            raise DurableEmpiricalClosureUntrusted(f"T16 missing or symlinked current pointer: {pointer_slot}")
+        doc = json.loads(ptr_path.read_text(encoding="utf-8"))
+        core = {k: v for k, v in doc.items() if k != "pointer_hash"}
+        if doc.get("schema") != ATOMIC_POINTER_SCHEMA or semantic_hash(core) != doc.get("pointer_hash"):
+            raise DurableEmpiricalClosureUntrusted("T16_POISONED_POINTER_DOCUMENT")
+        if type(doc.get("generation")) is not int or doc["generation"] < 1:
+            raise DurableEmpiricalClosureUntrusted("T16_INVALID_POINTER_GENERATION")
+        root_id = doc.get("root_identity")
+        if (type(root_id) is not str
+                or len(root_id) != 64
+                or any(c not in "0123456789abcdef" for c in root_id)):
+            raise DurableEmpiricalClosureUntrusted("T16_INVALID_POINTER_ROOT")
+        revoked = self._read_revocations()
+        if root_id in revoked:
+            raise DurableEmpiricalClosureUntrusted(f"T16_CURRENT_ROOT_REVOKED:{root_id}:{revoked[root_id]}")
+        if expected_binding is not None and doc.get("binding") != expected_binding.as_dict():
+            raise DurableEmpiricalClosureUntrusted("T16_STALE_OR_MISMATCHED_BINDING")
+        if expected_binding is not None and current_permission_check is not None:
+            if not current_permission_check(expected_binding, root_id):
+                raise DurableEmpiricalClosureUntrusted("T16_READ_PERMISSION_REVOKED")
+        body_dir = self.bodies_dir / root_id
+        self._verify_body_dir(body_dir, root_id, verifier)
+        return {**doc, "body_path": str(body_dir)}
+
+    def read_body_by_root(
+        self,
+        *,
+        pointer_slot: str,
+        root_identity: str,
+        allow_historical_retained: bool = False,
+        verifier: Callable[[Path, str], None] | None = None,
+    ) -> Path:
+        """Refuse unreferenced private or revoked bodies before use."""
+        self._require_64_hex_root(root_identity, "root_identity")
+        if type(allow_historical_retained) is not bool:
+            raise DurableEmpiricalClosureError("T16 allow_historical_retained must be exact bool")
+        revoked = self._read_revocations()
+        if root_identity in revoked:
+            raise DurableEmpiricalClosureUntrusted(f"T16_REVOKED_BODY_REFUSED:{root_identity}")
+        cur = self.read_current(pointer_slot=pointer_slot, verifier=verifier)
+        allowed = {cur["root_identity"]}
+        if allow_historical_retained:
+            allowed.update(cur.get("history", ()))
+        if root_identity not in allowed:
+            raise DurableEmpiricalClosureUntrusted(f"T16_UNREFERENCED_PRIVATE_BODY_REFUSED:{root_identity}")
+        body_dir = self.bodies_dir / root_identity
+        self._verify_body_dir(body_dir, root_identity, verifier)
+        return body_dir
+
+    def revoke_root(self, root_identity: str, *, reason: str) -> dict[str, Any]:
+        """Permanently record a revocation tombstone. Revocations can NEVER be rolled back."""
+        self._require_64_hex_root(root_identity, "root_identity")
+        if type(reason) is not str or not reason.strip():
+            raise DurableEmpiricalClosureError("T16 nonempty revocation reason required")
+        lock_fh = self._acquire_lock()
+        try:
+            revoked = self._read_revocations()
+            revoked[root_identity] = reason.strip()
+            core = {"schema": REVOCATION_LEDGER_SCHEMA, "revoked_roots": dict(sorted(revoked.items()))}
+            full = {**core, "content_hash": semantic_hash(core)}
+            self._atomic_write_json(self.revocations_path, full)
+            return full
+        finally:
+            self._release_lock(lock_fh)
+
+    def rollback_revocation(self, root_identity: str) -> None:
+        """Explicitly forbidden by T16 law: never roll back revocations."""
+        raise DurableEmpiricalClosureError(f"T16_REVOCATION_ROLLBACK_FORBIDDEN:{root_identity}")
+
+    def rollback_pointer(
+        self,
+        *,
+        binding: CurrentPointerBinding,
+        target_root_identity: str,
+        current_permission_check: Callable[[CurrentPointerBinding, str], bool],
+        verifier: Callable[[Path, str], None] | None = None,
+    ) -> dict[str, Any]:
+        """Roll back data pointer ONLY after rechecking current permissions and verifying target is unrevoked."""
+        self._require_64_hex_root(target_root_identity, "target_root_identity")
+        if type(binding) is not CurrentPointerBinding:
+            raise DurableEmpiricalClosureError("T16 exact CurrentPointerBinding required")
+        if not callable(current_permission_check):
+            raise DurableEmpiricalClosureError("T16 rollback requires callable current_permission_check")
+        lock_fh = self._acquire_lock()
+        try:
+            revoked = self._read_revocations()
+            if target_root_identity in revoked:
+                raise DurableEmpiricalClosureUntrusted(
+                    f"T16_ROLLBACK_TO_REVOKED_ROOT_REFUSED:{target_root_identity}"
+                )
+            if not current_permission_check(binding, target_root_identity):
+                raise DurableEmpiricalClosureUntrusted("T16_ROLLBACK_CURRENT_PERMISSION_DENIED")
+            ptr_path = self._pointer_path(binding.pointer_slot)
+            if not ptr_path.exists():
+                raise DurableEmpiricalClosureError("T16 no existing pointer to roll back")
+            cur_doc = json.loads(ptr_path.read_text(encoding="utf-8"))
+            cur_core = {k: v for k, v in cur_doc.items() if k != "pointer_hash"}
+            if semantic_hash(cur_core) != cur_doc.get("pointer_hash"):
+                raise DurableEmpiricalClosureUntrusted("T16 poisoned pointer cannot roll back")
+            history = list(cur_doc.get("history", ()))
+            if target_root_identity not in history:
+                raise DurableEmpiricalClosureError("T16 rollback target is not in pointer history")
+            target_body = self.bodies_dir / target_root_identity
+            self._verify_body_dir(target_body, target_root_identity, verifier)
+            new_hist = [h for h in history if h != target_root_identity] + [cur_doc["root_identity"]]
+            core = {
+                "schema": ATOMIC_POINTER_SCHEMA,
+                "generation": int(cur_doc["generation"]) + 1,
+                "root_identity": target_root_identity,
+                "previous_root_identity": cur_doc["root_identity"],
+                "history": new_hist,
+                "binding": binding.as_dict(),
+            }
+            ptr_doc = {**core, "pointer_hash": semantic_hash(core)}
+            self._atomic_write_json(ptr_path, ptr_doc)
+            return ptr_doc
+        finally:
+            self._release_lock(lock_fh)
+
+    def evict_unreferenced(self, *, retain_history: bool = False) -> dict[str, Any]:
+        """Lawfully evict staged remnants and unreferenced bodies without touching active roots or revocations."""
+        if type(retain_history) is not bool:
+            raise DurableEmpiricalClosureError("T16 retain_history must be exact bool")
+        lock_fh = self._acquire_lock()
+        try:
+            referenced: set[str] = set()
+            for pp in sorted(self.pointers_dir.glob("*.current.json")):
+                if pp.is_symlink():
+                    raise DurableEmpiricalClosureUntrusted(f"T16 symlinked pointer file during eviction: {pp}")
+                doc = json.loads(pp.read_text(encoding="utf-8"))
+                core = {k: v for k, v in doc.items() if k != "pointer_hash"}
+                if (type(doc) is not dict
+                        or doc.get("schema") != ATOMIC_POINTER_SCHEMA
+                        or type(doc.get("generation")) is not int
+                        or doc["generation"] < 1
+                        or semantic_hash(core) != doc.get("pointer_hash")):
+                    raise DurableEmpiricalClosureUntrusted("T16_POISONED_POINTER_BLOCKS_EVICTION")
+                rid = doc.get("root_identity")
+                if type(rid) is not str or len(rid) != 64 or any(c not in "0123456789abcdef" for c in rid):
+                    raise DurableEmpiricalClosureUntrusted("T16_INVALID_POINTER_ROOT_BLOCKS_EVICTION")
+                referenced.add(rid)
+                if retain_history:
+                    for h_id in doc.get("history", ()):
+                        if type(h_id) is not str or len(h_id) != 64 or any(c not in "0123456789abcdef" for c in h_id):
+                            raise DurableEmpiricalClosureUntrusted("T16_INVALID_HISTORY_ROOT_BLOCKS_EVICTION")
+                        referenced.add(h_id)
+            evicted_staging: list[str] = []
+            for sp in sorted(self.staging_dir.iterdir()):
+                shutil.rmtree(sp, ignore_errors=True)
+                evicted_staging.append(sp.name)
+            evicted_bodies: list[str] = []
+            for bp in sorted(self.bodies_dir.iterdir()):
+                if bp.name not in referenced:
+                    shutil.rmtree(bp)
+                    evicted_bodies.append(bp.name)
+            return {
+                "referenced_roots": tuple(sorted(referenced)),
+                "evicted_bodies": tuple(evicted_bodies),
+                "evicted_staging": tuple(evicted_staging),
+                "revocations_intact": len(self._read_revocations()),
+            }
+        finally:
+            self._release_lock(lock_fh)
+

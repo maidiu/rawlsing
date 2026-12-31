@@ -629,3 +629,367 @@ class N9AsOfTemporalCatalog:
         if norm_iso3 is not None:
             result["queried_territory_iso3"] = norm_iso3
         return {**result, "as_of_view_hash": semantic_hash(result)}
+
+
+# ============================================================================
+# Order 9 (R18) T46 & T47 — Qualified Comparable-Wave Change & N8S Pressure
+# ============================================================================
+
+import json as _f7_json
+from types import MappingProxyType as _F7MappingProxyType
+from rawlsing_next.pre553_source_relations import guard_f7_wave_pair_comparability
+
+
+@dataclass(frozen=True)
+class F7DecomposedWaveChangeReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise F7HistoricalChangeError("F7_RECEIPT_PAYLOAD_REQUIRED")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise F7HistoricalChangeError("F7_RECEIPT_HASH_REQUIRED")
+        parsed = _f7_json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise F7HistoricalChangeError("F7_DECOMPOSED_WAVE_RECEIPT_HASH_MISMATCH")
+
+    def material(self) -> Mapping[str, Any]:
+        return _F7MappingProxyType(_f7_json.loads(self.payload_json))
+
+
+def qualify_f7_comparable_wave_change(
+    earlier: N8EWaveMeasurementSlice,
+    later: N8EWaveMeasurementSlice,
+    *,
+    decision: N8ESourceComparabilityDecision,
+    focus_code: str,
+    publication_cutoff: str,
+    earlier_published_at: str,
+    later_published_at: str,
+    measurement_invariance_grade: str = "METRIC_AND_SCALAR_INVARIANT",
+    earlier_composition_shares: Mapping[str, F] | None = None,
+    later_composition_shares: Mapping[str, F] | None = None,
+    earlier_regime_tag: str = "REGIME_BASELINE",
+    later_regime_tag: str = "REGIME_BASELINE",
+    attempt_nearest_anchor_substitution: bool = False,
+    attempt_pooled_pseudo_panel: bool = False,
+    claim_individual_trajectory: bool = False,
+    source_relation_resolver: Any | None = None,
+) -> F7DecomposedWaveChangeReceipt:
+    """Adjudicate comparable-wave N8E change while keeping attitude, composition & regime change distinct (T46)."""
+    verify_no_test_helper_authority(earlier, later, decision, source_relation_resolver)
+    if type(attempt_nearest_anchor_substitution) is not bool or attempt_nearest_anchor_substitution:
+        raise F7HistoricalChangeError("T46_NEAREST_ANCHOR_SUBSTITUTION_FORBIDDEN")
+    if type(attempt_pooled_pseudo_panel) is not bool or attempt_pooled_pseudo_panel:
+        raise F7HistoricalChangeError("T46_POOLED_WAVE_PSEUDO_PANEL_FORBIDDEN")
+    if type(claim_individual_trajectory) is not bool:
+        raise F7HistoricalChangeError("claim_individual_trajectory must be bool")
+    for lbl, val in (
+        ("publication_cutoff", publication_cutoff),
+        ("earlier_published_at", earlier_published_at),
+        ("later_published_at", later_published_at),
+        ("measurement_invariance_grade", measurement_invariance_grade),
+        ("earlier_regime_tag", earlier_regime_tag),
+        ("later_regime_tag", later_regime_tag),
+    ):
+        if type(val) is not str or not val.strip():
+            raise F7HistoricalChangeError(f"{lbl} must be non-empty str")
+
+    if source_relation_resolver is not None:
+        try:
+            guard_f7_wave_pair_comparability(
+                source_relation_resolver,
+                earlier.source_universe_ref,
+                later.source_universe_ref,
+                attempt_nearest_anchor_substitution=False,
+                attempt_pooled_pseudo_panel=False,
+            )
+        except SourceRelationError as exc:
+            doc_den = {
+                "schema": "PYAT_F7_DECOMPOSED_COMPARABLE_WAVE_CHANGE@1.0.0",
+                "outcome": "NONCOMPARABLE",
+                "noncomparability_reasons": [f"SOURCE_RELATION_GUARD_DENIED:{exc}"],
+                "attitude_change_track": None,
+                "composition_change_track": None,
+                "regime_change_track": None,
+            }
+            return F7DecomposedWaveChangeReceipt(canonical_json(doc_den), semantic_hash(doc_den))
+
+    # Publication cutoff guard
+    if earlier_published_at.strip() > publication_cutoff.strip() or later_published_at.strip() > publication_cutoff.strip():
+        withheld = []
+        if earlier_published_at.strip() > publication_cutoff.strip():
+            withheld.append(earlier.source_id)
+        if later_published_at.strip() > publication_cutoff.strip():
+            withheld.append(later.source_id)
+        doc_cut = {
+            "schema": "PYAT_F7_DECOMPOSED_COMPARABLE_WAVE_CHANGE@1.0.0",
+            "outcome": "WITHHELD_AFTER_PUBLICATION_CUTOFF",
+            "publication_cutoff": publication_cutoff.strip(),
+            "withheld_source_ids": withheld,
+            "noncomparability_reasons": ["WAVE_PUBLISHED_AFTER_CUTOFF"],
+            "attitude_change_track": None,
+            "composition_change_track": None,
+            "regime_change_track": None,
+        }
+        return F7DecomposedWaveChangeReceipt(canonical_json(doc_cut), semantic_hash(doc_cut))
+
+    if measurement_invariance_grade.strip() not in {"METRIC_AND_SCALAR_INVARIANT", "EXACT_INSTRUMENT_INVARIANT"}:
+        doc_inv = {
+            "schema": "PYAT_F7_DECOMPOSED_COMPARABLE_WAVE_CHANGE@1.0.0",
+            "outcome": "NONCOMPARABLE",
+            "measurement_invariance_grade": measurement_invariance_grade.strip(),
+            "noncomparability_reasons": [f"MEASUREMENT_INVARIANCE_FAILED:{measurement_invariance_grade.strip()}"],
+            "earlier_denominators": earlier.denominator_ledger(),
+            "later_denominators": later.denominator_ledger(),
+            "attitude_change_track": None,
+            "composition_change_track": None,
+            "regime_change_track": None,
+        }
+        return F7DecomposedWaveChangeReceipt(canonical_json(doc_inv), semantic_hash(doc_inv))
+
+    n8e = adjudicate_n8e_measured_change(
+        earlier,
+        later,
+        decision=decision,
+        focus_code=focus_code,
+        claim_individual_trajectory=claim_individual_trajectory,
+        source_relation_resolver=None,
+    )
+
+    comp_track: dict[str, Any] = {"status": "UNSPECIFIED_STRATA", "stratum_deltas": {}}
+    if (earlier_composition_shares is None) != (later_composition_shares is None):
+        raise F7HistoricalChangeError("Both earlier_composition_shares and later_composition_shares must be provided together")
+    if earlier_composition_shares is not None and later_composition_shares is not None:
+        if not isinstance(earlier_composition_shares, Mapping) or not isinstance(later_composition_shares, Mapping):
+            raise F7HistoricalChangeError("Composition shares must be Mappings")
+        if set(earlier_composition_shares.keys()) != set(later_composition_shares.keys()) or not earlier_composition_shares:
+            raise F7HistoricalChangeError("Composition stratum keys must match and be non-empty")
+        for lbl, shares_map in (("earlier", earlier_composition_shares), ("later", later_composition_shares)):
+            for sk, sv in shares_map.items():
+                if type(sk) is not str or not sk.strip():
+                    raise F7HistoricalChangeError(f"Composition stratum key in {lbl} must be non-empty str")
+                if not isinstance(sv, F) or sv < F(0, 1) or sv > F(1, 1):
+                    raise F7HistoricalChangeError(f"Composition share {lbl}[{sk!r}] must be an exact Fraction in [0, 1]")
+        if sum(earlier_composition_shares.values(), F(0, 1)) != F(1, 1) or sum(later_composition_shares.values(), F(0, 1)) != F(1, 1):
+            raise F7HistoricalChangeError("Composition stratum shares must sum to 1")
+        s_deltas = {
+            k: _frac_dict(later_composition_shares[k] - earlier_composition_shares[k])
+            for k in sorted(earlier_composition_shares)
+        }
+        shifted = any(later_composition_shares[k] != earlier_composition_shares[k] for k in earlier_composition_shares)
+        comp_track = {
+            "status": "COMPOSITION_SHIFT_OBSERVED" if shifted else "COMPOSITION_STABLE",
+            "stratum_deltas": s_deltas,
+        }
+
+    regime_shifted = earlier_regime_tag.strip() != later_regime_tag.strip()
+    regime_track = {
+        "earlier_regime_tag": earlier_regime_tag.strip(),
+        "later_regime_tag": later_regime_tag.strip(),
+        "regime_tag_changed": regime_shifted,
+        "institutional_authority_status": (
+            "SEPARATE_N8S_PRIMARY_RECORD_REQUIRED_NOT_INFERRED_FROM_N8E"
+            if regime_shifted
+            else "NO_REGIME_TRANSITION_TAGGED"
+        ),
+    }
+
+    att_track = (
+        None
+        if n8e["outcome"] == "NONCOMPARABLE"
+        else {
+            "outcome": n8e["outcome"],
+            "delta_substantive_share": n8e["delta_substantive_share"],
+            "uncertainty_interval_on_delta": n8e["uncertainty_interval_on_delta"],
+            "earlier_period": earlier.wave_period,
+            "later_period": later.wave_period,
+        }
+    )
+
+    doc = {
+        "schema": "PYAT_F7_DECOMPOSED_COMPARABLE_WAVE_CHANGE@1.0.0",
+        "outcome": n8e["outcome"],
+        "publication_cutoff": publication_cutoff.strip(),
+        "measurement_invariance_grade": measurement_invariance_grade.strip(),
+        "attitude_change_track": att_track,
+        "composition_change_track": comp_track,
+        "regime_change_track": regime_track,
+        "tracks_kept_distinct": True,
+        "pooled_pseudo_panel_used": False,
+        "nearest_anchor_substituted": False,
+        "individual_history_inferred": False,
+        "noncomparability_reasons": list(n8e.get("noncomparability_reasons", [])),
+        "n8e_core": n8e,
+    }
+    return F7DecomposedWaveChangeReceipt(canonical_json(doc), semantic_hash(doc))
+
+
+@dataclass(frozen=True)
+class StructuralTemporalPressureReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise F7HistoricalChangeError("STRUCTURAL_PRESSURE_PAYLOAD_REQUIRED")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise F7HistoricalChangeError("STRUCTURAL_PRESSURE_HASH_REQUIRED")
+        parsed = _f7_json.loads(self.payload_json)
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise F7HistoricalChangeError("STRUCTURAL_TEMPORAL_PRESSURE_HASH_MISMATCH")
+
+    def material(self) -> Mapping[str, Any]:
+        return _F7MappingProxyType(_f7_json.loads(self.payload_json))
+
+
+def bind_n8s_structural_temporal_pressure(
+    *,
+    institutional_events: Sequence[N8SDatedInstitutionalEvent],
+    comparable_anchors: Sequence[Mapping[str, Any]],
+    sparse_v553_keys: Sequence[str],
+    typed_gaps: Sequence[Mapping[str, str]],
+    country_year_covariates: Mapping[str, Any],
+    query_event_time: str,
+    knowledge_cutoff_time: str,
+    require_comparable_anchors: bool = True,
+    allow_heuristic_pressure: bool = False,
+    allow_undocumented_interpolation: bool = False,
+    allow_future_knowledge_leakage: bool = False,
+    deduce_institutional_change_from_attitude_shift_only: bool = False,
+) -> StructuralTemporalPressureReceipt:
+    """Bind dated N8S institutional events, authorized comparable anchors, sparse V553 keys & bitemporal windows (T47)."""
+    verify_no_test_helper_authority(institutional_events, comparable_anchors)
+    if type(allow_heuristic_pressure) is not bool or allow_heuristic_pressure:
+        raise F7HistoricalChangeError("T47_HEURISTIC_TEMPORAL_PRESSURE_FORBIDDEN")
+    if type(allow_undocumented_interpolation) is not bool or allow_undocumented_interpolation:
+        raise F7HistoricalChangeError("T47_UNDOCUMENTED_INTERPOLATION_FORBIDDEN")
+    if type(allow_future_knowledge_leakage) is not bool or allow_future_knowledge_leakage:
+        raise F7HistoricalChangeError("T47_FUTURE_KNOWLEDGE_LEAKAGE_FORBIDDEN")
+    if type(deduce_institutional_change_from_attitude_shift_only) is not bool or deduce_institutional_change_from_attitude_shift_only:
+        raise F7HistoricalChangeError("T47_ATTITUDE_SHIFT_ALONE_CANNOT_CREATE_INSTITUTIONAL_CHANGE")
+    if type(require_comparable_anchors) is not bool:
+        raise F7HistoricalChangeError("require_comparable_anchors must be bool")
+    if type(query_event_time) is not str or not query_event_time.strip():
+        raise F7HistoricalChangeError("query_event_time must be non-empty str")
+    if type(knowledge_cutoff_time) is not str or not knowledge_cutoff_time.strip():
+        raise F7HistoricalChangeError("knowledge_cutoff_time must be non-empty str")
+
+    ev_time = query_event_time.strip()
+    kn_cut = knowledge_cutoff_time.strip()
+
+    if isinstance(institutional_events, (str, bytes)) or not isinstance(institutional_events, Sequence) or not institutional_events:
+        raise F7HistoricalChangeError("At least one dated N8SDatedInstitutionalEvent is required")
+    for ev in institutional_events:
+        if type(ev) is not N8SDatedInstitutionalEvent:
+            raise F7HistoricalChangeError("institutional_events must contain exact N8SDatedInstitutionalEvent objects")
+
+    if isinstance(sparse_v553_keys, (str, bytes)) or not isinstance(sparse_v553_keys, Sequence) or not sparse_v553_keys:
+        raise F7HistoricalChangeError("Non-empty sparse_v553_keys required")
+    v553_keys_clean = []
+    for k in sparse_v553_keys:
+        if type(k) is not str or not k.strip():
+            raise F7HistoricalChangeError("sparse_v553_keys entries must be non-empty str")
+        v553_keys_clean.append(k.strip())
+
+    # Validate typed gaps (never interpolate across sparse gaps!)
+    clean_gaps: list[dict[str, str]] = []
+    if isinstance(typed_gaps, (str, bytes)) or not isinstance(typed_gaps, Sequence):
+        raise F7HistoricalChangeError("typed_gaps must be a Sequence of Mappings, not str/bytes")
+    for g in typed_gaps:
+        if not isinstance(g, Mapping):
+            raise F7HistoricalChangeError("typed_gap entry must be a Mapping")
+        interp_flag = g.get("interpolated", False)
+        if type(interp_flag) is not bool or interp_flag:
+            raise F7HistoricalChangeError("T47_UNDOCUMENTED_INTERPOLATION_IN_GAP_FORBIDDEN")
+        gs = str(g.get("gap_start") or "").strip()
+        ge = str(g.get("gap_end") or "").strip()
+        gk = str(g.get("gap_type") or "").strip()
+        if not gs or not ge or gs >= ge or gk not in {"SPARSE_UNOBSERVED_WINDOW", "WITHHELD_ARCHIVE_GAP", "INSTITUTIONAL_SUSPENSION_GAP"}:
+            raise F7HistoricalChangeError(f"Invalid typed gap specification: {g!r}")
+        clean_gaps.append({"gap_start": gs, "gap_end": ge, "gap_type": gk})
+
+    # Separate event time from knowledge time: withhold events known only AFTER knowledge_cutoff_time
+    known_events = [e for e in institutional_events if e.known_at_time <= kn_cut]
+    withheld_future_event_ids = sorted(e.event_id for e in institutional_events if e.known_at_time > kn_cut)
+    active_events = [
+        e for e in known_events
+        if e.effective_time <= ev_time and (e.expiry_time is None or ev_time < e.expiry_time)
+    ]
+
+    # Validate separately authorized comparable anchors
+    admitted_anchors: list[dict[str, Any]] = []
+    for anc in comparable_anchors:
+        if not isinstance(anc, Mapping):
+            raise F7HistoricalChangeError("comparable_anchor must be a Mapping")
+        if anc.get("comparability_authorized") is not True:
+            raise F7HistoricalChangeError("Comparable anchor lacks separate comparability authorization (T47)")
+        aid = str(anc.get("anchor_id") or "").strip()
+        auth_ref = str(anc.get("comparability_authority_ref") or "").strip()
+        prov_ref = str(anc.get("provenance_ref") or "").strip()
+        win_start = str(anc.get("window_start") or "").strip()
+        win_end = str(anc.get("window_end") or "").strip()
+        anc_known = str(anc.get("known_at_time") or "").strip()
+        p_val = anc.get("anchor_pressure")
+        if not aid or not auth_ref or not prov_ref or not win_start or not win_end or not anc_known or win_start >= win_end:
+            raise F7HistoricalChangeError(f"Incomplete comparable anchor fields on {aid!r}")
+        if not isinstance(p_val, F):
+            raise F7HistoricalChangeError(f"Anchor {aid} anchor_pressure must be exact Fraction")
+        if anc_known > kn_cut:
+            # Future-known anchor cannot leak across knowledge_cutoff_time!
+            continue
+        admitted_anchors.append({
+            "anchor_id": aid,
+            "comparability_authority_ref": auth_ref,
+            "provenance_ref": prov_ref,
+            "window_start": win_start,
+            "window_end": win_end,
+            "known_at_time": anc_known,
+            "anchor_pressure": p_val,
+        })
+
+    if require_comparable_anchors and not admitted_anchors:
+        raise F7HistoricalChangeError("T47_MISSING_REQUIRED_AUTHORIZED_COMPARABLE_ANCHORS")
+
+    applicable_anchors = [
+        a for a in admitted_anchors
+        if a["window_start"] <= ev_time < a["window_end"]
+    ]
+
+    # Net structural temporal pressure depends ONLY on active N8S events + applicable in-window authorized anchors
+    # (never on country-year covariates, which are recorded strictly as non-issuing audit metadata)
+    total_anchor_pressure = sum((a["anchor_pressure"] for a in applicable_anchors), F(0, 1))
+    event_count_factor = F(len(active_events), 1)
+    applicable_pressure = total_anchor_pressure if active_events else F(0, 1)
+
+    in_gap = [g for g in clean_gaps if g["gap_start"] <= ev_time < g["gap_end"]]
+    doc = {
+        "schema": "PYAT_F7_N8S_STRUCTURAL_TEMPORAL_PRESSURE@1.0.0",
+        "query_event_time": ev_time,
+        "knowledge_cutoff_time": kn_cut,
+        "event_time_separated_from_knowledge_time": True,
+        "sparse_v553_keys": sorted(set(v553_keys_clean)),
+        "active_n8s_event_ids": sorted(e.event_id for e in active_events),
+        "active_n8s_event_provenance": sorted({r for e in active_events for r in e.evidence_records}),
+        "withheld_future_known_event_ids": withheld_future_event_ids,
+        "applicable_anchor_ids": [a["anchor_id"] for a in sorted(applicable_anchors, key=lambda x: x["anchor_id"])],
+        "applicable_anchors": [
+            {
+                "anchor_id": a["anchor_id"],
+                "comparability_authority_ref": a["comparability_authority_ref"],
+                "provenance_ref": a["provenance_ref"],
+                "window_start": a["window_start"],
+                "window_end": a["window_end"],
+                "anchor_pressure": _frac_dict(a["anchor_pressure"]),
+            }
+            for a in sorted(applicable_anchors, key=lambda x: x["anchor_id"])
+        ],
+        "active_event_count": int(event_count_factor.numerator),
+        "applicable_structural_pressure": _frac_dict(applicable_pressure),
+        "active_typed_gaps": in_gap,
+        "all_typed_gaps": clean_gaps,
+        "country_year_covariates_ignored_by_pressure_law": True,
+        "retained_country_year_covariate_keys": sorted(str(k) for k in (country_year_covariates or {}).keys()),
+    }
+    return StructuralTemporalPressureReceipt(canonical_json(doc), semantic_hash(doc))

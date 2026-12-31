@@ -467,3 +467,202 @@ def verify_positioned_subject_possibility_replay(expected: PositionedSubjectPoss
     if replayed.result_hash != expected.result_hash or replayed.material() != expected.material():
         raise PositionedSubjectPossibilityError("positioned-subject possibility replay mismatch")
     return replayed
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T55 — Exact Walkback Step Losses, Bounded Alternatives, Uncertainty & Disagreement Ledger
+# ---------------------------------------------------------------------------
+from collections.abc import Sequence as Sequence
+from fractions import Fraction as _F8Fraction
+import json as _f8p_json
+from types import MappingProxyType as _F8PMappingProxy
+
+
+from dataclasses import fields as _f8p_fields, is_dataclass as _f8p_is_dc, replace as _f8p_replace
+
+
+def _f8p_freeze(obj: Any) -> Any:
+    if _f8p_is_dc(obj) and not isinstance(obj, type):
+        return _f8p_replace(obj, **{f.name: _f8p_freeze(getattr(obj, f.name)) for f in _f8p_fields(obj)})
+    if isinstance(obj, Mapping):
+        return _F8PMappingProxy({str(k): _f8p_freeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))})
+    if isinstance(obj, (list, tuple)):
+        return tuple(_f8p_freeze(x) for x in obj)
+    return obj
+
+
+def _f8p_unfreeze(obj: Any) -> Any:
+    if isinstance(obj, Mapping):
+        return {str(k): _f8p_unfreeze(v) for k, v in sorted(obj.items(), key=lambda kv: str(kv[0]))}
+    if isinstance(obj, (list, tuple)):
+        return [_f8p_unfreeze(x) for x in obj]
+    return obj
+
+
+@dataclass(frozen=True)
+class F8WalkbackLossAndDisagreementLedger:
+    result_state: str
+    requested_conditioner_ids: tuple[str, ...]
+    walkback_step_losses: tuple[Mapping[str, Any], ...]
+    bounded_alternatives: tuple[Mapping[str, Any], ...]
+    uncovered_mass_q: tuple[int, int]
+    uncertainty_state: str
+    disagreement_branches: tuple[Mapping[str, Any], ...]
+    base_result: PositionedSubjectPossibilityResult
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.base_result, PositionedSubjectPossibilityResult):
+            raise PositionedSubjectPossibilityError("base_result must be PositionedSubjectPossibilityResult")
+        if self.result_state != self.base_result.result_state:
+            raise PositionedSubjectPossibilityError("result_state mismatch with base_result")
+        if not isinstance(self.requested_conditioner_ids, tuple) or any(not isinstance(c, str) or not c.strip() for c in self.requested_conditioner_ids):
+            raise PositionedSubjectPossibilityError("requested_conditioner_ids must be tuple of non-empty strings")
+        if not isinstance(self.walkback_step_losses, tuple) or len(self.walkback_step_losses) != len(self.base_result.fallback_path):
+            raise PositionedSubjectPossibilityError("walkback_step_losses length must match base_result.fallback_path")
+        for step, att in zip(self.walkback_step_losses, self.base_result.fallback_path):
+            if not isinstance(step, Mapping) or step.get("step_id") != att.step_id or tuple(step.get("cumulative_lost_conditioner_ids", ())) != tuple(att.specificity_loss.dropped_conditioner_ids):
+                raise PositionedSubjectPossibilityError("walkback_step_losses contradicts base_result.fallback_path")
+        if not isinstance(self.disagreement_branches, tuple):
+            raise PositionedSubjectPossibilityError("disagreement_branches must be tuple")
+        seen_b: set[str] = set()
+        for br in self.disagreement_branches:
+            if not isinstance(br, Mapping):
+                raise PositionedSubjectPossibilityError("disagreement branch must be mapping")
+            bid = _text(br.get("branch_id"), "branch_id")
+            _text(br.get("stance"), "stance")
+            sn = br.get("support_n")
+            if isinstance(sn, bool) or not isinstance(sn, int) or sn < 0:
+                raise PositionedSubjectPossibilityError("disagreement support_n must be non-negative strict int")
+            if bid in seen_b:
+                raise PositionedSubjectPossibilityError(f"duplicate disagreement branch_id {bid!r}")
+            seen_b.add(bid)
+        if not isinstance(self.uncovered_mass_q, tuple) or len(self.uncovered_mass_q) != 2:
+            raise PositionedSubjectPossibilityError("uncovered_mass_q must be 2-int tuple")
+        n, d = self.uncovered_mass_q
+        if isinstance(n, bool) or isinstance(d, bool) or not isinstance(n, int) or not isinstance(d, int) or d <= 0:
+            raise PositionedSubjectPossibilityError("uncovered_mass_q must be strict ints with positive denominator")
+        fr_u = _F8Fraction(n, d)
+        if fr_u < 0 or fr_u > 1:
+            raise PositionedSubjectPossibilityError("uncovered_mass_q outside [0, 1]")
+        frozen_steps = tuple(_f8p_freeze(s) for s in self.walkback_step_losses)
+        frozen_alts = tuple(_f8p_freeze(a) for a in self.bounded_alternatives)
+        frozen_dis = tuple(_f8p_freeze(x) for x in self.disagreement_branches)
+        object.__setattr__(self, "walkback_step_losses", frozen_steps)
+        object.__setattr__(self, "bounded_alternatives", frozen_alts)
+        object.__setattr__(self, "disagreement_branches", frozen_dis)
+        object.__setattr__(self, "base_result", _f8p_freeze(self.base_result))
+        expected_payload = {
+            "schema": "F8_T55_WALKBACK_LOSS_AND_DISAGREEMENT_LEDGER@1.0.0",
+            "result_state": self.result_state,
+            "base_result_hash": self.base_result.result_hash,
+            "requested_conditioner_ids": list(self.requested_conditioner_ids),
+            "walkback_step_losses": [_f8p_unfreeze(s) for s in frozen_steps],
+            "bounded_alternatives": [_f8p_unfreeze(a) for a in frozen_alts],
+            "uncovered_mass_q": [fr_u.numerator, fr_u.denominator],
+            "uncertainty_state": self.uncertainty_state,
+            "disagreement_branches": [_f8p_unfreeze(x) for x in frozen_dis],
+        }
+        expected_json = _f8p_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if self.payload_json != expected_json or self.content_hash != semantic_hash(expected_payload):
+            raise PositionedSubjectPossibilityError("F8WalkbackLossAndDisagreementLedger tampered")
+
+
+def evaluate_f8_walkback_losses_and_disagreement(
+    *,
+    query: PositionedSubjectPossibilityQuery,
+    rule: PositionedSubjectPossibilityModelRule,
+    evidence: Sequence[PossibilitySliceEvidence],
+    disagreement_branches: Sequence[Mapping[str, Any]] = (),
+) -> F8WalkbackLossAndDisagreementLedger:
+    """Evaluate F8 possibility and compile exact per-step lost conditioners, bounded alternatives, uncertainty & disagreement."""
+    if isinstance(disagreement_branches, (str, bytes)) or not isinstance(disagreement_branches, Sequence):
+        raise PositionedSubjectPossibilityError("disagreement_branches must be sequence of mappings")
+    norm_dis = []
+    seen_bids: set[str] = set()
+    for idx, br in enumerate(disagreement_branches):
+        if not isinstance(br, Mapping):
+            raise PositionedSubjectPossibilityError(f"disagreement_branches[{idx}] must be mapping")
+        bid = _text(br.get("branch_id"), f"disagreement[{idx}].branch_id")
+        if bid in seen_bids:
+            raise PositionedSubjectPossibilityError(f"duplicate disagreement branch_id {bid!r}")
+        seen_bids.add(bid)
+        stance = _text(br.get("stance"), f"disagreement[{idx}].stance")
+        cnt = br.get("support_n")
+        if isinstance(cnt, bool) or not isinstance(cnt, int) or cnt < 0:
+            raise PositionedSubjectPossibilityError(f"disagreement[{idx}].support_n must be non-negative strict int")
+        norm_dis.append({"branch_id": bid, "stance": stance, "support_n": cnt})
+
+    res = evaluate_positioned_subject_possibility(query=query, rule=rule, evidence=evidence)
+    req_ids = query.conditioner_ids
+    req_count = len(req_ids)
+
+    step_rows = []
+    prev_retained = set(req_ids)
+    for idx, att in enumerate(res.fallback_path, 1):
+        lost_total = tuple(att.specificity_loss.dropped_conditioner_ids)
+        retained_now = tuple(att.specificity_loss.retained_conditioner_ids)
+        incremental_lost = tuple(sorted(prev_retained - set(retained_now)))
+        prev_retained = set(retained_now)
+        loss_fr = _F8Fraction(len(lost_total), req_count) if req_count > 0 else _F8Fraction(0, 1)
+        step_rows.append({
+            "step_ordinal": idx,
+            "step_id": att.step_id,
+            "state": att.state,
+            "retained_conditioner_ids": list(retained_now),
+            "incremental_lost_conditioner_ids": list(incremental_lost),
+            "cumulative_lost_conditioner_ids": list(lost_total),
+            "specificity_loss_fraction_q": [loss_fr.numerator, loss_fr.denominator],
+            "proxy_authority_id": att.proxy_authority_ref.authority_id,
+        })
+
+    active_geom = res.exact_geometry if res.exact_geometry is not None else (res.proxy.geometry if res.proxy is not None else None)
+    unc_state = (
+        "EXACT_SUPPORTED_UNCERTAINTY_BOUNDED"
+        if res.result_state == "EXACT_SUPPORTED"
+        else (res.proxy.uncertainty_state if res.proxy is not None else "UNRESOLVED_EPISTEMIC_UNCERTAINTY")
+    )
+
+    bounded_alts = []
+    covered_sum = _F8Fraction(0, 1)
+    if isinstance(active_geom, Mapping) and isinstance(active_geom.get("cells"), Mapping) and isinstance(active_geom.get("denominator"), int) and not isinstance(active_geom.get("denominator"), bool) and active_geom["denominator"] > 0:
+        den = active_geom["denominator"]
+        for cell_k, num_v in sorted(active_geom["cells"].items()):
+            if isinstance(num_v, bool) or not isinstance(num_v, int) or num_v < 0:
+                raise PositionedSubjectPossibilityError("geometry cell count must be non-negative strict int")
+            cell_fr = _F8Fraction(num_v, den)
+            covered_sum += cell_fr
+            bounded_alts.append({
+                "cell_id": str(cell_k),
+                "raw_support": num_v,
+                "denominator": den,
+                "mass_q": [cell_fr.numerator, cell_fr.denominator],
+            })
+        if covered_sum > 1:
+            raise PositionedSubjectPossibilityError("geometry covered cell mass exceeds 1")
+    uncovered_fr = _F8Fraction(1, 1) - covered_sum if bounded_alts else _F8Fraction(1, 1)
+
+    payload_obj = {
+        "schema": "F8_T55_WALKBACK_LOSS_AND_DISAGREEMENT_LEDGER@1.0.0",
+        "result_state": res.result_state,
+        "base_result_hash": res.result_hash,
+        "requested_conditioner_ids": list(req_ids),
+        "walkback_step_losses": step_rows,
+        "bounded_alternatives": bounded_alts,
+        "uncovered_mass_q": [uncovered_fr.numerator, uncovered_fr.denominator],
+        "uncertainty_state": unc_state,
+        "disagreement_branches": norm_dis,
+    }
+    pj = _f8p_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    return F8WalkbackLossAndDisagreementLedger(
+        result_state=res.result_state,
+        requested_conditioner_ids=req_ids,
+        walkback_step_losses=tuple(_f8p_freeze(s) for s in step_rows),
+        bounded_alternatives=tuple(_f8p_freeze(a) for a in bounded_alts),
+        uncovered_mass_q=(uncovered_fr.numerator, uncovered_fr.denominator),
+        uncertainty_state=unc_state,
+        disagreement_branches=tuple(_f8p_freeze(x) for x in norm_dis),
+        base_result=res,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
+    )

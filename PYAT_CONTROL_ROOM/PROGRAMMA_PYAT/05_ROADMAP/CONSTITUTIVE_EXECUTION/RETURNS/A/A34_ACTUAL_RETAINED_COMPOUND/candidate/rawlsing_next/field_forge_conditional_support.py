@@ -592,6 +592,204 @@ def replay_exact_conditional_support_profile(
     return result
 
 
+# ============================================================================
+# Order 9 (R18) T36 — FFX A/B/C & GT12/GT34/GF1/SDTF/FIABC Demand-Scoped Parity
+# ============================================================================
+
+FFX_COMPARISON_FAMILIES: tuple[str, ...] = (
+    "FFX_A_CONFIGURATIONS",
+    "FFX_B_LOCAL_GEOMETRY",
+    "FFX_C_REDISTRIBUTION",
+)
+SCOPED_HISTORICAL_IMPORTS: frozenset[str] = frozenset({
+    "GT12",
+    "GT34",
+    "GF1",
+    "SDTF",
+    "FIABC",
+})
+FFIF012D_16_ABLATION_MASKS: tuple[str, ...] = tuple(f"{i:04b}" for i in range(16))
+
+
+def _req_clean_token_t36(val: Any, label: str) -> str:
+    if type(val) is not str or not val or val != val.strip():
+        raise FieldForgeConditionalSupportError(f"{label} must be a non-empty unpadded str")
+    return val
+
+
+@dataclass(frozen=True)
+class FFXHistoricalDispositionReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        from rawlsing_next.pre553_empirical_objects import canonical_json
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise FieldForgeConditionalSupportError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise FieldForgeConditionalSupportError("content_hash must be 64-hex str")
+        try:
+            import json as _json
+            parsed = _json.loads(self.payload_json)
+        except Exception as exc:
+            raise FieldForgeConditionalSupportError("payload_json must be valid canonical JSON") from exc
+        if canonical_json(parsed) != self.payload_json or semantic_hash(parsed) != self.content_hash:
+            raise FieldForgeConditionalSupportError("FFXHistoricalDispositionReceipt payload/hash integrity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            "FFX_HISTORICAL_DISPOSITION_RECEIPT",
+            f"urn:rawlsing:ffx:disposition:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        import json as _json
+        return _freeze(_json.loads(self.payload_json))
+
+
+def scope_ffx_and_historical_imports(
+    *,
+    ffx_reader_comparisons: Mapping[str, Mapping[str, Any]],
+    historical_candidates: Sequence[Mapping[str, Any]],
+    select_ffif012d_ablations: bool = False,
+    ffif012d_ablation_rows: Sequence[Mapping[str, Any]] = (),
+    collapse_to_scalar: bool = False,
+) -> FFXHistoricalDispositionReceipt:
+    """Compare FFX A/B/C with current readers and scope GT12/GT34/GF1/SDTF/FIABC by unmet behavior (T36)."""
+    from rawlsing_next.pre553_empirical_objects import canonical_json
+
+    if type(collapse_to_scalar) is not bool or collapse_to_scalar:
+        raise FieldForgeConditionalSupportError("T36 forbids scalar collapse of FFX configuration/geometry/redistribution")
+    if type(select_ffif012d_ablations) is not bool:
+        raise FieldForgeConditionalSupportError("select_ffif012d_ablations must be bool")
+    if not isinstance(ffx_reader_comparisons, Mapping) or set(ffx_reader_comparisons.keys()) != set(FFX_COMPARISON_FAMILIES):
+        raise FieldForgeConditionalSupportError(
+            f"ffx_reader_comparisons must cover exact families {FFX_COMPARISON_FAMILIES}"
+        )
+
+    ffx_ledger: dict[str, dict[str, Any]] = {}
+    for fam in FFX_COMPARISON_FAMILIES:
+        entry = ffx_reader_comparisons[fam]
+        if not isinstance(entry, Mapping):
+            raise FieldForgeConditionalSupportError(f"FFX comparison entry {fam} must be a Mapping")
+        owner_mod = _req_clean_token_t36(entry.get("current_reader_owner"), f"{fam}.current_reader_owner")
+        parity_mode = _req_clean_token_t36(entry.get("parity_disposition"), f"{fam}.parity_disposition")
+        if parity_mode not in {"COVERED_BY_CURRENT_READER", "BOUNDED_DELTA_ON_CURRENT_OWNER"}:
+            raise FieldForgeConditionalSupportError(f"Unsupported FFX parity_disposition: {parity_mode}")
+        if "scalar_score" in entry or "hegemony_score" in entry:
+            raise FieldForgeConditionalSupportError(f"Scalar collapse field forbidden in {fam}")
+        ffx_ledger[fam] = {
+            "current_reader_owner": owner_mod,
+            "parity_disposition": parity_mode,
+            "preserved_semantics": _req_clean_token_t36(entry.get("preserved_semantics"), f"{fam}.preserved_semantics"),
+        }
+
+    if isinstance(historical_candidates, (str, bytes)) or not isinstance(historical_candidates, Sequence):
+        raise FieldForgeConditionalSupportError("historical_candidates must be a Sequence of Mappings")
+    seen_mods: set[str] = set()
+    scoped_decisions: list[dict[str, Any]] = []
+    for row in historical_candidates:
+        if not isinstance(row, Mapping):
+            raise FieldForgeConditionalSupportError("historical candidate entry must be a Mapping")
+        mod_id = _req_clean_token_t36(row.get("historical_module"), "historical_module")
+        if mod_id not in SCOPED_HISTORICAL_IMPORTS:
+            raise FieldForgeConditionalSupportError(f"Unknown historical import candidate: {mod_id}")
+        if mod_id in seen_mods:
+            raise FieldForgeConditionalSupportError(f"Duplicate historical import candidate: {mod_id}")
+        seen_mods.add(mod_id)
+        unmet = row.get("has_unmet_behavior")
+        changed_read = row.get("changes_first_read")
+        requested_action = _req_clean_token_t36(row.get("requested_action"), f"{mod_id}.requested_action")
+        if type(unmet) is not bool or type(changed_read) is not bool:
+            raise FieldForgeConditionalSupportError(f"{mod_id} has_unmet_behavior and changes_first_read must be bool")
+        if requested_action == "IMPORT_OR_BUILD":
+            if not unmet:
+                raise FieldForgeConditionalSupportError(
+                    f"Named historical module {mod_id} alone creates no build requirement without unmet behavior"
+                )
+            if not changed_read:
+                raise FieldForgeConditionalSupportError(
+                    f"Historical path {mod_id} rejected: alternate path lacks a changed first read"
+                )
+            witness = _req_clean_token_t36(row.get("first_read_delta_witness"), f"{mod_id}.first_read_delta_witness")
+            owner_target = _req_clean_token_t36(row.get("modern_owner"), f"{mod_id}.modern_owner")
+            disposition = "SCOPED_DELTA_ADMITTED_ON_MODERN_OWNER"
+        elif requested_action == "RETAIN_CURRENT_OWNER_NO_IMPORT":
+            witness = "NONE_REQUIRED"
+            owner_target = _req_clean_token_t36(row.get("modern_owner"), f"{mod_id}.modern_owner")
+            disposition = "NO_BUILD_REQUIREMENT_EXISTING_READER_SUFFICIENT"
+        else:
+            raise FieldForgeConditionalSupportError(f"Invalid requested_action for {mod_id}: {requested_action}")
+        owner_norm = owner_target.replace("\\", "/").lower()
+        owner_base = owner_norm.rsplit("/", 1)[-1]
+        if (
+            "authored_world_handoff" in owner_norm
+            or "relational_context" in owner_norm
+            or owner_base.startswith("test_")
+            or "_test_only_" in owner_norm
+        ):
+            raise FieldForgeConditionalSupportError(
+                f"Closed-actor or test-only modern_owner forbidden for {mod_id}: {owner_target}"
+            )
+        scoped_decisions.append({
+            "historical_module": mod_id,
+            "has_unmet_behavior": unmet,
+            "changes_first_read": changed_read,
+            "disposition": disposition,
+            "modern_owner": owner_target,
+            "first_read_delta_witness": witness,
+        })
+
+    if seen_mods != set(SCOPED_HISTORICAL_IMPORTS):
+        raise FieldForgeConditionalSupportError(
+            f"All 5 historical candidates {sorted(SCOPED_HISTORICAL_IMPORTS)} must be explicitly dispositioned"
+        )
+
+    ablation_ledger: list[dict[str, Any]] = []
+    if not select_ffif012d_ablations:
+        if isinstance(ffif012d_ablation_rows, (str, bytes)) or not isinstance(ffif012d_ablation_rows, Sequence):
+            raise FieldForgeConditionalSupportError("ffif012d_ablation_rows must be a Sequence")
+        if len(ffif012d_ablation_rows) > 0:
+            raise FieldForgeConditionalSupportError(
+                "Non-empty ffif012d_ablation_rows forbidden when select_ffif012d_ablations is False"
+            )
+    if select_ffif012d_ablations:
+        if isinstance(ffif012d_ablation_rows, (str, bytes)) or not isinstance(ffif012d_ablation_rows, Sequence):
+            raise FieldForgeConditionalSupportError("ffif012d_ablation_rows must be a Sequence")
+        by_mask: dict[str, dict[str, Any]] = {}
+        for ab in ffif012d_ablation_rows:
+            if not isinstance(ab, Mapping):
+                raise FieldForgeConditionalSupportError("ablation row must be a Mapping")
+            mask = _req_clean_token_t36(ab.get("ablation_mask"), "ablation_mask")
+            if mask not in FFIF012D_16_ABLATION_MASKS or mask in by_mask:
+                raise FieldForgeConditionalSupportError(f"Invalid or duplicate FFIF012D ablation_mask: {mask}")
+            first_read_hash = _req_clean_token_t36(ab.get("first_read_digest"), f"ablation[{mask}].first_read_digest")
+            retained_cells = ab.get("retained_cell_count")
+            if type(retained_cells) is not int or retained_cells < 0:
+                raise FieldForgeConditionalSupportError(f"ablation[{mask}].retained_cell_count must be non-negative int")
+            by_mask[mask] = {
+                "ablation_mask": mask,
+                "retained_cell_count": retained_cells,
+                "first_read_digest": first_read_hash,
+            }
+        if tuple(sorted(by_mask.keys())) != FFIF012D_16_ABLATION_MASKS:
+            raise FieldForgeConditionalSupportError("When selected, all 16 FFIF012D 4-bit ablations (0000..1111) must be captured")
+        ablation_ledger = [by_mask[m] for m in FFIF012D_16_ABLATION_MASKS]
+
+    doc = {
+        "contract": "FFX_HISTORICAL_BRIDGE_PARITY_DISPOSITION@1.0.0",
+        "ffx_comparisons": ffx_ledger,
+        "scoped_historical_candidates": sorted(scoped_decisions, key=lambda x: x["historical_module"]),
+        "ffif012d_ablations_selected": select_ffif012d_ablations,
+        "ffif012d_ablation_count": len(ablation_ledger),
+        "ffif012d_ablations": ablation_ledger,
+        "scalar_collapse_rejected": True,
+    }
+    return FFXHistoricalDispositionReceipt(canonical_json(doc), semantic_hash(doc))
+
+
 __all__ = [
     "RELATION_FAMILY",
     "SEMANTIC_OWNER",
@@ -606,4 +804,9 @@ __all__ = [
     "FieldForgePermissionWideningError",
     "produce_exact_conditional_support_profile",
     "replay_exact_conditional_support_profile",
+    "FFX_COMPARISON_FAMILIES",
+    "SCOPED_HISTORICAL_IMPORTS",
+    "FFIF012D_16_ABLATION_MASKS",
+    "FFXHistoricalDispositionReceipt",
+    "scope_ffx_and_historical_imports",
 ]

@@ -645,6 +645,114 @@ def replay_objective_position_publication(
     return replayed
 
 
+# ============================================================================
+# Order 9 (R18) T38 — Exact Publication Replay & J04 Use Preservation
+# ============================================================================
+
+import json as _pub_json
+from types import MappingProxyType as _PubMappingProxyType
+from rawlsing_next.pre553_empirical_objects import (
+    ExactRef as _ProducerExactRef,
+    canonical_json as _pub_canonical_json,
+)
+from rawlsing_next.prev3_objective_position_materializer import (
+    GeneralizedObjectivePositionBundle,
+)
+
+
+@dataclass(frozen=True)
+class GeneralizedObjectivePositionPublicationReceipt:
+    payload_json: str
+    content_hash: str
+    j04_carrier: ObjectivePositionPublicationCarrier | None
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise ObjectivePositionPublicationError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise ObjectivePositionPublicationError("content_hash must be 64-hex str")
+        parsed = _pub_json.loads(self.payload_json)
+        if _pub_canonical_json(parsed) != self.payload_json or producer_semantic_hash(parsed) != self.content_hash:
+            raise ObjectivePositionPublicationError("GeneralizedObjectivePositionPublicationReceipt integrity mismatch")
+        if self.j04_carrier is not None and type(self.j04_carrier) is not ObjectivePositionPublicationCarrier:
+            raise ObjectivePositionPublicationError("j04_carrier must be ObjectivePositionPublicationCarrier or None")
+
+    @property
+    def ref(self) -> _ProducerExactRef:
+        return _ProducerExactRef(
+            "GENERALIZED_O08_POSITION_PUBLICATION",
+            f"urn:rawlsing:prev3:o08-publication:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> Mapping[str, Any]:
+        return _PubMappingProxyType(_pub_json.loads(self.payload_json))
+
+
+def publish_and_replay_generalized_o08_position(
+    bundle: GeneralizedObjectivePositionBundle,
+    *,
+    requested_use: str = M4_CONTEXT_USE,
+    domain_use_token: str | None = None,
+) -> GeneralizedObjectivePositionPublicationReceipt:
+    """Publish generalized O08 position space while preserving J04 exact CONTEXT+domain-use guard (T38)."""
+    if type(bundle) is not GeneralizedObjectivePositionBundle:
+        raise ObjectivePositionPublicationError("bundle must be an exact GeneralizedObjectivePositionBundle")
+    b_mat = bundle.material()
+    if requested_use != M4_CONTEXT_USE:
+        raise ObjectivePositionPublicationError(f"Use widening forbidden in O08 publication: {requested_use!r}")
+    eff_token = domain_use_token if domain_use_token is not None else b_mat.get("domain_use_binding_token")
+    if type(eff_token) is not str or not eff_token.strip() or eff_token == "BARE_CONTEXT":
+        raise ObjectivePositionPublicationError("Bare CONTEXT rejected; non-empty exact domain_use_token required")
+
+    j04_carrier: ObjectivePositionPublicationCarrier | None = None
+    j04_carrier_replay_id: str | None = None
+    if bundle.retained_j04_fact is not None:
+        j04_carrier = publish_objective_position_fact(bundle.retained_j04_fact)
+        validate_objective_position_publication_carrier(j04_carrier)
+        bound_q = make_bound_objective_position_context_query(j04_carrier, requested_source_domain_use=SOURCE_DOMAIN_USE)
+        require_bound_objective_position_context_query(j04_carrier, bound_q)
+        replay_objective_position_publication(bundle.retained_j04_fact, j04_carrier)
+        j04_carrier_replay_id = j04_carrier.replay_identity
+
+    doc = {
+        "contract": "PREV3_GENERALIZED_O08_V557_V558_PUBLICATION@1.0.0",
+        "bundle_ref": bundle.ref.as_dict(),
+        "position_space_hash": bundle.position_space_hash,
+        "separated_disposition_cloud_hash": bundle.separated_disposition_cloud_hash,
+        "active_source_ids": list(b_mat["active_source_ids"]),
+        "m4_allowed_uses": [M4_CONTEXT_USE],
+        "domain_use_token": eff_token.strip(),
+        "j04_exact_carrier_replay_identity": j04_carrier_replay_id,
+        "agency_or_endorsement_inferred": False,
+    }
+    return GeneralizedObjectivePositionPublicationReceipt(
+        payload_json=_pub_canonical_json(doc),
+        content_hash=producer_semantic_hash(doc),
+        j04_carrier=j04_carrier,
+    )
+
+
+def replay_generalized_o08_position_publication(
+    bundle: GeneralizedObjectivePositionBundle,
+    expected: GeneralizedObjectivePositionPublicationReceipt,
+    *,
+    requested_use: str = M4_CONTEXT_USE,
+    domain_use_token: str | None = None,
+) -> GeneralizedObjectivePositionPublicationReceipt:
+    """Re-publish and require bit-identical deterministic publication replay (T38)."""
+    if type(expected) is not GeneralizedObjectivePositionPublicationReceipt:
+        raise ObjectivePositionPublicationError("expected must be a GeneralizedObjectivePositionPublicationReceipt")
+    rebuilt = publish_and_replay_generalized_o08_position(
+        bundle,
+        requested_use=requested_use,
+        domain_use_token=domain_use_token,
+    )
+    if rebuilt.ref != expected.ref:
+        raise ObjectivePositionPublicationError("Generalized O08 publication replay mismatch")
+    return rebuilt
+
+
 __all__ = [
     "CARRIER_CONTRACT_ID",
     "CARRIER_CONTRACT_VERSION",
@@ -666,4 +774,149 @@ __all__ = [
     "require_bound_objective_position_context_query",
     "resolve_bound_objective_position_context",
     "replay_objective_position_publication",
+    "GeneralizedObjectivePositionPublicationReceipt",
+    "publish_and_replay_generalized_o08_position",
+    "replay_generalized_o08_position_publication",
+    "QualifiedM4PositionApplicabilityBinding",
+    "bind_qualified_position_for_m4_can006",
 ]
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T50 — J04-Guarded Position Binding for M4 CAN-006 Phase A/B Applicability
+# ---------------------------------------------------------------------------
+from rawlsing_next.m4_v557_v558_publication_repository import (
+    CAN006PhaseBApplicabilityResult,
+    PERMISSION_ATOMS as _M4_PERMISSION_ATOMS,
+    ContextQuery as _M4ContextQuery,
+    M4ApplicabilityContractError,
+    PredicateOwnershipContract,
+    ResolverPolicy as _M4ResolverPolicy,
+    V558RepositoryBundle as _M4RepositoryBundle,
+    evaluate_m4_can006_applicability,
+    _m4_deep_freeze as _m4_freeze_obj,
+    _m4_unfreeze as _m4_unfreeze_obj,
+)
+
+
+def _pos_validate_coord_tree(obj: Any) -> None:
+    if isinstance(obj, float):
+        raise ObjectivePositionPublicationError("float coordinate value forbidden")
+    if _contains_forbidden_semantic_token(obj):
+        raise ObjectivePositionPublicationError("forbidden disposition/person-state token in position binding")
+    if isinstance(obj, Mapping):
+        for k, v in obj.items():
+            if not isinstance(k, str) or not k.strip() or k != k.strip():
+                raise ObjectivePositionPublicationError("coordinate key must be non-empty trimmed str")
+            if _contains_forbidden_semantic_token(k):
+                raise ObjectivePositionPublicationError(f"forbidden disposition/person-state token in position binding: {k!r}")
+            _pos_validate_coord_tree(v)
+    elif isinstance(obj, (list, tuple)):
+        for x in obj:
+            _pos_validate_coord_tree(x)
+
+
+@dataclass(frozen=True)
+class QualifiedM4PositionApplicabilityBinding:
+    binding_id: str
+    j04_role: str
+    domain_use: str
+    location_id: str
+    is_location_current: bool
+    coordinates: Mapping[str, Any]
+    position_space_hash: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.binding_id, str) or not self.binding_id.strip() or self.binding_id != self.binding_id.strip():
+            raise ObjectivePositionPublicationError("binding_id must be non-empty trimmed string")
+        if self.j04_role != "CONTEXT":
+            raise ObjectivePositionPublicationError("J04 guard violation: role must be exact 'CONTEXT'")
+        if not isinstance(self.domain_use, str) or not self.domain_use.strip() or self.domain_use not in (_M4_PERMISSION_ATOMS | {SOURCE_DOMAIN_USE}):
+            raise ObjectivePositionPublicationError(f"domain_use {self.domain_use!r} is not an authorized J04 M4 permission atom")
+        if not isinstance(self.location_id, str) or not self.location_id.strip() or self.location_id != self.location_id.strip():
+            raise ObjectivePositionPublicationError("location_id must be non-empty trimmed string")
+        if not isinstance(self.is_location_current, bool):
+            raise ObjectivePositionPublicationError("is_location_current must be strict bool")
+        if not isinstance(self.coordinates, Mapping) or not self.coordinates:
+            raise ObjectivePositionPublicationError("coordinates must be non-empty mapping")
+        _pos_validate_coord_tree(self.coordinates)
+        frozen_c = _m4_freeze_obj(self.coordinates)
+        object.__setattr__(self, "coordinates", frozen_c)
+        expected_pos_hash = m4_semantic_hash(_m4_unfreeze_obj(frozen_c))
+        if self.position_space_hash != expected_pos_hash:
+            raise ObjectivePositionPublicationError("position_space_hash mismatch")
+        expected_h = m4_semantic_hash({
+            "binding_id": self.binding_id,
+            "j04_role": self.j04_role,
+            "domain_use": self.domain_use,
+            "location_id": self.location_id,
+            "is_location_current": self.is_location_current,
+            "position_space_hash": expected_pos_hash,
+        })
+        if self.content_hash != expected_h:
+            raise ObjectivePositionPublicationError("QualifiedM4PositionApplicabilityBinding content_hash tampered")
+
+    def as_can006_mapping(self) -> Mapping[str, Any]:
+        return _m4_freeze_obj({
+            "binding_id": self.binding_id,
+            "j04_role": self.j04_role,
+            "domain_use": self.domain_use,
+            "location_id": self.location_id,
+            "is_location_current": self.is_location_current,
+            "coordinates": _m4_unfreeze_obj(self.coordinates),
+            "position_space_hash": self.position_space_hash,
+            "content_hash": self.content_hash,
+        })
+
+
+def bind_qualified_position_for_m4_can006(
+    *,
+    binding_id: str,
+    coordinates: Mapping[str, Any],
+    requested_source_domain_use: str,
+    location_id: str,
+    j04_role: str = "CONTEXT",
+    is_location_current: bool = True,
+    carrier: ObjectivePositionPublicationCarrier | None = None,
+) -> QualifiedM4PositionApplicabilityBinding:
+    """Bind objective position coordinates under the J04 CONTEXT + domain-use guard for M4 CAN-006 Phase B."""
+    if not isinstance(is_location_current, bool):
+        raise ObjectivePositionPublicationError("is_location_current must be strict bool")
+    if j04_role != "CONTEXT":
+        raise M4ApplicabilityContractError("J04_CONTEXT_ROLE_REQUIRED", f"J04 requires CONTEXT role, got {j04_role!r}")
+    if not isinstance(requested_source_domain_use, str) or requested_source_domain_use not in (_M4_PERMISSION_ATOMS | {SOURCE_DOMAIN_USE}):
+        raise M4ApplicabilityContractError("WRONG_APPLICABILITY_DOMAIN", f"unauthorized J04 domain_use {requested_source_domain_use!r}")
+    if carrier is not None:
+        validate_objective_position_publication_carrier(carrier)
+        q = make_bound_objective_position_context_query(carrier, requested_source_domain_use=requested_source_domain_use)
+        require_bound_objective_position_context_query(carrier, q)
+    if not isinstance(coordinates, Mapping) or not coordinates:
+        raise ObjectivePositionPublicationError("coordinates must be non-empty mapping")
+    trimmed_raw = {(k.strip() if isinstance(k, str) else k): v for k, v in coordinates.items()}
+    if len(trimmed_raw) != len(coordinates):
+        raise ObjectivePositionPublicationError("duplicate coordinate keys after trimming")
+    _pos_validate_coord_tree(trimmed_raw)
+    clean_coords = _m4_unfreeze_obj(trimmed_raw)
+    pos_hash = m4_semantic_hash(clean_coords)
+    bid = binding_id.strip() if isinstance(binding_id, str) else ""
+    loc = location_id.strip() if isinstance(location_id, str) else ""
+    if not bid or not loc:
+        raise ObjectivePositionPublicationError("binding_id and location_id must be non-empty strings")
+    h = m4_semantic_hash({
+        "binding_id": bid,
+        "j04_role": "CONTEXT",
+        "domain_use": requested_source_domain_use,
+        "location_id": loc,
+        "is_location_current": is_location_current,
+        "position_space_hash": pos_hash,
+    })
+    return QualifiedM4PositionApplicabilityBinding(
+        binding_id=bid,
+        j04_role="CONTEXT",
+        domain_use=requested_source_domain_use,
+        location_id=loc,
+        is_location_current=is_location_current,
+        coordinates=clean_coords,
+        position_space_hash=pos_hash,
+        content_hash=h,
+    )

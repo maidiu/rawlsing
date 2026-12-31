@@ -1180,3 +1180,225 @@ def bind_structural_peer_use(
         M5_PEER_EFFECT,
         False,
     )
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T51 — Dual-Clock M5 RSC, Rule & Peer-Prior Provenance Revalidation
+# ---------------------------------------------------------------------------
+import json as _m5_json
+from types import MappingProxyType as _M5MappingProxy
+from rawlsing_next.objective_non_event_currentness_contract import (
+    NonEventAvailabilityInterval,
+    NonEventCurrentnessError,
+    ObjectiveNonEventCurrentnessReceipt,
+    evaluate_dual_clock_non_event_currentness,
+    receipt_material as _d05_receipt_material,
+)
+
+
+@dataclass(frozen=True)
+class DualClockM5WorldPortabilityReceipt:
+    valid_clock: int
+    knowledge_clock: int
+    non_event_state: str
+    consumer_tracking_state: str
+    rsc: ResolvedStructuralContext | None
+    validation_receipt: RSCValidationReceipt | None
+    peer_use_receipt: StructuralPeerUseReceipt | None
+    non_event_receipt: ObjectiveNonEventCurrentnessReceipt
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if isinstance(self.valid_clock, bool) or not isinstance(self.valid_clock, int):
+            raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "valid_clock must be strict int")
+        if isinstance(self.knowledge_clock, bool) or not isinstance(self.knowledge_clock, int) or self.knowledge_clock < self.valid_clock:
+            raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "knowledge_clock must be strict int >= valid_clock")
+        if not isinstance(self.non_event_receipt, ObjectiveNonEventCurrentnessReceipt):
+            raise M5RuntimeIntegrityError("M5_RSC_PROVENANCE_AUTHORITY_VIOLATION", "ObjectiveNonEventCurrentnessReceipt required")
+        if semantic_hash(_d05_receipt_material(self.non_event_receipt)) != self.non_event_receipt.receipt_hash:
+            raise M5RuntimeIntegrityError("M5_RSC_PROVENANCE_AUTHORITY_VIOLATION", "non_event_receipt hash tampered")
+        if self.non_event_state != self.non_event_receipt.state:
+            raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "non_event_state mismatch")
+        expected_track_by_state = {
+            "CURRENT": "CONSUMER_SERVED_CURRENT_DUAL_CLOCK",
+            "STALE": "CONSUMER_HELD_STALE_INTERVAL",
+            "REFRESH_REQUIRED": "CONSUMER_HELD_REFRESH_REQUIRED",
+            "INVALID": "CONSUMER_BLOCKED_NON_EVENT_REVOKED",
+        }
+        if self.non_event_state not in expected_track_by_state or self.consumer_tracking_state != expected_track_by_state[self.non_event_state]:
+            raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "consumer_tracking_state contradicts non_event_state")
+        if self.non_event_state == "CURRENT":
+            if (not isinstance(self.rsc, ResolvedStructuralContext)
+                    or not isinstance(self.validation_receipt, RSCValidationReceipt)
+                    or not isinstance(self.peer_use_receipt, StructuralPeerUseReceipt)):
+                raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "CURRENT receipt requires RSC, validation_receipt, and peer_use_receipt")
+        else:
+            if self.rsc is not None or self.validation_receipt is not None or self.peer_use_receipt is not None:
+                raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "non-CURRENT receipt cannot carry live RSC or peer_use_receipt")
+        expected_payload = {
+            "schema": "M5_T51_DUAL_CLOCK_PORTABILITY_RECEIPT@1.0.0",
+            "valid_clock": self.valid_clock,
+            "knowledge_clock": self.knowledge_clock,
+            "non_event_state": self.non_event_state,
+            "consumer_tracking_state": self.consumer_tracking_state,
+            "rsc_ref": None if self.rsc is None else self.rsc.ref.as_dict(),
+            "validation_receipt_ref": None if self.validation_receipt is None else self.validation_receipt.ref.as_dict(),
+            "peer_use_receipt_ref": None if self.peer_use_receipt is None else self.peer_use_receipt.ref.as_dict(),
+            "non_event_receipt_ref": self.non_event_receipt.ref.as_dict(),
+        }
+        expected_json = _m5_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if not isinstance(self.payload_json, str) or self.payload_json != expected_json:
+            raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "payload_json mismatch")
+        expected_hash = semantic_hash(expected_payload)
+        if not isinstance(self.content_hash, str) or self.content_hash != expected_hash:
+            raise M5RuntimeIntegrityError("M5_RSC_IDENTITY_OR_CONTENT_HASH_MISMATCH", "content_hash mismatch")
+
+
+def revalidate_m5_rsc_and_peer_prior_at_dual_clocks(
+    repository: V558RepositoryBundle,
+    query: ContextQuery,
+    resolution: ResolutionResult,
+    *,
+    interval: NonEventAvailabilityInterval,
+    valid_clock: int,
+    knowledge_clock: int,
+    trusted_issuer_ids: Sequence[str],
+    peer_requirement: V3PeerPriorRequirementDeclaration,
+    requested_use: str,
+    required_resolution_keys: Sequence[str],
+    world_or_release_root_ref: ExactRef,
+    revoked_dependency_object_ids: Sequence[str] = (),
+    existing_rsc_to_revalidate: ResolvedStructuralContext | None = None,
+    policy: ResolverPolicy = ResolverPolicy(),
+    external_store: Mapping[str, Mapping[str, Any]] | None = None,
+) -> DualClockM5WorldPortabilityReceipt:
+    """Revalidate resolved context, rule, non-event currentness, and peer-prior provenance at both clocks."""
+    if isinstance(revoked_dependency_object_ids, (str, bytes)) or not isinstance(revoked_dependency_object_ids, Sequence):
+        raise M5RuntimeIntegrityError("M5_RSC_PROVENANCE_AUTHORITY_VIOLATION", "revoked_dependency_object_ids must be sequence")
+    revoked_ids = {_text(x, "revoked_dependency_object_id") for x in revoked_dependency_object_ids}
+    if not isinstance(resolution, ResolutionResult) or not resolution.selection_records or not resolution.resolved_entries:
+        raise M5RuntimeIntegrityError(BOUNDED_FAIL_CLOSED, "dual-clock M5 revalidation requires positive M4 resolution")
+
+    # Check revoked dependencies across full multi-hop transitive closure in repository.reference_edges
+    by_loc = {_ref_key(e.locator.ref): e for e in repository.entries}
+    adj: dict[tuple[str, str, str], list[tuple[str, str, str]]] = {}
+    for edge in repository.reference_edges:
+        adj.setdefault(_ref_key(edge.source_locator_ref), []).append(_ref_key(edge.target_locator_ref))
+    for r_ent in resolution.resolved_entries:
+        rk = _ref_key(r_ent.producer_locator_ref)
+        root_entry = by_loc.get(rk)
+        if root_entry is None:
+            raise M5RuntimeIntegrityError("M5_RSC_REFERENCE_CLOSURE_INVALID", "resolved locator missing from repository")
+        if root_entry.obj.object_id in revoked_ids:
+            raise M5RuntimeIntegrityError("M5_RSC_PROVENANCE_AUTHORITY_VIOLATION", f"revoked rule/object {root_entry.obj.object_id}")
+        visited: set[tuple[str, str, str]] = {rk}
+        frontier = list(adj.get(rk, ()))
+        while frontier:
+            nxt_k = frontier.pop()
+            if nxt_k in visited:
+                continue
+            visited.add(nxt_k)
+            tgt = by_loc.get(nxt_k)
+            if tgt is None:
+                raise M5RuntimeIntegrityError("M5_RSC_REFERENCE_CLOSURE_INVALID", f"missing transitive target {nxt_k}")
+            if tgt.obj.object_id in revoked_ids:
+                raise M5RuntimeIntegrityError("M5_RSC_REFERENCE_CLOSURE_INVALID", f"revoked transitive dependency {tgt.obj.object_id}")
+            frontier.extend(adj.get(nxt_k, ()))
+
+    # Evaluate dual-clock non-event currentness (propagating NonEventCurrentnessError distinctly!)
+    first_sel = resolution.selection_records[0]
+    first_res = resolution.resolved_entries[0]
+    d05_receipt = evaluate_dual_clock_non_event_currentness(
+        interval=interval,
+        valid_clock=valid_clock,
+        knowledge_clock=knowledge_clock,
+        trusted_issuer_ids=trusted_issuer_ids,
+        non_event_resolution_receipt_ref=resolution.receipt.ref,
+        selection_record_ref=first_sel.ref,
+        producer_object_ref=first_res.producer_object_ref,
+        world_or_release_root_ref=world_or_release_root_ref,
+    )
+
+    m5_state = StructuralCurrentnessState(d05_receipt.state)
+    m5_cur = make_structural_currentness_receipt(
+        resolution,
+        state=m5_state,
+        authority_ref=interval.issuer_authority_ref,
+        structural_currentness_basis_ref=d05_receipt.ref,
+        decision_effective_time_ref=d05_receipt.decision_effective_time_ref,
+    )
+
+    if m5_state is not StructuralCurrentnessState.CURRENT:
+        tracking_map = {
+            StructuralCurrentnessState.STALE: "CONSUMER_HELD_STALE_INTERVAL",
+            StructuralCurrentnessState.REFRESH_REQUIRED: "CONSUMER_HELD_REFRESH_REQUIRED",
+            StructuralCurrentnessState.INVALID: "CONSUMER_BLOCKED_NON_EVENT_REVOKED",
+        }
+        track_state = tracking_map[m5_state]
+        payload_nc = {
+            "schema": "M5_T51_DUAL_CLOCK_PORTABILITY_RECEIPT@1.0.0",
+            "valid_clock": valid_clock,
+            "knowledge_clock": knowledge_clock,
+            "non_event_state": d05_receipt.state,
+            "consumer_tracking_state": track_state,
+            "rsc_ref": None,
+            "validation_receipt_ref": None,
+            "peer_use_receipt_ref": None,
+            "non_event_receipt_ref": d05_receipt.ref.as_dict(),
+        }
+        pj = _m5_json.dumps(payload_nc, sort_keys=True, separators=(",", ":"))
+        return DualClockM5WorldPortabilityReceipt(
+            valid_clock=valid_clock,
+            knowledge_clock=knowledge_clock,
+            non_event_state=d05_receipt.state,
+            consumer_tracking_state=track_state,
+            rsc=None,
+            validation_receipt=None,
+            peer_use_receipt=None,
+            non_event_receipt=d05_receipt,
+            payload_json=pj,
+            content_hash=semantic_hash(payload_nc),
+        )
+
+    # Materialize or revalidate supplied RSC (preserving exact M5RuntimeIntegrityError codes on tampered RSC!)
+    rsc = (
+        materialize_resolved_structural_context(
+            repository, query, resolution, m5_cur, policy=policy, external_store=external_store
+        )
+        if existing_rsc_to_revalidate is None
+        else existing_rsc_to_revalidate
+    )
+    val_rec = validate_resolved_structural_context(
+        rsc, repository, query, resolution, m5_cur, policy=policy, external_store=external_store
+    )
+    peer_rec = bind_structural_peer_use(
+        rsc,
+        val_rec,
+        peer_requirement,
+        requested_use=requested_use,
+        required_resolution_keys=required_resolution_keys,
+    )
+    payload_ok = {
+        "schema": "M5_T51_DUAL_CLOCK_PORTABILITY_RECEIPT@1.0.0",
+        "valid_clock": valid_clock,
+        "knowledge_clock": knowledge_clock,
+        "non_event_state": d05_receipt.state,
+        "consumer_tracking_state": "CONSUMER_SERVED_CURRENT_DUAL_CLOCK",
+        "rsc_ref": rsc.ref.as_dict(),
+        "validation_receipt_ref": val_rec.ref.as_dict(),
+        "peer_use_receipt_ref": peer_rec.ref.as_dict(),
+        "non_event_receipt_ref": d05_receipt.ref.as_dict(),
+    }
+    pj_ok = _m5_json.dumps(payload_ok, sort_keys=True, separators=(",", ":"))
+    return DualClockM5WorldPortabilityReceipt(
+        valid_clock=valid_clock,
+        knowledge_clock=knowledge_clock,
+        non_event_state=d05_receipt.state,
+        consumer_tracking_state="CONSUMER_SERVED_CURRENT_DUAL_CLOCK",
+        rsc=rsc,
+        validation_receipt=val_rec,
+        peer_use_receipt=peer_rec,
+        non_event_receipt=d05_receipt,
+        payload_json=pj_ok,
+        content_hash=semantic_hash(payload_ok),
+    )

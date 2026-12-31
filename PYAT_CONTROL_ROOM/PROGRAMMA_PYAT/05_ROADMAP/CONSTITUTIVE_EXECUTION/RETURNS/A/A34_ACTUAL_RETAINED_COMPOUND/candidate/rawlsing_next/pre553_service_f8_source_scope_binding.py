@@ -809,7 +809,8 @@ def bind_service_applicability_to_f8_scope(
     # -- single-source mode: the requested source must actually be admitted --
     if request.binding_mode == MODE_SINGLE_SOURCE_VALIDATION:
         want = request.requested_source_universe_ref
-        assert want is not None
+        if want is None:
+            raise _refusal("MISSING_REQUESTED_SOURCE", "single-source binding requires requested_source_universe_ref")
         if want not in set(admitted):
             raise _refusal(
                 "REQUESTED_SOURCE_NOT_ADMITTED",
@@ -822,7 +823,8 @@ def bind_service_applicability_to_f8_scope(
     # even span, so the refinement was unrelated to the rule it was bound to.
     if request.binding_mode == MODE_SINGLE_SOURCE_VALIDATION:
         want = request.requested_source_universe_ref
-        assert want is not None
+        if want is None:
+            raise _refusal("MISSING_REQUESTED_SOURCE", "single-source binding requires requested_source_universe_ref")
         if want not in set(rule.source_universe_refs):
             raise _refusal(
                 "REQUESTED_SOURCE_NOT_IN_F8_RULE_SOURCE_SCOPE",
@@ -981,10 +983,11 @@ def evaluate_bound_positioned_subject_possibility(
     #    dead-branch defect class the HQ211 review raised as F3, so it is removed rather
     #    than retained as decoration. A tampered rule now refuses during authentication,
     #    because re-deriving from it cannot reproduce the binding.
-    assert bound_rule.rule_hash == authenticated.f8_rule_hash, (
-        "authentication must derive the binding from the presented rule; a mismatch here "
-        "would mean the authentication path is broken"
-    )
+    if bound_rule.rule_hash != authenticated.f8_rule_hash:
+        raise _refusal(
+            "AUTHENTICATED_RULE_HASH_MISMATCH",
+            "authentication must derive the binding from the presented rule",
+        )
 
     # 4. this exact query source must be admitted, per the RE-DERIVED authority
     authenticated.assert_query_source_admitted(
@@ -1098,3 +1101,102 @@ __all__ = [
     "evaluate_bound_positioned_subject_possibility", "verify_service_f8_scope_binding_replay",
     "assert_complete_coverage_from_binding",
 ]
+
+# ---------------------------------------------------------------------------
+# Order 10 (R20) T54 — Dual-Parent N9/N10E F8 Scope Binding Gate for N10W
+# ---------------------------------------------------------------------------
+from collections.abc import Mapping as Mapping, Sequence as Sequence
+from typing import Any as Any
+import json as _f8b_json
+from rawlsing_next.pre553_service_source_applicability import (
+    JointN9N10WApplicabilityAlignmentReceipt,
+    verify_joint_n9_n10e_applicability_alignment,
+)
+
+
+@dataclass(frozen=True)
+class N10WDualParentF8JoinGateReceipt:
+    f8_binding_replay_identity: str
+    alignment_receipt_hash: str
+    evaluated_result_hash: str
+    evaluated_result_state: str
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        from rawlsing_next.pre553_service_source_applicability import _SSA_HEX64
+        from rawlsing_next.source_backed_positioned_subject_possibility import RESULT_STATES as _F8_RESULT_STATES
+        if not isinstance(self.f8_binding_replay_identity, str) or not _SSA_HEX64.fullmatch(self.f8_binding_replay_identity):
+            raise _refusal("F8_JOIN_GATE_RECEIPT_TAMPERED", "f8_binding_replay_identity must be hex64")
+        if not isinstance(self.alignment_receipt_hash, str) or not _SSA_HEX64.fullmatch(self.alignment_receipt_hash):
+            raise _refusal("F8_JOIN_GATE_RECEIPT_TAMPERED", "alignment_receipt_hash must be hex64")
+        if not isinstance(self.evaluated_result_hash, str) or not _SSA_HEX64.fullmatch(self.evaluated_result_hash):
+            raise _refusal("F8_JOIN_GATE_RECEIPT_TAMPERED", "evaluated_result_hash must be hex64")
+        if self.evaluated_result_state not in _F8_RESULT_STATES:
+            raise _refusal("F8_JOIN_GATE_RECEIPT_TAMPERED", f"invalid evaluated_result_state {self.evaluated_result_state!r}")
+        expected_payload = {
+            "schema": "F8_T54_DUAL_PARENT_N10W_JOIN_GATE@1.0.0",
+            "f8_binding_replay_identity": self.f8_binding_replay_identity,
+            "alignment_receipt_hash": self.alignment_receipt_hash,
+            "evaluated_result_hash": self.evaluated_result_hash,
+            "evaluated_result_state": self.evaluated_result_state,
+        }
+        expected_json = _f8b_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"))
+        if self.payload_json != expected_json or self.content_hash != semantic_hash(expected_payload):
+            raise _refusal("F8_JOIN_GATE_RECEIPT_TAMPERED", "payload_json or content_hash mismatch")
+
+
+def evaluate_n10w_dual_parent_f8_scope_join(
+    *,
+    binding_request: ServiceApplicabilityF8ScopeBindingRequest,
+    applicability_receipt: CandidateClassApplicabilityReceipt,
+    alignment_receipt: JointN9N10WApplicabilityAlignmentReceipt,
+    query: PositionedSubjectPossibilityQuery,
+    rule: PositionedSubjectPossibilityModelRule,
+    evidence: Sequence[PossibilitySliceEvidence],
+    currentness_result: str | None = "CURRENT",
+) -> tuple[ServiceApplicabilityF8SourceScopeBinding, PositionedSubjectPossibilityResult, N10WDualParentF8JoinGateReceipt]:
+    """Bind F8 source scope to an aligned (N9, N10E) parent pair and evaluate positioned-subject possibility."""
+    if not isinstance(alignment_receipt, JointN9N10WApplicabilityAlignmentReceipt):
+        raise _refusal("N10W_ALIGNMENT_RECEIPT_REQUIRED", "JointN9N10WApplicabilityAlignmentReceipt required")
+    if not isinstance(applicability_receipt, CandidateClassApplicabilityReceipt):
+        raise _refusal("N10W_APPLICABILITY_RECEIPT_REQUIRED", "CandidateClassApplicabilityReceipt required")
+    if alignment_receipt.applicability_replay_identity != applicability_receipt.replay_identity():
+        raise _refusal("N10W_ALIGNMENT_APPLICABILITY_MISMATCH", "alignment_receipt does not match applicability_receipt")
+    if alignment_receipt.admitted_source_ref != query.source_universe_ref:
+        raise _refusal("N10W_ALIGNMENT_QUERY_SOURCE_MISMATCH", "query source differs from aligned source")
+    if query.release_ref.content_hash != alignment_receipt.release_digest:
+        raise _refusal("N10W_ALIGNMENT_RELEASE_MISMATCH", "query release_ref differs from aligned release_digest")
+
+    binding = bind_service_applicability_to_f8_scope(
+        request=binding_request,
+        receipt=applicability_receipt,
+        rule=rule,
+        currentness_result=currentness_result,
+    )
+    f8_res = evaluate_bound_positioned_subject_possibility(
+        binding=binding,
+        request=binding_request,
+        receipt=applicability_receipt,
+        query=query,
+        rule=rule,
+        evidence=evidence,
+    )
+    rep_id = binding.replay_identity()
+    payload_obj = {
+        "schema": "F8_T54_DUAL_PARENT_N10W_JOIN_GATE@1.0.0",
+        "f8_binding_replay_identity": rep_id,
+        "alignment_receipt_hash": alignment_receipt.content_hash,
+        "evaluated_result_hash": f8_res.result_hash,
+        "evaluated_result_state": f8_res.result_state,
+    }
+    pj = _f8b_json.dumps(payload_obj, sort_keys=True, separators=(",", ":"))
+    gate_rec = N10WDualParentF8JoinGateReceipt(
+        f8_binding_replay_identity=rep_id,
+        alignment_receipt_hash=alignment_receipt.content_hash,
+        evaluated_result_hash=f8_res.result_hash,
+        evaluated_result_state=f8_res.result_state,
+        payload_json=pj,
+        content_hash=semantic_hash(payload_obj),
+    )
+    return binding, f8_res, gate_rec

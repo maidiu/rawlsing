@@ -680,4 +680,182 @@ __all__ = [
     "replay_recursive_branch_membership",
     "write_recursive_handoff_bundle",
     "load_recursive_handoff_bundle",
+    "E0B_BRANCH_MASK_CONTRACT",
+    "E0BMemoizedBranchMaskTable",
+    "bind_e0b_recursive_branch_masks",
 ]
+
+# ===========================================================================
+# Order 8 / T28: VOSKRES M06 Memoized E0B Recursive Branch Respondent Masks
+# ===========================================================================
+
+E0B_BRANCH_MASK_CONTRACT = "S04_T28_VOSKRES_M06_E0B_RECURSIVE_BRANCH_MASKS@1.0.0"
+
+
+def _req_clean_str_rh(val: object, label: str) -> str:
+    if type(val) is not str or not val or val != val.strip():
+        raise RecursiveHandoffError(f"{label} must be a non-empty unpadded str")
+    return val
+
+
+def _req_id_tuple_rh(values: object, label: str, *, allow_empty: bool = False) -> tuple[str, ...]:
+    if not isinstance(values, (tuple, list, frozenset, set)):
+        raise RecursiveHandoffError(f"{label} must be an explicit collection of respondent IDs")
+    items = list(values)
+    if not allow_empty and not items:
+        raise RecursiveHandoffError(f"{label} must be non-empty")
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for raw in items:
+        s = _req_clean_str_rh(raw, f"{label}.item")
+        if isinstance(values, (tuple, list)) and s in seen:
+            raise RecursiveHandoffError(f"{label} contains duplicate respondent ID {s!r}")
+        seen.add(s)
+        cleaned.append(s)
+    return tuple(sorted(seen))
+
+
+@dataclass(frozen=True)
+class E0BMemoizedBranchMaskTable:
+    cohort_epoch: str
+    root_universe_ids: tuple[str, ...]
+    masks_by_node_id: Mapping[str, tuple[str, ...]]
+    parent_by_node_id: Mapping[str, str | None]
+    content_hash: str
+    bound_handoff_refs: tuple[Mapping[str, Any], ...] = ()
+
+    def __post_init__(self) -> None:
+        from types import MappingProxyType as _MPT_RH
+        epoch = _req_clean_str_rh(self.cohort_epoch, "cohort_epoch")
+        root_ids = _req_id_tuple_rh(self.root_universe_ids, "root_universe_ids", allow_empty=False)
+        if not isinstance(self.masks_by_node_id, Mapping) or not isinstance(self.parent_by_node_id, Mapping):
+            raise RecursiveHandoffError("masks_by_node_id and parent_by_node_id must be mappings")
+        if set(self.masks_by_node_id.keys()) != set(self.parent_by_node_id.keys()) or "ROOT" not in self.masks_by_node_id:
+            raise RecursiveHandoffError("E0BMemoizedBranchMaskTable requires matching keys containing 'ROOT'")
+        if self.parent_by_node_id["ROOT"] is not None:
+            raise RecursiveHandoffError("ROOT parent must be None")
+        clean_masks: dict[str, tuple[str, ...]] = {}
+        clean_parents: dict[str, str | None] = {}
+        root_set = frozenset(root_ids)
+        for raw_k in sorted(self.masks_by_node_id.keys()):
+            k = _req_clean_str_rh(raw_k, "node_id")
+            m_ids = _req_id_tuple_rh(self.masks_by_node_id[raw_k], f"masks_by_node_id[{k}]", allow_empty=(k != "ROOT"))
+            p_raw = self.parent_by_node_id[raw_k]
+            if k == "ROOT":
+                if m_ids != root_ids:
+                    raise RecursiveHandoffError("ROOT mask must equal root_universe_ids")
+                clean_parents[k] = None
+            else:
+                p_id = _req_clean_str_rh(p_raw, f"parent_by_node_id[{k}]")
+                if p_id not in self.masks_by_node_id:
+                    raise RecursiveHandoffError(f"unresolved parent {p_id!r} on node {k!r}")
+                clean_parents[k] = p_id
+            clean_masks[k] = m_ids
+        for k, p_id in clean_parents.items():
+            if p_id is not None:
+                if not frozenset(clean_masks[k]).issubset(frozenset(clean_masks[p_id])) or not frozenset(clean_masks[k]).issubset(root_set):
+                    raise RecursiveHandoffError(f"E0B subset conservation violated at {k!r}")
+        if not isinstance(self.bound_handoff_refs, tuple):
+            raise RecursiveHandoffError("bound_handoff_refs must be a tuple")
+        frozen_hrefs = tuple(_MPT_RH(dict(hr)) for hr in self.bound_handoff_refs)
+        expected_mat = {
+            "contract": E0B_BRANCH_MASK_CONTRACT,
+            "cohort_epoch": epoch,
+            "root_universe_ids": list(root_ids),
+            "masks_by_node_id": {k: list(v) for k, v in sorted(clean_masks.items())},
+            "parent_by_node_id": {k: clean_parents[k] for k in sorted(clean_parents)},
+            "bound_handoff_refs": [dict(hr) for hr in frozen_hrefs],
+        }
+        if semantic_hash(expected_mat) != self.content_hash:
+            raise RecursiveHandoffError("E0BMemoizedBranchMaskTable content_hash integrity mismatch")
+        object.__setattr__(self, "root_universe_ids", root_ids)
+        object.__setattr__(self, "masks_by_node_id", _MPT_RH(clean_masks))
+        object.__setattr__(self, "parent_by_node_id", _MPT_RH(clean_parents))
+        object.__setattr__(self, "bound_handoff_refs", frozen_hrefs)
+
+    def mask_set(self, node_id: str) -> frozenset[str]:
+        key = _req_clean_str_rh(node_id, "node_id")
+        if key not in self.masks_by_node_id:
+            raise RecursiveHandoffError(f"unknown E0B branch node_id {key!r}")
+        return frozenset(self.masks_by_node_id[key])
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            E0B_BRANCH_MASK_CONTRACT,
+            f"urn:rawlsing:e0b:branch-masks:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+
+def bind_e0b_recursive_branch_masks(
+    *,
+    root_universe_ids: Sequence[str],
+    branch_specs: Sequence[Mapping[str, Any]],
+    cohort_epoch: str,
+    expected_handoffs: Sequence[RecursiveBranchHandoff] = (),
+) -> E0BMemoizedBranchMaskTable:
+    """Bind and memoize E0B respondent masks across a V548 recursive branch hierarchy.
+
+    Enforces strict child <= parent respondent-mask subset conservation and
+    uniform cohort_epoch across every branch node.
+    """
+    epoch = _req_clean_str_rh(cohort_epoch, "cohort_epoch")
+    root_ids = _req_id_tuple_rh(root_universe_ids, "root_universe_ids", allow_empty=False)
+    root_set = frozenset(root_ids)
+    if not isinstance(branch_specs, (tuple, list)):
+        raise RecursiveHandoffError("branch_specs must be a list or tuple of mappings")
+
+    masks: dict[str, tuple[str, ...]] = {"ROOT": root_ids}
+    parents: dict[str, str | None] = {"ROOT": None}
+    for spec in branch_specs:
+        if not isinstance(spec, Mapping):
+            raise RecursiveHandoffError("each branch_spec must be a mapping")
+        nid = _req_clean_str_rh(spec.get("node_id"), "branch_spec.node_id")
+        if nid in masks:
+            raise RecursiveHandoffError(f"duplicate branch node_id {nid!r}")
+        node_epoch = _req_clean_str_rh(spec.get("cohort_epoch", epoch), "branch_spec.cohort_epoch")
+        if node_epoch != epoch:
+            raise RecursiveHandoffError(
+                f"stale cohort epoch on node {nid!r}: {node_epoch!r} != {epoch!r}"
+            )
+        parent_id_raw = spec.get("parent_node_id", "ROOT")
+        parent_id = "ROOT" if parent_id_raw is None else _req_clean_str_rh(parent_id_raw, "parent_node_id")
+        if parent_id not in masks:
+            raise RecursiveHandoffError(
+                f"branch node {nid!r} references unresolved or out-of-order parent {parent_id!r}"
+            )
+        member_ids = _req_id_tuple_rh(spec.get("respondent_ids"), f"branch_spec[{nid}].respondent_ids", allow_empty=True)
+        parent_set = frozenset(masks[parent_id])
+        if not frozenset(member_ids).issubset(parent_set) or not frozenset(member_ids).issubset(root_set):
+            raise RecursiveHandoffError(
+                f"wrong-parent E0B mask on node {nid!r}: members escape parent {parent_id!r}"
+            )
+        masks[nid] = member_ids
+        parents[nid] = parent_id
+
+    if not isinstance(expected_handoffs, (tuple, list)):
+        raise RecursiveHandoffError("expected_handoffs must be a sequence")
+    handoff_refs = []
+    for ho in expected_handoffs:
+        if type(ho) is not RecursiveBranchHandoff:
+            raise RecursiveHandoffError("expected_handoffs must contain RecursiveBranchHandoff objects")
+        handoff_refs.append(ho.ref.as_dict())
+
+    material = {
+        "contract": E0B_BRANCH_MASK_CONTRACT,
+        "cohort_epoch": epoch,
+        "root_universe_ids": list(root_ids),
+        "masks_by_node_id": {k: list(v) for k, v in sorted(masks.items())},
+        "parent_by_node_id": {k: parents[k] for k in sorted(parents)},
+        "bound_handoff_refs": handoff_refs,
+    }
+    return E0BMemoizedBranchMaskTable(
+        cohort_epoch=epoch,
+        root_universe_ids=root_ids,
+        masks_by_node_id=dict(sorted(masks.items())),
+        parent_by_node_id=dict(sorted(parents.items())),
+        content_hash=semantic_hash(material),
+        bound_handoff_refs=tuple(handoff_refs),
+    )
+

@@ -537,3 +537,124 @@ def compose_ontologies(ontologies: Iterable[Ontology], mappings: Iterable[Ontolo
     conflicts = tuple(sorted(set(conflicts)))
     return OntologyComposition(tuple(components), parent_rows, disjoint_pairs,
                                tuple(related), conflicts)
+
+
+from typing import Sequence
+from UNIVERSAL_EVIDENCE_INTERFACE import canonical
+
+SEVEN_POWER_AXES: tuple[str, ...] = (
+    'prevalence',
+    'cross_position_reach',
+    'high_position_alignment',
+    'independent_power_alignment',
+    'centrality',
+    'persistence',
+    'organized_countercomplexes',
+)
+FOUR_RELATIONAL_MODALITIES: tuple[str, ...] = (
+    'conversion',
+    'dependency',
+    'care',
+    'gatekeepers',
+)
+
+
+@dataclass(frozen=True)
+class MultiAxisPowerRelationProfile:
+    axis_states: tuple[tuple[str, str, object], ...]
+    modality_states: tuple[tuple[str, str], ...]
+    retained_contradictions: tuple[tuple[str, str, str], ...]
+    authorized_orientation_links: tuple[tuple[str, str], ...]
+    scalar_hegemony_value: None
+    profile_digest: str
+
+    def __post_init__(self) -> None:
+        if self.scalar_hegemony_value is not None:
+            raise ValueError('scalar_hegemony_value must remain None')
+        if type(self.profile_digest) is not str or len(self.profile_digest) != 64:
+            raise ValueError('profile_digest must be a 64-hex digest')
+        expected_payload = {
+            'axes': list(self.axis_states),
+            'modalities': list(self.modality_states),
+            'contradictions': list(self.retained_contradictions),
+            'links': list(self.authorized_orientation_links),
+        }
+        if digest(canonical(expected_payload)) != self.profile_digest:
+            raise ValueError('MultiAxisPowerRelationProfile digest mismatch')
+
+
+def compose_orthogonal_power_modalities(
+    *,
+    seven_axes: Mapping[str, object],
+    modalities: Mapping[str, str],
+    contradictions: Sequence[tuple[str, str, str]] = (),
+    authorized_orientation_links: Sequence[tuple[str, str, bool]] = (),
+    collapse_to_scalar: bool = False,
+    missing_as_zero: bool = False,
+    equate_public_recognition_to_interior_belief: bool = False,
+) -> MultiAxisPowerRelationProfile:
+    """Represent seven distinct power dimensions and four modalities without scalar collapse or belief conflation."""
+    if type(collapse_to_scalar) is not bool or collapse_to_scalar:
+        raise ValueError('single scalar hegemony collapse is forbidden')
+    if type(missing_as_zero) is not bool or missing_as_zero:
+        raise ValueError('missing evidence cannot be coerced to zero')
+    if type(equate_public_recognition_to_interior_belief) is not bool or equate_public_recognition_to_interior_belief:
+        raise ValueError('public recognition cannot be equated to interior belief')
+    if not isinstance(seven_axes, Mapping) or set(seven_axes.keys()) - set(SEVEN_POWER_AXES):
+        raise ValueError('seven_axes keys must belong to SEVEN_POWER_AXES')
+    if not isinstance(modalities, Mapping) or set(modalities.keys()) != set(FOUR_RELATIONAL_MODALITIES):
+        raise ValueError('all four relational modalities (conversion, dependency, care, gatekeepers) are required')
+
+    contr_rows = []
+    contradicted_axes = set()
+    for c_item in contradictions:
+        if type(c_item) is not tuple or len(c_item) != 3 or any(type(x) is not str or not x.strip() for x in c_item):
+            raise ValueError('each contradiction must be (axis_name, witness_a, witness_b)')
+        if c_item[0] not in SEVEN_POWER_AXES:
+            raise ValueError(f'unknown contradiction axis: {c_item[0]}')
+        contr_rows.append((c_item[0], c_item[1].strip(), c_item[2].strip()))
+        contradicted_axes.add(c_item[0])
+
+    axis_rows = []
+    for ax in SEVEN_POWER_AXES:
+        val = seven_axes.get(ax)
+        if val is None:
+            axis_rows.append((ax, 'EXPLICIT_UNKNOWN', None))
+        else:
+            if type(val) is bool or isinstance(val, float):
+                raise ValueError(f'axis {ax} value cannot be bool or float')
+            state = 'CONTRADICTED' if ax in contradicted_axes else 'AUTHORIZED'
+            axis_rows.append((ax, state, canonical(val)))
+
+    mod_rows = []
+    for mk in FOUR_RELATIONAL_MODALITIES:
+        mv = modalities[mk]
+        if type(mv) is not str or not mv.strip():
+            raise ValueError(f'modality {mk} requires a non-empty state token')
+        mod_rows.append((mk, mv.strip()))
+
+    link_rows = []
+    for lk in authorized_orientation_links:
+        if type(lk) is not tuple or len(lk) != 3:
+            raise ValueError('orientation link must be (axis_name, comparison_id, is_authorized)')
+        ax_n, comp_id, is_auth = lk
+        if is_auth is not True:
+            raise ValueError('dispositions may attach only via authorized relation links')
+        if ax_n not in SEVEN_POWER_AXES or type(comp_id) is not str or not comp_id.strip():
+            raise ValueError('invalid authorized orientation link')
+        link_rows.append((ax_n, comp_id.strip()))
+
+    payload = {
+        'axes': axis_rows,
+        'modalities': mod_rows,
+        'contradictions': sorted(contr_rows),
+        'links': sorted(link_rows),
+    }
+    return MultiAxisPowerRelationProfile(
+        axis_states=tuple(axis_rows),
+        modality_states=tuple(mod_rows),
+        retained_contradictions=tuple(sorted(contr_rows)),
+        authorized_orientation_links=tuple(sorted(link_rows)),
+        scalar_hegemony_value=None,
+        profile_digest=digest(canonical(payload)),
+    )

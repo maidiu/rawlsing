@@ -181,4 +181,55 @@ def receive_i05_exact_joint_at_ff01(
     return ff01, FF01I05RoleReceipt(canonical_json(payload), semantic_hash(payload))
 
 
-__all__ = ["CONTRACT", "FF01I05IngressError", "FF01I05RoleReceipt", "receive_i05_exact_joint_at_ff01"]
+__all__ = ["CONTRACT", "FF01I05IngressError", "FF01I05RoleReceipt", "receive_i05_exact_joint_at_ff01", "receive_approved_discovery_at_generalized_ff01"]
+
+def receive_approved_discovery_at_generalized_ff01(
+    *,
+    reconciled_frontier: Mapping[str, Any],
+    selected_candidate_id: str,
+    original_root_pin: ExactRef,
+    producer_permission_ceiling: tuple[str, ...] = ("FF01_DESCRIPTIVE_SOURCEFREE",),
+) -> Any:
+    """Admit an approved T21/I05 discovery candidate into generalized FF01 ingress while
+    keeping untested/rejected candidates blocked and eligible_empty explicit.
+    """
+    from rawlsing_next.field_forge_generic_empirical_ingress import (
+        receive_generalized_ff01_descriptive_ingress,
+    )
+    if not isinstance(reconciled_frontier, Mapping) or reconciled_frontier.get("contract") != "S04_T21_I05_FRONTIER_AND_RECURSIVE_ROLE_RECONCILIATION@1.0.0":
+        raise FF01I05IngressError("reconciled_frontier must be a verified T21 reconciliation receipt")
+    claimed_hash = reconciled_frontier.get("content_hash")
+    if type(claimed_hash) is not str or len(claimed_hash) != 64:
+        raise FF01I05IngressError("reconciled_frontier missing valid 64-hex content_hash")
+    frontier_body = {k: v for k, v in reconciled_frontier.items() if k != "content_hash"}
+    if semantic_hash(frontier_body) != claimed_hash:
+        raise FF01I05IngressError("reconciled_frontier content_hash integrity mismatch (tampered T21 frontier)")
+    if type(selected_candidate_id) is not str or not selected_candidate_id or selected_candidate_id != selected_candidate_id.strip():
+        raise FF01I05IngressError("selected_candidate_id must be a non-empty unpadded str")
+    if selected_candidate_id in reconciled_frontier.get("rejected", ()) or selected_candidate_id in reconciled_frontier.get("untested_pending", ()):
+        raise FF01I05IngressError(f"candidate {selected_candidate_id!r} is rejected or untested and cannot enter FF01")
+    is_sup = selected_candidate_id in reconciled_frontier.get("supported", ())
+    is_emp = selected_candidate_id in reconciled_frontier.get("eligible_empty", ())
+    if not (is_sup or is_emp):
+        raise FF01I05IngressError(f"candidate {selected_candidate_id!r} absent from reconciled frontier")
+    ev_ref = ExactRef(
+        "S04_T21_I05_FRONTIER_AND_RECURSIVE_ROLE_RECONCILIATION@1.0.0",
+        f"urn:rawlsing:i05:reconciled:{reconciled_frontier['content_hash']}",
+        reconciled_frontier["content_hash"],
+    )
+    sup_cells = {canonical_json([selected_candidate_id, "1"]): 1} if is_sup else {}
+    emp_cells = (canonical_json([selected_candidate_id, "0"]),) if is_emp else ()
+    abst = tuple(str(x) for x in reconciled_frontier.get("untested_pending", ()))
+    return receive_generalized_ff01_descriptive_ingress(
+        ingress_mode="APPROVED_DISCOVERY_ROLE",
+        target_names=("discovery_candidate", "role_state"),
+        conditioner_indices=(0,),
+        supported_cells=sup_cells,
+        observed_empty_cells=emp_cells,
+        explicit_null_slices=(),
+        abstained_slices=abst,
+        original_root_pin=original_root_pin,
+        source_evidence_ref=ev_ref,
+        producer_permission_ceiling=producer_permission_ceiling,
+    )
+

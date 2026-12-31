@@ -509,9 +509,526 @@ def ask_partial_repertoire_events(*, relation: PartiallyIdentifiedRepertoire,
             "selected_coupling": None, "not_an_observed_joint_or_person": True}
 
 
+# ============================================================================
+# Order 9 (R18) T44 — complementary_binary_bounds & Independent Lattice Oracle
+# ============================================================================
+
+def _coerce_prob_interval_t44(val, name: str) -> tuple[Fraction, Fraction]:
+    if isinstance(val, Fraction):
+        lo, hi = val, val
+    elif isinstance(val, tuple) and len(val) == 2 and all(isinstance(x, Fraction) for x in val):
+        lo, hi = val
+    else:
+        raise PartialIdentificationError(f"{name} must be a Fraction or (Fraction, Fraction) interval")
+    if lo < Fraction(0, 1) or hi > Fraction(1, 1) or lo > hi:
+        raise PartialIdentificationError(f"{name} interval [{lo}, {hi}] outside [0, 1] or inverted")
+    return lo, hi
+
+
+def complementary_binary_bounds(
+    p_a: Fraction | tuple[Fraction, Fraction],
+    p_b: Fraction | tuple[Fraction, Fraction],
+    *,
+    covered_mass: Fraction = Fraction(1, 1),
+    impossible_joint_upper_cap: Fraction | None = None,
+    renormalize_uncovered_mass: bool = False,
+) -> dict[str, Any]:
+    """Sharp Fréchet & complementary binary bounds across 4 disjoint cells + Q018/Q020 conditionals (T44)."""
+    if type(renormalize_uncovered_mass) is not bool or renormalize_uncovered_mass:
+        raise PartialIdentificationError("T44 forbids uncovered-mass renormalization")
+    if not isinstance(covered_mass, Fraction) or covered_mass <= Fraction(0, 1) or covered_mass > Fraction(1, 1):
+        raise PartialIdentificationError("covered_mass must be a Fraction in (0, 1]")
+    al, au = _coerce_prob_interval_t44(p_a, "p_a")
+    bl, bu = _coerce_prob_interval_t44(p_b, "p_b")
+
+    ab_lo = max(Fraction(0, 1), al + bl - Fraction(1, 1))
+    ab_hi = min(au, bu)
+    if impossible_joint_upper_cap is not None:
+        if not isinstance(impossible_joint_upper_cap, Fraction):
+            raise PartialIdentificationError("impossible_joint_upper_cap must be a Fraction")
+        ab_hi = min(ab_hi, impossible_joint_upper_cap)
+    if ab_lo > ab_hi:
+        raise PartialIdentificationError(f"Impossible binary intersection: lower={ab_lo} > upper={ab_hi}")
+
+    # Extreme vertices over the feasible convex polygon {(a, b, x): al<=a<=au, bl<=b<=bu, max(0,a+b-1)<=x<=min(a,b,cap)}
+    cand_a = sorted({al, au})
+    cand_b = sorted({bl, bu})
+    vertices: list[dict[str, Fraction]] = []
+    for a_v in cand_a:
+        for b_v in cand_b:
+            x_min = max(Fraction(0, 1), a_v + b_v - Fraction(1, 1))
+            x_max = min(a_v, b_v)
+            if impossible_joint_upper_cap is not None:
+                x_max = min(x_max, impossible_joint_upper_cap)
+            if x_min > x_max:
+                continue
+            for x_v in sorted({x_min, x_max}):
+                vertices.append({
+                    "A_AND_B": x_v,
+                    "A_ONLY": a_v - x_v,
+                    "B_ONLY": b_v - x_v,
+                    "NEITHER": Fraction(1, 1) - a_v - b_v + x_v,
+                })
+    # Also include diagonal intersection vertices where a + b == 1 if inside [al, au] x [bl, bu]
+    for a_v in cand_a:
+        b_diag = Fraction(1, 1) - a_v
+        if bl <= b_diag <= bu:
+            x_max = min(a_v, b_diag)
+            if impossible_joint_upper_cap is not None:
+                x_max = min(x_max, impossible_joint_upper_cap)
+            if Fraction(0, 1) <= x_max:
+                for x_v in sorted({Fraction(0, 1), x_max}):
+                    vertices.append({
+                        "A_AND_B": x_v,
+                        "A_ONLY": a_v - x_v,
+                        "B_ONLY": b_diag - x_v,
+                        "NEITHER": Fraction(1, 1) - a_v - b_diag + x_v,
+                    })
+    for b_v in cand_b:
+        a_diag = Fraction(1, 1) - b_v
+        if al <= a_diag <= au:
+            x_max = min(a_diag, b_v)
+            if impossible_joint_upper_cap is not None:
+                x_max = min(x_max, impossible_joint_upper_cap)
+            if Fraction(0, 1) <= x_max:
+                for x_v in sorted({Fraction(0, 1), x_max}):
+                    vertices.append({
+                        "A_AND_B": x_v,
+                        "A_ONLY": a_diag - x_v,
+                        "B_ONLY": b_v - x_v,
+                        "NEITHER": Fraction(1, 1) - a_diag - b_v + x_v,
+                    })
+    # Include a == b crease vertices of min(a, b), plus intersection (1/2, 1/2) with a + b == 1
+    crease_vals = {al, au, bl, bu, Fraction(1, 2)}
+    if impossible_joint_upper_cap is not None:
+        crease_vals.add(impossible_joint_upper_cap)
+        crease_vals.add((Fraction(1, 1) + impossible_joint_upper_cap) / Fraction(2, 1))
+    for v_eq in sorted(crease_vals):
+        if al <= v_eq <= au and bl <= v_eq <= bu:
+            x_min = max(Fraction(0, 1), v_eq + v_eq - Fraction(1, 1))
+            x_max = v_eq
+            if impossible_joint_upper_cap is not None:
+                x_max = min(x_max, impossible_joint_upper_cap)
+            if x_min <= x_max:
+                for x_v in sorted({x_min, x_max}):
+                    vertices.append({
+                        "A_AND_B": x_v,
+                        "A_ONLY": v_eq - x_v,
+                        "B_ONLY": v_eq - x_v,
+                        "NEITHER": Fraction(1, 1) - v_eq - v_eq + x_v,
+                    })
+
+    if impossible_joint_upper_cap is not None:
+        cap = impossible_joint_upper_cap
+        # Include vertices where a = cap, b = cap, or a + b - 1 = cap
+        for a_v in sorted({al, au, cap}):
+            if not (al <= a_v <= au):
+                continue
+            for b_v in sorted({bl, bu, cap, Fraction(1, 1) + cap - a_v}):
+                if not (bl <= b_v <= bu):
+                    continue
+                x_min = max(Fraction(0, 1), a_v + b_v - Fraction(1, 1))
+                x_max = min(a_v, b_v, cap)
+                if x_min <= x_max:
+                    for x_v in sorted({x_min, x_max}):
+                        vertices.append({
+                            "A_AND_B": x_v,
+                            "A_ONLY": a_v - x_v,
+                            "B_ONLY": b_v - x_v,
+                            "NEITHER": Fraction(1, 1) - a_v - b_v + x_v,
+                        })
+
+    if not vertices:
+        raise PartialIdentificationError("No feasible 4-cell probability distribution exists")
+
+    def _iv(lo_f: Fraction, hi_f: Fraction) -> dict[str, Any]:
+        return {"lower": _fraction(lo_f), "upper": _fraction(hi_f)}
+
+    uncovered = Fraction(1, 1) - covered_mass
+    cell_bounds = {}
+    for c in _EVENT_CELLS:
+        vals = [v[c] for v in vertices]
+        cell_bounds[c] = _iv(min(vals), max(vals))
+
+    union_vals = [v["A_AND_B"] + v["A_ONLY"] + v["B_ONLY"] for v in vertices]
+    disagree_vals = [v["A_ONLY"] + v["B_ONLY"] for v in vertices]
+
+    def _cond_bounds(num_cells: tuple[str, ...], den_cells: tuple[str, ...]) -> dict[str, Any]:
+        nums = [sum((v[c] for c in num_cells), Fraction(0, 1)) for v in vertices]
+        dens = [sum((v[c] for c in den_cells), Fraction(0, 1)) for v in vertices]
+        ratios = [Fraction(n, d) for n, d in zip(nums, dens) if d > Fraction(0, 1)]
+        if not ratios:
+            return {"defined": False, "may_be_undefined": True, "interval": None}
+        return {
+            "defined": True,
+            "may_be_undefined": min(dens) == Fraction(0, 1),
+            "interval": _iv(min(ratios), max(ratios)),
+        }
+
+    ab_min = min(v["A_AND_B"] for v in vertices)
+    ab_max = max(v["A_AND_B"] for v in vertices)
+    whole_ab = _iv(covered_mass * ab_min, covered_mass * ab_max + uncovered)
+
+    return {
+        "schema": "COMPLEMENTARY_BINARY_FRECHET_BOUNDS@1.0.0",
+        "covered_mass": _fraction(covered_mass),
+        "uncovered_mass": _fraction(uncovered),
+        "uncovered_mass_renormalized": False,
+        "covered_cells": cell_bounds,
+        "covered_union_A_OR_B": _iv(min(union_vals), max(union_vals)),
+        "covered_disagreement_A_XOR_B": _iv(min(disagree_vals), max(disagree_vals)),
+        "covered_B_GIVEN_A": _cond_bounds(("A_AND_B",), ("A_AND_B", "A_ONLY")),
+        "covered_A_GIVEN_B": _cond_bounds(("A_AND_B",), ("A_AND_B", "B_ONLY")),
+        "covered_A_ONLY_GIVEN_DISAGREEMENT": _cond_bounds(("A_ONLY",), ("A_ONLY", "B_ONLY")),
+        "whole_target_A_AND_B": whole_ab,
+    }
+
+
+def verify_complementary_binary_bounds_against_independent_table(
+    p_a: Fraction | tuple[Fraction, Fraction],
+    p_b: Fraction | tuple[Fraction, Fraction],
+    *,
+    grid_n: int = 10,
+) -> dict[str, Any]:
+    """Check complementary_binary_bounds against an independent 4-cell finite-lattice table (Q018/Q020 equivalents, T44)."""
+    if type(grid_n) is not int or grid_n <= 0 or grid_n > 100:
+        raise PartialIdentificationError("grid_n must be a positive int <= 100")
+    al, au = _coerce_prob_interval_t44(p_a, "p_a")
+    bl, bu = _coerce_prob_interval_t44(p_b, "p_b")
+    analytic = complementary_binary_bounds(p_a, p_b)
+
+    table: list[dict[str, Fraction]] = []
+    for x in range(grid_n + 1):
+        for y in range(grid_n - x + 1):
+            a_share = Fraction(x + y, grid_n)
+            if not (al <= a_share <= au):
+                continue
+            for z in range(grid_n - x - y + 1):
+                b_share = Fraction(x + z, grid_n)
+                if bl <= b_share <= bu:
+                    table.append({
+                        "A_AND_B": Fraction(x, grid_n),
+                        "A_ONLY": Fraction(y, grid_n),
+                        "B_ONLY": Fraction(z, grid_n),
+                        "NEITHER": Fraction(grid_n - x - y - z, grid_n),
+                    })
+    if not table:
+        raise PartialIdentificationError("Independent finite lattice has zero feasible points at grid_n")
+
+    def _rat(d: Mapping[str, int]) -> Fraction:
+        return Fraction(d["numerator"], d["denominator"])
+
+    for c in _EVENT_CELLS:
+        lo_t = min(r[c] for r in table)
+        hi_t = max(r[c] for r in table)
+        if (_rat(analytic["covered_cells"][c]["lower"]), _rat(analytic["covered_cells"][c]["upper"])) != (lo_t, hi_t):
+            raise PartialIdentificationError(f"Lattice parity mismatch on cell {c}")
+
+    u_lo = min(r["A_AND_B"] + r["A_ONLY"] + r["B_ONLY"] for r in table)
+    u_hi = max(r["A_AND_B"] + r["A_ONLY"] + r["B_ONLY"] for r in table)
+    if (_rat(analytic["covered_union_A_OR_B"]["lower"]), _rat(analytic["covered_union_A_OR_B"]["upper"])) != (u_lo, u_hi):
+        raise PartialIdentificationError("Lattice parity mismatch on Q018/Q020 union A_OR_B")
+
+    dis_ratios = [
+        Fraction(r["A_ONLY"], r["A_ONLY"] + r["B_ONLY"])
+        for r in table
+        if (r["A_ONLY"] + r["B_ONLY"]) > Fraction(0, 1)
+    ]
+    if dis_ratios:
+        c_iv = analytic["covered_A_ONLY_GIVEN_DISAGREEMENT"]["interval"]
+        if (_rat(c_iv["lower"]), _rat(c_iv["upper"])) != (min(dis_ratios), max(dis_ratios)):
+            raise PartialIdentificationError("Lattice parity mismatch on Q018/Q020 A_ONLY_GIVEN_DISAGREEMENT")
+
+    return {
+        "lattice_grid_n": grid_n,
+        "feasible_table_size": len(table),
+        "exact_parity_verified": True,
+        "analytic_bounds": analytic,
+    }
+
+
 __all__ = [
     "CONTRACT", "BRIDGE_OPERATION", "BRIDGE_KIND", "GRADE",
     "PartialIdentificationError", "PartiallyIdentifiedRepertoire",
     "identify_unobserved_overlap", "replay_unobserved_overlap",
     "ask_partial_repertoire_configuration", "ask_partial_repertoire_events",
+    "complementary_binary_bounds",
+    "verify_complementary_binary_bounds_against_independent_table",
+    "PROPOSAL_SAMPLEABILITY_CLASSIFICATIONS",
+    "ProposalSampleabilitySupportEvidence",
+    "evaluate_proposal_table_sampleability_bounds",
 ]
+
+# ===========================================================================
+# Order 11 (R22) T56 — Proposal Sampleability Table Support & Uncertainty Bounds
+# ===========================================================================
+from collections.abc import Mapping as _T56Mapping, Sequence as _T56Sequence
+import json as _t56_json
+import math as _t56_math
+from types import MappingProxyType as _T56Proxy
+
+PROPOSAL_SAMPLEABILITY_CLASSIFICATIONS: tuple[str, ...] = (
+    "OBSERVED",
+    "RARE_SUPPORTED",
+    "BOUNDED_UNOBSERVED",
+    "STRUCTURAL_CONTRADICTION",
+    "DENIED",
+    "UNRESOLVED",
+)
+
+
+def _t56_is_strict_int(v: Any) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _t56_norm_token(v: Any, label: str) -> str:
+    if type(v) is not str or not v.strip() or v != v.strip():
+        raise PartialIdentificationError(f"{label} must be non-empty trimmed str")
+    return v
+
+
+def _t56_is_hex64(v: Any) -> bool:
+    return type(v) is str and len(v) == 64 and all(c in "0123456789abcdef" for c in v)
+
+
+def _t56_reduce_q(num: int, den: int, label: str) -> tuple[int, int]:
+    if not _t56_is_strict_int(num) or not _t56_is_strict_int(den) or den <= 0:
+        raise PartialIdentificationError(f"{label} requires strict int numerator and positive denominator")
+    if num < 0 or num > den:
+        raise PartialIdentificationError(f"{label} probability rational must lie in [0, 1]")
+    g = _t56_math.gcd(num, den)
+    return (num // g, den // g)
+
+
+def _t56_reduce_pair(pair: Any, label: str) -> tuple[int, int]:
+    if not isinstance(pair, (tuple, list)) or len(pair) != 2:
+        raise PartialIdentificationError(f"{label} must be exact 2-element rational pair [num, den]")
+    return _t56_reduce_q(pair[0], pair[1], label)
+
+
+def _t56_no_float_deep(v: Any) -> None:
+    if isinstance(v, float):
+        raise PartialIdentificationError("float forbidden in T56 sampleability table")
+    if isinstance(v, _T56Mapping):
+        for k, sub in v.items():
+            if type(k) is not str or not k.strip() or k != k.strip():
+                raise PartialIdentificationError("mapping keys must be trimmed non-empty strings")
+            _t56_no_float_deep(sub)
+    elif isinstance(v, (list, tuple, set, frozenset)):
+        for sub in v:
+            _t56_no_float_deep(sub)
+
+
+@dataclass(frozen=True)
+class ProposalSampleabilitySupportEvidence:
+    proposal_id: str
+    context_ref: str
+    classification: str
+    observed_count: int | None
+    denominator: int | None
+    rare_threshold: int
+    support_ratio_q: tuple[int, int] | None
+    uncertainty_lower_q: tuple[int, int] | None
+    uncertainty_upper_q: tuple[int, int] | None
+    evidence_provenance_refs: tuple[str, ...]
+    authority_digest: str | None
+    reason_code: str
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        pid = _t56_norm_token(self.proposal_id, "proposal_id")
+        if not _t56_is_hex64(self.context_ref):
+            raise PartialIdentificationError("context_ref must be lowercase hex64")
+        if self.classification not in PROPOSAL_SAMPLEABILITY_CLASSIFICATIONS:
+            raise PartialIdentificationError(f"unknown T56 classification {self.classification!r}")
+        if not _t56_is_strict_int(self.rare_threshold) or self.rare_threshold < 1:
+            raise PartialIdentificationError("rare_threshold must be strict int >= 1")
+        rc = _t56_norm_token(self.reason_code, "reason_code")
+        if isinstance(self.evidence_provenance_refs, (str, bytes)) or not isinstance(self.evidence_provenance_refs, _T56Sequence):
+            raise PartialIdentificationError("evidence_provenance_refs must be sequence of hex64")
+        prov = tuple(self.evidence_provenance_refs)
+        if any(not _t56_is_hex64(r) for r in prov) or len(set(prov)) != len(prov):
+            raise PartialIdentificationError("evidence_provenance_refs must be unique lowercase hex64")
+        object.__setattr__(self, "evidence_provenance_refs", prov)
+
+        if self.authority_digest is not None and not _t56_is_hex64(self.authority_digest):
+            raise PartialIdentificationError("authority_digest must be lowercase hex64 or None")
+
+        sr = _t56_reduce_pair(self.support_ratio_q, "support_ratio_q") if self.support_ratio_q is not None else None
+        lo = _t56_reduce_pair(self.uncertainty_lower_q, "uncertainty_lower_q") if self.uncertainty_lower_q is not None else None
+        hi = _t56_reduce_pair(self.uncertainty_upper_q, "uncertainty_upper_q") if self.uncertainty_upper_q is not None else None
+        object.__setattr__(self, "support_ratio_q", sr)
+        object.__setattr__(self, "uncertainty_lower_q", lo)
+        object.__setattr__(self, "uncertainty_upper_q", hi)
+
+        if lo is not None and hi is not None and Fraction(lo[0], lo[1]) > Fraction(hi[0], hi[1]):
+            raise PartialIdentificationError("uncertainty_lower_q exceeds uncertainty_upper_q")
+
+        if self.classification in ("OBSERVED", "RARE_SUPPORTED", "BOUNDED_UNOBSERVED"):
+            if not _t56_is_strict_int(self.observed_count) or not _t56_is_strict_int(self.denominator):
+                raise PartialIdentificationError("supported/bounded classification requires int count and denominator")
+            if self.denominator < 1 or self.observed_count < 0 or self.observed_count > self.denominator:
+                raise PartialIdentificationError("invalid count/denominator bounds")
+            if self.authority_digest is None or not prov:
+                raise PartialIdentificationError("positive/bounded classification requires authority_digest and provenance")
+            exp_sr = _t56_reduce_q(self.observed_count, self.denominator, "expected_support")
+            if sr != exp_sr or lo is None or hi is None:
+                raise PartialIdentificationError("support_ratio_q or uncertainty bounds missing/mismatched")
+            if self.classification == "OBSERVED" and self.observed_count < self.rare_threshold:
+                raise PartialIdentificationError("OBSERVED requires observed_count >= rare_threshold")
+            if self.classification == "RARE_SUPPORTED" and not (0 < self.observed_count < self.rare_threshold):
+                raise PartialIdentificationError("RARE_SUPPORTED requires 0 < observed_count < rare_threshold")
+            if self.classification == "BOUNDED_UNOBSERVED":
+                if self.observed_count != 0 or lo != (0, 1) or hi[0] <= 0:
+                    raise PartialIdentificationError("BOUNDED_UNOBSERVED requires count==0, lower==0, positive upper bound")
+        else:
+            if sr is not None:
+                raise PartialIdentificationError(f"{self.classification} cannot fabricate numeric support_ratio_q")
+
+        expected_payload = {
+            "schema": "S04_T56_PROPOSAL_SAMPLEABILITY_EVIDENCE@1.0.0",
+            "proposal_id": pid,
+            "context_ref": self.context_ref,
+            "classification": self.classification,
+            "observed_count": self.observed_count,
+            "denominator": self.denominator,
+            "rare_threshold": self.rare_threshold,
+            "support_ratio_q": list(sr) if sr is not None else None,
+            "uncertainty_lower_q": list(lo) if lo is not None else None,
+            "uncertainty_upper_q": list(hi) if hi is not None else None,
+            "evidence_provenance_refs": list(prov),
+            "authority_digest": self.authority_digest,
+            "reason_code": rc,
+        }
+        exp_json = _t56_json.dumps(expected_payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        exp_hash = semantic_hash(expected_payload)
+        if type(self.payload_json) is not str or self.payload_json != exp_json:
+            raise PartialIdentificationError("ProposalSampleabilitySupportEvidence payload_json mismatch")
+        if type(self.content_hash) is not str or self.content_hash != exp_hash:
+            raise PartialIdentificationError("ProposalSampleabilitySupportEvidence content_hash mismatch")
+
+
+def evaluate_proposal_table_sampleability_bounds(
+    *,
+    proposal_id: str,
+    context_ref: str,
+    cell_counts: _T56Mapping[str, int] | None,
+    target_cell_key: str,
+    denominator: int | None,
+    rare_threshold: int = 3,
+    unobserved_upper_bound_q: tuple[int, int] | None = None,
+    authority_granted: bool = True,
+    authority_digest: str | None = None,
+    search_timed_out: bool = False,
+    evidence_provenance_refs: _T56Sequence[str] = (),
+) -> ProposalSampleabilitySupportEvidence:
+    """Evaluate finite-table proposal sampleability without turning zero count, timeout, or missing authority into impossibility."""
+    pid = _t56_norm_token(proposal_id, "proposal_id")
+    tkey = _t56_norm_token(target_cell_key, "target_cell_key")
+    if not _t56_is_hex64(context_ref):
+        raise PartialIdentificationError("context_ref must be lowercase hex64")
+    if type(authority_granted) is not bool or type(search_timed_out) is not bool:
+        raise PartialIdentificationError("authority_granted and search_timed_out must be strict bool")
+    if not _t56_is_strict_int(rare_threshold) or rare_threshold < 1:
+        raise PartialIdentificationError("rare_threshold must be strict int >= 1")
+    if isinstance(evidence_provenance_refs, (str, bytes)) or not isinstance(evidence_provenance_refs, _T56Sequence):
+        raise PartialIdentificationError("evidence_provenance_refs must be sequence")
+    prov = tuple(sorted(set(evidence_provenance_refs)))
+    if any(not _t56_is_hex64(r) for r in prov):
+        raise PartialIdentificationError("evidence_provenance_refs must be lowercase hex64")
+
+    def _emit(
+        cls_name: str,
+        obs_c: int | None,
+        den_c: int | None,
+        sr_q: tuple[int, int] | None,
+        lo_q: tuple[int, int] | None,
+        hi_q: tuple[int, int] | None,
+        auth_d: str | None,
+        reason: str,
+    ) -> ProposalSampleabilitySupportEvidence:
+        pay = {
+            "schema": "S04_T56_PROPOSAL_SAMPLEABILITY_EVIDENCE@1.0.0",
+            "proposal_id": pid,
+            "context_ref": context_ref,
+            "classification": cls_name,
+            "observed_count": obs_c,
+            "denominator": den_c,
+            "rare_threshold": rare_threshold,
+            "support_ratio_q": list(sr_q) if sr_q is not None else None,
+            "uncertainty_lower_q": list(lo_q) if lo_q is not None else None,
+            "uncertainty_upper_q": list(hi_q) if hi_q is not None else None,
+            "evidence_provenance_refs": list(prov),
+            "authority_digest": auth_d,
+            "reason_code": reason,
+        }
+        return ProposalSampleabilitySupportEvidence(
+            proposal_id=pid,
+            context_ref=context_ref,
+            classification=cls_name,
+            observed_count=obs_c,
+            denominator=den_c,
+            rare_threshold=rare_threshold,
+            support_ratio_q=sr_q,
+            uncertainty_lower_q=lo_q,
+            uncertainty_upper_q=hi_q,
+            evidence_provenance_refs=prov,
+            authority_digest=auth_d,
+            reason_code=reason,
+            payload_json=_t56_json.dumps(pay, sort_keys=True, separators=(",", ":"), allow_nan=False),
+            content_hash=semantic_hash(pay),
+        )
+
+    if not authority_granted or authority_digest is None:
+        if authority_digest is not None and not _t56_is_hex64(authority_digest):
+            raise PartialIdentificationError("authority_digest must be lowercase hex64")
+        return _emit("DENIED", None, None, None, None, None, None, "MISSING_OR_DENIED_SAMPLEABILITY_AUTHORITY")
+
+    if not _t56_is_hex64(authority_digest):
+        raise PartialIdentificationError("authority_digest must be lowercase hex64")
+
+    if search_timed_out:
+        return _emit("UNRESOLVED", None, None, None, None, None, authority_digest, "SEARCH_TIMEOUT_NOT_IMPOSSIBILITY")
+
+    if cell_counts is None or denominator is None or denominator == 0 or not prov:
+        if denominator is not None and (not _t56_is_strict_int(denominator) or denominator < 0):
+            raise PartialIdentificationError("denominator must be non-negative strict int")
+        return _emit("UNRESOLVED", None, None, None, None, None, authority_digest, "MISSING_FRAME_OR_ZERO_DENOMINATOR")
+
+    if not isinstance(cell_counts, _T56Mapping):
+        raise PartialIdentificationError("cell_counts must be Mapping")
+    _t56_no_float_deep(cell_counts)
+    if not _t56_is_strict_int(denominator) or denominator < 1:
+        raise PartialIdentificationError("denominator must be strict int >= 1")
+
+    copied_counts: dict[str, int] = {}
+    total_obs = 0
+    for ck, cv in cell_counts.items():
+        k_clean = _t56_norm_token(ck, "cell_key")
+        if not _t56_is_strict_int(cv) or cv < 0:
+            raise PartialIdentificationError(f"cell count for {k_clean!r} must be non-negative strict int")
+        copied_counts[k_clean] = cv
+        total_obs += cv
+    if total_obs > denominator:
+        raise PartialIdentificationError("sum of cell_counts exceeds finite denominator")
+
+    count = copied_counts.get(tkey, 0)
+    unallocated = denominator - total_obs
+    sr = _t56_reduce_q(count, denominator, "support_ratio")
+    lo = _t56_reduce_q(count, denominator, "uncertainty_lower")
+    default_hi_num = min(denominator, max(count + unallocated, count + 1 if count == 0 else count))
+    if unobserved_upper_bound_q is not None:
+        hi = _t56_reduce_pair(unobserved_upper_bound_q, "unobserved_upper_bound_q")
+        if Fraction(hi[0], hi[1]) < Fraction(lo[0], lo[1]):
+            raise PartialIdentificationError("unobserved_upper_bound_q below observed lower bound")
+    else:
+        hi = _t56_reduce_q(default_hi_num, denominator, "uncertainty_upper")
+
+    if count >= rare_threshold:
+        return _emit("OBSERVED", count, denominator, sr, lo, hi, authority_digest, "FINITE_TABLE_OBSERVED_ABOVE_RARE_FLOOR")
+    if count > 0:
+        return _emit("RARE_SUPPORTED", count, denominator, sr, lo, hi, authority_digest, "FINITE_TABLE_RARE_POSITIVE_SUPPORT")
+    if hi[0] == 0:
+        hi = _t56_reduce_q(1, denominator + 1, "laplace_finite_zero_upper_bound")
+    return _emit("BOUNDED_UNOBSERVED", 0, denominator, (0, 1), (0, 1), hi, authority_digest, "FINITE_SAMPLE_ZERO_NOT_IMPOSSIBILITY")

@@ -474,3 +474,101 @@ def pursue(study, proposer, *, rounds, history=(), authorized_offers=(),
             stop=acquisition_stop
             break
     return dict(history=history,actions=actions,stop=stop,remaining_jobs=jobs)
+
+
+
+def execute_evidence_led_concept_revision(
+    *,
+    origin_concept,
+    updated_fabric,
+    entity_kind: str,
+    minority_signal: dict | None = None,
+    proposer_text_claim: str | None = None,
+    allow_text_self_certification: bool = False,
+    dependent_claim_ids: tuple = (),
+    untested_frontier_ids: tuple = (),
+    confirmed_null_ids: tuple = (),
+    denied_probe_ids: tuple = (),
+    requested_action: str | None = None,
+) -> dict:
+    """Order 8 / T41: Close the evidence-led concept revision and follow-up question
+    synthesis loop via UNIVERSAL_CONCEPT_FORMATION without allowing proposer text or
+    novelty labels to self-certify scientific meaning.
+    """
+    from UNIVERSAL_CONCEPT_FORMATION import evaluate_concept_lifecycle_transition
+
+    if type(allow_text_self_certification) is not bool:
+        raise Held("allow_text_self_certification must be an exact bool")
+    if allow_text_self_certification:
+        raise Held("PROPOSER_TEXT_CANNOT_ISSUE_EVIDENCE: generated text or ontology names cannot certify meaning")
+
+    if proposer_text_claim is not None and type(proposer_text_claim) is not str:
+        raise Held("proposer_text_claim must be str or None")
+    for lbl, seq in (
+        ("untested_frontier_ids", untested_frontier_ids),
+        ("confirmed_null_ids", confirmed_null_ids),
+        ("denied_probe_ids", denied_probe_ids),
+    ):
+        if (
+            type(seq) is not tuple
+            or any(type(x) is not str or not x or x != x.strip() for x in seq)
+            or len(set(seq)) != len(seq)
+        ):
+            raise Held(f"{lbl} must be a tuple of distinct non-empty unpadded str IDs")
+
+    u_set, n_set, d_set = set(untested_frontier_ids), set(confirmed_null_ids), set(denied_probe_ids)
+    if (u_set & n_set) or (u_set & d_set) or (n_set & d_set):
+        raise Held("untested_frontiers, confirmed_nulls, and denied_probes must remain strictly disjoint")
+
+    decision = evaluate_concept_lifecycle_transition(
+        origin_concept,
+        updated_fabric,
+        entity_kind,
+        requested_action=requested_action,
+        dependent_claim_ids=dependent_claim_ids,
+    )
+
+    followup_question = None
+    if minority_signal is not None:
+        if type(minority_signal) is not dict:
+            raise Held("minority_signal must be a dict")
+        sp_ax = minority_signal.get("split_axis")
+        sp_cat = minority_signal.get("split_category")
+        tg_ax = minority_signal.get("target_axis", "target")
+        for m_lbl, m_val in (("split_axis", sp_ax), ("split_category", sp_cat), ("target_axis", tg_ax)):
+            if type(m_val) is not str or not m_val or m_val != m_val.strip():
+                raise Held(f"minority_signal[{m_lbl!r}] must be a non-empty unpadded exact str")
+        followup_question = {
+            "question_id": "followup:" + digest((sp_ax, sp_cat, decision.id))[:16],
+            "trigger_axis": sp_ax,
+            "trigger_minority_category": sp_cat,
+            "target_axis": tg_ax,
+            "origin_mode": "EVIDENCE_LED_MINORITY_COUNTERCASE",
+            "self_certified_by_proposer": False,
+        }
+
+    downstream_choice = (
+        f"ADOPT_SPLIT_SUBCONCEPTS:{','.join(c.id[:12] for c in decision.resulting_concepts)}"
+        if decision.action == "SPLIT"
+        else (
+            f"ADOPT_REVISED_CONCEPT:{decision.resulting_concepts[0].id[:12]}"
+            if decision.resulting_concepts
+            else f"WITHDRAW_CONCEPT:{decision.action}"
+        )
+    )
+    payload = {
+        "decision_id": decision.id,
+        "lifecycle_action": decision.action,
+        "trace_status": decision.trace_status,
+        "resulting_concept_ids": tuple(c.id for c in decision.resulting_concepts),
+        "retired_concept_ids": decision.retired_concept_ids,
+        "invalidated_claim_ids": decision.dependent_claim_ids_invalidated,
+        "spawned_followup_question": followup_question,
+        "downstream_choice": downstream_choice,
+        "proposer_text_recorded_non_evidentiary": proposer_text_claim,
+        "proposer_text_issued_meaning": False,
+        "untested_frontiers": tuple(sorted(u_set)),
+        "confirmed_nulls": tuple(sorted(n_set)),
+        "denied_probes": tuple(sorted(d_set)),
+    }
+    return {**payload, "replay_digest": digest(payload)}

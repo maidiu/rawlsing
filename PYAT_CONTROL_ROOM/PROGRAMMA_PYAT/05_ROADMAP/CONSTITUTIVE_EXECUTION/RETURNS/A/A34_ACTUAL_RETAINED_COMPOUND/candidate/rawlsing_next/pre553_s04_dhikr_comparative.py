@@ -873,4 +873,680 @@ __all__ = [
     "CONTRACT", "GRADE", "DHIKRExplorationError", "DHIKRComparisonRequest",
     "DHIKRComparisonReceipt", "analyze_s04_dhikr", "compare_dhikr_from_i03",
     "read_dhikr_sample_estimate",
+    "QUALIFIED_STATISTICS_CONTRACT", "S04QualifiedStatisticalReceipt", "qualify_s04_statistical_evidence",
+    "V549_V550_CLOUD_CONTRACT", "MAX_V550_PRIMARY_STARS", "V549ThreeAnchorCloudReceipt", "derive_v549_v550_signatures_and_clouds",
 ]
+
+
+# ===========================================================================
+# Order 7 / T27: Qualified Statistical Estimands & Selective Four-Refusal Gate Clearance
+# ===========================================================================
+
+QUALIFIED_STATISTICS_CONTRACT = "S04_T27_QUALIFIED_STATISTICAL_EVIDENCE@1.0.0"
+VALID_ESTIMAND_KINDS = frozenset({"ASSOCIATION", "INCREMENTAL_INFORMATION", "PREDICTIVE_GAIN"})
+
+
+@dataclass(frozen=True)
+class S04QualifiedStatisticalReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        doc = json.loads(self.payload_json)
+        if (type(doc) is not dict
+                or doc.get("contract") != QUALIFIED_STATISTICS_CONTRACT
+                or canonical_json(doc) != self.payload_json
+                or semantic_hash(doc) != self.content_hash):
+            raise DHIKRExplorationError("T27 qualified statistical receipt hash/contract mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            QUALIFIED_STATISTICS_CONTRACT,
+            f"urn:rawlsing:s04:qualified-stats:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def _verify_method_authority(registry: Any, raw_ref: Any, expected_kinds: tuple[str, ...], label: str):
+    from rawlsing_next.pre553_empirical_authority import AuthorityRegistry
+    from rawlsing_next.pre553_empirical_objects import authority_ref
+    if type(registry) is not AuthorityRegistry:
+        raise DHIKRExplorationError(f"T27 {label} requires exact AuthorityRegistry")
+    aref = authority_ref(raw_ref, label)
+    snap = registry.resolve_exact(aref).snapshot
+    if snap.typed_state != "ALLOW" or snap.authority_kind not in expected_kinds:
+        raise DHIKRExplorationError(f"T27 {label} authority not ALLOW in {expected_kinds}")
+    return aref
+
+
+def _cramers_v(cells: list[tuple[tuple[Any, ...], int]], target: int, axis: int) -> float:
+    from math import sqrt
+    row_tot: Counter[str] = Counter()
+    col_tot: Counter[str] = Counter()
+    joint: Counter[tuple[str, str]] = Counter()
+    n = 0
+    for row, cnt in cells:
+        if cnt <= 0:
+            continue
+        x, y = _key(row[axis]), _key(row[target])
+        row_tot[x] += cnt
+        col_tot[y] += cnt
+        joint[(x, y)] += cnt
+        n += cnt
+    r_k, c_k = len(row_tot), len(col_tot)
+    if n <= 0 or r_k <= 1 or c_k <= 1:
+        return 0.0
+    chi2 = 0.0
+    for rx, rcnt in row_tot.items():
+        for cy, ccnt in col_tot.items():
+            exp = (rcnt * ccnt) / n
+            obs = joint.get((rx, cy), 0)
+            chi2 += ((obs - exp) ** 2) / exp
+    denom = n * min(r_k - 1, c_k - 1)
+    return round(sqrt(max(0.0, chi2 / denom)), 12) if denom > 0 else 0.0
+
+
+def _rank_order(scores: Mapping[int, float]) -> tuple[int, ...]:
+    return tuple(k for k, _ in sorted(scores.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def _kendall_concordance(order_a: tuple[int, ...], order_b: tuple[int, ...]) -> Fraction:
+    if len(order_a) <= 1:
+        return Fraction(1, 1)
+    pos_a = {k: idx for idx, k in enumerate(order_a)}
+    pos_b = {k: idx for idx, k in enumerate(order_b)}
+    keys = sorted(pos_a.keys())
+    agree = 0
+    total_pairs = 0
+    for i in range(len(keys)):
+        for j in range(i + 1, len(keys)):
+            u, v = keys[i], keys[j]
+            total_pairs += 1
+            if (pos_a[u] < pos_a[v]) == (pos_b[u] < pos_b[v]):
+                agree += 1
+    return Fraction(agree, total_pairs)
+
+
+def qualify_s04_statistical_evidence(
+    *,
+    workspace: S04GeneralJointWorkspace,
+    target_axis: int,
+    predictor_axes: tuple[int, ...],
+    fixed_context: Mapping[int, Any] | None = None,
+    authority_registry: Any | None = None,
+    mi_method: Any | None = None,
+    design_method: Any | None = None,
+    multiplicity_method: Any | None = None,
+    stopping_method: Any | None = None,
+    heldout_workspace: S04GeneralJointWorkspace | None = None,
+    min_common_support_n: int = 1,
+    declared_hypothesis_family_size: int | None = None,
+    require_disjoint_holdout: bool = False,
+    attempt_whole_question_entropy_on_subset: bool = False,
+    attempt_confidence_score_as_precision: bool = False,
+    attempt_clear_gate_without_authority: str | None = None,
+) -> S04QualifiedStatisticalReceipt:
+    """Qualify statistical estimands and selectively clear ONLY authority-backed method gates (T27).
+
+    - Preserves all 4 default *_NOT_ISSUED refusals whenever no valid method record is supplied.
+    - Distinguishes ASSOCIATION, INCREMENTAL_INFORMATION, PREDICTIVE_GAIN, and refuses CAUSAL_CLAIM.
+    - Computes common-risk MI strictly on the shared complete-case subset (constant -> 0 MI).
+    - Never uses whole-question H(Y) on a subset, labels a log-ratio MI, infers design precision
+      from a confidence score, or clears any unissued gate by code alone.
+    """
+    from rawlsing_next.pre553_s04_observed_research import (
+        AdaptiveStoppingMethodRecord,
+        CommonRiskMIMethodRecord,
+        ISSUABLE_FOUR_GATES,
+        MultiplicityRankStabilityMethodRecord,
+        PERMANENT_NONOBSERVABILITY_LAWS,
+        SamplingDesignVarianceMethodRecord,
+    )
+
+    if type(workspace) is not S04GeneralJointWorkspace:
+        raise DHIKRExplorationError("T27 exact S04GeneralJointWorkspace required")
+    for b_nm, b_val in (
+        ("attempt_whole_question_entropy_on_subset", attempt_whole_question_entropy_on_subset),
+        ("attempt_confidence_score_as_precision", attempt_confidence_score_as_precision),
+        ("require_disjoint_holdout", require_disjoint_holdout),
+    ):
+        if type(b_val) is not bool:
+            raise DHIKRExplorationError(f"T27 {b_nm} must be exact bool")
+    if type(min_common_support_n) is not int or min_common_support_n < 1:
+        raise DHIKRExplorationError("T27 min_common_support_n must be positive int")
+    if declared_hypothesis_family_size is not None and (
+        type(declared_hypothesis_family_size) is not int or declared_hypothesis_family_size < 1
+    ):
+        raise DHIKRExplorationError("T27 declared_hypothesis_family_size must be positive int")
+    if attempt_whole_question_entropy_on_subset:
+        raise DHIKRExplorationError("T27_ZAK02_WHOLE_QUESTION_ENTROPY_ON_SUBSET_REFUSED")
+    if attempt_confidence_score_as_precision:
+        raise DHIKRExplorationError("T27_CONFIDENCE_SCORE_AS_DESIGN_PRECISION_REFUSED")
+    if attempt_clear_gate_without_authority is not None:
+        raise DHIKRExplorationError(f"T27_UNISSUED_GATE_CODE_ONLY_CLEAR_REFUSED:{attempt_clear_gate_without_authority}")
+    workspace._check_current()
+    if heldout_workspace is not None:
+        if type(heldout_workspace) is not S04GeneralJointWorkspace:
+            raise DHIKRExplorationError("T27 heldout_workspace must be S04GeneralJointWorkspace")
+        heldout_workspace._check_current()
+
+    arity = len(workspace._domains)
+    if type(target_axis) is not int or not (0 <= target_axis < arity):
+        raise DHIKRExplorationError("T27 invalid target_axis")
+    if (type(predictor_axes) is not tuple or not predictor_axes
+            or len(set(predictor_axes)) != len(predictor_axes)
+            or any(type(a) is not int or not (0 <= a < arity) or a == target_axis for a in predictor_axes)):
+        raise DHIKRExplorationError("T27 invalid predictor_axes")
+
+    ctx = dict(fixed_context or {})
+    if set(ctx.keys()) & ({target_axis} | set(predictor_axes)):
+        raise DHIKRExplorationError("T27 fixed_context overlaps target or predictor axes")
+
+    # Select exact common-risk positive cells matching fixed_context
+    selection = workspace._selection(ctx, (target_axis, *predictor_axes))
+    sel_ids = workspace._rows_for(selection)
+    selected_cells = [workspace._positive_cells[i] for i in sorted(sel_ids)]
+    common_n = sum(cnt for _, cnt in selected_cells)
+
+    still_unissued = list(ISSUABLE_FOUR_GATES) + list(PERMANENT_NONOBSERVABILITY_LAWS)
+    issued_methods: dict[str, Any] = {}
+
+    # 1. Common-Risk MI & Diagnostics Gate
+    mi_diagnostics = None
+    if mi_method is not None:
+        if type(mi_method) is not CommonRiskMIMethodRecord:
+            raise DHIKRExplorationError("T27 exact CommonRiskMIMethodRecord required")
+        if mi_method.estimand_kind == "CAUSAL_CLAIM" or mi_method.estimand_kind not in VALID_ESTIMAND_KINDS:
+            raise DHIKRExplorationError(f"T27_INVALID_OR_CAUSAL_ESTIMAND_REFUSED:{mi_method.estimand_kind!r}")
+        if mi_method.metric_formula != "SHANNON_COMMON_RISK_MI_BITS":
+            raise DHIKRExplorationError(f"T27_LOG_RATIO_OR_NON_MI_FORMULA_REFUSED:{mi_method.metric_formula!r}")
+        if common_n <= 0 or common_n < min_common_support_n:
+            raise DHIKRExplorationError(
+                f"T27_SMALL_OR_ZERO_COMMON_RISK_SUPPORT_REFUSED:n={common_n},min={min_common_support_n}"
+            )
+        if declared_hypothesis_family_size is not None and declared_hypothesis_family_size > 1:
+            if (type(multiplicity_method) is not MultiplicityRankStabilityMethodRecord
+                    or multiplicity_method.family_size_m < declared_hypothesis_family_size):
+                raise DHIKRExplorationError(
+                    f"T27_UNCALIBRATED_MULTIPLICITY_FAMILY_REFUSED:declared={declared_hypothesis_family_size}"
+                )
+        if mi_method.estimand_kind == "PREDICTIVE_GAIN" or require_disjoint_holdout:
+            if (heldout_workspace is None
+                    or heldout_workspace._knowledge.ref == workspace._knowledge.ref):
+                raise DHIKRExplorationError(
+                    "T27_ADAPTIVE_REUSE_WITHOUT_DISJOINT_HOLDOUT_REFUSED"
+                )
+        aref = _verify_method_authority(authority_registry, mi_method.authority_ref, ("UNCERTAINTY_METHOD", "TARGET_USE_PERMISSION"), "mi_method")
+        still_unissued.remove("COMPARATIVE_DETERMINICITY_METRIC_NOT_ISSUED")
+        per_pred = {}
+        raw_scores: dict[int, float] = {}
+        for ax in predictor_axes:
+            assoc = _association(selected_cells, target_axis, (ax,))
+            cv = _cramers_v(selected_cells, target_axis, ax)
+            # Exact 0 MI when target or predictor is constant on selected common risk
+            if assoc["target_entropy_bits"] == 0.0:
+                mi_bits = 0.0
+                nmi_val = 0.0
+            else:
+                mi_bits = float(assoc["information_bits"] or 0.0)
+                nmi_val = float(assoc["normalized_reduction"] or 0.0)
+            raw_scores[ax] = mi_bits
+            per_pred[str(ax)] = {
+                "predictor_axis": ax,
+                "common_risk_n": assoc["raw_n"],
+                "target_entropy_bits_on_common_risk": assoc["target_entropy_bits"],
+                "conditional_entropy_bits_on_common_risk": assoc["conditional_entropy_bits"],
+                "common_risk_mi_bits": mi_bits,
+                "normalized_entropy_reduction": nmi_val,
+                "cramers_v": cv,
+            }
+        inc_gain = None
+        if mi_method.estimand_kind == "INCREMENTAL_INFORMATION" and len(predictor_axes) >= 2:
+            a1 = _association(selected_cells, target_axis, (predictor_axes[0],))
+            a12 = _association(selected_cells, target_axis, predictor_axes[:2])
+            inc_gain = round(max(0.0, float(a12["information_bits"] or 0.0) - float(a1["information_bits"] or 0.0)), 12)
+        mi_diagnostics = {
+            "method_id": mi_method.method_id,
+            "estimand_kind": mi_method.estimand_kind,
+            "authority_ref": aref.as_dict(),
+            "predictors": per_pred,
+            "ranked_axes": list(_rank_order(raw_scores)),
+            "incremental_information_bits_first_two": inc_gain,
+        }
+        issued_methods["comparative_determinicity"] = mi_method.method_id
+
+    # 2. Sampling Design & Variance Gate (bound to T07 R-03 two-leaf receipt)
+    design_diagnostics = None
+    if design_method is not None:
+        if type(design_method) is not SamplingDesignVarianceMethodRecord:
+            raise DHIKRExplorationError("T27 exact SamplingDesignVarianceMethodRecord required")
+        aref = _verify_method_authority(authority_registry, design_method.authority_ref, ("WEIGHT_DESIGN_ESTIMAND",), "design_method")
+        dm = design_method.design_receipt_material
+        if (not isinstance(dm, Mapping)
+                or dm.get("schema") != "PRE553_T07_EXTERNAL_SURVEY_DESIGN_SIDECAR@1.0.0"
+                or dm.get("r03_two_leaf_gate") != "R03_TWO_LEAF_POPULATION_AND_VARIANCE_GRANTED"
+                or dm.get("sampling_variance") is None
+                or semantic_hash(dict(dm)) != design_method.design_receipt_ref.content_hash):
+            raise DHIKRExplorationError("T27 design_method requires verified T07 R-03 variance receipt")
+        if canonical_json(dm["release_ref"]) != canonical_json(workspace._material["release_ref"]):
+            raise DHIKRExplorationError("T27 design_method release_ref mismatch")
+        still_unissued.remove("SAMPLING_DESIGN_AND_VARIANCE_NOT_ISSUED")
+        design_diagnostics = {
+            "method_id": design_method.method_id,
+            "authority_ref": aref.as_dict(),
+            "design_receipt_ref": design_method.design_receipt_ref.as_dict(),
+            "weighted_mean": dm["weighted_mean"],
+            "sampling_variance": dm["sampling_variance"],
+        }
+        issued_methods["sampling_design_variance"] = design_method.method_id
+
+    # 3. Multiplicity & Held-Out Rank Stability Gate
+    multiplicity_diagnostics = None
+    if multiplicity_method is not None:
+        if type(multiplicity_method) is not MultiplicityRankStabilityMethodRecord:
+            raise DHIKRExplorationError("T27 exact MultiplicityRankStabilityMethodRecord required")
+        if mi_diagnostics is None:
+            raise DHIKRExplorationError("T27 multiplicity/rank stability requires issued common-risk MI method")
+        if type(multiplicity_method.family_size_m) is not int or multiplicity_method.family_size_m < len(predictor_axes):
+            raise DHIKRExplorationError("T27 family_size_m must be >= len(predictor_axes)")
+        aref = _verify_method_authority(authority_registry, multiplicity_method.authority_ref, ("UNCERTAINTY_METHOD", "TARGET_USE_PERMISSION"), "multiplicity_method")
+        still_unissued.remove("MULTIPLICITY_POSTSELECTION_AND_RANK_STABILITY_NOT_ISSUED")
+        alpha = Fraction(multiplicity_method.alpha_rational[0], multiplicity_method.alpha_rational[1])
+        m_fam = multiplicity_method.family_size_m
+        ranked_axes = tuple(mi_diagnostics["ranked_axes"])
+        holm_thresholds = [
+            {
+                "rank": idx + 1,
+                "predictor_axis": ax,
+                "holm_adjusted_alpha": {"$exact_fraction": [(alpha / Fraction(m_fam - idx, 1)).numerator,
+                                                            (alpha / Fraction(m_fam - idx, 1)).denominator]},
+            }
+            for idx, ax in enumerate(ranked_axes)
+        ]
+        concordance = None
+        rank_stable = None
+        if heldout_workspace is not None:
+            if type(heldout_workspace) is not S04GeneralJointWorkspace:
+                raise DHIKRExplorationError("T27 heldout_workspace must be S04GeneralJointWorkspace")
+            ho_sel = heldout_workspace._rows_for(heldout_workspace._selection(ctx, (target_axis, *predictor_axes)))
+            ho_cells = [heldout_workspace._positive_cells[i] for i in sorted(ho_sel)]
+            ho_scores = {
+                ax: float(_association(ho_cells, target_axis, (ax,))["information_bits"] or 0.0)
+                for ax in predictor_axes
+            }
+            ho_order = _rank_order(ho_scores)
+            tau = _kendall_concordance(ranked_axes, ho_order)
+            min_tau = Fraction(multiplicity_method.min_split_rank_concordance[0], multiplicity_method.min_split_rank_concordance[1])
+            concordance = {"$exact_fraction": [tau.numerator, tau.denominator]}
+            rank_stable = tau >= min_tau
+        multiplicity_diagnostics = {
+            "method_id": multiplicity_method.method_id,
+            "authority_ref": aref.as_dict(),
+            "family_size_m": m_fam,
+            "holm_stepdown_thresholds": holm_thresholds,
+            "heldout_rank_concordance": concordance,
+            "heldout_rank_stable": rank_stable,
+        }
+        issued_methods["multiplicity_rank_stability"] = multiplicity_method.method_id
+
+    # 4. Data-Adaptive Recursive Minority Stopping Gate
+    stopping_diagnostics = None
+    if stopping_method is not None:
+        if type(stopping_method) is not AdaptiveStoppingMethodRecord:
+            raise DHIKRExplorationError("T27 exact AdaptiveStoppingMethodRecord required")
+        if stopping_method.min_branch_support_n < 1 or stopping_method.max_tree_depth < 1:
+            raise DHIKRExplorationError("T27 invalid stopping_method thresholds")
+        aref = _verify_method_authority(authority_registry, stopping_method.authority_ref, ("DISCOVERY_FRONTIER", "UNCERTAINTY_METHOD"), "stopping_method")
+        still_unissued.remove("DATA_ADAPTIVE_RECURSIVE_MINORITY_STOPPING_NOT_ISSUED")
+        min_gain = stopping_method.min_information_gain_bits_milli / 1000.0
+        branch_decisions = []
+        for ax in predictor_axes:
+            assoc = _association(selected_cells, target_axis, (ax,))
+            gain = float(assoc["information_bits"] or 0.0)
+            minorities = _source_minority(selected_cells, target_axis, ax, cap=32)
+            if common_n < stopping_method.min_branch_support_n:
+                stop_state = "STOP_UNDERPOWERED_SUPPORT"
+            elif gain < min_gain:
+                stop_state = "STOP_BELOW_CALIBRATED_GAIN"
+            else:
+                stop_state = "ELIGIBLE_FOR_RECURSIVE_SPLIT"
+            branch_decisions.append({
+                "predictor_axis": ax,
+                "common_risk_n": common_n,
+                "information_gain_bits": gain,
+                "stopping_decision": stop_state,
+                "retained_minority_configurations": len(minorities),
+            })
+        stopping_diagnostics = {
+            "method_id": stopping_method.method_id,
+            "authority_ref": aref.as_dict(),
+            "min_branch_support_n": stopping_method.min_branch_support_n,
+            "max_tree_depth": stopping_method.max_tree_depth,
+            "branch_decisions": branch_decisions,
+        }
+        issued_methods["adaptive_stopping"] = stopping_method.method_id
+
+    payload = {
+        "contract": QUALIFIED_STATISTICS_CONTRACT,
+        "knowledge_ref": workspace._knowledge.ref.as_dict(),
+        "source_release_ref": workspace._material["release_ref"],
+        "target_axis": target_axis,
+        "predictor_axes": list(predictor_axes),
+        "common_full_case_n": common_n,
+        "state": (
+            "QUALIFIED_STATISTICAL_METHODS_APPLIED"
+            if issued_methods
+            else "COUNTS_AVAILABLE__ALL_FOUR_SCIENTIFIC_METHODS_HELD"
+        ),
+        "issued_methods": issued_methods,
+        "common_risk_mi_diagnostics": mi_diagnostics,
+        "sampling_design_variance": design_diagnostics,
+        "multiplicity_and_rank_stability": multiplicity_diagnostics,
+        "adaptive_stopping": stopping_diagnostics,
+        "causal_claim_promoted": False,
+        "unissued": still_unissued,
+    }
+    stable = _estimates_to_semantic_material(payload)
+    cjson = canonical_json(stable)
+    return S04QualifiedStatisticalReceipt(cjson, semantic_hash(stable))
+
+
+# ===========================================================================
+# Order 8 / T29: V549/V549b Three-Anchor Clouds, V550 Signatures & k<=12 Stars
+# ===========================================================================
+
+import json
+import math
+from typing import Sequence
+from rawlsing_next.pre553_empirical_objects import exact_ref
+from rawlsing_next.pre553_s04_general_joint_algebra import derive_bidirectional_f2_conditionals
+
+V549_V550_CLOUD_CONTRACT = "S04_T29_V549_V550_SIGNATURES_AND_CLOUDS@1.0.0"
+MAX_V550_PRIMARY_STARS = 12
+
+
+@dataclass(frozen=True)
+class V549ThreeAnchorCloudReceipt:
+    payload_json: str
+    content_hash: str
+    is_derived_cloud_summary: bool = True
+
+    def __post_init__(self) -> None:
+        doc = json.loads(self.payload_json)
+        if (
+            type(doc) is not dict
+            or doc.get("contract") != V549_V550_CLOUD_CONTRACT
+            or canonical_json(doc) != self.payload_json
+            or semantic_hash(doc) != self.content_hash
+        ):
+            raise DHIKRExplorationError("V549/V550 cloud receipt identity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            V549_V550_CLOUD_CONTRACT,
+            f"urn:rawlsing:s04:v549-v550-cloud:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def _req_clean_str_t29(val: object, label: str) -> str:
+    if type(val) is not str or not val or val != val.strip():
+        raise DHIKRExplorationError(f"{label} must be a non-empty unpadded str")
+    return val
+
+
+def _entropy_exact_t29(counts: Mapping[str, int]) -> float:
+    tot = sum(counts.values())
+    if tot <= 0:
+        return 0.0
+    acc = 0.0
+    for c in counts.values():
+        if c > 0:
+            p = c / tot
+            acc -= p * math.log2(p)
+    return acc
+
+
+def derive_v549_v550_signatures_and_clouds(
+    *,
+    workspace: S04GeneralJointWorkspace,
+    respondent_rows: Sequence[Mapping[str, Any]],
+    anchor_axis: str,
+    anchor_substantive_value: str,
+    co_response_axes: Sequence[str],
+    position_axes: Sequence[str],
+    e0b_branch_node_ids: Sequence[str],
+    source_stratum_kind: str,
+    requested_evidence_scope: str,
+    empirical_parent_ref: Any,
+    primary_star_cap: int = 12,
+    missing_tokens: Sequence[str] = ("MISSING", "REFUSED", "UNASKED", "DK"),
+) -> V549ThreeAnchorCloudReceipt:
+    """Compute separate V549/V549b 3-anchor cohorts, V550 paired clouds, E3/E4 position
+    signatures, and k<=12 primary-star incremental conditional entropy gains while
+    preserving lossless recovery of E0-E2 joint & reverse support from retained parents.
+    """
+    if type(workspace) is not S04GeneralJointWorkspace:
+        raise DHIKRExplorationError("workspace must be a live S04GeneralJointWorkspace")
+    workspace._check_current()
+
+    if (
+        isinstance(empirical_parent_ref, V549ThreeAnchorCloudReceipt)
+        or getattr(empirical_parent_ref, "is_derived_cloud_summary", False)
+        or (isinstance(empirical_parent_ref, Mapping) and empirical_parent_ref.get("is_derived_cloud_summary"))
+    ):
+        raise DHIKRExplorationError(
+            "DERIVED_CLOUD_CANNOT_BE_EMPIRICAL_PARENT: derived V549/V550 cloud rejected as empirical parent"
+        )
+    try:
+        parent_exact = exact_ref(empirical_parent_ref, "empirical_parent_ref")
+    except (ValueError, TypeError) as exc:
+        raise DHIKRExplorationError(f"invalid empirical_parent_ref: {exc}") from exc
+    if parent_exact.kind == V549_V550_CLOUD_CONTRACT:
+        raise DHIKRExplorationError(
+            "DERIVED_CLOUD_CANNOT_BE_EMPIRICAL_PARENT: cloud ExactRef cannot act as E0-E2 empirical parent"
+        )
+
+    if type(primary_star_cap) is not int or not (1 <= primary_star_cap <= MAX_V550_PRIMARY_STARS):
+        raise DHIKRExplorationError(
+            f"primary_star_cap must be an exact int in 1..{MAX_V550_PRIMARY_STARS}"
+        )
+
+    s_kind = _req_clean_str_t29(source_stratum_kind, "source_stratum_kind")
+    req_scope = _req_clean_str_t29(requested_evidence_scope, "requested_evidence_scope")
+    if s_kind not in ("COUNTRY_SPECIFIC", "POOLED_CROSS_PARTITION"):
+        raise DHIKRExplorationError("source_stratum_kind must be COUNTRY_SPECIFIC or POOLED_CROSS_PARTITION")
+    if req_scope not in ("COUNTRY_SPECIFIC", "POOLED_CROSS_PARTITION"):
+        raise DHIKRExplorationError("requested_evidence_scope must be COUNTRY_SPECIFIC or POOLED_CROSS_PARTITION")
+    if s_kind == "POOLED_CROSS_PARTITION" and req_scope == "COUNTRY_SPECIFIC":
+        raise DHIKRExplorationError(
+            "POOLED_AS_COUNTRY_REFUSED: pooled cross-partition labels cannot be issued as country-specific evidence"
+        )
+
+    a_axis = _req_clean_str_t29(anchor_axis, "anchor_axis")
+    a_val = _req_clean_str_t29(anchor_substantive_value, "anchor_substantive_value")
+    if not isinstance(co_response_axes, (tuple, list)) or not co_response_axes:
+        raise DHIKRExplorationError("co_response_axes must be a non-empty sequence")
+    co_axes = tuple(_req_clean_str_t29(x, "co_response_axis") for x in co_response_axes)
+    if not isinstance(position_axes, (tuple, list)) or not position_axes:
+        raise DHIKRExplorationError("position_axes must be a non-empty sequence")
+    pos_axes = tuple(_req_clean_str_t29(x, "position_axis") for x in position_axes)
+    if len(set(co_axes)) != len(co_axes) or len(set(pos_axes)) != len(pos_axes):
+        raise DHIKRExplorationError("duplicate axes in co_response_axes or position_axes")
+    if a_axis in co_axes or a_axis in pos_axes or (set(co_axes) & set(pos_axes)):
+        raise DHIKRExplorationError(
+            "anchor_axis, co_response_axes, and position_axes must be pairwise disjoint"
+        )
+
+    miss_set = frozenset(_req_clean_str_t29(t, "missing_token") for t in missing_tokens)
+    if a_val in miss_set:
+        raise DHIKRExplorationError("anchor_substantive_value must be a substantive non-missing category")
+
+    if not isinstance(respondent_rows, (tuple, list)) or not respondent_rows:
+        raise DHIKRExplorationError("respondent_rows must be non-empty")
+
+    seen_rids: set[str] = set()
+    norm_rows: list[dict[str, str]] = []
+    for idx, row in enumerate(respondent_rows):
+        if not isinstance(row, Mapping):
+            raise DHIKRExplorationError(f"respondent_rows[{idx}] must be a mapping")
+        rid = _req_clean_str_t29(row.get("respondent_id"), f"respondent_rows[{idx}].respondent_id")
+        if rid in seen_rids:
+            raise DHIKRExplorationError(f"duplicate respondent_id {rid!r} in respondent_rows")
+        seen_rids.add(rid)
+        entry: dict[str, str] = {"respondent_id": rid}
+        entry[a_axis] = _req_clean_str_t29(row.get(a_axis), f"row[{rid}].{a_axis}")
+        for cx in co_axes:
+            entry[cx] = _req_clean_str_t29(row.get(cx), f"row[{rid}].{cx}")
+        for px in pos_axes:
+            pval = _req_clean_str_t29(row.get(px), f"row[{rid}].{px}")
+            if pval in miss_set:
+                raise DHIKRExplorationError(f"blanked/missing position on row[{rid}].{px}")
+            entry[px] = pval
+        norm_rows.append(entry)
+
+    branch_ids = tuple(_req_clean_str_t29(x, "e0b_branch_node_id") for x in e0b_branch_node_ids)
+    if len(set(branch_ids)) != len(branch_ids) or not set(branch_ids).issubset(seen_rids):
+        raise DHIKRExplorationError("e0b_branch_node_ids must be distinct respondent IDs within respondent_rows")
+    branch_set = frozenset(branch_ids)
+
+    # 1. Anchor Type A (ZAK02:T:0001): Binary answer-presence vs answer-absence cohort
+    present_rows = [r for r in norm_rows if r[a_axis] not in miss_set]
+    absent_rows = [r for r in norm_rows if r[a_axis] in miss_set]
+    anchor_binary_presence = {
+        "present_n": len(present_rows),
+        "absent_n": len(absent_rows),
+        "co_response_when_present": {
+            cx: {
+                v: sum(1 for r in present_rows if r[cx] == v)
+                for v in sorted({r[cx] for r in norm_rows})
+            }
+            for cx in co_axes
+        },
+        "co_response_when_absent": {
+            cx: {
+                v: sum(1 for r in absent_rows if r[cx] == v)
+                for v in sorted({r[cx] for r in norm_rows})
+            }
+            for cx in co_axes
+        },
+    }
+
+    # 2. Anchor Type B (ZAK02:T:0011): Single-answer substantive response cohort (anchor_axis == a_val)
+    single_ans_rows = [r for r in present_rows if r[a_axis] == a_val]
+    anchor_single_answer = {
+        "anchor_value": a_val,
+        "cohort_n": len(single_ans_rows),
+        "co_response_counts": {
+            cx: {
+                v: sum(1 for r in single_ans_rows if r[cx] == v)
+                for v in sorted({r[cx] for r in single_ans_rows})
+            }
+            for cx in co_axes
+        },
+    }
+
+    # 3. Anchor Type C (ZAK02:T:0012): Recursive V548 E0B branch-node cohort
+    branch_rows = [r for r in norm_rows if r["respondent_id"] in branch_set]
+    anchor_v548_branch = {
+        "branch_cohort_n": len(branch_rows),
+        "co_response_counts": {
+            cx: {
+                v: sum(1 for r in branch_rows if r[cx] == v)
+                for v in sorted({r[cx] for r in branch_rows})
+            }
+            for cx in co_axes
+        },
+    }
+
+    # 4. V550 Paired-response bilateral attitude cloud (ZAK02:T:0016 — within-respondent co-travel)
+    paired_cloud: dict[str, dict[str, int]] = {}
+    for cx in co_axes:
+        pair_counts: dict[str, int] = {}
+        for r in present_rows:
+            if r[cx] not in miss_set:
+                pk = f"{r[a_axis]}||{r[cx]}"
+                pair_counts[pk] = pair_counts.get(pk, 0) + 1
+        paired_cloud[cx] = dict(sorted(pair_counts.items()))
+
+    # 5. E3 Position Signatures & k <= 12 Primary-Star Incremental Conditional Entropy Gain (ZAK02:T:0018, 0023)
+    base_counts: dict[str, int] = {}
+    for r in present_rows:
+        base_counts[r[a_axis]] = base_counts.get(r[a_axis], 0) + 1
+    base_h = _entropy_exact_t29(base_counts)
+    n_pres = len(present_rows)
+
+    pos_mi: list[tuple[str, float]] = []
+    for px in pos_axes:
+        buckets: dict[str, dict[str, int]] = {}
+        for r in present_rows:
+            b = buckets.setdefault(r[px], {})
+            b[r[a_axis]] = b.get(r[a_axis], 0) + 1
+        cond_h = sum((sum(b.values()) / n_pres) * _entropy_exact_t29(b) for b in buckets.values()) if n_pres else 0.0
+        pos_mi.append((px, round(max(0.0, base_h - cond_h), 12)))
+    pos_mi.sort(key=lambda kv: (-kv[1], kv[0]))
+
+    primary_stars = [px for px, _ in pos_mi[:primary_star_cap]]
+    secondary_incremental_gains: dict[str, float] = {}
+    if len(primary_stars) >= 2 and n_pres > 0:
+        lead_star = primary_stars[0]
+        lead_buckets: dict[str, dict[str, int]] = {}
+        for r in present_rows:
+            b = lead_buckets.setdefault(r[lead_star], {})
+            b[r[a_axis]] = b.get(r[a_axis], 0) + 1
+        h_given_lead = sum((sum(b.values()) / n_pres) * _entropy_exact_t29(b) for b in lead_buckets.values())
+        for sec_star in primary_stars[1:]:
+            joint_buckets: dict[str, dict[str, int]] = {}
+            for r in present_rows:
+                jk = f"{r[lead_star]}&&{r[sec_star]}"
+                b = joint_buckets.setdefault(jk, {})
+                b[r[a_axis]] = b.get(r[a_axis], 0) + 1
+            h_given_both = sum((sum(b.values()) / n_pres) * _entropy_exact_t29(b) for b in joint_buckets.values())
+            secondary_incremental_gains[f"{sec_star}|given|{lead_star}"] = round(
+                max(0.0, h_given_lead - h_given_both), 12
+            )
+
+    # 6. Retain direct E0-E2 lossless joint & reverse F2 recovery bindings
+    ws_arity = len(workspace._domains)
+    if ws_arity < 2:
+        raise DHIKRExplorationError("workspace must have arity >= 2 for E1/E2 joint retention")
+    retained_joint_proj = workspace.query(S04Projection(output_axes=(0, 1), conditions={}))
+    retained_f2 = derive_bidirectional_f2_conditionals(
+        workspace,
+        left_axes=(0,),
+        right_axes=(1,),
+    )
+
+    payload = {
+        "contract": V549_V550_CLOUD_CONTRACT,
+        "is_derived_cloud_summary": True,
+        "eligible_as_empirical_parent": False,
+        "source_stratum_kind": s_kind,
+        "requested_evidence_scope": req_scope,
+        "empirical_parent_ref": parent_exact.as_dict(),
+        "workspace_knowledge_ref": workspace._knowledge.ref.as_dict(),
+        "retained_e1_joint_digest": retained_joint_proj.content_hash,
+        "retained_e2_bidirectional_f2_ref": retained_f2.ref.as_dict(),
+        "three_anchors": {
+            "V549b_binary_answer_presence": anchor_binary_presence,
+            "V549b_single_answer_cohort": anchor_single_answer,
+            "V548_branch_node_e0b_cohort": anchor_v548_branch,
+        },
+        "v550_paired_attitude_cloud": paired_cloud,
+        "e3_position_signature_ranking": [{"axis": k, "mi_bits": f"{v:.12f}"} for k, v in pos_mi],
+        "primary_star_cap": primary_star_cap,
+        "primary_stars": primary_stars,
+        "secondary_star_incremental_conditional_entropy_gains": {
+            k: f"{v:.12f}" for k, v in sorted(secondary_incremental_gains.items())
+        },
+    }
+    cjson = canonical_json(payload)
+    return V549ThreeAnchorCloudReceipt(cjson, semantic_hash(payload))

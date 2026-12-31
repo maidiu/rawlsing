@@ -1445,4 +1445,94 @@ __all__ = [
     "PRODUCER_ROUTE_DIRECT",
     "PRODUCER_ROUTE_DISCOVERY",
     "PRODUCER_ROUTE_RECURSIVE",
+    "V553_FIRST_READ_CONTRACT",
+    "V553BoundedFirstReadReceipt",
+    "read_v552j_at_v553_first_consumer",
 ]
+
+# ===========================================================================
+# Order 8 / T32: Bounded V553-Facing First Consumer Read of V552J Diamond Join
+# ===========================================================================
+
+import json
+
+V553_FIRST_READ_CONTRACT = "S08_T32_V553_BOUNDED_FIRST_READ@1.0.0"
+
+
+@dataclass(frozen=True)
+class V553BoundedFirstReadReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        doc = json.loads(self.payload_json)
+        if (
+            type(doc) is not dict
+            or doc.get("contract") != V553_FIRST_READ_CONTRACT
+            or canonical_json(doc) != self.payload_json
+            or semantic_hash(doc) != self.content_hash
+        ):
+            raise AnalyticalCompositionError("V553BoundedFirstReadReceipt identity mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            V553_FIRST_READ_CONTRACT,
+            f"urn:rawlsing:s08:v553-first-read:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def read_v552j_at_v553_first_consumer(
+    *,
+    v552j_packet: Any,
+    expected_pressure_leg_ref: ExactRef,
+    expected_joint_leg_ref: ExactRef,
+) -> V553BoundedFirstReadReceipt:
+    """Consume a verified V552JDiamondJoinPacket at the V553 boundary, guaranteeing
+    deterministic sensitivity to material changes in either Leg 1 or Leg 2 and
+    retaining VALID_EMPTY separately from positive receiving values.
+    """
+    from rawlsing_next.pre553_s04_field_forge_v3_bridge import V552JDiamondJoinPacket
+
+    if type(v552j_packet) is not V552JDiamondJoinPacket:
+        raise AnalyticalCompositionError("v552j_packet must be a V552JDiamondJoinPacket")
+    if type(expected_pressure_leg_ref) is not ExactRef or type(expected_joint_leg_ref) is not ExactRef:
+        raise AnalyticalCompositionError("expected leg refs must be ExactRef instances")
+
+    mat = v552j_packet.material()
+    if mat["pressure_leg_ref"] != expected_pressure_leg_ref.as_dict():
+        raise AnalyticalCompositionError("V553 reader detected mismatched V552 pressure leg ref")
+    if mat["joint_leg_ref"] != expected_joint_leg_ref.as_dict():
+        raise AnalyticalCompositionError("V553 reader detected mismatched V551J joint leg ref")
+    if mat.get("pressure_mutated_by_joint_attachment") is not False:
+        raise AnalyticalCompositionError("LMX-022 violation: pressure mutated during V552J join")
+
+    is_empty = mat["join_state"] == "VALID_EMPTY"
+    receiving_digest = (
+        None
+        if is_empty
+        else semantic_hash({
+            "net_signed_pressure": mat["conserved_v552_net_signed_pressure"],
+            "atom_pressures": mat["conserved_v552_atom_pressures"],
+            "joint_cells": mat["attached_v551j_aggregate_cell_counts"],
+            "membership_link_digest": mat["attached_v551j_membership_link_digest"],
+        })
+    )
+    doc = {
+        "contract": V553_FIRST_READ_CONTRACT,
+        "v552j_ref": v552j_packet.ref.as_dict(),
+        "scope_binding": mat["scope_binding"],
+        "join_state": mat["join_state"],
+        "valid_empty_retained": is_empty,
+        "conserved_net_signed_pressure": mat["conserved_v552_net_signed_pressure"],
+        "joint_cell_count": len(mat["attached_v551j_aggregate_cell_counts"]),
+        "receiving_value_digest": receiving_digest,
+        "review_only_ancestry_sidecar_ref": mat["review_only_ancestry_sidecar_ref"],
+        "sorok_actor_or_world_write_granted": False,
+    }
+    return V553BoundedFirstReadReceipt(canonical_json(doc), semantic_hash(doc))
+

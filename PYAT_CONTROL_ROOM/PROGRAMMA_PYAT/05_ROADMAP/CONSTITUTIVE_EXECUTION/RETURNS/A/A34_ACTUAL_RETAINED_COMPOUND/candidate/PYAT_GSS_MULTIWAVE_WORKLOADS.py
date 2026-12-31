@@ -1147,3 +1147,169 @@ class MatchedPositiveConsumerLedger:
         inst._state = state_obj
         inst._history = list(doc["history"])
         return inst
+
+
+# ===========================================================================
+# Order 12 (R24) T12 — Separate Deferred GSS Pages & Administration Resolution
+# ===========================================================================
+from collections.abc import Mapping as _GSST12Mapping, Sequence as _GSST12Sequence
+
+VALID_GSS_ADMIN_MODES: tuple[str, ...] = ("IN_PERSON_CAPI", "BALLOT_SAQ_PAPER", "WEB_SELF_ADMIN", "PHONE_CATI")
+VALID_GSS_BALLOTS: tuple[str, ...] = ("BALLOT_A", "BALLOT_B", "BALLOT_C", "FULL_CORE")
+
+
+def _gss_t12_token(v: Any, label: str) -> str:
+    if type(v) is not str or not v.strip() or v != v.strip():
+        raise GSSMultiWaveProofError(f"T12 GSS {label} must be non-empty trimmed str")
+    return v
+
+
+def _gss_t12_hex64(v: Any, label: str) -> str:
+    if type(v) is not str or len(v) != 64 or any(c not in "0123456789abcdef" for c in v):
+        raise GSSMultiWaveProofError(f"T12 GSS {label} must be lowercase hex64")
+    return v
+
+
+@dataclass(frozen=True)
+class DeferredGSSAdminPageResolutionReceipt:
+    wave_id: str
+    survey_year: int
+    questionnaire_page_locators: tuple[str, ...]
+    ballot_id: str
+    administration_mode: str
+    unit_grain: str
+    latin1_preimage_sha256: str
+    rare_category_counts: _GSST12Mapping[str, int]
+    unasked_ballot_completed: bool
+    g01_c4r2a_negatives_preserved: bool
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        _gss_t12_token(self.wave_id, "wave_id")
+        if type(self.survey_year) is not int or not (1972 <= self.survey_year <= 2100):
+            raise GSSMultiWaveProofError("T12 GSS survey_year must be strict int in 1972..2100")
+        if isinstance(self.questionnaire_page_locators, (str, bytes)) or not isinstance(self.questionnaire_page_locators, _GSST12Sequence) or not self.questionnaire_page_locators:
+            raise GSSMultiWaveProofError("T12 GSS questionnaire_page_locators must be non-empty Sequence")
+        locs = tuple(_gss_t12_token(x, "page_locator") for x in self.questionnaire_page_locators)
+        if any(not x.startswith("PAGE:") for x in locs):
+            raise GSSMultiWaveProofError("T12 GSS page locator must start with 'PAGE:'")
+        if len(set(locs)) != len(locs):
+            raise GSSMultiWaveProofError("T12 duplicate questionnaire page")
+        for loc in locs:
+            parts = loc.split(":")[1:]
+            if any(not part.strip() or part.strip() != part for part in parts):
+                raise GSSMultiWaveProofError("T12 empty questionnaire page component")
+            if parts[0].upper().startswith("BALLOT_") or parts[0].upper() == "FULL_CORE":
+                if len(parts) != 2 or parts[0] != self.ballot_id:
+                    raise GSSMultiWaveProofError("T12 page belongs to another ballot or lacks page number")
+            elif len(parts) != 1:
+                raise GSSMultiWaveProofError("T12 unrecognized questionnaire ballot")
+        object.__setattr__(self, "questionnaire_page_locators", locs)
+        if self.ballot_id not in VALID_GSS_BALLOTS:
+            raise GSSMultiWaveProofError(f"T12 GSS invalid ballot_id {self.ballot_id!r}")
+        if self.administration_mode not in VALID_GSS_ADMIN_MODES:
+            raise GSSMultiWaveProofError(f"T12 GSS invalid administration_mode {self.administration_mode!r}")
+        if self.unit_grain not in ("PERSON", "HOUSEHOLD"):
+            raise GSSMultiWaveProofError(f"T12 GSS unit_grain must separate PERSON vs HOUSEHOLD ({self.unit_grain!r})")
+        _gss_t12_hex64(self.latin1_preimage_sha256, "latin1_preimage_sha256")
+        if type(self.unasked_ballot_completed) is not bool or self.unasked_ballot_completed:
+            raise GSSMultiWaveProofError("T12 GSS unasked ballot completion is strictly forbidden")
+        if type(self.g01_c4r2a_negatives_preserved) is not bool or not self.g01_c4r2a_negatives_preserved:
+            raise GSSMultiWaveProofError("T12 GSS G01/C4R2A negatives must remain preserved")
+        if not isinstance(self.rare_category_counts, _GSST12Mapping) or not self.rare_category_counts:
+            raise GSSMultiWaveProofError("T12 GSS rare_category_counts must be non-empty Mapping")
+        rc: dict[str, int] = {}
+        for k, v in sorted(self.rare_category_counts.items(), key=lambda kv: str(kv[0])):
+            ks = _gss_t12_token(k, "rare_category_key")
+            if type(v) is not int or v <= 0:
+                raise GSSMultiWaveProofError(f"T12 GSS rare category {ks!r} count must be positive strict int")
+            rc[ks] = v
+        from types import MappingProxyType as _GSSProxy
+        object.__setattr__(self, "rare_category_counts", _GSSProxy(rc))
+
+        pay = {
+            "schema": "GSS_T12_DEFERRED_PAGES_AND_ADMINISTRATION_RECEIPT@1.0.0",
+            "wave_id": self.wave_id,
+            "survey_year": self.survey_year,
+            "questionnaire_page_locators": list(locs),
+            "ballot_id": self.ballot_id,
+            "administration_mode": self.administration_mode,
+            "unit_grain": self.unit_grain,
+            "latin1_preimage_sha256": self.latin1_preimage_sha256,
+            "rare_category_counts": rc,
+            "unasked_ballot_completed": False,
+            "g01_c4r2a_negatives_preserved": True,
+        }
+        ej = canonical_json(pay)
+        eh = semantic_hash(pay)
+        if type(self.payload_json) is not str or self.payload_json != ej:
+            raise GSSMultiWaveProofError("T12 GSS payload_json mismatch")
+        if type(self.content_hash) is not str or self.content_hash != eh:
+            raise GSSMultiWaveProofError("T12 GSS content_hash mismatch")
+
+
+def resolve_deferred_gss_pages_and_administration(
+    *,
+    wave_id: str,
+    survey_year: int,
+    questionnaire_page_locators: _GSST12Sequence[str],
+    ballot_id: str,
+    administration_mode: str,
+    unit_grain: str,
+    raw_latin1_bytes: bytes,
+    rare_category_counts: _GSST12Mapping[str, int],
+    pooled_across_administrations: bool = False,
+    unasked_ballot_completed: bool = False,
+) -> DeferredGSSAdminPageResolutionReceipt:
+    """T12: Resolve deferred GSS cohorts separately using questionnaire page locators and actual administration mode."""
+    for b_lbl, b_val in (
+        ("pooled_across_administrations", pooled_across_administrations),
+        ("unasked_ballot_completed", unasked_ballot_completed),
+    ):
+        if type(b_val) is not bool:
+            raise GSSMultiWaveProofError(f"T12 GSS {b_lbl} must be strict bool")
+    if pooled_across_administrations:
+        raise GSSMultiWaveProofError("T12_GSS_POOLED_ADMINISTRATION_FORBIDDEN")
+    if unasked_ballot_completed:
+        raise GSSMultiWaveProofError("T12_GSS_UNASKED_BALLOT_COMPLETION_FORBIDDEN")
+    if type(raw_latin1_bytes) is not bytes or len(raw_latin1_bytes) == 0:
+        raise GSSMultiWaveProofError("T12 GSS raw_latin1_bytes must be non-empty bytes")
+    decoded_l1 = raw_latin1_bytes.decode("latin-1")
+    if decoded_l1.encode("latin-1") != raw_latin1_bytes:
+        raise GSSMultiWaveProofError("T12 GSS Latin-1 roundtrip preimage drift")
+    import hashlib as _gss_hl
+    l1_sha = _gss_hl.sha256(raw_latin1_bytes).hexdigest()
+
+    wid = _gss_t12_token(wave_id, "wave_id")
+    locs = tuple(_gss_t12_token(x, "page_locator") for x in (questionnaire_page_locators if not isinstance(questionnaire_page_locators, (str, bytes)) and isinstance(questionnaire_page_locators, _GSST12Sequence) else ()))
+    if not locs:
+        raise GSSMultiWaveProofError("T12 GSS questionnaire_page_locators must be non-empty Sequence")
+    rc = {_gss_t12_token(k, "rare_key"): v for k, v in rare_category_counts.items()} if isinstance(rare_category_counts, _GSST12Mapping) else {}
+    pay = {
+        "schema": "GSS_T12_DEFERRED_PAGES_AND_ADMINISTRATION_RECEIPT@1.0.0",
+        "wave_id": wid,
+        "survey_year": survey_year,
+        "questionnaire_page_locators": list(locs),
+        "ballot_id": ballot_id,
+        "administration_mode": administration_mode,
+        "unit_grain": unit_grain,
+        "latin1_preimage_sha256": l1_sha,
+        "rare_category_counts": dict(sorted(rc.items())),
+        "unasked_ballot_completed": False,
+        "g01_c4r2a_negatives_preserved": True,
+    }
+    return DeferredGSSAdminPageResolutionReceipt(
+        wave_id=wid,
+        survey_year=survey_year,
+        questionnaire_page_locators=locs,
+        ballot_id=ballot_id,
+        administration_mode=administration_mode,
+        unit_grain=unit_grain,
+        latin1_preimage_sha256=l1_sha,
+        rare_category_counts=rc,
+        unasked_ballot_completed=False,
+        g01_c4r2a_negatives_preserved=True,
+        payload_json=canonical_json(pay),
+        content_hash=semantic_hash(pay),
+    )

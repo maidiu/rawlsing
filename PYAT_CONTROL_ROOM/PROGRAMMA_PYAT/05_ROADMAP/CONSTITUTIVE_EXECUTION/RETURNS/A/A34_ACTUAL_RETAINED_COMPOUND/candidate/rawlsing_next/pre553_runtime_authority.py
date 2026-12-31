@@ -1389,4 +1389,381 @@ __all__ = [
     "PredicateDialectContract",
     "Pre553RuntimeAuthoritySet",
     "ReleaseRealizationContract",
+    "SURVEY_DESIGN_SIDECAR_SCHEMA",
+    "SurveyDesignSidecarSpec",
+    "SurveyDesignEvaluationReceipt",
+    "qualify_survey_design_and_variance_sidecar",
 ]
+
+# ===========================================================================
+# Order 7 / T07: External Survey Design, R-03 Two-Leaf Gate & Variance Sidecar
+# (Implemented in pre553_runtime_authority.py so _OWNERS file
+#  pre553_empirical_authority.py remains 100% byte-locked for _abi() invariance)
+# ===========================================================================
+
+from decimal import Decimal
+from fractions import Fraction
+from rawlsing_next.pre553_empirical_authority import AuthorityRegistry
+
+SURVEY_DESIGN_SIDECAR_SCHEMA = "PRE553_T07_EXTERNAL_SURVEY_DESIGN_SIDECAR@1.0.0"
+VALID_REPLICATE_SCHEMES = frozenset({"TAYLOR_LINEARIZED", "BRR", "JK1", "JKN", "ABSENT"})
+FORBIDDEN_PRECISION_SURROGATES = frozenset({
+    "RAW_SUPPORT",
+    "RAW_SUPPORT_COUNT",
+    "CONFIDENCE_SCORE",
+    "KISH_EFFECTIVE_N",
+    "SIMPLE_RANDOM_SAMPLE_ASSUMED",
+    "SRS_ASSUMED",
+})
+FORBIDDEN_SURROGATE_SUBSTRINGS = (
+    "RAW_SUPPORT",
+    "CONFIDENCE_SCORE",
+    "KISH",
+    "EFFECTIVE_N",
+    "SIMPLE_RANDOM_SAMPLE",
+    "SRS_ASSUMED",
+)
+
+
+def _require_design_str(val: Any, label: str) -> str:
+    if type(val) is not str or not val.strip():
+        raise Pre553AuthorityError(f"T07 {label} must be nonempty str")
+    return val.strip()
+
+
+def _exact_nonneg_rational(raw: Any, label: str):
+    from fractions import Fraction
+    if isinstance(raw, bool) or raw is None or isinstance(raw, float):
+        raise Pre553AuthorityError(f"T07 {label} rejects bool/None/float; exact rational required")
+    if isinstance(raw, int):
+        val = Fraction(raw, 1)
+    elif isinstance(raw, Fraction):
+        val = raw
+    elif isinstance(raw, str) and raw.strip():
+        try:
+            val = Fraction(raw.strip())
+        except (ValueError, ZeroDivisionError) as exc:
+            raise Pre553AuthorityError(f"T07 {label} invalid rational text: {raw!r}") from exc
+    elif isinstance(raw, Mapping) and set(raw) == {"$exact_fraction"}:
+        pair = raw["$exact_fraction"]
+        if (not isinstance(pair, (list, tuple)) or len(pair) != 2
+                or any(isinstance(x, bool) or not isinstance(x, int) for x in pair)
+                or pair[1] == 0):
+            raise Pre553AuthorityError(f"T07 {label} malformed $exact_fraction")
+        val = Fraction(pair[0], pair[1])
+    else:
+        raise Pre553AuthorityError(f"T07 {label} unsupported weight representation: {raw!r}")
+    if val < 0:
+        raise Pre553AuthorityError(f"T07 {label} negative weight refused: {val}")
+    return val
+
+
+def _fraction_dict(val) -> dict[str, list[int]]:
+    return {"$exact_fraction": [int(val.numerator), int(val.denominator)]}
+
+
+@dataclass(frozen=True)
+class SurveyDesignSidecarSpec:
+    """External survey-design & variance sidecar separated from I03 measurement (T07)."""
+    release_ref: ExactRef
+    operation_id: str
+    respondent_key_field: str
+    household_key_field: str | None
+    sample_frame_id: str | None
+    eligibility_rule_id: str | None
+    target_population_estimand: str | None
+    variance_rule: str | None
+    replicate_scheme: str = "ABSENT"
+    psu_by_respondent: Mapping[str, str] | None = None
+    stratum_by_respondent: Mapping[str, str] | None = None
+    weight_by_respondent: Mapping[str, Any] | None = None
+    replicate_weights_by_respondent: Mapping[str, tuple[Any, ...]] | None = None
+    household_by_respondent: Mapping[str, str] | None = None
+    eligible_respondents: tuple[str, ...] | None = None
+    population_estimand_authority_ref: AuthorityRef | None = None
+    variance_design_authority_ref: AuthorityRef | None = None
+    explicit_design_absence_reason: str | None = None
+
+
+@dataclass(frozen=True)
+class SurveyDesignEvaluationReceipt:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        doc = json.loads(self.payload_json)
+        if (type(doc) is not dict
+                or doc.get("schema") != SURVEY_DESIGN_SIDECAR_SCHEMA
+                or canonical_json(doc) != self.payload_json
+                or semantic_hash(doc) != self.content_hash):
+            raise Pre553AuthorityError("T07 survey design receipt hash/schema mismatch")
+
+    @property
+    def ref(self) -> ExactRef:
+        return ExactRef(
+            SURVEY_DESIGN_SIDECAR_SCHEMA,
+            f"urn:rawlsing:t07:design-sidecar:sha256:{self.content_hash}",
+            self.content_hash,
+        )
+
+    def material(self) -> dict[str, Any]:
+        return json.loads(self.payload_json)
+
+
+def qualify_survey_design_and_variance_sidecar(
+    *,
+    sidecar: SurveyDesignSidecarSpec,
+    roster_outcomes: Mapping[str, Any],
+    authority_registry: AuthorityRegistry | None = None,
+    requested_inference: str = "POPULATION_WEIGHTED_AND_VARIANCE",
+    precision_surrogate_attempt: str | None = None,
+) -> SurveyDesignEvaluationReceipt:
+    """Qualify external survey design & R-03 two-leaf authority on an independent roster (T07).
+
+    Never converts raw support, a confidence score, or Kish effective N into sampling precision.
+    Records explicit per-operation absence when requested_inference == 'EXPLICIT_ABSENCE_RECORD_ONLY'.
+    """
+    from decimal import Decimal
+    from fractions import Fraction
+
+    if type(sidecar) is not SurveyDesignSidecarSpec:
+        raise Pre553AuthorityError("T07 exact SurveyDesignSidecarSpec required")
+    if type(sidecar.release_ref) is not ExactRef or sidecar.release_ref.kind != "C11LogicalRelease":
+        raise Pre553AuthorityError("T07 exact C11LogicalRelease release_ref required")
+    if type(sidecar.operation_id) is not str or not sidecar.operation_id.strip():
+        raise Pre553AuthorityError("T07 nonempty operation_id required")
+    if type(sidecar.respondent_key_field) is not str or not sidecar.respondent_key_field.strip():
+        raise Pre553AuthorityError("T07 nonempty respondent_key_field required")
+    if sidecar.replicate_scheme not in VALID_REPLICATE_SCHEMES:
+        raise Pre553AuthorityError(f"T07 unknown replicate_scheme: {sidecar.replicate_scheme!r}")
+    if precision_surrogate_attempt is not None:
+        raise Pre553AuthorityError(
+            f"T07_PRECISION_SURROGATE_REFUSED:{precision_surrogate_attempt}:never convert raw support, confidence score, or effective N into sampling precision"
+        )
+    if not isinstance(roster_outcomes, Mapping) or not roster_outcomes:
+        raise Pre553AuthorityError("T07 nonempty independent roster_outcomes mapping required")
+
+    outcomes: dict[str, Fraction] = {}
+    for rk, rv in sorted(roster_outcomes.items()):
+        if type(rk) is not str or not rk.strip():
+            raise Pre553AuthorityError("T07 respondent key must be nonempty str")
+        outcomes[rk] = _exact_nonneg_rational(rv, f"outcome[{rk}]")
+
+    if sidecar.eligible_respondents is not None:
+        if not isinstance(sidecar.eligible_respondents, (tuple, list)):
+            raise Pre553AuthorityError("T07 eligible_respondents must be tuple or list of respondent IDs")
+        cleaned_elig = [_require_design_str(x, "eligible_respondent") for x in sidecar.eligible_respondents]
+        if len(set(cleaned_elig)) != len(cleaned_elig):
+            raise Pre553AuthorityError("T07 duplicate respondent ID in eligible_respondents")
+        eligible_keys = tuple(sorted(cleaned_elig))
+    else:
+        eligible_keys = tuple(sorted(outcomes.keys()))
+    if not eligible_keys or not set(eligible_keys).issubset(outcomes.keys()):
+        raise Pre553AuthorityError("T07 eligible_respondents empty or outside roster_outcomes")
+
+    raw_n = len(eligible_keys)
+    raw_total = sum((outcomes[k] for k in eligible_keys), Fraction(0, 1))
+    raw_mean = raw_total / Fraction(raw_n, 1)
+
+    if requested_inference == "EXPLICIT_ABSENCE_RECORD_ONLY":
+        reason = sidecar.explicit_design_absence_reason
+        if type(reason) is not str or not reason.strip():
+            raise Pre553AuthorityError("T07 explicit_design_absence_reason required when recording design absence")
+        doc = {
+            "schema": SURVEY_DESIGN_SIDECAR_SCHEMA,
+            "state": "DESIGN_EXPLICITLY_ABSENT__RAW_MEASUREMENT_ONLY",
+            "release_ref": sidecar.release_ref.as_dict(),
+            "operation_id": sidecar.operation_id.strip(),
+            "respondent_key_field": sidecar.respondent_key_field.strip(),
+            "household_key_field": sidecar.household_key_field,
+            "explicit_absence": {
+                "sample_frame": "ABSENT",
+                "psu_strata_weights": "ABSENT",
+                "variance_rule": "ABSENT",
+                "reason": reason.strip(),
+            },
+            "raw_eligible_n": raw_n,
+            "raw_total": _fraction_dict(raw_total),
+            "raw_mean": _fraction_dict(raw_mean),
+            "weighted_total": None,
+            "weighted_mean": None,
+            "sampling_variance_of_mean": None,
+            "r03_two_leaf_gate": "NOT_GRANTED",
+        }
+        cjson = canonical_json(doc)
+        return SurveyDesignEvaluationReceipt(cjson, semantic_hash(doc))
+
+    if requested_inference not in ("POPULATION_WEIGHTED_ONLY", "POPULATION_WEIGHTED_AND_VARIANCE"):
+        raise Pre553AuthorityError(f"T07 unsupported requested_inference: {requested_inference!r}")
+
+    # Enforce R-03 distinct decisions: population-estimand authority vs variance/design authority
+    if type(authority_registry) is not AuthorityRegistry:
+        raise Pre553AuthorityError("T07 AuthorityRegistry required for R-03 design qualification")
+    pop_auth = sidecar.population_estimand_authority_ref
+    if type(pop_auth) is not AuthorityRef:
+        raise Pre553AuthorityError("T07_MISSING_POPULATION_ESTIMAND_AUTHORITY")
+    pop_snap = authority_registry.resolve_exact(pop_auth).snapshot
+    if pop_snap.typed_state != "ALLOW" or pop_snap.authority_kind != "WEIGHT_DESIGN_ESTIMAND":
+        raise Pre553AuthorityError("T07_POPULATION_ESTIMAND_AUTHORITY_NOT_POSITIVE")
+
+    if (type(sidecar.sample_frame_id) is not str or not sidecar.sample_frame_id.strip()
+            or type(sidecar.eligibility_rule_id) is not str or not sidecar.eligibility_rule_id.strip()
+            or type(sidecar.target_population_estimand) is not str or not sidecar.target_population_estimand.strip()
+            or not isinstance(sidecar.weight_by_respondent, Mapping)):
+        raise Pre553AuthorityError("T07_MISSING_FRAME_ELIGIBILITY_ESTIMAND_OR_WEIGHTS")
+
+    if set(eligible_keys) - set(sidecar.weight_by_respondent.keys()):
+        raise Pre553AuthorityError("T07_MISSING_RESPONDENT_WEIGHT")
+
+    weights: dict[str, Fraction] = {
+        k: _exact_nonneg_rational(sidecar.weight_by_respondent[k], f"weight[{k}]")
+        for k in eligible_keys
+    }
+    w_sum = sum(weights.values(), Fraction(0, 1))
+    if w_sum <= 0:
+        raise Pre553AuthorityError("T07_NONPOSITIVE_TOTAL_DESIGN_WEIGHT")
+    w_sq_sum = sum((w * w for w in weights.values()), Fraction(0, 1))
+    kish_eff_n = (w_sum * w_sum) / w_sq_sum
+
+    weighted_total = sum((weights[k] * outcomes[k] for k in eligible_keys), Fraction(0, 1))
+    weighted_mean = weighted_total / w_sum
+
+    household_summary = None
+    if sidecar.household_key_field is not None:
+        if (type(sidecar.household_key_field) is not str or not sidecar.household_key_field.strip()
+                or not isinstance(sidecar.household_by_respondent, Mapping)
+                or set(eligible_keys) - set(sidecar.household_by_respondent.keys())):
+            raise Pre553AuthorityError("T07_HOUSEHOLD_KEY_DECLARED_WITHOUT_COMPLETE_MAPPING")
+        hh_ids = {_require_design_str(sidecar.household_by_respondent[k], f"household[{k}]") for k in eligible_keys}
+        household_summary = {"distinct_households": len(hh_ids)}
+
+    variance_material = None
+    r03_gate_state = "POPULATION_LEAF_ONLY__VARIANCE_HELD"
+    if requested_inference == "POPULATION_WEIGHTED_AND_VARIANCE":
+        var_auth = sidecar.variance_design_authority_ref
+        if type(var_auth) is not AuthorityRef:
+            raise Pre553AuthorityError("T07_R03_VARIANCE_DESIGN_AUTHORITY_MISSING")
+        if var_auth == pop_auth or var_auth.authority_id == pop_auth.authority_id:
+            raise Pre553AuthorityError("T07_R03_REQUIRES_DISTINCT_POPULATION_AND_VARIANCE_DECISIONS")
+        var_snap = authority_registry.resolve_exact(var_auth).snapshot
+        if var_snap.typed_state != "ALLOW" or var_snap.authority_kind != "WEIGHT_DESIGN_ESTIMAND":
+            raise Pre553AuthorityError("T07_R03_VARIANCE_DESIGN_AUTHORITY_NOT_POSITIVE")
+        if type(sidecar.variance_rule) is not str or not sidecar.variance_rule.strip():
+            raise Pre553AuthorityError(f"T07_INVALID_OR_SURROGATE_VARIANCE_RULE:{sidecar.variance_rule!r}")
+        vr_up = sidecar.variance_rule.strip().upper()
+        if vr_up in FORBIDDEN_PRECISION_SURROGATES or any(tok in vr_up for tok in FORBIDDEN_SURROGATE_SUBSTRINGS):
+            raise Pre553AuthorityError(f"T07_INVALID_OR_SURROGATE_VARIANCE_RULE:{sidecar.variance_rule!r}")
+        if sidecar.replicate_scheme == "ABSENT":
+            raise Pre553AuthorityError("T07_VARIANCE_REQUIRES_EXPLICIT_TAYLOR_OR_REPLICATE_SCHEME")
+
+        if sidecar.replicate_scheme == "TAYLOR_LINEARIZED":
+            if (not isinstance(sidecar.psu_by_respondent, Mapping)
+                    or not isinstance(sidecar.stratum_by_respondent, Mapping)
+                    or set(eligible_keys) - set(sidecar.psu_by_respondent.keys())
+                    or set(eligible_keys) - set(sidecar.stratum_by_respondent.keys())):
+                raise Pre553AuthorityError("T07_TAYLOR_VARIANCE_REQUIRES_COMPLETE_PSU_AND_STRATA")
+            # Exact rational Taylor-linearized stratified cluster variance of weighted ratio mean:
+            # z_i = w_i * (y_i - y_bar_w) / W; z_{h,c} = sum_{i in (h,c)} z_i
+            # Var(y_bar_w) = sum_h (n_h / (n_h - 1)) * sum_c (z_{h,c} - z_bar_h)^2
+            strata_psus: dict[str, dict[str, Fraction]] = {}
+            for k in eligible_keys:
+                st = _require_design_str(sidecar.stratum_by_respondent[k], f"stratum[{k}]")
+                psu = _require_design_str(sidecar.psu_by_respondent[k], f"psu[{k}]")
+                z_i = (weights[k] * (outcomes[k] - weighted_mean)) / w_sum
+                psu_map = strata_psus.setdefault(st, {})
+                psu_map[psu] = psu_map.get(psu, Fraction(0, 1)) + z_i
+            var_mean = Fraction(0, 1)
+            psu_count_total = 0
+            for st, psu_map in sorted(strata_psus.items()):
+                nh = len(psu_map)
+                if nh < 2:
+                    raise Pre553AuthorityError(f"T07_SINGLE_PSU_IN_STRATUM_LONELY_PSU:{st}")
+                psu_count_total += nh
+                zbar_h = sum(psu_map.values(), Fraction(0, 1)) / Fraction(nh, 1)
+                ss_h = sum(((zc - zbar_h) * (zc - zbar_h) for zc in psu_map.values()), Fraction(0, 1))
+                var_mean += (Fraction(nh, nh - 1)) * ss_h
+            variance_material = {
+                "scheme": "TAYLOR_LINEARIZED",
+                "variance_rule": sidecar.variance_rule,
+                "strata_count": len(strata_psus),
+                "psu_count": psu_count_total,
+                "sampling_variance_of_mean": _fraction_dict(var_mean),
+                "sampling_variance_of_total": _fraction_dict(var_mean * w_sum * w_sum),
+            }
+        else:
+            # Replicate scheme: BRR, JK1, or JKN
+            rep_map = sidecar.replicate_weights_by_respondent
+            if not isinstance(rep_map, Mapping) or set(eligible_keys) - set(rep_map.keys()):
+                raise Pre553AuthorityError("T07_REPLICATE_WEIGHTS_MISSING")
+            for k in eligible_keys:
+                if not isinstance(rep_map[k], (tuple, list)):
+                    raise Pre553AuthorityError(f"T07 replicate weights for {k} must be tuple or list")
+            rep_rows = {
+                k: tuple(_exact_nonneg_rational(v, f"rep[{k}]") for v in rep_map[k])
+                for k in eligible_keys
+            }
+            r_counts = {len(v) for v in rep_rows.values()}
+            if len(r_counts) != 1 or next(iter(r_counts)) < 2:
+                raise Pre553AuthorityError("T07_REPLICATE_COUNT_INVALID_OR_RAGGED")
+            n_rep = next(iter(r_counts))
+            rep_means: list[Fraction] = []
+            for r_idx in range(n_rep):
+                rw_sum = sum((rep_rows[k][r_idx] for k in eligible_keys), Fraction(0, 1))
+                if rw_sum <= 0:
+                    raise Pre553AuthorityError(f"T07_NONPOSITIVE_REPLICATE_WEIGHT_SUM:{r_idx}")
+                rw_tot = sum((rep_rows[k][r_idx] * outcomes[k] for k in eligible_keys), Fraction(0, 1))
+                rep_means.append(rw_tot / rw_sum)
+            scale = (
+                Fraction(1, n_rep)
+                if sidecar.replicate_scheme == "BRR"
+                else Fraction(n_rep - 1, n_rep)
+            )
+            var_mean = scale * sum(((rm - weighted_mean) * (rm - weighted_mean) for rm in rep_means), Fraction(0, 1))
+            variance_material = {
+                "scheme": sidecar.replicate_scheme,
+                "variance_rule": sidecar.variance_rule,
+                "replicate_count": n_rep,
+                "sampling_variance_of_mean": _fraction_dict(var_mean),
+                "sampling_variance_of_total": _fraction_dict(var_mean * w_sum * w_sum),
+            }
+        r03_gate_state = "R03_TWO_LEAF_POPULATION_AND_VARIANCE_GRANTED"
+
+    doc = {
+        "schema": SURVEY_DESIGN_SIDECAR_SCHEMA,
+        "state": (
+            "DESIGN_QUALIFIED_WEIGHTED_AND_VARIANCE"
+            if variance_material is not None
+            else "DESIGN_QUALIFIED_WEIGHTED_ONLY__VARIANCE_HELD"
+        ),
+        "release_ref": sidecar.release_ref.as_dict(),
+        "operation_id": sidecar.operation_id.strip(),
+        "respondent_key_field": sidecar.respondent_key_field.strip(),
+        "household_key_field": sidecar.household_key_field,
+        "household_summary": household_summary,
+        "sample_frame_id": sidecar.sample_frame_id,
+        "eligibility_rule_id": sidecar.eligibility_rule_id,
+        "target_population_estimand": sidecar.target_population_estimand,
+        "raw_eligible_n": raw_n,
+        "raw_total": _fraction_dict(raw_total),
+        "raw_mean": _fraction_dict(raw_mean),
+        "weight_sum": _fraction_dict(w_sum),
+        "weighted_total": _fraction_dict(weighted_total),
+        "weighted_mean": _fraction_dict(weighted_mean),
+        "kish_weight_concentration_diagnostic": {
+            "effective_n_ratio": _fraction_dict(kish_eff_n),
+            "grade": "DIAGNOSTIC_WEIGHT_CONCENTRATION_ONLY__NOT_SAMPLING_PRECISION",
+        },
+        "sampling_variance": variance_material,
+        "r03_two_leaf_gate": r03_gate_state,
+        "population_estimand_authority_ref": pop_auth.as_dict(),
+        "variance_design_authority_ref": (
+            sidecar.variance_design_authority_ref.as_dict()
+            if sidecar.variance_design_authority_ref is not None
+            else None
+        ),
+        "precision_from_raw_or_confidence_or_effective_n": False,
+    }
+    _ = Decimal  # keep import clean
+    cjson = canonical_json(doc)
+    return SurveyDesignEvaluationReceipt(cjson, semantic_hash(doc))
+

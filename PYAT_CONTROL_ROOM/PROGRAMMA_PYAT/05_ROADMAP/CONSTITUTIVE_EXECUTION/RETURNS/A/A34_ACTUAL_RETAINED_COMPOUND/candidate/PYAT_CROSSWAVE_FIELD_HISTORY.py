@@ -890,3 +890,311 @@ def evaluate_e117_seven_dimensions(
         "resolved_count": sum(1 for v in dimensions_out.values() if v["status"] != "UNRESOLVED"),
         "unresolved_count": sum(1 for v in dimensions_out.values() if v["status"] == "UNRESOLVED"),
     }
+
+
+# ============================================================================
+# Order 9 (R18) T37 & T40 — Admitted External Coordinates & 7 Power Dimensions
+# ============================================================================
+
+from types import MappingProxyType as _MappingProxyType
+from rawlsing_next.pre553_empirical_objects import canonical_json as _cw_canonical_json, semantic_hash as _cw_semantic_hash
+
+T40_SEVEN_POWER_DIMENSIONS: tuple[str, ...] = (
+    "prevalence",
+    "cross_position_reach",
+    "high_position_alignment",
+    "independent_power_alignment",
+    "centrality",
+    "persistence",
+    "organized_countercomplexes",
+)
+
+T40_TO_E117_DIMENSION_MAP: Mapping[str, str] = _MappingProxyType({
+    "prevalence": "prevalence",
+    "cross_position_reach": "reach",
+    "high_position_alignment": "high_position_alignment",
+    "independent_power_alignment": "political_institutional_alignment",
+    "centrality": "geography_and_centrality",
+    "persistence": "persistence_and_expansion",
+    "organized_countercomplexes": "countercomplexes",
+})
+
+T40_RELATIONAL_MODALITIES: tuple[str, ...] = (
+    "conversion",
+    "dependency",
+    "care",
+    "gatekeepers",
+)
+
+
+def read_admitted_external_material_coordinates(
+    *,
+    records: Sequence[Any],
+    expected_country_iso3: str,
+    as_of_time: str,
+) -> dict[str, Any]:
+    """Read qualified external material coordinates while keeping RAS held and proving sensitivity (T37)."""
+    from native_priority_readers import (
+        ExternalMaterialCoordinateError,
+        QualifiedExternalCoordinateRecord,
+        inventory_ilo_rds_93_bodies,
+    )
+
+    if type(expected_country_iso3) is not str or not expected_country_iso3.strip():
+        raise CrossWaveFieldHistoryError("expected_country_iso3 must be non-empty str")
+    if type(as_of_time) is not str or not as_of_time.strip():
+        raise CrossWaveFieldHistoryError("as_of_time must be non-empty str")
+    if isinstance(records, (str, bytes)) or not isinstance(records, Sequence) or not records:
+        raise CrossWaveFieldHistoryError("records must be a non-empty Sequence of QualifiedExternalCoordinateRecord")
+
+    iso_exp = expected_country_iso3.strip().upper()
+    admitted: list[dict[str, Any]] = []
+    held_ras: list[dict[str, Any]] = []
+    seen_keys: set[tuple[str, str]] = set()
+
+    for rec in records:
+        if type(rec) is not QualifiedExternalCoordinateRecord:
+            raise ExternalMaterialCoordinateError("records must contain exact QualifiedExternalCoordinateRecord instances")
+        meta = dict(rec.metadata)
+        _assert_no_banned_scalar_hegemony_fields(meta, "read_admitted_external_material_coordinates")
+        key = (rec.source_family, rec.indicator_code)
+        if key in seen_keys:
+            raise ExternalMaterialCoordinateError(f"Duplicate coordinate key {key}")
+        seen_keys.add(key)
+        if meta.get("country_iso3") != iso_exp:
+            raise ExternalMaterialCoordinateError(
+                f"Reader geographic guard mismatch: {meta.get('country_iso3')} != {iso_exp}"
+            )
+        if rec.admission_state == "HELD_RIGHTS_UNPROVEN":
+            held_ras.append({
+                "source_family": rec.source_family,
+                "indicator_code": rec.indicator_code,
+                "rights_status": meta["rights_status"],
+                "content_hash": rec.content_hash,
+            })
+            continue
+        if rec.admission_state != "ADMITTED_EXTERNAL_COORDINATE":
+            raise ExternalMaterialCoordinateError(f"Unexpected coordinate admission_state: {rec.admission_state}")
+        if meta["publication_time"] > as_of_time:
+            raise ExternalMaterialCoordinateError("Coordinate publication_time exceeds reader as_of_time")
+        if meta["expiry_time"] is not None and as_of_time >= meta["expiry_time"]:
+            raise ExternalMaterialCoordinateError("Coordinate expired before reader as_of_time")
+        admitted.append({
+            "source_family": rec.source_family,
+            "indicator_code": rec.indicator_code,
+            "unit": meta["unit"],
+            "valid_time": meta["valid_time"],
+            "publication_time": meta["publication_time"],
+            "population_scope": meta["population_scope"],
+            "institution_scope": meta["institution_scope"],
+            "place_scope": meta["place_scope"],
+            "value": meta["value"],
+            "content_hash": rec.content_hash,
+        })
+
+    if not admitted:
+        raise ExternalMaterialCoordinateError("At least one admitted external coordinate is required")
+
+    admitted_sorted = sorted(admitted, key=lambda x: (x["source_family"], x["indicator_code"]))
+    held_sorted = sorted(held_ras, key=lambda x: (x["source_family"], x["indicator_code"]))
+    ilo_inv = inventory_ilo_rds_93_bodies()
+    vector_digest = _cw_semantic_hash(admitted_sorted)
+    return {
+        "schema": "PYAT_ADMITTED_EXTERNAL_COORDINATE_SLICE@1.0.0",
+        "country_iso3": iso_exp,
+        "as_of_time": as_of_time,
+        "admitted_coordinates": admitted_sorted,
+        "held_unproven_rights_coordinates": held_sorted,
+        "ilo_rds_inventory_count": ilo_inv["total_bodies"],
+        "ilo_rds_inventory_sha256": ilo_inv["inventory_sha256"],
+        "admitted_vector_digest": vector_digest,
+        "respondent_level_projection": False,
+    }
+
+
+@dataclass(frozen=True)
+class SevenPowerDimensionsProfile:
+    payload_json: str
+    content_hash: str
+
+    def __post_init__(self) -> None:
+        if type(self.payload_json) is not str or not self.payload_json:
+            raise CrossWaveFieldHistoryError("payload_json must be non-empty str")
+        if type(self.content_hash) is not str or len(self.content_hash) != 64:
+            raise CrossWaveFieldHistoryError("content_hash must be 64-hex str")
+        import json as _json
+        parsed = _json.loads(self.payload_json)
+        if _cw_canonical_json(parsed) != self.payload_json or _cw_semantic_hash(parsed) != self.content_hash:
+            raise CrossWaveFieldHistoryError("SevenPowerDimensionsProfile payload/hash integrity mismatch")
+
+    def material(self) -> Mapping[str, Any]:
+        import json as _json
+        return _MappingProxyType(_json.loads(self.payload_json))
+
+
+def evaluate_t40_seven_power_dimensions(
+    *,
+    dimension_inputs: Mapping[str, Mapping[str, Any] | None],
+    relational_modalities: Mapping[str, Mapping[str, Any]],
+    disposition_attachments: Sequence[Mapping[str, Any]] = (),
+    requested_scalar_hegemony: bool = False,
+    treat_missing_as_zero: bool = False,
+    equate_public_recognition_to_private_belief: bool = False,
+) -> SevenPowerDimensionsProfile:
+    """Keep 7 power dimensions & 4 modalities distinct; attach dispositions only via authorized comparisons (T40)."""
+    if type(requested_scalar_hegemony) is not bool or requested_scalar_hegemony:
+        raise ScalarHegemonyBanError("T40 rejects single scalar hegemony score")
+    if type(treat_missing_as_zero) is not bool or treat_missing_as_zero:
+        raise CrossWaveFieldHistoryError("T40 rejects treating missing evidence as zero")
+    if type(equate_public_recognition_to_private_belief) is not bool or equate_public_recognition_to_private_belief:
+        raise CrossWaveFieldHistoryError("T40 rejects equating public recognition to private belief")
+
+    if not isinstance(dimension_inputs, Mapping):
+        raise CrossWaveFieldHistoryError("dimension_inputs must be a Mapping")
+    unknown_dims = sorted(set(dimension_inputs.keys()) - set(T40_SEVEN_POWER_DIMENSIONS))
+    if unknown_dims:
+        raise CrossWaveFieldHistoryError(f"Unknown T40 power dimensions: {unknown_dims}")
+
+    e117_mapped: dict[str, Mapping[str, Any] | None] = {}
+    t40_dims_out: dict[str, dict[str, Any]] = {}
+    for dim in T40_SEVEN_POWER_DIMENSIONS:
+        raw_ev = dimension_inputs.get(dim)
+        e117_key = T40_TO_E117_DIMENSION_MAP[dim]
+        if raw_ev is None:
+            e117_mapped[e117_key] = None
+            t40_dims_out[dim] = {
+                "state": "EXPLICIT_UNKNOWN",
+                "authorized_value": None,
+                "public_recognition": None,
+                "private_belief": None,
+                "contradictory_evidence": [],
+                "missing_coerced_to_zero": False,
+            }
+        else:
+            if not isinstance(raw_ev, Mapping):
+                raise ScalarHegemonyBanError(f"Dimension {dim} input must be a Mapping or None, never a scalar score")
+            _assert_no_banned_scalar_hegemony_fields(raw_ev, dim)
+            maz = raw_ev.get("missing_as_zero", False)
+            if type(maz) is not bool or maz:
+                raise CrossWaveFieldHistoryError(f"Dimension {dim} illegally coerces missing evidence to zero (or non-bool flag)")
+            erb = raw_ev.get("equate_recognition_and_belief", False)
+            if type(erb) is not bool or erb:
+                raise CrossWaveFieldHistoryError(f"Dimension {dim} illegally equates public recognition to private belief (or non-bool flag)")
+            raw_val = raw_ev.get("value")
+            if raw_val is None or type(raw_val) is bool or isinstance(raw_val, float):
+                raise CrossWaveFieldHistoryError(f"Dimension {dim} value cannot be None, bool, or float")
+            auth_ref = raw_ev.get("authority_trace_ref")
+            if type(auth_ref) is not str or not auth_ref.strip():
+                raise CrossWaveFieldHistoryError(f"Dimension {dim} requires non-empty authority_trace_ref")
+            contradictions = list(raw_ev.get("contradictory_evidence") or ())
+            for c_item in contradictions:
+                if type(c_item) is not str or not c_item.strip():
+                    raise CrossWaveFieldHistoryError(f"Dimension {dim} contradictory_evidence entries must be non-empty str")
+            pub_rec = raw_ev.get("public_recognition")
+            priv_bel = raw_ev.get("private_belief")
+            if pub_rec is not None and priv_bel == "INFERRED_FROM_PUBLIC_RECOGNITION":
+                raise CrossWaveFieldHistoryError(f"Dimension {dim} cannot infer private_belief from public_recognition")
+            e117_mapped[e117_key] = raw_ev
+            t40_dims_out[dim] = {
+                "state": "AUTHORIZED_CONTESTED" if contradictions else "AUTHORIZED_VALUE",
+                "authorized_value": raw_ev.get("value"),
+                "authority_trace_ref": auth_ref.strip(),
+                "public_recognition": pub_rec,
+                "private_belief": priv_bel,
+                "contradictory_evidence": contradictions,
+                "missing_coerced_to_zero": False,
+            }
+
+    e117_report = evaluate_e117_seven_dimensions(e117_mapped, requested_scalar_score=False)
+
+    if not isinstance(relational_modalities, Mapping) or set(relational_modalities.keys()) != set(T40_RELATIONAL_MODALITIES):
+        raise CrossWaveFieldHistoryError(
+            f"relational_modalities must explicitly specify all 4 modalities {T40_RELATIONAL_MODALITIES}"
+        )
+    modalities_out: dict[str, dict[str, Any]] = {}
+    for mod_k in T40_RELATIONAL_MODALITIES:
+        m_val = relational_modalities[mod_k]
+        if not isinstance(m_val, Mapping):
+            raise CrossWaveFieldHistoryError(f"Modality {mod_k} must be a Mapping")
+        _assert_no_banned_scalar_hegemony_fields(m_val, f"modality.{mod_k}")
+        m_status = m_val.get("status")
+        if type(m_status) is not str or m_status not in {"OBSERVED", "BOUNDED", "EXPLICIT_UNKNOWN"}:
+            raise CrossWaveFieldHistoryError(f"Modality {mod_k} status must be OBSERVED, BOUNDED, or EXPLICIT_UNKNOWN")
+        modalities_out[mod_k] = {
+            "status": m_status,
+            "mechanism_note": str(m_val.get("mechanism_note") or ""),
+            "trace_ref": m_val.get("trace_ref"),
+        }
+
+    if isinstance(disposition_attachments, (str, bytes)) or not isinstance(disposition_attachments, Sequence):
+        raise CrossWaveFieldHistoryError("disposition_attachments must be a Sequence")
+    attached_dispositions: list[dict[str, Any]] = []
+    for att in disposition_attachments:
+        if not isinstance(att, Mapping):
+            raise CrossWaveFieldHistoryError("disposition attachment must be a Mapping")
+        if att.get("comparison_authorized") is not True:
+            raise CrossWaveFieldHistoryError("Dispositions may be attached ONLY through authorized comparisons")
+        comp_ref = att.get("authorized_comparison_ref")
+        disp_ref = att.get("disposition_cloud_ref")
+        target_dim = att.get("dimension")
+        if (
+            type(comp_ref) is not str or not comp_ref.strip()
+            or type(disp_ref) is not str or not disp_ref.strip()
+            or target_dim not in T40_SEVEN_POWER_DIMENSIONS
+        ):
+            raise CrossWaveFieldHistoryError("Authorized disposition attachment requires dimension, authorized_comparison_ref, and disposition_cloud_ref")
+        attached_dispositions.append({
+            "dimension": target_dim,
+            "authorized_comparison_ref": comp_ref.strip(),
+            "disposition_cloud_ref": disp_ref.strip(),
+        })
+
+    doc = {
+        "schema": "PYAT_T40_SEVEN_POWER_DIMENSIONS_PROFILE@1.0.0",
+        "scalar_hegemony_score": None,
+        "e117_resolved_count": e117_report["resolved_count"],
+        "e117_unresolved_count": e117_report["unresolved_count"],
+        "dimensions": t40_dims_out,
+        "relational_modalities": modalities_out,
+        "authorized_disposition_attachments": attached_dispositions,
+        "public_recognition_equated_to_private_belief": False,
+    }
+    return SevenPowerDimensionsProfile(_cw_canonical_json(doc), _cw_semantic_hash(doc))
+
+
+def audit_crosswave_f7_trio(
+    *,
+    comparable_change: Any,
+    stable_comparison: Any,
+    noncomparable_pair: Any,
+) -> dict[str, Any]:
+    """Verify a complete F7 N8E cross-wave trio (1 comparable change, 1 stable, 1 noncomparable) (T46)."""
+    from PYAT_F7_HISTORICAL_CHANGE import F7DecomposedWaveChangeReceipt
+
+    for lbl, obj in (
+        ("comparable_change", comparable_change),
+        ("stable_comparison", stable_comparison),
+        ("noncomparable_pair", noncomparable_pair),
+    ):
+        if type(obj) is not F7DecomposedWaveChangeReceipt:
+            raise CrossWaveFieldHistoryError(f"{lbl} must be an exact F7DecomposedWaveChangeReceipt")
+
+    m_chg = comparable_change.material()
+    m_stb = stable_comparison.material()
+    m_non = noncomparable_pair.material()
+    if m_chg["outcome"] != "MEASURED_CHANGE":
+        raise CrossWaveFieldHistoryError(f"Expected MEASURED_CHANGE, got {m_chg['outcome']}")
+    if m_stb["outcome"] != "SUPPORTED_NO_CHANGE":
+        raise CrossWaveFieldHistoryError(f"Expected SUPPORTED_NO_CHANGE, got {m_stb['outcome']}")
+    if m_non["outcome"] != "NONCOMPARABLE" or not m_non["noncomparability_reasons"]:
+        raise CrossWaveFieldHistoryError("Expected reasoned NONCOMPARABLE outcome")
+
+    summary = {
+        "schema": "PYAT_CROSSWAVE_F7_TRIO_AUDIT@1.0.0",
+        "comparable_change_hash": comparable_change.content_hash,
+        "stable_comparison_hash": stable_comparison.content_hash,
+        "noncomparable_pair_hash": noncomparable_pair.content_hash,
+        "all_tracks_kept_distinct": bool(m_chg["tracks_kept_distinct"] and m_stb["tracks_kept_distinct"]),
+        "noncomparability_reasons": list(m_non["noncomparability_reasons"]),
+    }
+    return {**summary, "trio_audit_digest": _cw_semantic_hash(summary)}

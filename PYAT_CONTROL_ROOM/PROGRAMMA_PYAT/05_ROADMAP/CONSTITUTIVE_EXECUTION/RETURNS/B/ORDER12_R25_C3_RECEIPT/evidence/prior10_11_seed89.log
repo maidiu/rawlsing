@@ -1,0 +1,11 @@
+........................................................................ [ 42%]
+........................................................................ [ 85%]
+........................                                                 [100%]
+=============================== warnings summary ===============================
+../../../../../Users/matthewsmith/Library/Python/3.11/lib/python/site-packages/_pytest/config/__init__.py:1304
+  /Users/matthewsmith/Library/Python/3.11/lib/python/site-packages/_pytest/config/__init__.py:1304: PytestConfigWarning: assertions not in test modules or plugins will be ignored because assert statements are not executed by the underlying Python interpreter (are you using python -O?)
+  
+    self._warn_about_missing_assertion(mode)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+168 passed, 1 warning in 66.59s (0:01:06)

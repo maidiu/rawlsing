@@ -75,8 +75,9 @@ class TemporalTranslation:
     relation: str = 'EXACT'
 
     def __post_init__(self):
-        if not self.source_at or not self.target_at:
-            raise ValueError('source and target time required')
+        if (type(self.source_at) is not str or not self.source_at.strip()
+                or type(self.target_at) is not str or not self.target_at.strip()):
+            raise ValueError('source and target time must be nonempty strings')
         if self.relation not in ('EXACT', 'WITHIN', 'CONTAINS', 'OVERLAPS', 'UNKNOWN'):
             raise ValueError('unknown temporal relation')
 
@@ -116,6 +117,9 @@ class Crosswalk:
     context_map: tuple = ()
     identity_temporal: tuple = ()
     identity_context_keys: tuple = ()
+    valid_times: tuple = ()
+    valid_window: tuple | None = None
+    required_regime: tuple = ()
     id: str = field(init=False)
 
     def __post_init__(self):
@@ -152,18 +156,55 @@ class Crosswalk:
             if key in c and c[key] != row:
                 raise ValueError('ambiguous context correspondence')
             c[key] = row
-        id_t = tuple(sorted({str(x) for x in self.identity_temporal}))
-        id_c = tuple(sorted({str(x) for x in self.identity_context_keys}))
-        if any(not x for x in id_t) or any(not x for x in id_c):
-            raise ValueError('identity temporal and context keys must be nonempty strings')
+        if (type(self.identity_temporal) not in (tuple, list)
+                or any(type(x) is not str or not x.strip() for x in self.identity_temporal)):
+            raise ValueError('identity_temporal must be nonempty strings')
+        if (type(self.identity_context_keys) not in (tuple, list)
+                or any(type(x) is not str or not x.strip() for x in self.identity_context_keys)):
+            raise ValueError('identity_context_keys must be nonempty strings')
+        id_t = tuple(sorted(set(self.identity_temporal)))
+        id_c = tuple(sorted(set(self.identity_context_keys)))
+
+        if type(self.valid_times) not in (tuple, list) or any(type(x) is not str or not x.strip() for x in self.valid_times):
+            raise ValueError('valid_times must be nonempty strings')
+        v_times = tuple(sorted(set(self.valid_times)))
+
+        v_win = None
+        if self.valid_window is not None:
+            if (type(self.valid_window) not in (tuple, list) or len(self.valid_window) != 2
+                    or any(type(x) is not str or not x.strip() for x in self.valid_window)
+                    or self.valid_window[0] > self.valid_window[1]):
+                raise ValueError('valid_window requires ordered (start, end) time bounds')
+            v_win = (self.valid_window[0], self.valid_window[1])
+
+        if type(self.required_regime) not in (tuple, list):
+            raise ValueError('required_regime must be key-value pairs')
+        reg_map = {}
+        for item in self.required_regime:
+            if type(item) not in (tuple, list) or len(item) != 2:
+                raise ValueError('required_regime entries must be (key, value) pairs')
+            rk, rv = item
+            if type(rk) is not str or not rk:
+                raise ValueError('required_regime key must be nonempty string')
+            cv = _val(rv)
+            if rk in reg_map and reg_map[rk] != cv:
+                raise ValueError('conflicting required_regime values')
+            reg_map[rk] = cv
+        reg_tuple = tuple(sorted(reg_map.items()))
+
         object.__setattr__(self, 'identity_temporal', id_t)
         object.__setattr__(self, 'identity_context_keys', id_c)
+        object.__setattr__(self, 'valid_times', v_times)
+        object.__setattr__(self, 'valid_window', v_win)
+        object.__setattr__(self, 'required_regime', reg_tuple)
         object.__setattr__(self, '_entities', e)
         object.__setattr__(self, '_attributes', a)
         object.__setattr__(self, '_temporal', t)
         object.__setattr__(self, '_contexts', c)
         object.__setattr__(self, '_id_temporal_set', frozenset(id_t))
         object.__setattr__(self, '_id_context_set', frozenset(id_c))
+        object.__setattr__(self, '_valid_times_set', frozenset(v_times))
+        object.__setattr__(self, '_required_regime_dict', reg_map)
         payload = {
             'name': self.name, 'entity_map': [x.data() for x in self.entity_map],
             'attribute_map': [x.data() for x in self.attribute_map],
@@ -174,6 +215,12 @@ class Crosswalk:
             payload['identity_temporal'] = list(id_t)
         if id_c:
             payload['identity_context_keys'] = list(id_c)
+        if v_times:
+            payload['valid_times'] = list(v_times)
+        if v_win is not None:
+            payload['valid_window'] = list(v_win)
+        if reg_tuple:
+            payload['required_regime'] = [[k, v] for k, v in reg_tuple]
         object.__setattr__(self, 'id', digest(payload))
 
 
@@ -217,6 +264,23 @@ class QualifiedAlignmentResult:
     lineage: tuple
 
 
+def _check_crosswalk_applicability(source_at, target_at, obs_ctx_dict, cw, reasons):
+    if cw._valid_times_set:
+        if source_at is None or (source_at not in cw._valid_times_set and (target_at is None or target_at not in cw._valid_times_set)):
+            reasons.append('CROSSWALK_OUTSIDE_VALID_TIME')
+    if cw.valid_window is not None:
+        lo, hi = cw.valid_window
+        probe = source_at if source_at is not None else target_at
+        if probe is None or not (lo <= probe <= hi):
+            if 'CROSSWALK_OUTSIDE_VALID_TIME' not in reasons:
+                reasons.append('CROSSWALK_OUTSIDE_VALID_TIME')
+    if cw._required_regime_dict:
+        for rk, rv in cw._required_regime_dict.items():
+            if obs_ctx_dict.get(rk) != rv:
+                reasons.append('CROSSWALK_OUTSIDE_REGIME_SCOPE')
+                break
+
+
 def _translate_observation(o, cw, held):
     reasons = []
     entity_row = cw._entities.get((o.subject.kind, o.subject.key))
@@ -242,6 +306,9 @@ def _translate_observation(o, cw, held):
             target_at = o.at
         else:
             reasons.append('TEMPORAL_UNMAPPED')
+
+    obs_ctx_dict = dict(o.context)
+    _check_crosswalk_applicability(o.at, target_at, obs_ctx_dict, cw, reasons)
 
     context = []
     for key, value in o.context:
@@ -354,10 +421,24 @@ class ConceptTransport:
     detail: str
 
 
+def _normalize_transport_context(context):
+    if context is None:
+        return {}
+    if isinstance(context, dict):
+        return {str(k): _val(v) for k, v in context.items()}
+    if isinstance(context, (tuple, list)):
+        return {str(k): _val(v) for k, v in context}
+    raise ValueError('context must be mapping or key-value sequence')
+
+
 def translate_concept(origin, crosswalk, target_fabric, target_entity_kind, *,
-                      at=None, context=None):
+                      at=None, context=None, source_at=None, source_regime=None):
     if type(origin) is not Concept or type(crosswalk) is not Crosswalk or type(target_fabric) is not EvidenceFabric:
         raise ValueError('Concept, Crosswalk and EvidenceFabric required')
+    if at is not None and (type(at) is not str or not at.strip()):
+        raise ValueError('at must be nonempty string when provided')
+    if source_at is not None and (type(source_at) is not str or not source_at.strip()):
+        raise ValueError('source_at must be nonempty string when provided')
     mapped = []
     unmapped = []
     for predicate, value in origin.intent:
@@ -369,6 +450,43 @@ def translate_concept(origin, crosswalk, target_fabric, target_entity_kind, *,
     if unmapped:
         return ConceptTransport(origin, tuple(sorted(mapped)), None,
                                 'HELD_UNMAPPED_ATTRIBUTES', canonical(unmapped))
+
+    if crosswalk._valid_times_set or crosswalk.valid_window is not None:
+        supplied_times = tuple(t for t in (source_at, at) if t is not None)
+        outside_time = not supplied_times
+        if not outside_time and crosswalk._valid_times_set:
+            if any(t not in crosswalk._valid_times_set for t in supplied_times):
+                outside_time = True
+        if not outside_time and crosswalk.valid_window is not None:
+            lo, hi = crosswalk.valid_window
+            if any(not (lo <= t <= hi) for t in supplied_times):
+                outside_time = True
+        if outside_time:
+            return ConceptTransport(origin, tuple(sorted(set(mapped))), None,
+                                    'HELD_OUTSIDE_VALID_TIME',
+                                    canonical({'at': at, 'source_at': source_at}))
+
+    if crosswalk._required_regime_dict:
+        reg_ctx = _normalize_transport_context(source_regime if source_regime is not None else context)
+        for rk, rv in crosswalk._required_regime_dict.items():
+            if reg_ctx.get(rk) != rv:
+                return ConceptTransport(origin, tuple(sorted(set(mapped))), None,
+                                        'HELD_OUTSIDE_REGIME_SCOPE',
+                                        canonical({'required_key': rk}))
+        if source_regime is not None and context is not None:
+            tgt_ctx = _normalize_transport_context(context)
+            for rk, rv in crosswalk._required_regime_dict.items():
+                tr_ctx = crosswalk._contexts.get((rk, rv))
+                if tr_ctx is not None and tr_ctx.grade == 'EXACT':
+                    if tr_ctx.target_key in tgt_ctx and tgt_ctx[tr_ctx.target_key] != tr_ctx.target_value:
+                        return ConceptTransport(origin, tuple(sorted(set(mapped))), None,
+                                                'HELD_OUTSIDE_REGIME_SCOPE',
+                                                canonical({'required_key': tr_ctx.target_key}))
+                elif rk in tgt_ctx and tgt_ctx[rk] != rv:
+                    return ConceptTransport(origin, tuple(sorted(set(mapped))), None,
+                                            'HELD_OUTSIDE_REGIME_SCOPE',
+                                            canonical({'required_key': rk}))
+
     rows_by_slice, _, conflicted_by_entity, distinct_times, at_text, _ = _scope(
         target_fabric, target_entity_kind, at, context, scope='contemporaneous'
     )
@@ -423,3 +541,91 @@ def translate_concept(origin, crosswalk, target_fabric, target_entity_kind, *,
                                 'TRANSPORTED', 'exact mapped extent')
     return ConceptTransport(origin, tuple(sorted(intent_set)), target,
                             'TRANSFORMED', 'mapped extent differs in target evidence')
+
+
+def replace_regime_empty(cw):
+    return Crosswalk(
+        cw.name, cw.entity_map, cw.attribute_map, cw.temporal_map, cw.context_map,
+        identity_temporal=cw.identity_temporal, identity_context_keys=cw.identity_context_keys,
+        valid_times=cw.valid_times, valid_window=cw.valid_window, required_regime=(),
+    )
+
+
+@dataclass(frozen=True)
+class OrthogonalSpaceProjection:
+    structural_space_digest: str
+    orientation_cloud_digest: str | None
+    active_coordinate_sources: tuple[str, ...]
+    alignment_grade: str
+    spaces_kept_orthogonal: bool
+    volition_or_assent_inferred: bool
+
+
+def verify_orthogonal_space_separation(
+    *,
+    structural_coordinates: tuple[tuple[str, str, object], ...],
+    orientation_cloud: tuple[tuple[str, object], ...] | None = None,
+    alignment_grade: str = 'EXACT',
+    requested_use_scope: str = 'BOUND_CONTEXT',
+    bootstrap_from_person_orientation: bool = False,
+    infer_volition_or_assent: bool = False,
+) -> OrthogonalSpaceProjection:
+    """Verify structural coordinate space remains algebraically independent of orientation clouds."""
+    if type(bootstrap_from_person_orientation) is not bool or bootstrap_from_person_orientation:
+        raise ValueError('person-orientation to structural-coordinate bootstrap is forbidden')
+    if type(infer_volition_or_assent) is not bool or infer_volition_or_assent:
+        raise ValueError('volition or assent inference from structural position is forbidden')
+    if type(alignment_grade) is not str or alignment_grade in ('WORD_ONLY', 'LEXICAL_ONLY', ''):
+        raise ValueError('word-only lexical crosswalk cannot align structural coordinates')
+    if alignment_grade not in ('EXACT', 'NARROWER', 'BROADER'):
+        raise ValueError('qualified alignment grade required')
+    if type(requested_use_scope) is not str or requested_use_scope == 'BARE_CONTEXT' or requested_use_scope != 'BOUND_CONTEXT':
+        raise ValueError('bound context use required; bare context or use widening rejected')
+    if type(structural_coordinates) is not tuple or not structural_coordinates:
+        raise ValueError('non-empty tuple of structural coordinates required')
+
+    norm_coords = []
+    sources = []
+    structural_axes = set()
+    for item in structural_coordinates:
+        if type(item) is not tuple or len(item) != 3:
+            raise ValueError('each structural coordinate must be (source_id, axis_name, value)')
+        src_id, axis_name, val = item
+        if type(src_id) is not str or not src_id.strip() or type(axis_name) is not str or not axis_name.strip():
+            raise ValueError('coordinate source_id and axis_name must be non-empty strings')
+        if type(val) is bool or val is None:
+            raise ValueError('structural coordinate value cannot be bool or None')
+        structural_axes.add(axis_name.strip().lower())
+        norm_coords.append((src_id.strip(), axis_name.strip(), canonical(val)))
+        if src_id.strip() not in sources:
+            sources.append(src_id.strip())
+    norm_coords.sort()
+    struct_digest = digest(canonical(norm_coords))
+
+    cloud_digest = None
+    if orientation_cloud is not None:
+        if type(orientation_cloud) is not tuple or not orientation_cloud:
+            raise ValueError('orientation_cloud must be a non-empty tuple when provided')
+        norm_cloud = []
+        for entry in orientation_cloud:
+            if type(entry) is not tuple or len(entry) != 2:
+                raise ValueError('each orientation_cloud entry must be a (key, value) 2-tuple')
+            k, v = entry
+            if type(k) is not str or not k.strip():
+                raise ValueError('orientation_cloud key must be a non-empty string')
+            if type(v) is bool:
+                raise ValueError('orientation_cloud value cannot be bool')
+            if k.strip().lower() in structural_axes:
+                raise ValueError(f'structural and orientation axes must be strictly disjoint: {k.strip()}')
+            norm_cloud.append((k.strip(), canonical(v)))
+        norm_cloud.sort()
+        cloud_digest = digest(canonical(norm_cloud))
+
+    return OrthogonalSpaceProjection(
+        structural_space_digest=struct_digest,
+        orientation_cloud_digest=cloud_digest,
+        active_coordinate_sources=tuple(sorted(sources)),
+        alignment_grade=alignment_grade,
+        spaces_kept_orthogonal=True,
+        volition_or_assent_inferred=False,
+    )
