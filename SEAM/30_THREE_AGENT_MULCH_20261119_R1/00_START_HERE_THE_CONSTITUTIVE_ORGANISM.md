@@ -1,3 +1,6 @@
+<!-- 2026-12-31 RECIPROCAL CO HOME RECEIVING SYNC -->
+> **2026-12-31 Dual-Wing G4 Reciprocal Receiving Notice (`PROPOSED`; NOT `PROTECTED_RECEIVED`):** SOROK-G4-A (`PR #1302` @ `3513a61fb02e`, Round 162) received WP-6 frozen runtime comparator (`agent/sorok-wp6-frozen-comparator-20261231-r1` @ `e932db219827`, `MODEL_FREEZE` `3db2ccbe...`, `41/41` frozen files `0`-byte diff) and DUNYĀ II Pass 3.3.1 Hardened (`agent/sorok-dunya-ii-pass3-3-1-hardened-20261231-r1` @ `1fbc54ec4d9b`). Independent G4-B review (`PR #1449`) remains strictly `NOT_REVIEWED` across all 7 CIC dimensions; `S4–S6` remain `PENDING` with `0` respondent rows attached.
+
 # THE CONSTITUTIVE ORGANISM — R16
 
 ## Reciprocal PYAT intelligence — 2026-11-25
