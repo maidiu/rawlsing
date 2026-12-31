@@ -1,0 +1,22 @@
+WP-5. Run from WP5/package using Python 3.11 or later with only the standard library.
+The original WP-4 README describes the inherited verifier, now named inherited.py.
+Use a clean extraction to keep the original trial receipts.
+
+PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=5 python3 -B verify.py --out ../trials/F5
+PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=89 python3 -B -O verify.py --out ../trials/F89 --expect ../trials/F5/SEMANTICS.json
+python3 -B bundle.py /tmp/wp5-rebuilt.zip
+
+For the third gate, unpack the ZIP into a fresh directory, enter its WP5/package and run
+PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=5 python3 -B verify.py --out ../../cold --expect ../trials/F5/SEMANTICS.json
+
+The executable gate checks the complete frozen export against authority/lock.json and
+the compiled WP-3 edition against the original closed digest before accepting the courts.
+Only the verifier and proofs inspect private receipts. World modules transact via Room.
+A failure raises an exception in both ordinary and optimized Python.
+Every new trajectory is synthetic. Authority envelopes stay research-only.
+The JSON keys in courts are the registry. The new sixteen are also listed in assigned.
+The B, warm D and rebuilt D digests appear in that order at each step of the experiments.
+C26 certificates use an ordinal cursor over sorted cardinality layers including the empty set.
+An UNKNOWN status leaves no global absence claim. A stock debit names the warranted
+(contest, object) as its account. Reserve vectors compare only identical bearer, need
+and unit keys. Limits and incomplete candidate domains are returned beside witnesses.

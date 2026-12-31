@@ -1,0 +1,41 @@
+WP-6 release. Python 3.11, standard library. Run from WP6/package.
+The inherited REPLAY.txt, README.md and bundle.py are preserved WP-5 inputs.
+The predecessor verifier has the name wp5_verify.py. Its bytes are locked.
+
+For a fresh replay preserving both published benchmark profiles, use
+PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=5 python3 -B verify.py --out ../../cold --expect ../trials/F5/SEMANTICS.json
+
+The original gates ran as follows.
+PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=5 python3 -B verify.py --out ../trials/F5
+PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=89 python3 -B -O verify.py --out ../trials/F89 --expect ../trials/F5/SEMANTICS.json
+
+The artifact can be repacked without running new timings.
+python3 -B pack_wp6.py ../../WP6_repacked.zip
+
+The initial seed-5 profile is the selection input. Each later verification checks
+the sealed rational certificate against that original profile while measuring the
+new process separately. Each BENCHMARK.json carries its own live_gate. When
+rerunning into the original F5 directory the original pairs survive as
+selection_pairs, and that directory's live timing data change. New timing
+measurements are expected to change the resulting ZIP. The published SHA-256
+covers the original measurements.
+
+Each dated actor-day is prepared once by a participant against a frozen offer.
+Both SQLite representations consume a common tape of those decisions. The
+paired windows partition 365 days into 11 consecutive samples, each containing
+all five kinds of transactions. Group priority and physical settlement precede
+credit. The per-window restart is a new process. The cold read workload closes
+the SQLite connection and faults the requested archived rows back into the
+application. The OS filesystem cache is not forcibly evicted.
+
+The daily latency unit is a 1,000-actor storage batch, timed separately from
+preparation. The empirical cost gate uses the median window p95 of Family B
+to choose the bottleneck, the third lowest paired reduction over 11 windows
+as the one-sided lower bound, and pooled p99 and peak memory and logical
+database size per remaining workload. A sign interval needs independent
+window differences to support a population-level confidence interpretation.
+These are adjacent synthetic windows on one host. The reported order statistic
+is the commissioned selection rule. It does not establish cross-host speed.
+
+No empirical respondent measurements are inputs to these tests. WP-3B and
+WP-7 stay sealed.
