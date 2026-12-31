@@ -1,3 +1,6 @@
+<!-- 2026-12-31 RECIPROCAL NEIGHBOR HOME RECEIVING SYNC -->
+> **2026-12-31 Dual-Wing G4 Reciprocal Receiving Notice (`PROPOSED`; NOT `PROTECTED_RECEIVED`):** SOROK-G4-A (`PR #1302` @ `3513a61fb02e`, Round 162) anchored Drive master plan `CANNOT_MISS_NEIGHBOR_R4_FACSEAMILE_GRIT_MASTER_PLAN_20261231.md` (`1BP-iKtygWF2_hSUNkCJXfxwIr9DFJfO234uBRnCq2KI`) alongside WP-6 (`e932db219827`) and DUNYĀ II Pass 3.3.1 (`1fbc54ec4d9b`). Unuploaded NEIGHBOR R4 Phase I–IV code/handoff zips & DUNYĀ Ontogeny V1–V4 archives remain `IDENTIFIED` / `HELD_UNKNOWN`, and SOROK-G4-B (`PR #1449`) review coverage remains strictly `NOT_REVIEWED`; `CIC-JOIN-01..03` remain `HELD_CRITERION_SPECIFIC_WHOLE_TRAJECTORY`.
+
 # NEIGHBOR — The Life That Is Not For You
 
 ## 2026-11-25 — Reciprocal PYAT G4 integration
